@@ -1,0 +1,8 @@
+streamlit==1.39.0
+pandas==2.0.3
+plotly==5.17.0
+requests==2.31.0
+python-dotenv==1.0.0
+scikit-learn==1.3.0
+databricks-sdk==0.36.0
+dbdemos-tracker==0.1.12

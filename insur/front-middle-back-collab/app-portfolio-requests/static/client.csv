@@ -1,0 +1,11 @@
+client_id,name,age,gender,height,weight,bmi,smoker,occupation,annual_income,marital_status,health_conditions,medications,family_history,lifestyle_risk,coverage_type,coverage_requested,last_updated,last_medical_check,premium_mode,manual_review
+CL001,John Smith,40,Male,5'10",180,25.8,No,Software Engineer,220000,Married,"None","None","Father: Heart Disease",Low,20-Year Term Life,10000000,2024-01-15,2024-01-15,Monthly,Large coverage
+CL002,Sarah Johnson,35,Female,5'6",140,22.6,Yes,Marketing Manager,115000,Single,"Asthma","Albuterol","Mother: Diabetes",Medium,Whole Life,2500000,2024-01-18,2023-01-18,Monthly,Suspect fraud
+CL003,Michael Chen,55,Male,5'8",200,30.4,No,Construction Worker,65000,Married,"Hypertension, High Cholesterol","Lisinopril, Atorvastatin","Father: Stroke",High,15-Year Term Life,750000,2024-01-20,2024-11-01,Monthly,Pre-existing conditions
+CL004,Emily Williams,28,Female,5'4",125,21.5,No,Teacher,52000,Single,"None","Birth Control","None",Low,20-Year Term Life,3000000,2024-01-22,2024-12-08,Monthly,Large coverage
+CL005,Robert Garcia,60,Male,6'0",210,28.5,Yes,Retired Police,45000,Married,"Type 2 Diabetes, Hypertension","Metformin, Amlodipine","Mother: Cancer",High,Whole Life,400000,2024-01-25,2025-01-04,Monthly,Family history
+CL006,Lisa Anderson,42,Female,5'7",155,24.2,No,Nurse,78000,Divorced,"Depression","Sertraline","Father: Mental Health",Medium,15-Year Term Life,600000,2024-01-28,2025-02-04,Monthly,Family history
+CL007,David Martinez,38,Male,5'11",175,24.4,No,Accountant,95000,Married,"None","None","None",Low,10-Year Term Life,800000,2024-02-01,2024-05-08,Monthly,Large coverage
+CL008,Jennifer Taylor,50,Female,5'5",165,27.5,Yes,Restaurant Owner,110000,Married,"High Blood Pressure","Losartan","Mother: Heart Disease",High,Whole Life,350000,2024-02-03,2024-02-03,Monthly,Pre-existing conditions
+CL009,James Wilson,33,Male,6'2",190,24.4,No,Pilot,150000,Single,"None","None","Father: Diabetes",Medium,25-Year Term Life,1000000,2024-02-05,2021-02-08,Monthly,No recent medical checkup
+CL010,Maria Rodriguez,48,Female,5'3",145,25.7,No,Real Estate Agent,125000,Married,"Thyroid Disorder","Levothyroxine","Mother: Breast Cancer",Medium,Whole Life,450000,2024-02-08,2023-02-08,Monthly,Family history

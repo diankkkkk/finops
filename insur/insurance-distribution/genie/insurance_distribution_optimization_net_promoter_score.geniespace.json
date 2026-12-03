@@ -1,0 +1,818 @@
+{
+  "data_sources": {
+    "tables": [
+      {
+        "column_configs": [
+          {
+            "column_name": "agent_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "agent_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "expertise",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "location",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ratings",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "requests_assigned",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "supervisor_id",
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "activity_timestamp",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "activity_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "agent_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "request_id",
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent_activity"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ratings",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "region",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "agent_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "agent_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "channel",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "coverage_amount",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "end_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "policy_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "policy_status",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "premium",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "renewal_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "start_date",
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}policy"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "category",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "latitude",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "longitude",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "region_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "region_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}region"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "agent_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "agent_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "amount",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "closed_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "conversion_flag",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "product_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "region",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "request_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "request_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "request_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "status",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "supervisor_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "supervisor_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "supervisor_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "01f0838435dc1b59b99f46bba2b13afe",
+        "question": [
+          "NPS Score by Product and Region"
+        ],
+        "sql": [
+          "WITH eligible_ratings AS (\n",
+          "  SELECT\n",
+          "    fr.request_id,\n",
+          "    dc.customer_id,\n",
+          "    dc.ratings AS score,\n",
+          "    dp.product_id,\n",
+          "    dp.product_type,\n",
+          "    dp.category,\n",
+          "    da.agent_id,\n",
+          "    da.agent_name,\n",
+          "    da.location,\n",
+          "    ds.supervisor_id,\n",
+          "    ds.supervisor_name,\n",
+          "    fr.region\n",
+          "  FROM\n",
+          "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+          "        ON fr.customer_id = dc.customer_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+          "        ON fr.product_id = dp.product_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+          "        ON fr.agent_id = da.agent_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+          "        ON da.supervisor_id = ds.supervisor_id\n",
+          "  WHERE\n",
+          "    fr.status = 'Closed'\n",
+          "    AND fr.conversion_flag = 1\n",
+          "    AND dc.ratings IS NOT NULL\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT\n",
+          "  product_type,\n",
+          "  region,\n",
+          "  location,\n",
+          "  COUNT(*) AS total_responses,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score >= 9 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS promoters,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS passives,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS detractors,\n",
+          "  ROUND(\n",
+          "    (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score >= 9 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    )\n",
+          "    - (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    ),\n",
+          "    2\n",
+          "  ) AS nps_score\n",
+          "FROM\n",
+          "  eligible_ratings\n",
+          "GROUP BY ALL"
+        ],
+        "usage_guidance": [
+          "This query shows how Net Promoter Score NPS is calculated and helps drill down by product and region"
+        ]
+      },
+      {
+        "id": "01f0838459d41beebc31fbc43c32556d",
+        "question": [
+          "Company Net Promoter Score (NPS)"
+        ],
+        "sql": [
+          "WITH eligible_ratings AS (\n",
+          "  SELECT\n",
+          "    fr.request_id,\n",
+          "    dc.customer_id,\n",
+          "    dc.ratings AS score,\n",
+          "    dp.product_id,\n",
+          "    dp.product_type,\n",
+          "    dp.category,\n",
+          "    da.agent_id,\n",
+          "    da.agent_name,\n",
+          "    da.location,\n",
+          "    ds.supervisor_id,\n",
+          "    ds.supervisor_name,\n",
+          "    fr.region\n",
+          "  FROM\n",
+          "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+          "        ON fr.customer_id = dc.customer_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+          "        ON fr.product_id = dp.product_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+          "        ON fr.agent_id = da.agent_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+          "        ON da.supervisor_id = ds.supervisor_id\n",
+          "  WHERE\n",
+          "    fr.status = 'Closed'\n",
+          "    AND fr.conversion_flag = 1\n",
+          "    AND dc.ratings IS NOT NULL\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT\n",
+          "  COUNT(*) AS total_responses,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score >= 9 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS promoters,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS passives,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS detractors,\n",
+          "  ROUND(\n",
+          "    (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score >= 9 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    )\n",
+          "    - (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    ),\n",
+          "    2\n",
+          "  ) AS nps_score\n",
+          "FROM\n",
+          "  eligible_ratings"
+        ],
+        "usage_guidance": [
+          "If asked about company level then this query helps get NPS at company level"
+        ]
+      },
+      {
+        "id": "01f0838476b11e40ad63f4d7e04088a4",
+        "question": [
+          "Net Promoter Score by Agent"
+        ],
+        "sql": [
+          "WITH eligible_ratings AS (\n",
+          "  SELECT\n",
+          "    fr.request_id,\n",
+          "    dc.customer_id,\n",
+          "    dc.ratings AS score,\n",
+          "    dp.product_id,\n",
+          "    dp.product_type,\n",
+          "    dp.category,\n",
+          "    da.agent_id,\n",
+          "    da.agent_name,\n",
+          "    da.location,\n",
+          "    ds.supervisor_id,\n",
+          "    ds.supervisor_name,\n",
+          "    fr.region\n",
+          "  FROM\n",
+          "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+          "        ON fr.customer_id = dc.customer_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+          "        ON fr.product_id = dp.product_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+          "        ON fr.agent_id = da.agent_id\n",
+          "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+          "        ON da.supervisor_id = ds.supervisor_id\n",
+          "  WHERE\n",
+          "    fr.status = 'Closed'\n",
+          "    AND fr.conversion_flag = 1\n",
+          "    AND dc.ratings IS NOT NULL\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT\n",
+          "  agent_name,\n",
+          "  supervisor_name,\n",
+          "  location,\n",
+          "  COUNT(*) AS total_responses,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score >= 9 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS promoters,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS passives,\n",
+          "  SUM(\n",
+          "    CASE\n",
+          "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "      ELSE 0\n",
+          "    END\n",
+          "  ) AS detractors,\n",
+          "  ROUND(\n",
+          "    (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score >= 9 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    )\n",
+          "    - (\n",
+          "      SUM(\n",
+          "        CASE\n",
+          "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+          "          ELSE 0\n",
+          "        END\n",
+          "      )\n",
+          "      * 100.0\n",
+          "      / COUNT(*)\n",
+          "    ),\n",
+          "    2\n",
+          "  ) AS nps_score\n",
+          "FROM\n",
+          "  eligible_ratings\n",
+          "GROUP BY ALL"
+        ],
+        "usage_guidance": [
+          "This shows how requests or policies each agent works on get a review which impacts the Net Promoter Score."
+        ]
+      },
+      {
+        "id": "01f0838497b51142a1ded62f447478ff",
+        "question": [
+          "Agent Performance Data"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  fq.request_date,\n",
+          "  CONCAT('US-', fq.region) AS region,\n",
+          "  'US' AS country,\n",
+          "  c.customer_name,\n",
+          "  p.product_type,\n",
+          "  p.category,\n",
+          "  a.agent_name,\n",
+          "  s.supervisor_name,\n",
+          "  fq.status,\n",
+          "  fq.amount,\n",
+          "  fq.conversion_flag,\n",
+          "  fq.request_type\n",
+          "FROM\n",
+          "  financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fq\n",
+          "    LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer c\n",
+          "      ON fq.customer_id = c.customer_id\n",
+          "    LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product p\n",
+          "      ON fq.product_id = p.product_id\n",
+          "    LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent a\n",
+          "      ON fq.agent_id = a.agent_id\n",
+          "    LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor s\n",
+          "      ON a.supervisor_id = s.supervisor_id\n",
+          "    LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}region r\n",
+          "      ON fq.region = r.region_id"
+        ],
+        "usage_guidance": [
+          "This query gets you the data about agent performance. This will show requests assigned by various attributes that will allow you to group by. There will be additional processing you may have to do."
+        ]
+      },
+      {
+        "id": "01f08384b7141621b2342f85c6b6de27",
+        "question": [
+          "Agent Activities"
+        ],
+        "sql": [
+          "SELECT\n",
+          "    ag.request_id,\n",
+          "    fq.request_date,\n",
+          "    c.customer_name,\n",
+          "    a.agent_name,\n",
+          "    s.supervisor_name,\n",
+          "    ag.activity_type,\n",
+          "    ag.activity_timestamp,\n",
+          "    p.product_type,\n",
+          "    fq.status,\n",
+          "    fq.region,\n",
+          "    fq.amount\n",
+          "FROM financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent_activity ag \n",
+          "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fq ON ag.request_id = fq.request_id\n",
+          "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer c ON fq.customer_id = c.customer_id\n",
+          "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product p ON fq.product_id = p.product_id\n",
+          "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent a ON fq.agent_id = a.agent_id\n",
+          "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor s ON a.supervisor_id = s.supervisor_id"
+        ],
+        "usage_guidance": [
+          "This query will give you info about agent activities like Call Message or Email while they work on requests or leads."
+        ]
+      },
+      {
+        "id": "01f08384d55e12cc8a87d9c70c1bcea9",
+        "question": [
+          "Average Policies Per Agent"
+        ],
+        "sql": [
+          "WITH joined_tables AS (\n",
+          "  SELECT\n",
+          "    fp.agent_id,\n",
+          "    fp.policy_id\n",
+          "  FROM\n",
+          "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}policy fp\n",
+          "),\n",
+          "policy_counts AS (\n",
+          "  SELECT\n",
+          "    agent_id,\n",
+          "    COUNT(policy_id) AS policy_count\n",
+          "  FROM\n",
+          "    joined_tables\n",
+          "  GROUP BY\n",
+          "    agent_id\n",
+          ")\n",
+          "SELECT\n",
+          "  AVG(policy_count) AS avg_policies_per_agent\n",
+          "FROM\n",
+          "  policy_counts"
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "01f08383ed4714329c33ab18cdba1e41",
+        "left": {
+          "alias": "request",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request"
+        },
+        "right": {
+          "alias": "customer",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer"
+        },
+        "sql": [
+          "`request`.`customer_id` = `customer`.`customer_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f08383f51815929a997f5c84d3994d",
+        "left": {
+          "alias": "request",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request"
+        },
+        "right": {
+          "alias": "product",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product"
+        },
+        "sql": [
+          "`request`.`product_id` = `product`.`product_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f08383fd1615c983dce5b6eea0d717",
+        "left": {
+          "alias": "request",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request"
+        },
+        "right": {
+          "alias": "agent",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent"
+        },
+        "sql": [
+          "`request`.`agent_id` = `agent`.`agent_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f0838404f7112d8ddbd78cb35808f4",
+        "left": {
+          "alias": "agent",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent"
+        },
+        "right": {
+          "alias": "supervisor",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor"
+        },
+        "sql": [
+          "`agent`.`supervisor_id` = `supervisor`.`supervisor_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f083840d43105e96d458341d503046",
+        "left": {
+          "alias": "policy",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}policy"
+        },
+        "right": {
+          "alias": "agent",
+          "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent"
+        },
+        "sql": [
+          "`policy`.`agent_id` = `agent`.`agent_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "Product types: Auto, Business Liability, General Liability, Health, Homeowners, Life, Property, Travel\n",
+          "\n",
+          "NPS = Net Promoter Score\n",
+          "\n",
+          "Always show conversion rate and renewal rate as percentage.\n",
+          "\n",
+          "Leads = Requests\n",
+          "\n",
+          "Quote to bind rate = Conversion Rate\n",
+          "\n",
+          "Overall Conversion Rate:\n",
+          "try_divide(\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN\n",
+          "          status = 'Closed'\n",
+          "          AND conversion_flag = 1\n",
+          "        THEN\n",
+          "          1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    ),\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN status = 'Closed' THEN 1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    )\n",
+          "  )\n",
+          "\n",
+          "\n",
+          "Conversion Rate for New Business Requests:\n",
+          "  try_divide(\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN\n",
+          "          status = 'Closed'\n",
+          "          AND request_type = 'New Business'\n",
+          "          AND conversion_flag = 1\n",
+          "        THEN\n",
+          "          1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    ),\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN\n",
+          "          status = 'Closed'\n",
+          "          AND request_type = 'New Business'\n",
+          "        THEN\n",
+          "          1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    )\n",
+          "  ) \n",
+          "\n",
+          "\n",
+          "Conversion Rate for Renewal Requests: Renewal Rate:\n",
+          "  try_divide(\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN\n",
+          "          status = 'Closed'\n",
+          "          AND request_type = 'Renewal'\n",
+          "          AND conversion_flag = 1\n",
+          "        THEN\n",
+          "          1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    ),\n",
+          "    SUM(\n",
+          "      CASE\n",
+          "        WHEN\n",
+          "          status = 'Closed'\n",
+          "          AND request_type = 'Renewal'\n",
+          "        THEN\n",
+          "          1\n",
+          "        ELSE 0\n",
+          "      END\n",
+          "    )\n",
+          "  ) \n",
+          "\n",
+          "\n",
+          "When asked about conversion rates or any rates, convert into percentage unless it is already in the query or table\n",
+          "\n",
+          "When a user asks about metrics refering to my or mine, use Agent = 'Aaron Guerrero'. For e.g. how does my conversion rate stack against other agent? this should be Aaron Guerrero's conversion rate against others."
+        ],
+        "id": "01f08383e2e416a0bcb0293d36f39fce"
+      }
+    ]
+  },
+  "version": 2
+}

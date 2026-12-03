@@ -1,0 +1,534 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Agent Matching Approval</h1>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-2 mb-3">
+        Hi {{ user_name }}! 👋 Welcome to your Agent Matching Approval Form. Here, you can approve, reject, and modify agent matches!
+    </div>
+
+    <!-- Agent Matching Section (First) -->
+<div class="card shadow-sm mb-4 w-100">
+  <div class="card-body">
+    <h5 class="card-title text-center">Agent Matching</h5>
+    
+    <!-- Loading Indicator -->
+    <div id="matchingLoading" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Loading matching data...</p>
+    </div>
+    
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+      <table class="table table-bordered mb-0 table-striped" id="matchingTable">
+        <thead class="table-dark sticky-top">
+          <tr>
+            <th>Loading...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="1" class="text-center text-muted">Loading matching data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- Agent Overview Section (Second) -->
+<div class="card shadow-sm mb-4 w-100">
+  <div class="card-body">
+    <h5 class="card-title text-center">Agent Availability</h5>
+    
+    <!-- Loading Indicator -->
+    <div id="agentLoading" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Loading agent data...</p>
+    </div>
+    
+    <!-- Filters Section (initially hidden) -->
+    <div id="agentFilters" class="row mb-3" style="display: none;">
+      <div class="col-md-4">
+        <label for="agentFilter" class="form-label fw-bold">Agent</label>
+        <select class="form-select" id="agentFilter">
+          <option value="">All Agents</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="expertiseFilter" class="form-label fw-bold">Expertise</label>
+        <select class="form-select" id="expertiseFilter">
+          <option value="">All Expertise</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="locationFilter" class="form-label fw-bold">Location</label>
+        <select class="form-select" id="locationFilter">
+          <option value="">All Locations</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+      <table class="table table-bordered mb-0 table-striped" id="agentTable">
+        <thead class="table-dark sticky-top">
+          <tr>
+            <th>Loading...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="1" class="text-center text-muted">Loading agent data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    <div class="card shadow-sm mb-4 w-100">
+      <div class="card-body">
+        <h5 class="card-title text-center">Review Log</h5>
+        <table class="table table-bordered mb-0" id="reviewLogTable">
+          <thead class="table-primary">
+            <tr>
+              <th>DateTime</th>
+              <th>User Name</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Sample Review Log Entries -->
+            <tr>
+              <td>2025-01-15 14:30</td>
+              <td>Sarah Johnson</td>
+              <td><span class="badge bg-success">Approved</span> Auto insurance assignment for Daniel Ray to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-15 13:45</td>
+              <td>Mike Davis</td>
+              <td><span class="badge bg-warning">Changed</span> Health insurance assignment from Agent Lisa Chen to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-15 12:20</td>
+              <td>Jennifer Smith</td>
+              <td><span class="badge bg-success">Approved</span> Life insurance assignment for Mary Hunt to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-15 11:15</td>
+              <td>Robert Wilson</td>
+              <td><span class="badge bg-info">Assigned</span> Homeowners insurance request for Patricia Davis to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-15 10:30</td>
+              <td>Lisa Chen</td>
+              <td><span class="badge bg-success">Approved</span> Business liability assignment for John Smith to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-14 16:45</td>
+              <td>David Brown</td>
+              <td><span class="badge bg-warning">Changed</span> Auto insurance assignment from Agent Lisa Chen to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-14 15:20</td>
+              <td>Amanda Lee</td>
+              <td><span class="badge bg-success">Approved</span> Health insurance assignment for Robert Johnson to Agent Aaron Wilkins</td>
+            </tr>
+            <tr>
+              <td>2025-01-14 14:10</td>
+              <td>Kevin Martinez</td>
+              <td><span class="badge bg-info">Assigned</span> Life insurance request for Jennifer Sanchez to Agent Aaron Wilkins</td>
+            </tr>
+            <!-- Dynamic entries will be added here by JavaScript -->
+            {% if review_log %}
+              {% for log in review_log %}
+                <tr>
+                  <td>{{ log.date }}</td>
+                  <td>{{ log.user_name }}</td>
+                  <td>{{ log.action }}</td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <style>
+        .table-responsive {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+        }
+        
+        .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - starting async data loading');
+            
+            // Load agent data first, then matching data so agentFilter is populated
+            // before updateMatchingTable tries to clone its options
+            loadAgentData().then(() => loadMatchingData());
+            
+            // Function to update review log table
+            function updateReviewLogTable(reviewLog) {
+                const reviewLogTable = document.querySelector('#reviewLogTable tbody');
+                
+                if (reviewLogTable && reviewLog && reviewLog.length > 0) {
+                    // Get existing entries to avoid duplicates
+                    const existingEntries = new Set();
+                    const existingRows = reviewLogTable.querySelectorAll('tr');
+                    existingRows.forEach(row => {
+                        const date = row.cells[0]?.textContent || '';
+                        const userName = row.cells[1]?.textContent || '';
+                        // Strip HTML tags from action for comparison
+                        const action = row.cells[2]?.textContent || '';
+                        existingEntries.add(`${date}|${userName}|${action}`);
+                    });
+                    
+                    // Add only new entries that don't already exist (at the top)
+                    reviewLog.forEach((log, index) => {
+                        const entryKey = `${log.date}|${log.user_name}|${log.action}`;
+                        
+                        if (!existingEntries.has(entryKey)) {
+                            const row = document.createElement('tr');
+                            
+                            // Format the action with a badge for approved actions
+                            let actionHtml = log.action;
+                            if (log.action && log.action.toLowerCase().includes('approved')) {
+                                actionHtml = `<span class="badge bg-success">Approved</span> ${log.action}`;
+                            } else if (log.action && log.action.toLowerCase().includes('changed')) {
+                                actionHtml = `<span class="badge bg-warning">Changed</span> ${log.action}`;
+                            } else if (log.action && log.action.toLowerCase().includes('assigned')) {
+                                actionHtml = `<span class="badge bg-info">Assigned</span> ${log.action}`;
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${log.date}</td>
+                                <td>${log.user_name}</td>
+                                <td>${actionHtml}</td>
+                            `;
+                            
+                            // Insert at the top of the table (after the first row if it exists)
+                            const firstRow = reviewLogTable.querySelector('tr');
+                            if (firstRow) {
+                                reviewLogTable.insertBefore(row, firstRow);
+                            } else {
+                                reviewLogTable.appendChild(row);
+                            }
+                            
+                            existingEntries.add(entryKey);
+                        }
+                    });
+                }
+            }
+            
+            // Load agent data asynchronously
+            function loadAgentData() {
+                console.log('Loading agent data...');
+                return fetch('/api/agent_data')
+                    .then(response => {
+                        console.log('Agent data response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Agent data received:', data);
+                        if (data.status === 'success') {
+                            // Hide loading indicator
+                            document.getElementById('agentLoading').style.display = 'none';
+                            
+                            // Show filters
+                            document.getElementById('agentFilters').style.display = 'flex';
+                            
+                            // Populate agent filter
+                            const agentFilter = document.getElementById('agentFilter');
+                            data.agent_names.forEach(agentName => {
+                                const option = document.createElement('option');
+                                option.value = agentName;
+                                option.textContent = agentName;
+                                agentFilter.appendChild(option);
+                            });
+                            
+                            // Populate expertise filter
+                            const expertiseFilter = document.getElementById('expertiseFilter');
+                            data.expertise_list.forEach(expertise => {
+                                const option = document.createElement('option');
+                                option.value = expertise;
+                                option.textContent = expertise;
+                                expertiseFilter.appendChild(option);
+                            });
+                            
+                            // Populate location filter
+                            const locationFilter = document.getElementById('locationFilter');
+                            data.location_list.forEach(location => {
+                                const option = document.createElement('option');
+                                option.value = location;
+                                option.textContent = location;
+                                locationFilter.appendChild(option);
+                            });
+                            
+                            // Update table
+                            updateAgentTable(data.data);
+                            
+                            // Add event listeners for filters
+                            if (agentFilter) {
+                                agentFilter.addEventListener('change', filterTable);
+                            }
+                            if (expertiseFilter) {
+                                expertiseFilter.addEventListener('change', filterTable);
+                            }
+                            if (locationFilter) {
+                                locationFilter.addEventListener('change', filterTable);
+                            }
+                        } else {
+                            console.error('Error loading agent data:', data.message);
+                            document.getElementById('agentLoading').innerHTML = '<p class="text-danger">Error loading agent data: ' + data.message + '</p>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading agent data:', error);
+                        document.getElementById('agentLoading').innerHTML = '<p class="text-danger">Error loading agent data: ' + error.message + '</p>';
+                    });
+            }
+            
+            // Load matching data asynchronously
+            function loadMatchingData() {
+                console.log('Loading matching data...');
+                fetch('/api/matching_data')
+                    .then(response => {
+                        console.log('Matching data response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Matching data received:', data);
+                        if (data.status === 'success') {
+                            // Hide loading indicator
+                            document.getElementById('matchingLoading').style.display = 'none';
+                            
+                            // Update table
+                            updateMatchingTable(data.data);
+                        } else {
+                            console.error('Error loading matching data:', data.message);
+                            document.getElementById('matchingLoading').innerHTML = '<p class="text-danger">Error loading matching data: ' + data.message + '</p>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading matching data:', error);
+                        document.getElementById('matchingLoading').innerHTML = '<p class="text-danger">Error loading matching data: ' + error.message + '</p>';
+                    });
+            }
+            
+            // Update agent table with data
+            function updateAgentTable(agentData) {
+                const table = document.getElementById('agentTable');
+                const thead = table.querySelector('thead');
+                const tbody = table.querySelector('tbody');
+                
+                if (agentData && agentData.length > 0) {
+                    // Update headers with dark styling
+                    const columns = Object.keys(agentData[0]);
+                    thead.innerHTML = `<tr class="table-dark">${columns.map(col => `<th>${col.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</th>`).join('')}</tr>`;
+                    
+                    // Update body
+                    tbody.innerHTML = agentData.map(agent => {
+                        const cells = columns.map(col => `<td>${agent[col] || 'N/A'}</td>`).join('');
+                        return `<tr>${cells}</tr>`;
+                    }).join('');
+                } else {
+                    thead.innerHTML = '<tr class="table-dark"><th>No Data Available</th></tr>';
+                    tbody.innerHTML = '<tr><td colspan="1" class="text-center text-muted">No agent data available</td></tr>';
+                }
+            }
+            
+            // Update matching table with data
+            function updateMatchingTable(matchingData) {
+                const table = document.getElementById('matchingTable');
+                const thead = table.querySelector('thead');
+                const tbody = table.querySelector('tbody');
+                
+                if (matchingData && matchingData.length > 0) {
+                    // Define the exact column order as per SQL query
+                    const columnOrder = ['Customer', 'Request', 'Location', 'Product', 'Amount', 'Agent', 'Assignment', 'Score'];
+                    
+                    // Update headers in the correct order with dark styling
+                    thead.innerHTML = `<tr class="table-dark">${columnOrder.map(col => `<th>${col.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</th>`).join('')}` +
+                                   `<th>Change Agent</th><th>Action</th></tr>`;
+                    
+                    // Update body with columns in the correct order
+                    tbody.innerHTML = matchingData.map((match, index) => {
+                        const cells = columnOrder.map(col => `<td>${match[col] || 'N/A'}</td>`).join('');
+                        return `
+                            <tr>
+                                ${cells}
+                                <td>
+                                    <select class="form-select form-select-sm" name="assigned_agent_${index + 1}">
+                                        <option value="">Select Agent</option>
+                                        ${document.getElementById('agentFilter').innerHTML.replace('<option value="">All Agents</option>', '')}
+                                    </select>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-success btn-sm approve-btn" data-row="${index + 1}">
+                                        Approve
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                    
+                    // Re-attach event listeners for approve buttons
+                    attachApproveButtonListeners();
+                } else {
+                    thead.innerHTML = '<th>No Data Available</th>';
+                    tbody.innerHTML = '<tr><td colspan="1" class="text-center text-muted">No matching data available</td></tr>';
+                }
+            }
+            
+            // Filter table function
+            function filterTable() {
+                const agentFilter = document.getElementById('agentFilter');
+                const expertiseFilter = document.getElementById('expertiseFilter');
+                const locationFilter = document.getElementById('locationFilter');
+                const agentTable = document.getElementById('agentTable');
+                
+                if (!agentFilter || !expertiseFilter || !locationFilter || !agentTable) return;
+                
+                const selectedAgent = agentFilter.value;
+                const selectedExpertise = expertiseFilter.value;
+                const selectedLocation = locationFilter.value;
+                const rows = agentTable.querySelectorAll('tbody tr');
+                
+                rows.forEach(row => {
+                    const agentName = row.cells[0]?.textContent.trim() || '';
+                    const expertise = row.cells[1]?.textContent.trim() || '';
+                    const location = row.cells[2]?.textContent.trim() || '';
+                    
+                    const agentMatch = !selectedAgent || agentName === selectedAgent;
+                    
+                    // Exact match for expertise - check if the selected expertise is in the comma-separated list
+                    let expertiseMatch = !selectedExpertise;
+                    if (selectedExpertise && expertise) {
+                        const expertiseList = expertise.split(',').map(item => item.trim());
+                        expertiseMatch = expertiseList.includes(selectedExpertise);
+                    }
+                    
+                    const locationMatch = !selectedLocation || location === selectedLocation;
+                    
+                    if (agentMatch && expertiseMatch && locationMatch) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Attach event listeners to approve buttons
+            function attachApproveButtonListeners() {
+                const approveButtons = document.querySelectorAll('.approve-btn');
+                approveButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const rowIndex = this.getAttribute('data-row');
+                        const row = this.closest('tr');
+                        const agentSelect = row.querySelector('select[name^="assigned_agent_"]');
+                        const selectedAgent = agentSelect.value;
+                        
+                        if (!selectedAgent) {
+                            alert('Please select an agent before approving.');
+                            return;
+                        }
+                        
+                        // Get row data for approval
+                        const rowData = {};
+                        const cells = row.querySelectorAll('td');
+                        const headers = document.querySelectorAll('#matchingTable thead th');
+                        
+                        for (let i = 0; i < cells.length - 2; i++) { // -2 to exclude the dropdown and button columns
+                            if (headers[i]) {
+                                const headerText = headers[i].textContent.trim();
+                                const cellText = cells[i].textContent.trim();
+                                rowData[headerText] = cellText;
+                            }
+                        }
+                        
+                        // Add selected agent to row data
+                        rowData['Assigned Agent'] = selectedAgent;
+                        
+                        // Send approval data to backend
+                        fetch('/api/approve_assignment', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(rowData)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Approval response received:', data);
+                            if (data.status === 'success') {
+                                // Visual feedback
+                                this.textContent = 'Approved';
+                                this.classList.remove('btn-success');
+                                this.classList.add('btn-secondary');
+                                this.disabled = true;
+                                agentSelect.disabled = true;
+                                
+                                // Show success message
+                                const successAlert = document.createElement('div');
+                                successAlert.className = 'alert alert-success alert-dismissible fade show mt-2';
+                                successAlert.innerHTML = `
+                                    <strong>Success!</strong> ${data.message}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                `;
+                                row.appendChild(successAlert);
+                                
+                                // Update review log table if it exists
+                                console.log('Calling updateReviewLogTable with:', data.review_log);
+                                updateReviewLogTable(data.review_log);
+                            } else {
+                                alert('Error: ' + data.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('Failed to approve assignment. Please try again.');
+                        });
+                    });
+                });
+            }
+        });
+    </script>
+</main>
+{% endblock %}
+

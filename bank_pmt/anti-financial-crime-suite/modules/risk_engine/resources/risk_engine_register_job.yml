@@ -1,0 +1,40 @@
+# AFC Suite — Risk Engine: register the scorer + serve it.
+# Logs the v0 deterministic champion as an MLflow pyfunc, registers it to Unity Catalog, and
+# creates/updates ONE warm Model Serving endpoint (afc-risk-engine). The v0 champion is
+# segment-agnostic — one endpoint scores every lane, routing on the segment field. The per-segment
+# `risk-scoring (per segment)` topology is future work (see modules/risk_engine/docs/risk_engine_roadmap.md). Run
+# once after afc_data_model_seed_reference (the champion reads the shipped config); re-run to promote a new model.
+resources:
+  jobs:
+    afc_risk_engine_register:
+      name: "[${bundle.target}] AFC Suite — Risk Engine register + serve"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: model_schema
+          default: gold
+
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              # afc-risk-engine + afc-agent-framework wheels (DABs artifacts:) provide the
+              # risk_engine + agent_framework packages the notebooks import — no sys.path shim.
+              # Paths are relative to this yaml's dir (modules/risk_engine/resources/).
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+              - databricks-sdk
+
+      tasks:
+        - task_key: register_scorer
+          notebook_task:
+            notebook_path: ../notebooks/register_scorer.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              model_schema: "{{job.parameters.model_schema}}"
+          environment_key: risk_env

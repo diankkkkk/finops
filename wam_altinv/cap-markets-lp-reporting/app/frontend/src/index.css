@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-slate-50 text-slate-800 antialiased; font-family: 'DM Sans', system-ui, -apple-system, sans-serif; }
+.mono { font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace; }
+.card { @apply bg-white rounded-lg border border-slate-200 shadow-sm; }
+.kpi { @apply card p-4; }
+.pill { @apply text-[11px] px-2 py-0.5 rounded-full font-medium; }

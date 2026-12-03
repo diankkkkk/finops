@@ -1,0 +1,66 @@
+SYNTHETIC DATA VALIDATION
+==============================================================
+generated: 2026-09-01T17:47:00
+
+transcripts           : 4
+c360 profiles         : 20
+claims                : 4
+products              : 8
+
+SPOKEN REFERENCE CONSISTENCY
+--------------------------------------------------------------
+  OK   CALL-001  HC-88214 spoken and matches claims data
+  OK   CALL-002  HC-91633 spoken and matches claims data
+  OK   CALL-003  HC-87401 spoken and matches claims data
+  OK   CALL-004  HC-92087 spoken and matches claims data
+
+UTTERANCE CADENCE
+--------------------------------------------------------------
+  CALL-001  turns= 55  avg= 4.5s  max= 9.0s  over-8s=4  total= 4.5min
+  CALL-002  turns= 53  avg= 4.4s  max= 8.8s  over-8s=4  total= 4.3min
+  CALL-003  turns= 59  avg= 4.4s  max= 9.0s  over-8s=9  total= 4.8min
+  CALL-004  turns= 76  avg= 4.0s  max= 8.1s  over-8s=1  total= 5.6min
+
+GUARDRAIL PRECONDITIONS
+--------------------------------------------------------------
+  scenario 1  Rachel Whitfield   vuln=False eligible_products=8  warned=0
+  scenario 2  Alan Pritchard     vuln=False eligible_products=8  warned=0
+  scenario 3  Karen Docherty     vuln=True  eligible_products=4  warned=4
+  scenario 4  Vincent Marsh      vuln=False eligible_products=4  warned=0
+
+SCENARIO 2 PRODUCT RANKING (hero product moment)
+--------------------------------------------------------------
+  0.95  Home Emergency Cover                   eligible
+          - prior boiler breakdown not covered, paid privately
+          - long tenure (14.9y)
+          - multi-policy customer
+  0.80  Excess Protection                      eligible
+          - paying GBP 300 excess on current claim
+          - long tenure (14.9y)
+          - multi-policy customer
+  0.75  Buildings Accidental Damage            eligible
+          - holds contents accidental damage but not buildings
+          - long tenure (14.9y)
+          - multi-policy customer
+  0.45  Family Legal Expenses                  eligible
+          - long tenure (14.9y)
+          - multi-policy customer
+
+SCENARIO 4 FRAUD INDICATORS
+--------------------------------------------------------------
+  HC-92087  4 indicators, referral=True
+          [high    ] payment_account
+          [high    ] narrative_inconsistency
+          [moderate] proof_provenance
+          [moderate] behavioural_pressure
+
+INTERACTION TIMELINE DEPTH (US-A3 requires >= 5 per hero customer)
+--------------------------------------------------------------
+  OK   scenario 1  Rachel Whitfield   5 interactions
+  OK   scenario 2  Alan Pritchard     5 interactions
+  OK   scenario 3  Karen Docherty     6 interactions
+  OK   scenario 4  Vincent Marsh      5 interactions
+
+==============================================================
+ALL CHECKS PASSED
+==============================================================

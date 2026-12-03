@@ -1,0 +1,13 @@
+{"name":"vantage_portfolio_scan_live_d849bb","max_concurrent_runs":1,"queue":{"enabled":true},
+"tags":{"demo":"vantage_service_delivery_d849bb","mode":"live"},
+"schedule":{"quartz_cron_expression":"0 0 5 * * ?","timezone_id":"UTC","pause_status":"PAUSED"},
+"parameters":[{"name":"mode","default":"advance"},{"name":"scenario","default":"keep"}],
+"environments":[{"environment_key":"sim","spec":{"client":"2"}}],
+"tasks":[
+ {"task_key":"advance_day","environment_key":"sim",
+  "spark_python_task":{"python_file":"${WORKSPACE_FOLDER}/advance_day.py","source":"WORKSPACE",
+   "parameters":["--raw_root","/Volumes/${CATALOG}/${LIVE_SCHEMA}/raw_data","--seed_root","/Volumes/${CATALOG}/${SCHEMA}/raw_data","--mode","{{job.parameters.mode}}","--scenario","{{job.parameters.scenario}}"]}},
+ {"task_key":"portfolio_scan","depends_on":[{"task_key":"advance_day"}],"pipeline_task":{"pipeline_id":"${LIVE_PIPELINE_ID}"}},
+ {"task_key":"freeze_narratives","depends_on":[{"task_key":"portfolio_scan"}],
+  "sql_task":{"file":{"path":"${WORKSPACE_FOLDER}/freeze_narratives_live.sql","source":"WORKSPACE"},"warehouse_id":"${WAREHOUSE_ID}"}}
+]}

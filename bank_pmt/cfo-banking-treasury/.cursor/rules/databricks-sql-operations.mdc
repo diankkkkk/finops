@@ -1,0 +1,21 @@
+---
+description: Use Databricks MCP for SQL only; batched inserts with retries for large tables
+alwaysApply: true
+---
+
+# Databricks database operations (all projects under this account)
+
+## SQL and data access
+
+- Use the **Databricks MCP SQL tool** for **all** database operations: reads, DDL, DML, metadata checks, and data movement expressed as SQL.
+- **Do not** implement data queries or data transfers as standalone **Python scripts** (no ad-hoc PySpark/pandas/`databricks-sql-connector` scripts for querying or loading warehouse/lakehouse tables). Application runtime code may still call databases as needed; **agent-driven exploration and loads** go through the MCP SQL path.
+
+## Large tables (> 100,000 rows)
+
+- From the first implementation, treat any table or load expected to exceed **100K rows** as **batched**:
+  - Prefer patterns such as `INSERT ... SELECT` in chunks (e.g. by date or id ranges), or explicit multi-statement batches sized to stay under statement limits.
+  - Include **retry logic** for transient failures (timeouts, throttling, warehouse hibernation): bounded retries with backoff, idempotent batches where possible, and clear error surfacing after exhaustion.
+
+## When in doubt
+
+- Default to **SQL via Databricks MCP** for anything that touches Unity Catalog / SQL warehouse data. If a batch strategy is required, design it in SQL (multiple MCP calls) rather than a Python ETL script.

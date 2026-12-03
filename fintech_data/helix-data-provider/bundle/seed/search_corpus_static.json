@@ -1,0 +1,138 @@
+[
+  {
+    "id": "product:equity-universe",
+    "kind": "product",
+    "primary": "Equity Universe",
+    "subtitle": "Data product · Equities",
+    "href": "/products/equity-universe",
+    "text": "Equity Universe equity-universe equity_universe Equities Reference Data S&P 500 GICS Constituents Reference"
+  },
+  {
+    "id": "product:equity-prices-daily",
+    "kind": "product",
+    "primary": "Equity Prices (Daily)",
+    "subtitle": "Data product · Equities",
+    "href": "/products/equity-prices-daily",
+    "text": "Equity Prices (Daily) equity-prices-daily equity_prices_daily Equities Market Data OHLCV S&P 500 End-of-day Time series"
+  },
+  {
+    "id": "product:corporate-actions",
+    "kind": "product",
+    "primary": "Corporate Actions",
+    "subtitle": "Data product · Equities",
+    "href": "/products/corporate-actions",
+    "text": "Corporate Actions corporate-actions corporate_actions Equities Corporate Actions Dividends Splits S&P 500"
+  },
+  {
+    "id": "product:bond-etf-universe",
+    "kind": "product",
+    "primary": "Bond ETF Universe",
+    "subtitle": "Data product · Fixed Income",
+    "href": "/products/bond-etf-universe",
+    "text": "Bond ETF Universe bond-etf-universe bond_etf_universe Fixed Income Reference Data Bond ETFs Asset class US"
+  },
+  {
+    "id": "product:bond-etf-prices-daily",
+    "kind": "product",
+    "primary": "Bond ETF Prices (Daily)",
+    "subtitle": "Data product · Fixed Income",
+    "href": "/products/bond-etf-prices-daily",
+    "text": "Bond ETF Prices (Daily) bond-etf-prices-daily bond_etf_prices_daily Fixed Income Market Data OHLCV Bond ETFs End-of-day"
+  },
+  {
+    "id": "product:fred-series",
+    "kind": "product",
+    "primary": "FRED Series",
+    "subtitle": "Data product · Fixed Income",
+    "href": "/products/fred-series",
+    "text": "FRED Series fred-series fred_series Fixed Income Macro Credit FRED Treasury Spreads Macro Yield curve"
+  },
+  {
+    "id": "product:bank-universe",
+    "kind": "product",
+    "primary": "Bank Universe",
+    "subtitle": "Data product · Financial Institutions",
+    "href": "/products/bank-universe",
+    "text": "Bank Universe bank-universe bank_universe Financial Institutions Reference Data Banks CCAR DFAST Reference"
+  },
+  {
+    "id": "product:bank-financials-quarterly",
+    "kind": "product",
+    "primary": "Bank Financials (Quarterly)",
+    "subtitle": "Data product · Financial Institutions",
+    "href": "/products/bank-financials-quarterly",
+    "text": "Bank Financials (Quarterly) bank-financials-quarterly bank_financials_quarterly Financial Institutions Quarterly Income statement Balance sheet Banks"
+  },
+  {
+    "id": "product:macro-scenarios",
+    "kind": "product",
+    "primary": "Macro Scenarios",
+    "subtitle": "Data product · Financial Institutions",
+    "href": "/products/macro-scenarios",
+    "text": "Macro Scenarios macro-scenarios macro_scenarios Financial Institutions Macro DFAST Stress test Scenarios Capital planning"
+  },
+  {
+    "id": "product:analyst-reports",
+    "kind": "product",
+    "primary": "Analyst Research Notes",
+    "subtitle": "Data product · Research",
+    "href": "/products/analyst-reports",
+    "text": "Analyst Research Notes analyst-reports analyst_reports Research Unstructured Text Research Analyst notes Cross-asset Unstructured text"
+  },
+  {
+    "id": "model:portfolio-enrichment",
+    "kind": "model",
+    "primary": "Portfolio Enrichment",
+    "subtitle": "Model · Enrichment",
+    "href": "/models/portfolio-enrichment",
+    "text": "Portfolio Enrichment portfolio-enrichment Enrichment Reference GICS ESG Climate Factors Enrichment"
+  },
+  {
+    "id": "model:issuer-reference",
+    "kind": "model",
+    "primary": "Issuer Reference Lookup",
+    "subtitle": "Model · Enrichment",
+    "href": "/models/issuer-reference",
+    "text": "Issuer Reference Lookup issuer-reference Enrichment Reference FIGI LEI Cross-walk Classification"
+  },
+  {
+    "id": "model:identifier-resolution",
+    "kind": "model",
+    "primary": "Identifier Resolution",
+    "subtitle": "Model · Enrichment",
+    "href": "/models/identifier-resolution",
+    "text": "Identifier Resolution identifier-resolution Enrichment Cross-walk FIGI LEI ISIN Reconciliation"
+  },
+  {
+    "id": "model:index-membership",
+    "kind": "model",
+    "primary": "Index Membership Lookup",
+    "subtitle": "Model · Enrichment",
+    "href": "/models/index-membership",
+    "text": "Index Membership Lookup index-membership Enrichment Indexes Benchmarks Weights Rebalance"
+  },
+  {
+    "id": "model:climate-var",
+    "kind": "model",
+    "primary": "Climate VaR Model",
+    "subtitle": "Model · Climate Risk",
+    "href": "/models/climate-var",
+    "text": "Climate VaR Model climate-var Climate Risk NGFS Physical risk Transition risk VaR Forward-looking"
+  },
+  {
+    "id": "model:factor-risk-model",
+    "kind": "model",
+    "primary": "Multi-Factor Risk Model",
+    "subtitle": "Model · Factor Risk",
+    "href": "/models/factor-risk-model",
+    "text": "Multi-Factor Risk Model factor-risk-model Factor Risk Equity Multi-factor Tracking error GICS Style"
+  },
+  {
+    "id": "model:esg-forward-score",
+    "kind": "model",
+    "primary": "ESG Forward Score",
+    "subtitle": "Model · ESG",
+    "href": "/models/esg-forward-score",
+    "text": "ESG Forward Score esg-forward-score ESG ESG Ratings Controversy Forward-looking NLP"
+  }
+]

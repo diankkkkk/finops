@@ -1,0 +1,27 @@
+# AFC Suite — seed the reference tables with the accelerator's DEFAULT methodology values
+# (country designations, country risk tiers, risk factors, typologies, policies). Separate from
+# afc_synthetic_seed (which fills silver only): these are values we ship for the bank to calibrate,
+# not bank input. Idempotent + non-destructive — each table is written only if empty, so re-running
+# never clobbers the bank's calibration. Run once on a fresh deploy so the modules have values to run against.
+resources:
+  jobs:
+    afc_data_model_seed_reference:
+      name: "[${bundle.target}] AFC Suite — Data Model seed reference (methodology defaults)"
+      tags: {project: afc_suite, layer: setup}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+
+      environments:
+        - environment_key: setup_env
+          spec:
+            client: "5"
+
+      tasks:
+        - task_key: ship_seed_reference_tables
+          notebook_task:
+            notebook_path: ../notebooks/seed_reference_tables.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}"}
+          environment_key: setup_env

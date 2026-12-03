@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "type": "genie_space",
+      "name": "Beacon CFO \u2014 Product P&L Genie",
+      "id": "01f17bcfda1214cbaed79433e0c0f472",
+      "created_at": "2026-07-09T19:53:27.529049+00:00",
+      "updated_at": "2026-07-13T18:24:53.541861+00:00"
+    },
+    {
+      "type": "genie_space",
+      "name": "Beacon CFO \u2014 Usage & Revenue Leakage Genie",
+      "id": "01f17bcfdaaf1921966423c3e262cc92",
+      "created_at": "2026-07-09T19:53:28.532407+00:00",
+      "updated_at": "2026-07-09T19:53:28.532407+00:00"
+    },
+    {
+      "type": "genie_space",
+      "name": "Beacon CFO \u2014 Renewal Strategy Genie",
+      "id": "01f17bcfdb461412b9ff97f223391944",
+      "created_at": "2026-07-09T19:53:29.535243+00:00",
+      "updated_at": "2026-07-09T19:53:29.535243+00:00"
+    }
+  ]
+}

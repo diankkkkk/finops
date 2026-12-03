@@ -1,0 +1,8 @@
+resources:
+  genie_spaces:
+    genie_usage_revenue:
+      title: "Beacon CFO — Usage & Revenue Leakage Genie"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../src/genie_usage_revenue.geniespace.json
+      description: Usage vs. entitlement and revenue-leakage surface with ML anomaly scores. Flags overage, under-utilization, and renewal risk by client and product.
+      parent_path: /Workspace/Users/${workspace.current_user.userName}

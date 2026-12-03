@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-20",
+  "project": "fraud-demo-online",
+  "endpoint_resource": "projects/fraud-demo-online/branches/production/endpoints/primary",
+  "variant": "DatabricksLakebase(project_id)",
+  "model_version": "1",
+  "error": "OperationFailed: failed to reach NOT_UPDATING, got EndpointStateConfigUpdate.UPDATE_FAILED: current status: EndpointStateConfigUpdate.UPDATE_FAILED",
+  "pass": false,
+  "endpoint_deleted": true,
+  "model_deleted": true
+}

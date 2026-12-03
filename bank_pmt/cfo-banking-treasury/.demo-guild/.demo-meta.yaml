@@ -1,0 +1,50 @@
+name: cfo-banking-treasury
+title: CFO Banking Treasury Command Center
+tagline: AI treasury command center
+description: A Databricks App that delivers a treasurer-focused executive command
+  center with liquidity, ALM, capital, governance, and real-time settlement views,
+  plus embedded conversational analytics via Genie. It demonstrates how governed lakehouse
+  data can power KPI tiles, alerts, scenario simulation, and an auto-generated ALCO
+  pre-read in a single web experience.
+sub_industry: banking_payments
+use_cases:
+- Treasury command center
+- Liquidity risk monitoring
+- ALM / interest-rate risk analytics
+- Capital planning & stress testing
+- Real-time payments operations
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Unity Catalog (Governance)
+- Delta Lake
+personas:
+- Treasurer
+- CFO
+- Head of Liquidity
+- ALM Manager
+- Capital Planning Lead
+business_value: Treasury teams often reconcile multiple spreadsheets and dashboards
+  to answer time-sensitive questions about liquidity, funding, capital headroom, and
+  payment-rail activity. This demo shows a single governed command center that reduces
+  manual reconciliation, speeds decision-making with embedded natural-language Q&A,
+  and provides traceability from executive metrics and alerts back to governed sources.
+data: Uses synthetic banking treasury datasets representing deposits, loans, securities/HQLA,
+  funding mix, regulatory ratios, stress projections, governance limits/decisions,
+  and intraday settlement telemetry. Data can be served from deterministic seeded
+  tables in a medallion-style model and/or from a checked-in snapshot for mock mode;
+  market-rate context is optionally queried from a marketplace interest-rate dataset.
+architecture: A Flask backend and React frontend run as a Databricks App. The backend
+  reads governed tables through a SQL warehouse, serves JSON APIs for dashboard sections
+  and scenario simulation, and calls a Genie space for conversational analytics; responses
+  can be augmented with governed-entity metadata and lineage. Setup jobs seed the
+  synthetic medallion data and publish the governed dashboard payload used by the
+  app.
+builders:
+- name: Naeem Rehman
+  handle: naeem.rehman@databricks.com
+owner: naeem.rehman@databricks.com
+repo_url: https://github.com/databricks-field-eng/cfo-banking-treasury
+app_url: ''
+dbdemos_tracker_id: fins-cfo-banking-treasury

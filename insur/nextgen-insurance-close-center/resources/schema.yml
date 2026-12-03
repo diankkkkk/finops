@@ -1,0 +1,22 @@
+# Declaratively creates the target schema and grants USE_SCHEMA + SELECT to
+# all workspace users. The app's service principal inherits read access to all
+# tables/views in this schema — including DLT-produced gold tables like
+# gold_close_summary, gold_csm_waterfall, recon_breaks, etc.
+#
+# NOTE: USE_CATALOG on the parent catalog cannot be declared here (the catalog
+# is externally managed). The setup job (00_init_catalog Step 3) grants
+# USE CATALOG to the app SP at runtime. Run `bundle run environment_setup`
+# after deploy to provision that + resource-level permissions.
+
+resources:
+  schemas:
+    close_demo:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "NextGen Life Insurance — Financial Close demo data"
+
+      grants:
+        - principal: account users
+          privileges:
+            - USE_SCHEMA
+            - SELECT

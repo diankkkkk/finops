@@ -1,0 +1,34 @@
+resources:
+  apps:
+    beacon_cfo_pulse_app:
+      name: office-of-cfo-data-providers
+      description: "Office of the CFO — Beacon Data Group Edition. Data-provider CFO demo."
+      source_code_path: ../app
+      user_api_scopes:
+        - dashboards.genie
+        - genie
+        - sql
+      resources:
+        - name: warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        # NOTE: Lakebase Autoscaling projects are not supported as a Databricks Apps
+        # `postgres` resource binding (Apps resource integration is Provisioned-only today).
+        # The app connects to the autoscaling Lakebase manually via OAuth credentials
+        # (databricks.sdk w.postgres.generate_database_credential) instead.
+        - name: genie-product-pl
+          genie_space:
+            name: "Beacon CFO — Product P&L Genie"
+            space_id: ${resources.genie_spaces.genie_product_pl.id}
+            permission: CAN_RUN
+        - name: genie-usage
+          genie_space:
+            name: "Beacon CFO — Usage & Revenue Leakage Genie"
+            space_id: ${resources.genie_spaces.genie_usage_revenue.id}
+            permission: CAN_RUN
+        - name: genie-renewal
+          genie_space:
+            name: "Beacon CFO — Renewal Strategy Genie"
+            space_id: ${resources.genie_spaces.genie_renewal_strategy.id}
+            permission: CAN_RUN

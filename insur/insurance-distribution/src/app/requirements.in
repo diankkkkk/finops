@@ -1,0 +1,10 @@
+# Direct dependencies of the app, pinned. src/app/requirements.txt is the full lock
+# (direct + transitive) generated from this file for the Databricks Apps runtime (Python 3.11):
+#   uv pip compile src/app/requirements.in --python-version 3.11 -o src/app/requirements.txt
+flask==3.1.3
+python-dotenv==1.2.4
+databricks-sdk==0.152.0
+openai==3.25.0
+pandas==3.0.6
+PyYAML==6.0.3
+dbdemos-tracker==0.1.12

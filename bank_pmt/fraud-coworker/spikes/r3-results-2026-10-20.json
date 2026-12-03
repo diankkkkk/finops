@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-20",
+  "project": "fraud-demo-online",
+  "endpoint_resource": "projects/fraud-demo-online/branches/production/endpoints/primary",
+  "variant": "DatabricksLakebase(project_id)",
+  "model_version": "1",
+  "error": "OperationFailed: failed to reach NOT_UPDATING, got EndpointStateConfigUpdate.UPDATE_FAILED: current status: EndpointStateConfigUpdate.UPDATE_FAILED",
+  "pass": false,
+  "diagnostics": {
+    "state": "EndpointState(config_update=<EndpointStateConfigUpdate.UPDATE_FAILED: 'UPDATE_FAILED'>, ready=<EndpointStateReady.NOT_READY: 'NOT_READY'>)",
+    "entities": [
+      {
+        "name": "spike_r3_lakebase_auth-1",
+        "state": "ServedModelState(deployment=<ServedModelStateDeployment.DEPLOYMENT_FAILED: 'DEPLOYMENT_FAILED'>, deployment_state_message=\"Pre-deployment setup for served entity with name 'fraud_false_decline_demo_catalog.fraud_ml.spike_r3_lakebase_auth' and version '1' failed. Error: NOT_FOUND: Unable to retrieve permissions metadata for Lakebase instance fraud-demo-online. Error: NOT_FOUND: NOT_FOUND: Database instance is not found..\")"
+      }
+    ],
+    "build_logs_spike_r3_lakebase_auth-1": "Build in progress - build logs are only available once the model container has been built.",
+    "logs_spike_r3_lakebase_auth-1": "There are currently no replicas in a running state."
+  },
+  "endpoint_deleted": true,
+  "model_deleted": true
+}

@@ -1,0 +1,101 @@
+{
+  "solution_name": "insurance-genie-ontology",
+  "title": "Insurance P&C Genie Ontology Demo",
+  "description": "An interactive, branded demo proving that Databricks' Genie Ontology (governed semantic layer in Unity Catalog) transforms natural-language analytics from a party trick into something a regulated P&C insurer can trust. The centerpiece is a nine-rung Maturity Ladder showing one loss-ratio question answered at escalating ontology maturity levels, climbing from a confidently wrong ~10% to the correct ~52% ultimate basis. A side-by-side Genie A/B comparison shows a governed agent citing a Page definition versus an ungoverned agent guessing from cryptic column names.",
+  "sub_industry": "insurance",
+  "use_cases": [
+    "Governed AI analytics",
+    "Insurance loss ratio analysis",
+    "Semantic layer governance",
+    "Natural language data access",
+    "AI trustworthiness demonstration"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "insur",
+  "schema": "insurance_genie_ontology",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "AI/BI Genie",
+    "AI/BI Dashboards",
+    "Unity Catalog (Governance)",
+    "Machine Learning (MLflow)",
+    "Data Warehousing (Databricks SQL)",
+    "Delta Lake",
+    "Databricks Apps",
+    "Vector Search"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Acme Mutual P&C \u2014 Genie Ontology demo\n\nAn interactive, Acme Mutual-branded demo that proves the **Databricks Genie Ontology** \u2014 the governed\nsemantic layer in Unity Catalog \u2014 is what turns \"ask your data in plain English\" from a party trick\ninto something a regulated insurer can actually trust.\n\nThe whole demo turns on **one question**:\n\n> **\"What was our loss ratio for Commercial General Liability, accident year 2025?\"**\n\nThat question has **at least six defensible answers** \u2014 10.8%, 28.5%, 30.4%, 31.8%, 33.9%, **52.1%** \u2014\ndepending on choices an actuary makes without thinking but an AI has no way to know (paid vs incurred\nvs ultimate losses, gross vs net of reinsurance, accident-year vs calendar-year, \u2026). Ask a raw AI\nagent and it picks one, confidently, without telling you which. On a long-tail line like General\nLiability the honest answer is **52.1% (ultimate basis)** and the naive one is **~10.6%** \u2014 a 5\u00d7\ndifference between \"write more of this\" and \"this book is bleeding.\"\n\nThe fix is not a smarter model. It is writing the definitions down \u2014 in a place both people *and* the\nAI can read \u2014 and governing them. That is the Genie Ontology, and this app walks through every layer of\nit on live, synthetic P&C data.\n\n> **Illustrative synthetic data.** No real Acme Mutual data, no PII, and nothing here is actuarial work\n> product. Reserve figures are illustrative chain-ladder, not a reserve opinion.\n\n---\n\n## The app (not yet deployed for Acme Mutual)\n\n- **URL:** shown by `databricks apps get <app-name>` after the first deploy (the app runs as the signed-in viewer)\n- **Schema:** one provisioned schema, passed as the bundle variables `catalog` and `schema`. It holds the\n  governed tables and the metric views, plus the deliberately ungoverned twin as `raw_`-prefixed tables\n  (`raw_prefix` variable). The demo never creates or drops the schema.\n- **Exec dashboard:** Loss Ratio & Reserve Health, deployed by `resources/dashboard.yml` (set `DASHBOARD_ID` in `app/app.yaml` afterwards)\n\n### The ten tabs (left-to-right = the demo narrative)\n\n| # | Tab | What it shows |\n|---|-----|---------------|\n| 1 | **Why Ontology** | The idea in plain terms + the convergence diagram (components \u2192 one semantic layer \u2192 every AI/BI consumer) |\n| 2 | **The Problem** | One question, six defensible answers from the same rows \u2014 the ambiguity, before any AI |\n| 3 | **The Fix** | The Maturity Ladder: nine rungs, the answer climbing 10.6% \u2192 52.1% as ontology is layered on |\n| 4 | **Proof: Ask Genie** | The same question to a governed agent vs an ungoverned one \u2014 both answers, both SQL queries |\n| 5 | Metric Views | The governed KPI layer; YAML with 110 synonyms, certification status |\n| 6 | Domains | The live domain tree + per-domain asset drill-down |\n| 7 | Pages | 27 governed term definitions Genie cites |\n| 8 | Trust & Access | Certified vs deprecated on the same question; ABAC masks / row filters |\n| 9 | Ontology Health | Coverage across all 20 ontology components + the data-validation gate |\n| 10 | Background | Insurance glossary, platform glossary, and the full ER / architecture diagram |\n\nThe first four tabs are a self-contained 5\u201310 minute drive; the rest is depth for questions.\n\n---\n\n## The honest-demo principle\n\nThe demo's subject is trustworthiness, so the demo refuses to cheat:\n\n- **No hard-coded numbers.** Every figure is a live query. Change the data and the demo changes.\n- **The Maturity Ladder doesn't fake a smooth climb.** Only four of nine rungs actually move the number;\n  the rest make it *reachable, scoped, trustworthy, or provable*, and the app shows the flat rungs as\n  flat and says why.\n- **The \"before\" case is real.** The ungoverned agent queries a genuinely ungoverned copy of the same\n  data \u2014 you can read its SQL and watch it guess.\n- **Failing checks are shown, not hidden.** The health scorecard publishes the data-validation results,\n  including any check that doesn't pass.\n\n---\n\n## Architecture\n\n```\n synthetic data (deterministic, seeded)\n   nb 01 \u2192 02 \u2192 03(gate) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n    bronze   silver/gold   validation                              \u2502\n                 \u2502                                                 \u2502\n     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                 \u2502\n     \u25bc           \u25bc              \u25bc               \u25bc                  \u2502\n  04 metric   05 domains/     07 Genie        08 raw               \u2502\n  views       tags/ABAC       Agents (5)      twin schema          \u2502\n     \u2502           \u2502              \u2502               \u2502                  \u2502\n     \u2502       06 Pages (glossary \u2192 ontology_pages + bulk-import)     \u2502\n     \u2514\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                  \u2502\n           \u25bc            \u25bc                                          \u25bc\n   FastAPI backend  \u25c4\u2500\u2500 reads every layer live, as the viewer \u2500\u2500\u25ba AI/BI dashboard\n   (app/server/*.py)\n           \u2502\n           \u25bc\n   React SPA (10 tabs)\n```\n\n- **Backend:** Python + FastAPI (`app/server/`). `ontology.py` is the query layer \u2014 every number is a\n  live query, zero result literals. Calls Databricks **as the signed-in viewer** (forwarded OAuth\n  token), with a service-principal fallback so data always renders. The canonical Ask-Genie A/B is\n  persisted to Delta so it loads instantly even on a cold app start.\n- **Frontend:** React + TypeScript + Vite (`app/frontend/`), hand-drawn inline SVG (no chart lib),\n  Acme Mutual brand tokens, dark theme. Dependency-free YAML/SQL/Markdown highlighters.\n- **Data:** ~120K synthetic policy terms across Personal Auto, Homeowners, Farm & Ag, and Commercial\n  Lines, 2022\u20132026. Losses are generated from frequency \u00d7 severity \u00d7 development first principles \u2014\n  never back-solved to a target \u2014 so the loss ratios are an emergent property an actuary can't easily\n  poke holes in. Includes planted stories (e.g. the fictional hailstorm *Storm Corwin*).\n\n### The 20 ontology components\n\nEvery component of a complete Genie Ontology is exercised and mapped to a *falsification test* \u2014 remove\nit and a specific answer degrades. See\n[`aidlc-docs/pc-genie-ontology/inception/ontology-coverage.md`](aidlc-docs/pc-genie-ontology/inception/ontology-coverage.md).\nCurrent live coverage: comments, PK/FK, 5 metric views (110 synonyms), certification/deprecation,\n1 shared parent domain + 4 subdomains, governed tags, 27 Pages, 5 Genie Agents, a 30-question eval\nbenchmark, ABAC masks/row-filters, lineage, and the AI/BI dashboard \u2014 **33/33** data-validation checks\npassing.\n\n---\n\n## Repository layout\n\n```\nnotebooks/        01\u219208 : synthetic data \u2192 silver/gold \u2192 validation gate \u2192 metric views \u2192\n                          domains/tags/ABAC \u2192 Pages \u2192 Genie Agents \u2192 ungoverned twin\napp/              FastAPI backend (app/server) + React/Vite frontend (app/frontend)\ndashboards/       AI/BI dashboard (lakeview JSON)\nresources/        DAB resources (build job, dashboard)\nscripts/          check_assumptions.py, ab_test.py, domain_quota_report.py, teardown.sh\ndatabricks.yml    DAB bundle (dev target on the `default` profile)\naidlc-docs/pc-genie-ontology/\n  intent.md                      business intent, scope, non-goals\n  inception/                     requirements, NFRs, units of work, ontology-coverage\n  construction/                  design notes\n  decisions/                     ADR-0001 \u2026 ADR-0008\n  operations/                    runbook, deployment-units, monitoring\n  docs/                          overview.md \u00b7 technical.md \u00b7 demo-script.md  \u2190 read these\n```\n\n### Deeper docs\n\n- **[docs/overview.md](aidlc-docs/pc-genie-ontology/docs/overview.md)** \u2014 stakeholder view: what it is, why it exists, why P&C.\n- **[docs/technical.md](aidlc-docs/pc-genie-ontology/docs/technical.md)** \u2014 engineer view: data model, metric-view design, app internals, every ADR, and a \"hard-won facts\" list of the API gotchas.\n- **[docs/demo-script.md](aidlc-docs/pc-genie-ontology/docs/demo-script.md)** \u2014 the ~15-minute narrative path for driving it live.\n- **[operations/runbook.md](aidlc-docs/pc-genie-ontology/operations/runbook.md)** \u2014 build-from-scratch, pre-flight checklist, troubleshooting, teardown.\n\n---\n\n## Build it from scratch\n\nPrerequisites: Databricks CLI authenticated (pass `--profile <profile>`), a provisioned schema you can\ncreate tables, views, functions and a volume in, and these account/workspace previews ON (admin, no API):\n*Domains and Discover Page*, *Discover Page*, *Pages (Beta)*.\n\n```bash\n# 1. Local pre-flight on the actuarial assumptions (sub-second, no cluster)\npython3 scripts/check_assumptions.py\n\n# 2. Build the data + ontology (DAB job runs notebooks 01\u219208 in dependency order)\n# The `dev` target carries the `insur` workspace's catalog, schema and app name. For another workspace add a\n# target to databricks.yml, or pass --var catalog=... --var schema=... --var app_name=...\nexport BUNDLE_VAR_warehouse_id=$(scripts/resolve_warehouse.sh --profile <profile>)   # found at run time\n\n# Once: adopt the blank app provisioned for this workspace, so the bundle manages it (and `destroy` removes it).\n# (The CLI help only shows jobs/pipelines for `bind`; if it rejects an app, use\n#  `databricks bundle generate app --existing-app-name <app-name> --key genie_ontology_app` instead.)\ndatabricks bundle deployment bind genie_ontology_app <app-name> -t dev --profile <profile>\n\ndatabricks bundle deploy -t dev --profile <profile>\ndatabricks bundle run build_pc_genie_ontology -t dev --profile <profile>\n```\n\nTwo steps are UI-only (no API exists) and are detailed in the runbook: the **Genie Code \"Bulk import\npages\"** flow (the glossary is staged by notebook 06), and the **preview-feature toggles**.\n\n## Run the app\n\n```bash\ncd app\npython3 -m venv .venv && .venv/bin/pip install -r requirements.txt\ncd frontend && npm install && npm run build && cd ..\nDATABRICKS_CONFIG_PROFILE=<profile> DATABRICKS_HOST=https://<workspace-host> \\\n  DEMO_CATALOG=<catalog> DEMO_SCHEMA=<schema> WAREHOUSE_ID=<warehouse-id> \\\n  .venv/bin/python -m uvicorn app:app --port 8777\n# \u2192 http://127.0.0.1:8777   (drives live workspace data via your profile)\n```\n\nDeploy to Databricks Apps:\n\nThe app is a bundle resource (`resources/app.yml`). Bundle variables are not resolved inside app env, so\n`app/app.yaml` carries `DEMO_CATALOG` / `DEMO_SCHEMA` for the `insur` workspace (edit them for another one),\nplus `DASHBOARD_ID` once the dashboard exists. Build the frontend, then deploy:\n\n```bash\n(cd app/frontend && npm install && npm run build)\ndatabricks bundle deploy -t dev --profile <profile>\ndatabricks bundle run genie_ontology_app -t dev --profile <profile>\n```\n\n> Note: the bundle's `sync.include` ships `app/frontend/dist/**` even though it is gitignored.\n\n## Teardown\n\n```bash\nexport DEMO_CATALOG=<catalog> DEMO_SCHEMA=<schema>\nscripts/teardown.sh            # dry run \u2014 prints what would be deleted\nscripts/teardown.sh --apply    # remove only our artifacts (never the shared parent domain or the schema)\ndatabricks bundle destroy -t dev --profile <profile>   # the job, the dashboard and the app\n```\n\n---\n\n## Status\n\nBuilt end to end and deployed. All 13 planned units of work complete. 18\u201320 of 20 ontology components\nhave a live artifact (Genie One and lineage aren't countable from system tables); synthetic data passes\n33/33 actuarial-plausibility checks.\n\nBuilt with the AI-DLC methodology (Inception \u2192 Construction \u2192 Operations); see `aidlc-docs/`.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "Genie Agents (5, one over the raw_ twin)",
+        "id": "",
+        "kind": "genie_space",
+        "note": "5 Genie Agents created at runtime by notebook 07 via Genie REST API; registered in the ontology_genie_agents table. Not declared as a bundle resource."
+      }
+    ],
+    "knowledge_assistants": [],
+    "mas_supervisors": [],
+    "dashboards": [
+      {
+        "name": "loss_ratio_reserve_health",
+        "id": "",
+        "kind": "ai_bi_dashboard",
+        "note": "Lakeview/AI-BI dashboard declared in resources/dashboard.yml; its ID must be set in app/app.yaml as DASHBOARD_ID after deployment."
+      }
+    ],
+    "apps": [
+      {
+        "name": "genie_ontology_app",
+        "id": "",
+        "kind": "databricks_app",
+        "note": "Declared in resources/app.yml. Must be bound once manually: `databricks bundle deployment bind genie_ontology_app <app-name> -t dev --profile <profile>`."
+      }
+    ],
+    "mlflow_experiments": [],
+    "uc_models": [],
+    "volumes": [
+      {
+        "name": "Volume (provisioned schema)",
+        "id": "",
+        "kind": "uc_volume",
+        "note": "Created by notebooks 01-08 inside the provisioned schema; not declared as a bundle resource."
+      }
+    ],
+    "vector_search": [],
+    "jobs": [
+      {
+        "name": "build_pc_genie_ontology",
+        "id": "",
+        "kind": "job",
+        "note": "Declared in resources/build_ontology.yml; runs notebooks 01-08 to build the ontology, tables, metric views, masks/row filters, volume, and Genie Agents."
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

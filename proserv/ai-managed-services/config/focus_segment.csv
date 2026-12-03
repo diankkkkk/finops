@@ -1,0 +1,2 @@
+segment_key,label,categories,specialist_skills,intake_queue,description
+payments,payments,settlement_file;iso_20022,settlements;payments,Tier 1 - General,"The incident segment the handoff/mis-triage signals monitor: incidents in these categories (is_payments), the analyst skills that count as specialists for it, and the generalist intake queue whose bounces count as mis-triage"

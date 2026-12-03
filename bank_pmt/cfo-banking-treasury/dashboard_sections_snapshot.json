@@ -1,0 +1,1042 @@
+{
+ "alco": {
+  "cadence": "ALCO meets weekly \u00b7 pre-read auto-drafted from governed tables",
+  "decision_log": [
+   {
+    "action": "Approved $1.5B received-fixed swap overlay (5Y) to defend NIM.",
+    "from_alert": "A-2042",
+    "id": "DEC-118",
+    "outcome": "\u0394EVE moves to \u22126.9%; 12M NII gap narrows ~$18M.",
+    "owner": "Treasurer",
+    "when": "Today 09:40 ET"
+   },
+   {
+    "action": "Launched retention pricing on 3 top-20 relationships \u2014 Meridian Health, Cascade Freight, Harbor Point.",
+    "from_alert": "A-2041",
+    "id": "DEC-117",
+    "outcome": "Uninsured trajectory flattened; re-assess next ALCO.",
+    "owner": "Head of Liquidity",
+    "when": "Yesterday 15:20 ET"
+   }
+  ],
+  "insight": "One page replaces three teams reconciling three spreadsheets: every limit, owner, and decision is live and traceable via Unity Catalog lineage.",
+  "limits": [
+   {
+    "current": "130.9%",
+    "limit": "LCR",
+    "owner": "Head of Liquidity",
+    "status": "ok",
+    "threshold": "100%",
+    "type": "floor",
+    "utilization": 76
+   },
+   {
+    "current": "114.5%",
+    "limit": "NSFR",
+    "owner": "Head of Liquidity",
+    "status": "ok",
+    "threshold": "100%",
+    "type": "floor",
+    "utilization": 87
+   },
+   {
+    "current": "13.9%",
+    "limit": "CET1",
+    "owner": "Capital Planning",
+    "status": "ok",
+    "threshold": "7.0%",
+    "type": "floor",
+    "utilization": 50
+   },
+   {
+    "current": "40.6%",
+    "limit": "Uninsured deposits",
+    "owner": "Head of Liquidity",
+    "status": "breach",
+    "threshold": "40%",
+    "type": "ceiling",
+    "utilization": 102
+   },
+   {
+    "current": "7.8%",
+    "limit": "\u0394EVE sensitivity",
+    "owner": "Head of ALM",
+    "status": "ok",
+    "threshold": "15%",
+    "type": "ceiling",
+    "utilization": 52
+   },
+   {
+    "current": "0.46",
+    "limit": "Deposit beta",
+    "owner": "Head of ALM",
+    "status": "near",
+    "threshold": "0.50",
+    "type": "ceiling",
+    "utilization": 92
+   },
+   {
+    "current": "$0.0B",
+    "limit": "Intraday daylight overdraft",
+    "owner": "Treasury Ops",
+    "status": "ok",
+    "threshold": "$2.5B",
+    "type": "ceiling",
+    "utilization": 0
+   }
+  ],
+  "persona": "Treasurer / Treasury Risk \u2192 CFO, CRO, ALCO",
+  "pre_read": {
+   "narrative": "Liquidity: LCR 130.9% and NSFR 114.5%, both above floors; uninsured deposits at 40.6% are the watch item. Capital: CET1 13.9%, holding above minimum even in the severely-adverse CCAR trough (9.9%). Interest-rate risk contained (\u0394EVE \u22127.8%); a $1.5B received-fixed overlay was approved to defend NIM. Limits: uninsured deposits are through the 40% ceiling (102% utilization \u2014 breach; retention pricing active under DEC-117) and deposit beta sits in the NEAR band.",
+   "quarter": "Q3 2026",
+   "sections": [
+    "Executive Summary",
+    "Liquidity (LCR / NSFR / ILST)",
+    "Deposit Stability & Concentration",
+    "Interest-Rate Risk (NII / EVE)",
+    "Capital & CCAR Position",
+    "Limit Utilization & Breaches",
+    "Decisions & Action Items"
+   ]
+  }
+ },
+ "alerts": {
+  "counts": {
+   "critical": 0,
+   "high": 1,
+   "low": 1,
+   "medium": 2
+  },
+  "items": [
+   {
+    "action": "Launch targeted retention pricing on the 3 relationships; model NII cost vs. runoff.",
+    "cls": "Liquidity",
+    "id": "A-2041",
+    "metric": "Uninsured deposits 40.6% \u00b7 through 40% ceiling",
+    "narrative": "Uninsured mix rose ~90bp WoW through the 40% policy ceiling, led by three top-20 relationships \u2014 Meridian Health Systems, Cascade Freight & Logistics, Harbor Point Capital \u2014 all paying above-market rates.",
+    "persona": "Head of Liquidity",
+    "severity": "high"
+   },
+   {
+    "action": "Add $1.5B received-fixed swaps to defend NIM; refresh beta assumptions.",
+    "cls": "ALM / IRR",
+    "id": "A-2042",
+    "metric": "NII \u2212$50M vs. plan \u00b7 deposit beta 0.46",
+    "narrative": "Deposit betas repricing ~4bp faster than modeled as customers rotate into CDs; 12-month NII tracking $50M under plan.",
+    "persona": "Head of ALM",
+    "severity": "medium"
+   },
+   {
+    "action": "Review the CRE stress assumptions driving the trough; pre-stage the capital action plan.",
+    "cls": "Capital",
+    "id": "A-2043",
+    "metric": "CCAR 2026 cycle \u00b7 submission in 47 days",
+    "narrative": "Severely-adverse projection draws CET1 to 9.9% in Q5 \u2014 headroom to the 7.0% minimum, but the trough tightened vs. last quarter.",
+    "persona": "Capital Planning",
+    "severity": "medium"
+   },
+   {
+    "action": "No action \u2014 monitored live off the FedNow / Fedwire event stream.",
+    "cls": "Intraday",
+    "id": "A-2044",
+    "metric": "Fed master account $3.2B \u00b7 settling normally",
+    "narrative": "Real-time settlement within tolerance; projected intraday trough above the daylight-overdraft floor.",
+    "persona": "Treasury Operations",
+    "severity": "low"
+   }
+  ]
+ },
+ "alm": {
+  "insight": "Floating-rate assets are ~46% of the loan book, leaving NIM exposed if the Fed cuts. A $1.5B received-fixed swap overlay defends ~4bps of NIM.",
+  "kpis": [
+   {
+    "label": "Net Interest Income (12M)",
+    "status": "yellow",
+    "sub": "\u2212$50M vs. plan",
+    "value": "$2.06B"
+   },
+   {
+    "label": "Net Interest Margin",
+    "status": "green",
+    "sub": "NII \u00f7 avg earning assets",
+    "value": "3.27%"
+   },
+   {
+    "label": "\u0394EVE (+200bp)",
+    "status": "green",
+    "sub": "ceiling 15% \u00b7 in limit",
+    "value": "\u22127.8%"
+   },
+   {
+    "label": "Blended deposit beta",
+    "status": "green",
+    "sub": "observed, cycle-to-date",
+    "value": "0.46"
+   },
+   {
+    "label": "1Y repricing gap",
+    "status": "green",
+    "sub": "asset-sensitive",
+    "value": "+$5.8B"
+   }
+  ],
+  "loan_portfolio": [
+   {
+    "balance_b": 15.34,
+    "pct_float": 45,
+    "rw_pct": 100,
+    "type": "CRE",
+    "yield_pct": 7.3
+   },
+   {
+    "balance_b": 12.44,
+    "pct_float": 63,
+    "rw_pct": 100,
+    "type": "C&I",
+    "yield_pct": 7.5
+   },
+   {
+    "balance_b": 11.1,
+    "pct_float": 22,
+    "rw_pct": 50,
+    "type": "Resi mortgage",
+    "yield_pct": 5.8
+   },
+   {
+    "balance_b": 4.44,
+    "pct_float": 5,
+    "rw_pct": 100,
+    "type": "Auto",
+    "yield_pct": 7.8
+   },
+   {
+    "balance_b": 3.11,
+    "pct_float": 35,
+    "rw_pct": 100,
+    "type": "Consumer / card",
+    "yield_pct": 9.9
+   },
+   {
+    "balance_b": 2.75,
+    "pct_float": 88,
+    "rw_pct": 75,
+    "type": "HELOC",
+    "yield_pct": 8.6
+   }
+  ],
+  "loan_repricing": [
+   {
+    "band": "0-30d",
+    "value_b": 7.4
+   },
+   {
+    "band": "30-90d",
+    "value_b": 6.1
+   },
+   {
+    "band": "90-365d",
+    "value_b": 9.8
+   },
+   {
+    "band": "1-3y",
+    "value_b": 13.2
+   },
+   {
+    "band": "3-5y",
+    "value_b": 7.5
+   },
+   {
+    "band": "5y+",
+    "value_b": 4.0
+   }
+  ],
+  "nii_by_shock": [
+   {
+    "shock": "\u2212300bp",
+    "value_b": -0.24
+   },
+   {
+    "shock": "\u2212200bp",
+    "value_b": -0.16
+   },
+   {
+    "shock": "\u2212100bp",
+    "value_b": -0.08
+   },
+   {
+    "shock": "+100bp",
+    "value_b": 0.08
+   },
+   {
+    "shock": "+200bp",
+    "value_b": 0.16
+   },
+   {
+    "shock": "+300bp",
+    "value_b": 0.24
+   }
+  ],
+  "nim_trend": {
+   "beta": [
+    0.38,
+    0.41,
+    0.43,
+    0.45,
+    0.46,
+    0.46
+   ],
+   "labels": [
+    "Q1-25",
+    "Q2-25",
+    "Q3-25",
+    "Q4-25",
+    "Q1-26",
+    "Q2-26"
+   ],
+   "nim_pct": [
+    3.2,
+    3.23,
+    3.3,
+    3.34,
+    3.3,
+    3.27
+   ]
+  },
+  "persona": "Head of ALM / ALM analyst \u2192 Treasurer",
+  "repricing_gap": [
+   {
+    "band": "0-3m",
+    "value_b": 7.2
+   },
+   {
+    "band": "3-12m",
+    "value_b": 4.1
+   },
+   {
+    "band": "1-3y",
+    "value_b": -2.4
+   },
+   {
+    "band": "3-5y",
+    "value_b": -3.8
+   },
+   {
+    "band": "5y+",
+    "value_b": -1.9
+   }
+  ]
+ },
+ "capital": {
+  "capital_actions": {
+   "cet1_capital_b": 6.9,
+   "rows": [
+    {
+     "action": "+10% loan growth",
+     "cet1_after": "12.7%",
+     "delta": "\u2212120bp",
+     "detail": "RWA +$5.0B"
+    },
+    {
+     "action": "$500M buyback",
+     "cet1_after": "12.9%",
+     "delta": "\u221290bp",
+     "detail": "CET1 \u2212$0.5B"
+    },
+    {
+     "action": "Rate +100bp AOCI shock",
+     "cet1_after": "13.1%",
+     "delta": "\u221270bp",
+     "detail": "CET1 numerator \u2212$0.4B"
+    }
+   ],
+   "rwa_b": 49.5
+  },
+  "ccar_cycle": {
+   "name": "CCAR / DFAST 2026",
+   "note": "Nine-quarter capital projection under supervisory scenarios. Runs continuously on the updated book \u2014 flags when any scenario approaches the regulatory minimum.",
+   "status": "active",
+   "submission_in_days": 47
+  },
+  "ccar_projection": {
+   "adverse": [
+    13.5,
+    13.0,
+    12.6,
+    12.1,
+    11.7,
+    11.7,
+    11.8,
+    11.9,
+    12.0
+   ],
+   "baseline": [
+    14.0,
+    14.1,
+    14.2,
+    14.3,
+    14.4,
+    14.5,
+    14.6,
+    14.7,
+    14.8
+   ],
+   "labels": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9"
+   ],
+   "minimum": 7.0,
+   "severely_adverse": [
+    13.1,
+    12.3,
+    11.5,
+    10.7,
+    9.9,
+    10.1,
+    10.3,
+    10.5,
+    10.7
+   ]
+  },
+  "insight": "CET1 holds above the 7.0% minimum even in the severely-adverse trough (Q5, 9.9%). The binding driver is CRE-led credit losses.",
+  "kpis": [
+   {
+    "label": "CET1 Ratio",
+    "status": "green",
+    "sub": "floor 7.0% \u00b7 well above",
+    "value": "13.9%"
+   },
+   {
+    "label": "Tier 1",
+    "status": "green",
+    "sub": "CET1 + AT1",
+    "value": "15.2%"
+   },
+   {
+    "label": "Total Capital",
+    "status": "green",
+    "sub": "incl. Tier 2",
+    "value": "17.0%"
+   },
+   {
+    "label": "Leverage Ratio",
+    "status": "green",
+    "sub": "Tier 1 \u00f7 total exposure",
+    "value": "10.8%"
+   },
+   {
+    "label": "RWA Density",
+    "status": "green",
+    "sub": "RWA $49.5B \u00f7 assets $69.5B",
+    "value": "71.0%"
+   }
+  ],
+  "persona": "Capital Planning team \u2192 CFO",
+  "rwa_by_type": [
+   {
+    "type": "Credit \u2014 C&I",
+    "value_b": 12.4
+   },
+   {
+    "type": "Credit \u2014 CRE",
+    "value_b": 15.3
+   },
+   {
+    "type": "Credit \u2014 other",
+    "value_b": 15.2
+   },
+   {
+    "type": "Operational RWA",
+    "value_b": 3.0
+   },
+   {
+    "type": "Market RWA",
+    "value_b": 3.6
+   }
+  ],
+  "scenario_attribution": [
+   {
+    "bps": 210,
+    "driver": "Pre-provision net revenue"
+   },
+   {
+    "bps": -420,
+    "driver": "Credit losses (CRE-led)"
+   },
+   {
+    "bps": -180,
+    "driver": "AOCI / securities marks"
+   },
+   {
+    "bps": -110,
+    "driver": "RWA migration"
+   },
+   {
+    "bps": -400,
+    "driver": "Net CET1 change to trough",
+    "is_total": true
+   }
+  ]
+ },
+ "command": {
+  "consolidated_cash": {
+   "breakdown": [
+    {
+     "label": "Fed master account",
+     "value_b": 3.2
+    },
+    {
+     "label": "Operating accounts",
+     "value_b": 1.3
+    },
+    {
+     "label": "Correspondent (nostro)",
+     "value_b": 1.1
+    },
+    {
+     "label": "Sweep accounts",
+     "value_b": 0.9
+    }
+   ],
+   "total_b": 6.5
+  },
+  "deposits": {
+   "insured_b": 37.1,
+   "insured_pct": 59.4,
+   "total_b": 62.5,
+   "total_trend_b": [
+    62.9,
+    62.8,
+    62.7,
+    62.6,
+    62.6,
+    62.5,
+    62.5
+   ],
+   "trend_labels": [
+    "D-6",
+    "D-5",
+    "D-4",
+    "D-3",
+    "D-2",
+    "D-1",
+    "Today"
+   ],
+   "uninsured_b": 25.4,
+   "uninsured_pct": 40.6,
+   "uninsured_trend_pct": [
+    39.7,
+    39.9,
+    40.1,
+    40.2,
+    40.4,
+    40.5,
+    40.6
+   ]
+  },
+  "fed_intraday": {
+   "actual_b": [
+    3.02,
+    3.11,
+    3.2,
+    3.05,
+    3.14,
+    null
+   ],
+   "floor_b": 2.5,
+   "labels": [
+    "8AM",
+    "10AM",
+    "12PM",
+    "2PM",
+    "4PM",
+    "EOD"
+   ],
+   "projected_b": [
+    3.02,
+    3.1,
+    3.18,
+    3.02,
+    3.12,
+    3.22
+   ]
+  },
+  "fed_last_event": {
+   "amount_m": 12.4,
+   "direction": "in",
+   "events_today": 14382,
+   "seconds_ago": 0.4,
+   "type": "Fedwire credit"
+  },
+  "genie": {
+   "answer": "NIM compresses ~9bps and 12-month NII falls ~$140M; LCR draws to ~116% \u2014 still well above the 100% floor. Largest drag: retail MMDA. Alert armed if runoff crosses 15%.",
+   "prompt": "If the Fed cuts 50bps and 12% of non-maturity deposits run off, what happens to NIM and where does LCR land?"
+  },
+  "kpis": [
+   {
+    "delta": "+$180M",
+    "key": "fed_balance",
+    "label": "Fed Reserve Balance",
+    "status": "green",
+    "sub": "intraday \u00b7 +$180M from open",
+    "trend": [
+     3.05,
+     3.1,
+     3.02,
+     3.14,
+     3.18,
+     3.15,
+     3.2
+    ],
+    "trend_dir": "up",
+    "value": "$3.2B"
+   },
+   {
+    "delta": "\u22124 pts vs 1M",
+    "key": "lcr",
+    "label": "LCR",
+    "status": "green",
+    "sub": "HQLA \u00f7 30d outflow \u00b7 floor 100%",
+    "trend": [
+     134.9,
+     133.9,
+     132.9,
+     132.9,
+     131.9,
+     130.9,
+     130.9
+    ],
+    "trend_dir": "down",
+    "value": "130.9%"
+   },
+   {
+    "delta": "stable",
+    "key": "cet1",
+    "label": "CET1 Ratio",
+    "status": "green",
+    "sub": "floor 7.0% \u00b7 well above",
+    "trend": [
+     14.0,
+     14.0,
+     13.9,
+     13.9,
+     13.8,
+     13.9,
+     13.9
+    ],
+    "trend_dir": "flat",
+    "value": "13.9%"
+   },
+   {
+    "delta": "\u22122 pts vs 1M",
+    "key": "nsfr",
+    "label": "NSFR",
+    "status": "green",
+    "sub": "ASF \u00f7 RSF \u00b7 floor 100%",
+    "trend": [
+     116.5,
+     116.5,
+     115.5,
+     115.5,
+     114.5,
+     114.5,
+     114.5
+    ],
+    "trend_dir": "down",
+    "value": "114.5%"
+   },
+   {
+    "delta": "+0.9 pts WoW",
+    "key": "uninsured",
+    "label": "Uninsured Deposits",
+    "status": "yellow",
+    "sub": "ceiling 40% \u00b7 watch",
+    "trend": [
+     38.1,
+     38.7,
+     39.2,
+     39.6,
+     40.0,
+     40.300000000000004,
+     40.6
+    ],
+    "trend_dir": "up",
+    "value": "40.6%"
+   },
+   {
+    "delta": "\u22127 bps vs 1M",
+    "key": "nim",
+    "label": "Net Interest Margin",
+    "status": "green",
+    "sub": "NII $2.06B (12M)",
+    "trend": [
+     3.34,
+     3.32,
+     3.31,
+     3.29,
+     3.28,
+     3.27,
+     3.27
+    ],
+    "trend_dir": "down",
+    "value": "3.27%"
+   }
+  ],
+  "market_ticker": [
+   {
+    "dir": "flat",
+    "k": "Fed Funds",
+    "v": "4.50%"
+   },
+   {
+    "dir": "flat",
+    "k": "SOFR",
+    "v": "4.32%"
+   },
+   {
+    "dir": "up",
+    "k": "UST 2Y",
+    "v": "3.95%"
+   },
+   {
+    "dir": "up",
+    "k": "UST 10Y",
+    "v": "4.25%"
+   },
+   {
+    "dir": "up",
+    "k": "2s10s",
+    "v": "+30bp"
+   },
+   {
+    "dir": "flat",
+    "k": "Prime",
+    "v": "7.50%"
+   },
+   {
+    "dir": "down",
+    "k": "SOFR 1M",
+    "v": "4.30%"
+   }
+  ],
+  "updated_seconds_ago": 0.4
+ },
+ "fednow": {
+  "buffer": {
+   "default_m": 900,
+   "max_m": 1600,
+   "min_m": 400,
+   "opportunity_yield_pct": 3.1,
+   "peak_outflow_m": 375,
+   "recommendation": "Given the current 2.1\u00d7 weekend velocity, an $820M buffer holds intraday settlement risk under 2% while releasing ~$80M of idle cash \u2014 about +0.6bps NIM vs. the defensive default.",
+   "recommended_m": 820
+  },
+  "kpis": [
+   {
+    "label": "Intraday position \u2014 Fed master",
+    "status": "green",
+    "sub": "rolling \u00b7 updated on last event 0.4s ago",
+    "value": "$3.20B"
+   },
+   {
+    "label": "Outflow velocity",
+    "status": "yellow",
+    "sub": "2.1\u00d7 normal \u00b7 weekend peak",
+    "value": "$47M/hr"
+   }
+  ],
+  "payment_rails": [
+   {
+    "rail": "Fedwire",
+    "status": "normal",
+    "value_today_b": 9.1,
+    "volume_today": 1980
+   },
+   {
+    "rail": "FedNow",
+    "status": "elevated",
+    "value_today_b": 0.31,
+    "volume_today": 512
+   },
+   {
+    "rail": "RTP",
+    "status": "normal",
+    "value_today_b": 0.22,
+    "volume_today": 388
+   },
+   {
+    "rail": "ACH",
+    "status": "normal",
+    "value_today_b": 1.74,
+    "volume_today": 11502
+   }
+  ],
+  "pipeline": [
+   {
+    "detail": "Lakeflow / Structured Streaming \u2014 FedNow & RTP events, master-account balance, deposit flows",
+    "stage": "Ingest"
+   },
+   {
+    "detail": "Declarative Pipelines with data-quality expectations \u2014 continuous, catches breaks instantly",
+    "stage": "Reconcile"
+   },
+   {
+    "detail": "Mosaic AI + Lakebase \u2014 intraday forecast and dynamic buffer sizing",
+    "stage": "Forecast"
+   },
+   {
+    "detail": "AI/BI + Genie on Unity Catalog \u2014 one governed view across treasury, payments, risk",
+    "stage": "Act"
+   }
+  ],
+  "position_12h": {
+   "labels": [
+    "+0h",
+    "+2h",
+    "+4h",
+    "+6h",
+    "+8h",
+    "+10h",
+    "+12h"
+   ],
+   "min_required_b": 2.5,
+   "outflow_b": [
+    3.06,
+    3.04,
+    3.02,
+    3.0,
+    3.02,
+    3.04,
+    3.06
+   ],
+   "position_b": [
+    3.2,
+    3.08,
+    2.98,
+    2.94,
+    3.02,
+    3.12,
+    3.22
+   ],
+   "trough_b": 2.94
+  },
+  "runoff_velocity": {
+   "base_pct": [
+    0,
+    3,
+    7,
+    12,
+    18,
+    25,
+    33
+   ],
+   "labels": [
+    "0h",
+    "1h",
+    "2h",
+    "3h",
+    "4h",
+    "5h",
+    "6h"
+   ],
+   "stress_pct": [
+    0,
+    8,
+    19,
+    33,
+    48,
+    62,
+    74
+   ]
+  },
+  "subtitle": "The settlement window is gone. Position, ratios, and buffer economics recalculate on every payment event \u2014 24/7 \u2014 off the same governed lakehouse."
+ },
+ "institution": {
+  "data_model": "FIBO-aligned \u00b7 one governed Unity Catalog",
+  "descriptor": "~$70B US super-regional bank",
+  "name": "Databank",
+  "total_assets_b": 69.5
+ },
+ "liquidity": {
+  "deposit_stability": [
+   {
+    "color": "gold",
+    "label": "Top-20 concentration",
+    "pct": 1.0
+   },
+   {
+    "color": "green",
+    "label": "Core (sticky)",
+    "pct": 78.2
+   },
+   {
+    "color": "blue",
+    "label": "Operational",
+    "pct": 69.8
+   },
+   {
+    "color": "yellow",
+    "label": "Uninsured",
+    "pct": 40.6
+   },
+   {
+    "color": "green",
+    "label": "Insured",
+    "pct": 59.4
+   }
+  ],
+  "funding_mix": [
+   {
+    "balance_b": 4.5,
+    "rate_pct": 4.65,
+    "type": "FHLB advances"
+   },
+   {
+    "balance_b": 2.4,
+    "rate_pct": 4.85,
+    "type": "Brokered deposits"
+   },
+   {
+    "balance_b": 3.0,
+    "rate_pct": 4.55,
+    "type": "Repo"
+   },
+   {
+    "balance_b": 2.0,
+    "rate_pct": 5.1,
+    "type": "Senior debt"
+   },
+   {
+    "balance_b": 62.5,
+    "rate_pct": 1.84,
+    "type": "Core deposits"
+   }
+  ],
+  "hqla_composition": [
+   {
+    "label": "Level 1 (UST, reserves)",
+    "level": "l1",
+    "value_b": 8.4
+   },
+   {
+    "label": "Level 2A (agency MBS)",
+    "level": "l2a",
+    "value_b": 3.2
+   },
+   {
+    "label": "Level 2B (corp / muni)",
+    "level": "l2b",
+    "value_b": 2.2
+   }
+  ],
+  "insight": "Uninsured deposits at 40.6% are the watch item. Under severely-adverse stress LCR approaches the 100% floor by day 30; the CFP trigger arms at a projected 110%.",
+  "kpis": [
+   {
+    "label": "LCR",
+    "status": "green",
+    "sub": "HQLA \u00f7 30d stressed outflow \u00b7 floor 100%",
+    "value": "130.9%"
+   },
+   {
+    "label": "NSFR",
+    "status": "green",
+    "sub": "ASF \u00f7 RSF \u00b7 floor 100%",
+    "value": "114.5%"
+   },
+   {
+    "label": "Uninsured deposits",
+    "status": "yellow",
+    "sub": "ceiling 40% \u00b7 watch",
+    "value": "40.6%"
+   },
+   {
+    "label": "HQLA buffer",
+    "status": "green",
+    "sub": "L1 / L2 mix",
+    "value": "$13.8B"
+   }
+  ],
+  "persona": "Head of Liquidity / Liquidity Risk \u2192 Treasurer, CRO",
+  "regulatory_filing": {
+   "cadence": "Daily",
+   "form": "FR 2052A",
+   "last_submitted": "Today 06:12 ET",
+   "note": "Complex-institution liquidity monitoring report generated and filed automatically from the governed liquidity tables \u2014 no manual reconciliation.",
+   "status": "Submitted"
+  },
+  "runoff_survival": {
+   "base_pct": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+   ],
+   "labels": [
+    "0d",
+    "5d",
+    "10d",
+    "15d",
+    "20d",
+    "25d",
+    "30d"
+   ],
+   "stress_pct": [
+    0,
+    6,
+    13,
+    20,
+    27,
+    33,
+    38
+   ]
+  },
+  "stress_scenarios": {
+   "adverse": [
+    130.9,
+    126.9,
+    123.9,
+    121.9,
+    119.9,
+    117.9,
+    116.9
+   ],
+   "baseline": [
+    130.9,
+    129.9,
+    129.9,
+    128.9,
+    128.9,
+    127.9,
+    127.9
+   ],
+   "floor": 100,
+   "labels": [
+    "Today",
+    "D+5",
+    "D+10",
+    "D+15",
+    "D+20",
+    "D+25",
+    "D+30"
+   ],
+   "severely_adverse": [
+    130.9,
+    123.9,
+    118.9,
+    114.9,
+    111.9,
+    109.9,
+    108.9
+   ]
+  }
+ }
+}

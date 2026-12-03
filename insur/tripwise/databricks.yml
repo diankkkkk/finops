@@ -1,0 +1,276 @@
+# Databricks Asset Bundle for the Insurance TripWise demo.
+#
+# Deploys the whole demo into any workspace:
+#   * the TripWise Flask app (Databricks App)
+#   * a setup job that builds UC data -> aggregates -> ML features -> trains + serves the
+#     premium-forecast model
+#   * a teardown job that removes everything the setup job created
+#   * the "Offer Performance & Driver Conversion" Lakeview dashboard
+#
+# Every workspace-specific value (host, warehouse, Lakebase, Genie space, endpoint names) is a
+# bundle variable -- nothing is hardcoded in the app or notebook code. Components that cannot be
+# bundle-deployed (Genie space, the autoscaling Lakebase instance + service-principal role
+# federation, the `zerobus` secret scope) are listed in MANUAL_DEPLOY.md.
+#
+# Usage:
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run tripwise_setup -t dev      # build data + model + endpoint
+#   databricks bundle run tripwise_teardown -t dev   # tear it all down
+
+bundle:
+  name: insurance_tripwise
+
+variables:
+  app_name:
+    description: Databricks App name. Override (e.g. app_name=tripwise) to deploy into an existing app instead of the target-suffixed default.
+    default: "tripwise-${bundle.target}"
+  catalog:
+    description: Unity Catalog catalog holding all demo data and the UC-registered model.
+    default: insur
+  schema:
+    description: Schema within the catalog for the demo objects.
+    default: tripwise
+  warehouse_id:
+    description: SQL warehouse id the app and dashboard query against (workspace-specific).
+  llm_endpoint:
+    description: Foundation-model serving endpoint used for AI email/forecast generation.
+    default: databricks-meta-llama-3-3-70b-instruct
+  serving_endpoint_name:
+    description: Model-serving endpoint name for the premium-forecast model.
+    default: premium_forecast_tripwise
+  genie_space_id:
+    description: Genie space id. Created manually (see MANUAL_DEPLOY.md); set per workspace.
+    default: ""
+  lakebase_host:
+    description: Autoscaling Lakebase (Postgres) endpoint host.
+    default: ""
+  lakebase_instance_name:
+    description: Lakebase database instance name.
+    default: ""
+  lakebase_endpoint:
+    description: Autoscaling Lakebase endpoint path, projects/<inst>/branches/<branch>/endpoints/<ep>.
+    default: ""
+  lakebase_user:
+    description: Postgres role the app service principal authenticates as (SP application id).
+    default: ""
+  lakebase_schema:
+    description: Lakebase Postgres schema for the device-registration stream.
+    default: tripwise_demo
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # Disable dev-mode "[dev <user>]" name prefixing so resources keep their plain names.
+    presets:
+      name_prefix: ""
+    workspace:
+      host: https://fevm-fins-demo.cloud.databricks.com
+    # Workspace host is taken from your Databricks CLI profile (-p / DATABRICKS_CONFIG_PROFILE),
+    # so no workspace URL is hardcoded here.
+    variables:
+      # Catalog/schema already deployed in fevm-fins-demo -- matches the existing UC data there.
+      catalog: "insur"
+      schema: "tripwise"
+      # Deploy into the existing app rather than the target-suffixed default.
+      app_name: "tripwise-usage-based-insurance"
+      # SQL warehouse id for the target workspace. Set it here, or override without editing:
+      #   export BUNDLE_VAR_warehouse_id=<id>   (or  --var="warehouse_id=<id>").
+      # "FINS Demo Apps (DO NOT DELETE)" warehouse on fevm-fins-demo.
+      warehouse_id: "d9cffc17706c30bc"
+      # Genie space id -- "Tripwise InsureTech — UBI Analytics" space.
+      genie_space_id: "01f1b710d9f81abbbb00afe9c3467855"
+      # Autoscaling Lakebase instance (see MANUAL_DEPLOY.md for SP role federation).
+      lakebase_host: "ep-ancient-lab-d2y25aly.database.us-east-1.cloud.databricks.com"
+      lakebase_instance_name: "tripwise"
+      lakebase_endpoint: "projects/tripwise/branches/production/endpoints/primary"
+      # App's own service principal (tripwise-usage-based-insurance), federated as a Postgres role.
+      lakebase_user: "fed53c0d-2d23-4459-ac5c-1647cc65334a"
+      lakebase_schema: "tripwise_demo"
+
+  # Production target for the published FINS demo. Deploy explicitly with `-t prod`.
+  # `mode: production` disables dev-mode name mangling/schedule pausing; run_as is pinned to the
+  # deploying identity. Set warehouse_id / genie_space_id / lakebase_* for the prod workspace.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: "${workspace.current_user.userName}"
+    variables:
+      # Set the prod workspace SQL warehouse id here, or override via BUNDLE_VAR_warehouse_id / --var.
+      warehouse_id: ""
+      genie_space_id: ""
+      lakebase_host: "ep-ancient-lab-d2y25aly.database.us-east-1.cloud.databricks.com"
+      lakebase_instance_name: "tripwise"
+      lakebase_endpoint: "projects/tripwise/branches/production/endpoints/primary"
+      lakebase_user: "faee39eb-c8e5-4d99-ada7-4deca1cea3e4"
+      lakebase_schema: "tripwise_demo"
+
+resources:
+  apps:
+    tripwise:
+      name: "${var.app_name}"
+      description: "Insurance TripWise agent portal (analytics, Genie, premium actions)."
+      source_code_path: ./tripwise
+      config:
+        command:
+          - flask
+          - --app
+          - app.py
+          - run
+          - --host=0.0.0.0
+          - --port=8000
+        env:
+          # The app builds the dashboard-embed iframe URL from DATABRICKS_HOST; it must be a
+          # non-empty absolute host. ${workspace.host} resolves from workspace.host (set per target).
+          - name: DATABRICKS_HOST
+            value: "${workspace.host}"
+          - name: CATALOG
+            value: "${var.catalog}"
+          - name: SCHEMA
+            value: "${var.schema}"
+          - name: DATABRICKS_WAREHOUSE_ID
+            value: "${var.warehouse_id}"
+          - name: DATABRICKS_DASHBOARD_ID
+            value: "${resources.dashboards.tripwise_dashboard.id}"
+          - name: DATABRICKS_GENIE_SPACE_ID
+            value: "${var.genie_space_id}"
+          - name: LLM_ENDPOINT
+            value: "${var.llm_endpoint}"
+          - name: PREMIUM_FORECAST_ENDPOINT
+            value: "${var.serving_endpoint_name}"
+          - name: LAKEBASE_HOST
+            value: "${var.lakebase_host}"
+          - name: LAKEBASE_INSTANCE_NAME
+            value: "${var.lakebase_instance_name}"
+          - name: LAKEBASE_ENDPOINT
+            value: "${var.lakebase_endpoint}"
+          - name: LAKEBASE_USER
+            value: "${var.lakebase_user}"
+          - name: LAKEBASE_SCHEMA
+            value: "${var.lakebase_schema}"
+          - name: REGISTER_DEVICES_JOB_ID
+            value: "${resources.jobs.register_devices_streaming.id}"
+
+  jobs:
+    tripwise_setup:
+      name: "tripwise-setup"
+      description: "Idempotent build of the TripWise UC data, ML model, and serving endpoint."
+      tasks:
+        - task_key: setup_uc
+          notebook_task:
+            notebook_path: ./scripts/00_setup_uc.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              volume: vl_premium_forecast_tripwise
+        - task_key: load_sample_data
+          depends_on:
+            - task_key: setup_uc
+          notebook_task:
+            notebook_path: ./notebooks/load_sample_data_v4.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+        - task_key: load_agg_tables
+          depends_on:
+            - task_key: load_sample_data
+          notebook_task:
+            notebook_path: ./notebooks/load_agg_tables.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              llm_endpoint: "${var.llm_endpoint}"
+        - task_key: create_feature_table
+          depends_on:
+            - task_key: load_agg_tables
+          notebook_task:
+            notebook_path: ./notebooks/create_feature_table.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+        - task_key: train_premium_model
+          depends_on:
+            - task_key: create_feature_table
+          notebook_task:
+            notebook_path: ./notebooks/train_premium_model.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+        - task_key: deploy_endpoint
+          depends_on:
+            - task_key: train_premium_model
+          notebook_task:
+            notebook_path: ./notebooks/deploy_endpoint.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              serving_endpoint: "${var.serving_endpoint_name}"
+
+    tripwise_teardown:
+      name: "tripwise-teardown"
+      description: "Removes every UC object, model, volume, and serving endpoint the setup job created."
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ./scripts/teardown.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              volume: vl_premium_forecast_tripwise
+              serving_endpoint: "${var.serving_endpoint_name}"
+
+    register_devices_streaming:
+      name: "Register Devices - Lakebase Streaming"
+      description: "Streams synthetic device registrations into the Lakebase device-registration schema (tripwise_demo.devices)."
+      tasks:
+        - task_key: register_devices_streaming
+          notebook_task:
+            notebook_path: ./notebooks/register_devices_streaming.py
+            base_parameters:
+              num_devices: "500"
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              lakebase_host: "${var.lakebase_host}"
+              lakebase_instance_name: "${var.lakebase_instance_name}"
+              lakebase_endpoint: "${var.lakebase_endpoint}"
+              # Runs as the deploying identity; the notebook mints an OAuth token for
+              # that identity, so the Postgres role must match it (not the app SP).
+              lakebase_user: "${workspace.current_user.userName}"
+              lakebase_schema: "${var.lakebase_schema}"
+              lakebase_database: databricks_postgres
+
+    deploy_lakebase_devices:
+      name: "Deploy Lakebase devices table"
+      description: "Creates the Lakebase device-registration schema + devices table (idempotent DDL)."
+      tasks:
+        - task_key: deploy_lakebase_devices
+          notebook_task:
+            notebook_path: ./notebooks/setup_lakebase_devices.py
+            base_parameters:
+              lakebase_host: "${var.lakebase_host}"
+              lakebase_instance_name: "${var.lakebase_instance_name}"
+              lakebase_endpoint: "${var.lakebase_endpoint}"
+              lakebase_user: "${workspace.current_user.userName}"
+              lakebase_schema: "${var.lakebase_schema}"
+              lakebase_database: databricks_postgres
+
+    device_telemetry_data:
+      name: "Device Telemetry Data"
+      description: "Optional live-ingest showcase: streams synthetic driving telemetry via Zerobus. Requires the `zerobus` secret scope (see MANUAL_DEPLOY.md)."
+      tasks:
+        - task_key: ingest_telemetry
+          notebook_task:
+            notebook_path: ./notebooks/ingest_telemetry_zerobus.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              num_records: "30"
+
+  dashboards:
+    tripwise_dashboard:
+      display_name: "TripWise - Offer Performance & Driver Conversion"
+      file_path: "./Tripwise_ Offer Performance and Driver Conversion.lvdash.json"
+      warehouse_id: "${var.warehouse_id}"

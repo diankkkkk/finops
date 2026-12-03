@@ -1,0 +1,116 @@
+{
+  "solution_name": "awm-advisor",
+  "title": "AWM Advisor Intelligence \u2014 Wealth Management AI Platform",
+  "description": "A full-stack Databricks App that gives a wealth advisor a single governed workspace for their morning: structured portfolio data, unstructured SEC filings, AI-generated alerts, IPS drift analysis, and client communications in one application. It demonstrates how structured and unstructured data work together automatically \u2014 from a live portfolio dashboard and document intelligence to a three-agent orchestration cascade that drafts personalized client outreach before the advisor opens their laptop.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Portfolio monitoring and IPS drift analysis",
+    "Document intelligence from SEC filings and earnings transcripts",
+    "Multi-agent client communication drafting",
+    "BDC covenant surveillance",
+    "Natural language portfolio Q&A"
+  ],
+  "arch_slug": "arch_rag_agentic",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze | Raw documents + context landed as-is | raw_docs, source_tables |\n| Silver | Parsed, chunked, cleaned text + metadata | doc_chunks |\n| Gold | Vector index + retrieval-ready views; eval sets | vs_index, eval_questions |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 AI Gateway | Corpus + endpoint governance; model policy, rate limits, safety |\n| Ingest | Auto Loader \u00b7 parsing/chunking | Documents + context into Volumes/tables |\n| Index | Mosaic AI Vector Search | Embedding index over chunks |\n| Intelligence | Model Serving \u00b7 FMAPI \u00b7 Agent Bricks | Retrieval-augmented generation; agents + tools |\n| Experience | Databricks Apps | Chat / copilot / agent UI |\n| Orchestrate | Workflows | Corpus refresh + index rebuild jobs |",
+  "waf_alignment_md": "- **Governance / Security** \u2014 governed corpus + AI-Gateway-mediated model access; no direct external LLM.\n- **Reliability** \u2014 model failover and rate limits live in the gateway, not the app.\n- **Performance Efficiency** \u2014 serverless retrieval + serving scale with demand.\n- **Production gap-fill (for IGs):** real corpus + refresh, retrieval + answer evals, guardrails,\n  human feedback loop, cost/telemetry monitoring.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "awm_advisor",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Mosaic AI / GenAI",
+    "Vector Search",
+    "Unity Catalog (Governance)",
+    "Lakebase",
+    "Machine Learning (MLflow)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# AWM Advisor Intelligence\n\nA Databricks App that gives a wealth advisor a single, governed workspace for\ntheir morning: **structured portfolio data, unstructured filings, AI-generated\nalerts, and client IPS targets in one application** \u2014 instead of toggling\nbetween five siloed systems.\n\nBuilt on [Databricks AppKit](https://databricks.github.io/appkit/) with React,\nTypeScript, and Tailwind CSS on the front end and Express/Node on the back end.\nBranded for the fictional firm **Meridian Wealth Partners** \u2014 all client names\nare synthetic and issuer/ticker names are public market reference data (no real\ncustomer data or PII).\n\n> **See it in action:** [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) is a\n> screen-by-screen walkthrough (voiceover + Databricks callouts).\n\n## What it does\n\n| Screen | Route | What it shows |\n|--------|-------|---------------|\n| **Portfolio Intelligence** | `/` | AUM / performance / drift / clients-at-risk KPIs, asset-allocation donut, performance-vs-benchmark chart, top holdings, and a live **Active Alerts** feed. |\n| **Drift Analysis** | `/drift` | IPS drift at advisor \u2192 client \u2192 account granularity, with dollar rebalance-to-band / rebalance-to-target detail. |\n| **Document Intelligence** | `/documents` | Per-holding KPI deltas from SEC filings, covenant-health gauge, management-tone analysis, and grounded source citations. |\n| **Agent Orchestration** | `/agents` | A three-agent cascade (Research \u2192 Portfolio Construction \u2192 Client Personalization) that drafts client comms for human approval. |\n| **Advisor Chat** | `/genie` | Embedded AI/BI Genie for natural-language questions over the governed portfolio dataset. |\n| **Tech Stack** | `/tech-stack` | Deep-links into the workspace assets behind the demo (jobs, agents, MLflow traces, Genie, lineage). |\n\nTwo always-on surfaces round it out: a **Morning Briefing** bell in the sidebar\nand a floating **Portfolio Assistant** chat (streaming Claude via the AI\nGateway).\n\n## Architecture\n\n- **Frontend** \u2014 React + TypeScript, Vite, Tailwind CSS, React Router, and\n  Radix/shadcn UI via `@databricks/appkit-ui`.\n- **Backend** \u2014 Express/Node via `@databricks/appkit`; a `/api/portfolio-chat`\n  route streams model responses from a Model Serving endpoint.\n- **Data** \u2014 Unity Catalog schema **`ahtsa.awm`**. Every dashboard reads a\n  pre-computed `gold_app_*` table; the SQL lives in\n  [`config/queries/*.sql`](./config/queries) and is called from the client via\n  the `useAnalyticsQuery(queryKey, params)` hook.\n- **AppKit plugins** \u2014 Analytics (SQL Warehouse), Genie, Lakebase (Postgres),\n  and the Express server. Resource bindings are declared in\n  [`app.yaml`](./app.yaml) and [`databricks.yml`](./databricks.yml).\n\n```\nclient/          React frontend\n  src/pages/     one folder per screen (portfolio, drift, documents, agents, genie, tech-stack)\n  src/components/ MorningBriefingBell, PortfolioAssistant, chat/\n  src/config/    workspace.ts \u2014 env-driven Tech Stack deep-links\nserver/          Express backend (routes/portfolio-chat.ts, routes/lakebase/)\nconfig/queries/  SQL for every dashboard widget\nsetup/           idempotent setup.sql / teardown.sql for the demo data\nresources/       DAB job definitions (setup / teardown)\ndatabricks.yml   bundle configuration (dev + prod targets)\napp.yaml         Databricks App runtime + resource bindings\n```\n\n## Prerequisites\n\n- Node.js v22+ and npm\n- Databricks CLI (for deployment)\n- Access to a Databricks workspace with a SQL Warehouse\n\n## Getting started\n\n```bash\nnpm install          # install dependencies (runs typegen)\nnpm run dev          # dev server with hot reload\n```\n\nConfigure your environment by copying the template and filling in the values:\n\n```bash\ncp .env.example .env\n```\n\n`.env` is env-overridable \u2014 the host and resource IDs come from your workspace.\nThe build-time `VITE_*` values populate the Tech Stack page deep-links (leave\nthem blank to render inert links). See [`.env.example`](./.env.example) for the\nfull list.\n\n### Seed the demo data\n\nThe app reads pre-computed tables in `ahtsa.awm`. Build them from scratch with\nthe idempotent setup script (safe to re-run) \u2014 see [`setup/`](./setup):\n\n```bash\ndatabricks bundle run awm_advisor_setup    -t dev   # build ahtsa.awm\ndatabricks bundle run awm_advisor_teardown -t dev   # remove it\n```\n\nComponents that can't be deployed by a bundle (Genie space, Agent Bricks\nsupervisor/knowledge assistant, Vector Search, the upstream pipeline, Lakebase)\nare documented in [`MANUAL_DEPLOY.md`](./MANUAL_DEPLOY.md).\n\n## Databricks authentication\n\nThe workspace host is **not** hardcoded \u2014 provide it at runtime.\n\n### Local development\n\nSet `DATABRICKS_HOST` in `.env` (or use a CLI profile). For CLI auth:\n\n```bash\ndatabricks auth login --host https://<your-workspace-host>\n```\n\n### Configuration profiles\n\n```ini\n[DEFAULT]\nhost = https://<dev-workspace-host>\n\n[production]\nhost = https://<prod-workspace-host>\nclient_id = prod-client-id\nclient_secret = prod-client-secret\n```\n\nDeploy with a specific profile via `-p <profile>`. OAuth is strongly recommended\nover legacy personal access tokens.\n\n## Build & run\n\n```bash\nnpm run build        # build client + server (dist/server.js, client/dist/)\nnpm start            # run the production build\n```\n\n## Code quality\n\n```bash\nnpm run typecheck    # tsc for client + server\nnpm run lint         # eslint  (lint:fix to autofix)\nnpm run format       # prettier --check  (format:fix to write)\nnpm run test         # vitest + smoke tests\n```\n\n## Deployment (Databricks Asset Bundles)\n\nThe bundle defines a `dev` (default) and a `prod` target. The host comes from\n`DATABRICKS_HOST` or `-p <profile>`; per-target resource IDs are bundle\nvariables (`sql_warehouse_id`, `genie_space_id`, `serving_endpoint_name`,\n`postgres_*`, \u2026).\n\n```bash\ndatabricks bundle validate -t dev      # validate config\ndatabricks bundle deploy   -t dev      # deploy the app\ndatabricks bundle run app  -t dev      # start it (resource key: app)\n```\n\nSet your variables in [`databricks.yml`](./databricks.yml) (or via `--var` /\n`DATABRICKS_BUNDLE_VAR_*`) before deploying. Deploy to production with\n`-t prod`.\n\n## Reference docs\n\n- [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) \u2014 screen-by-screen demo walkthrough\n- [`MANUAL_DEPLOY.md`](./MANUAL_DEPLOY.md) \u2014 components provisioned outside the bundle\n- [`setup/README.md`](./setup/README.md) \u2014 setup / teardown of the demo data\n- [`_refs/`](./_refs) \u2014 data-model and asset reference notes\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "${var.genie_space_name}",
+        "id": "${var.genie_space_id}",
+        "kind": "Genie Space",
+        "note": "Natural-language SQL space over ahtsa.awm schema; created manually in UI, not DAB-deployable. App binding: resources.apps.app.resources[genie-space]."
+      }
+    ],
+    "knowledge_assistants": [
+      {
+        "name": "Knowledge Assistant sub-agent",
+        "id": "",
+        "kind": "Knowledge Assistant",
+        "note": "KA sub-agent of the MAS supervisor; reads vs_signals, vs_sec_filings, vs_earnings_transcripts indexes in ahtsa.awm. Not DAB-deployable; reached transitively via MAS endpoint."
+      }
+    ],
+    "mas_supervisors": [
+      {
+        "name": "${var.serving_endpoint_name}",
+        "id": "",
+        "kind": "MAS Serving Endpoint",
+        "note": "Mosaic AI Supervisor Agent serving endpoint (e.g. mas-xxxxxxxx-endpoint). Created via Agent Bricks. Consumed by app as MAS_ENDPOINT_NAME in server/routes/portfolio-chat.ts. App binding: resources.apps.app.resources[serving-endpoint] (CAN_QUERY)."
+      }
+    ],
+    "dashboards": [
+      {
+        "name": "Lakeview AI/BI Dashboard",
+        "id": "",
+        "kind": "Lakeview Dashboard",
+        "note": "Existing workspace Lakeview dashboard referenced by ID. Currently deployed/maintained manually; optionally exportable into bundle as resources.dashboards."
+      }
+    ],
+    "apps": [
+      {
+        "name": "app",
+        "id": "",
+        "kind": "Databricks App",
+        "note": "Deployed via Databricks Asset Bundle (databricks.yml) with `databricks bundle deploy -t dev`. References genie-space, serving-endpoint, sql-warehouse, and postgres resources."
+      }
+    ],
+    "vector_search": [
+      {
+        "name": "vs_signals",
+        "id": "",
+        "kind": "Vector Search Index",
+        "note": "Vector Search index in ahtsa.awm; used as Knowledge Assistant source. Not DAB-deployable."
+      },
+      {
+        "name": "vs_sec_filings",
+        "id": "",
+        "kind": "Vector Search Index",
+        "note": "Vector Search index in ahtsa.awm; used as Knowledge Assistant source. Not DAB-deployable."
+      },
+      {
+        "name": "vs_earnings_transcripts",
+        "id": "",
+        "kind": "Vector Search Index",
+        "note": "Vector Search index in ahtsa.awm; used as Knowledge Assistant source. Not DAB-deployable."
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

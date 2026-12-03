@@ -1,0 +1,19 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: SERVING_ENDPOINT
+    value: databricks-claude-sonnet-4-5
+  - name: LAKEBASE_INSTANCE
+    value: credit-trader-lb
+  - name: LAKEBASE_DATABASE
+    value: credit_trader
+  - name: LAKEBASE_HOST
+    valueFrom: lakebase

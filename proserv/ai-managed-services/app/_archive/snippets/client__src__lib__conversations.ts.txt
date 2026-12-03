@@ -1,0 +1,55 @@
+// Archived from client/src/lib/conversations.ts
+
+export function useConversationMessages(id: string | undefined): Message[] {
+  const s = useSyncExternalStore(
+    conversationStore.subscribe,
+    conversationStore.getSnapshot,
+  );
+  useEffect(() => {
+    if (id && !(id in s.byId) && !(id in s.errors)) {
+      conversationStore.loadOne(id).catch((e) => {
+        console.error(`[conversations] loadOne(${id}) failed`, e);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  // Return the frozen empty sentinel (not a fresh `[]`) when nothing is
+  // loaded yet, so consumers' useMemo deps don't fire every render.
+  return id ? s.byId[id] ?? EMPTY_MESSAGES : EMPTY_MESSAGES;
+}
+
+export function useConversationLoading(id: string | undefined): boolean {
+  const s = useSyncExternalStore(
+    conversationStore.subscribe,
+    conversationStore.getSnapshot,
+  );
+  if (!id) return false;
+  // Considered "loading" only when we're actively fetching OR we haven't
+  // started yet (no byId, no recorded error). An errored convo is NOT
+  // loading — useConversationError returns the message so the view can
+  // render an actionable error state instead of an infinite spinner.
+  if (s.loading[id] === true) return true;
+  if (id in s.errors) return false;
+  return !(id in s.byId);
+}
+
+/** Last-load error for a conversation, or null if none. The hook also
+ *  exposes a `retry` so views can offer the user a "Try again" button. */
+export function useConversationError(id: string | undefined): {
+  error: string | null;
+  retry: () => void;
+} {
+  const s = useSyncExternalStore(
+    conversationStore.subscribe,
+    conversationStore.getSnapshot,
+  );
+  return {
+    error: id ? s.errors[id] ?? null : null,
+    retry: () => {
+      if (!id) return;
+      conversationStore.loadOne(id).catch((e) => {
+        console.error(`[conversations] retry loadOne(${id}) failed`, e);
+      });
+    },
+  };
+}

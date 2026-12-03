@@ -1,0 +1,9 @@
+// Archived from client/src/lib/theme.ts
+
+export function getStoredTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}

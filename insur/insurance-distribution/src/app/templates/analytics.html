@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">{% if app == 'ncap' %}
+            Agency Distribution Optimization Dashboard
+        {% elif app == 'cap' %}
+            Agent Distribution Optimization Dashboard
+        {% elif app == 'agent' %}
+            Agent Dashboard
+        {% elif app == 'nps' %}
+            Net Promoter Score Dashboard
+        {% else %}
+            Analytics
+        {% endif %} 📊</h1>
+
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-2 mb-3">
+        {% if app == 'ncap' %}
+            Hi {{ user }}! 👋 Welcome to your Agency Distribution Optimization Dashboard. Here, you can explore key performance metrics and trends about agencies.
+        {% elif app == 'cap' %}
+            Hi {{ user }}! 👋 Welcome to your Agent Distribution Optimization Dashboard. Here, you can explore key performance metrics and trends about how your agents are performing.
+        {% elif app == 'agent' %}
+            Hi {{ user }}! 👋 Welcome to your Agent Dashboard. Here, you can explore quote requests assigned to you as an agent and metrics to help prioritize next steps.
+        {% elif app == 'nps' %}
+            Hi {{ user }}! 👋 Welcome to your Net Promoter Score Dashboard. Here, you can explore customer satisfaction metrics and trends to understand how your customers perceive your services.
+        {% else %}
+            Hi {{ user }}! 👋 Welcome to your {{ dashboard_name }} Dashboard. Here, you can explore key metrics and trends at a glance. Dive into the data and uncover insights—everything you need is right here!
+        {% endif %}
+    </div>
+
+    <!-- Analytics Section -->
+    <section id="analytics-section" class="analytics-container p-0">
+        <iframe 
+            src="{{ dashboard_url }}" 
+            width="100%" 
+            height="calc(100vh - 120px)" 
+            frameborder="0" 
+            class="analytics-iframe"
+            style="min-height: 725px; border: none;">
+        </iframe>
+    </section>
+</main>
+{% endblock %}

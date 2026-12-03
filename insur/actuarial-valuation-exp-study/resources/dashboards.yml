@@ -1,0 +1,25 @@
+resources:
+  dashboards:
+    va_dashboard:
+      display_name: Variable Annuities Projections
+      file_path: ../dashboards/va_projections.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      # Queries use unqualified table names, resolved against the demo schema.
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
+      # Viewers of the embedded dashboard query with the publisher's credentials, so they need no table grants.
+      embed_credentials: true
+      permissions:
+        - group_name: users
+          level: CAN_RUN
+
+    ltc_dashboard:
+      display_name: LTC experience study - Incidence
+      file_path: ../dashboards/ltc_incidence.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
+      embed_credentials: true
+      permissions:
+        - group_name: users
+          level: CAN_RUN

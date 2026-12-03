@@ -1,0 +1,124 @@
+# The demo app (F6, FR-1, D14): the apx app in app/, folded into the root bundle. app/databricks.yml
+# is gone: a second bundle with the same name and root path would delete gate 1's jobs and endpoint.
+# Build output app/.build comes from the `app` artifact (apx build, then the kit wheel staged by
+# scripts/stage_vendor.py; the kit is not on PyPI).
+# UC reads run as the calling user (OBO, user_api_scopes, FR-3). The app SP holds only what is
+# listed under resources: the warehouse, the scoring endpoint, three jobs and Lakebase. Its UC grants
+# are in src/schema/grants/gate2_grants.sql. FRAUD_DEMO_PLANT is never set here (NFR-4).
+resources:
+  apps:
+    demo_app:
+      name: ${var.app_name}
+      description: Fraud false-decline demo, issuer layer (feed, comparison, proposal, approval)
+      source_code_path: ../app/.build
+      user_api_scopes:
+        - sql
+        - catalog.catalogs:read
+        - catalog.schemas:read
+        - catalog.tables:read
+        - dashboards.genie
+        # The approver's own Lakebase credential: the approval transaction upserts the active routing row
+        # as the approvers group role, never as the app SP (lane gov V1, 2026-10-22).
+        - postgres
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: scoring-endpoint
+          serving_endpoint:
+            name: ${resources.model_serving_endpoints.scoring.name}
+            permission: CAN_QUERY
+        - name: feed-simulator-job
+          job:
+            id: ${resources.jobs.feed_simulator.id}
+            permission: CAN_MANAGE_RUN
+        - name: portfolio-agent-job
+          job:
+            id: ${resources.jobs.portfolio_agent.id}
+            permission: CAN_MANAGE_RUN
+        # CAN_VIEW, not CAN_MANAGE_RUN (10/24): the app reads demo_reset's runs for the status and the 409, and cannot start
+        # one. An approver's Reset the demo writes fraud_ops.demo_reset_request, and the job's table-update trigger starts it.
+        - name: demo-reset-job
+          job:
+            id: ${resources.jobs.demo_reset.id}
+            permission: CAN_VIEW
+        - name: gate-t5-job
+          job:
+            id: ${resources.jobs.gate_t5_press.id}  # AC-21 press only; the app never runs the full gate
+            permission: CAN_MANAGE_RUN
+        - name: lakebase
+          postgres:
+            branch: projects/${var.lakebase_project_id}/branches/production
+            database: projects/${var.lakebase_project_id}/branches/production/databases/fraud-online
+            permission: CAN_CONNECT_AND_CREATE
+      config:
+        # One worker (G9, 2026-10-24). The AI budget and its ledger live in each process: with two workers a person's
+        # tokens would be counted twice over (up to twice the ceiling) and /api/spend would read a different ledger per
+        # request. The routes are sync and run in FastAPI's threadpool, so one worker keeps the concurrency.
+        command: ["uvicorn", "fraud_false_decline_demo.backend.app:app", "--workers", "1"]
+        env:
+          - name: FRAUD_DEMO_DATA
+            value: ${var.app_data_mode}
+          # Demo PRD Rev 3 F8: the fraud-chat AI Gateway model service for chat and ghost; empty keeps the serving endpoint.
+          - name: FRAUD_DEMO_GATEWAY_MODEL
+            value: ${var.chat_gateway_model}
+          - name: PER_PRESENTER_RUNS
+            value: ${var.per_presenter_runs}  # dark launch: off = the certified single-run tile
+          - name: FRAUD_DEMO_GENIE_SPACE
+            value: ${var.genie_space_id}  # Genie Ask panel (G1), called as the user (OBO)
+          - name: FRAUD_DEMO_CATALOG
+            value: ${var.catalog}
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: FRAUD_DEMO_SCORING_ENDPOINT
+            value_from: scoring-endpoint
+          - name: FRAUD_DEMO_FEED_JOB_ID
+            value_from: feed-simulator-job
+          - name: FRAUD_DEMO_AGENT_JOB_ID
+            value_from: portfolio-agent-job
+          - name: FRAUD_DEMO_T5_JOB_ID
+            value_from: gate-t5-job
+          # Reset the demo (approvers only, POST /api/demo/reset): the status reads this job's runs. Optional at startup:
+          # unset, the reset answers 503. The app never starts the job (the trigger does).
+          - name: FRAUD_DEMO_RESET_JOB_ID
+            value_from: demo-reset-job
+          - name: LAKEBASE_ENDPOINT
+            value: projects/${var.lakebase_project_id}/branches/production/endpoints/primary
+          # Direct host, as the scoring endpoint uses (the app holds one pool; PGUSER defaults to
+          # the app SP's DATABRICKS_CLIENT_ID).
+          - name: PGHOST
+            value: ${var.lakebase_host}
+          - name: PGDATABASE
+            value: fraud_online
+          # Per-person AI budget per UTC day (backend/ai/budget.py; default 200000). Raised to 2M for the heavy dev cycle
+          # before the 10/30 call: Spencer approved 2026-10-25 after the session's live chat evals spent his 200K.
+          - name: FRAUD_DEMO_AI_BUDGET_TOKENS
+            value: "2000000"
+          - name: FRAUD_DEMO_AGENT_SP
+            value: ${var.agent_sp_application_id}
+          - name: FRAUD_DEMO_APPROVERS_GROUP
+            value: ${var.approvers_group}
+          # CS-10: empty until the auditors group exists; the auditor route then answers 503.
+          - name: FRAUD_DEMO_AUDITORS_GROUP
+            value: ${var.auditors_group}
+          # Teams by segment: both set, an approval runs on the proposal's desk approver role; both empty, teams are off.
+          - name: FRAUD_DEMO_XB_APPROVERS_GROUP
+            value: ${var.xb_approvers_group}
+          - name: FRAUD_DEMO_DOM_APPROVERS_GROUP
+            value: ${var.dom_approvers_group}
+          - name: FRAUD_DEMO_GIT_SHA
+            value: ${bundle.git.commit}  # AC-21: the press shows the T5 refusal recorded at this commit
+          # dbdemos-tracker usage reporting: "off" sends nothing and does not start the tracker (app/src/.../backend/usage.py).
+          - name: FRAUD_DEMO_USAGE_TRACKING
+            value: ${var.usage_tracking}
+      # Who may open the app. What each user then sees is their own UC grants (OBO): approvers and
+      # readers both hold SELECT on the read set (gate2_grants.sql). var.readers_group is declared in
+      # resources/jobs_gates2.yml.
+      permissions:
+        - group_name: ${var.approvers_group}
+          level: CAN_USE
+        - group_name: ${var.readers_group}
+          level: CAN_USE
+        - group_name: fraud-demo-auditors  # CS-10 (Spencer 2026-10-23): the auditor reads the record, UC refuses writes
+          level: CAN_USE

@@ -1,0 +1,57 @@
+# Databricks Apps manifest TEMPLATE. scripts/deploy.sh renders it into the deploy staging dir from
+# helix.config.env + the CLI profile (scripts/helix_env.py app-yaml). Don't put workspace values here.
+command:
+  - "bash"
+  - "-c"
+  - "[ -f bundle.tar.gz ] && tar xzf bundle.tar.gz && rm -f bundle.tar.gz; cd app-server/standalone && [ -f node_modules.tar.gz ] && tar xzf node_modules.tar.gz && rm -f node_modules.tar.gz; exec node server.js"
+
+env:
+  - name: PORT
+    value: "8000"
+  - name: HOSTNAME
+    value: "0.0.0.0"
+  - name: NODE_ENV
+    value: "production"
+  - name: DATABRICKS_HOST
+    value: "${HELIX_HOST}"
+  - name: NEXT_PUBLIC_DATABRICKS_HOST
+    value: "${HELIX_HOST}"
+  - name: NEXT_PUBLIC_DATABRICKS_WORKSPACE_ID
+    value: "${HELIX_WORKSPACE_ID}"
+
+  # All demo tables live in one schema; app SQL is unqualified and resolves against this session
+  # default. setup.sh grants the app SP USE CATALOG / USE SCHEMA / SELECT here + CAN_USE on the
+  # warehouse.
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "${HELIX_WAREHOUSE_ID}"
+  - name: DATABRICKS_DEFAULT_CATALOG
+    value: "${HELIX_CATALOG}"
+  - name: DATABRICKS_DEFAULT_SCHEMA
+    value: "${HELIX_SCHEMA}"
+  - name: NEXT_PUBLIC_DATABRICKS_DEFAULT_CATALOG
+    value: "${HELIX_CATALOG}"
+  - name: NEXT_PUBLIC_DATABRICKS_DEFAULT_SCHEMA
+    value: "${HELIX_SCHEMA}"
+
+  # AI brain: no Multi-Agent Supervisor, so HELIX_AGENT_ENDPOINT stays empty and the dock + page
+  # agent cards call the Claude foundation model directly.
+  - name: HELIX_AGENT_HOST
+    value: "${HELIX_HOST}"
+  - name: HELIX_AGENT_ENDPOINT
+    value: ""
+  - name: HELIX_FM_ENDPOINT
+    value: "${HELIX_FM_ENDPOINT}"
+
+  # No DATABRICKS_TOKEN on purpose: Apps injects DATABRICKS_CLIENT_ID/_SECRET and the app mints
+  # service-principal tokens from them.
+
+  # Lakebase chat history (dock history + live /audit AI turns). Empty = disabled. The app SP
+  # connects through the app's `database` resource; setup.sh creates the helix_chat tables + grants.
+  - name: LAKEBASE_INSTANCE_NAME
+    value: "${HELIX_LAKEBASE_INSTANCE}"
+  - name: LAKEBASE_HOST
+    value: "${HELIX_LAKEBASE_HOST}"
+  - name: LAKEBASE_DATABASE
+    value: "databricks_postgres"
+  - name: LAKEBASE_USER
+    value: "${HELIX_APP_SP}"

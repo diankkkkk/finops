@@ -1,0 +1,54 @@
+{
+  "solution_name": "helix-data-provider",
+  "title": "Helix: AI-Native Financial Data Provider on Databricks",
+  "description": "Helix is a reference implementation of a fictional financial data provider (market data, indexes, research, analytics) built end-to-end on Databricks. It demonstrates how a data publisher can govern a single copy of data in Unity Catalog and serve it simultaneously through SQL, natural-language Genie spaces, embedded AI/BI dashboards, Vector Search over research notes, and an AI assistant\u2014all with one consistent metric definition and a full audit trail. The demo is designed for FinTech/data-provider accounts and the FINS SAs who sell to them.",
+  "sub_industry": "fintech_data",
+  "use_cases": [
+    "Financial data distribution and monetization",
+    "Governed metric views as single source of truth",
+    "Natural-language analytics over market and research data",
+    "AI-assisted index construction and product publishing",
+    "Subscriber-facing AI assistant with audit trail"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "fintech_data",
+  "schema": "helix_data_provider",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Unity Catalog (Governance)",
+    "AI/BI Genie",
+    "AI/BI Dashboards",
+    "Vector Search",
+    "Model Serving",
+    "Lakebase",
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Helix \u2014 a data-provider business built on Databricks\n\nHelix is a fictional financial data provider: market data, indexes, research and analytics sold to\nasset managers, banks and fintechs. The demo shows what that business looks like when Databricks is\nthe whole stack: governed data products in Unity Catalog, metric views as the single definition of\neach measure, Genie for natural-language access, Vector Search over research, AI/BI dashboards, and\na subscriber-facing app on Databricks Apps with an AI assistant built in.\n\n**Who it's for:** FinTech / data-provider accounts (index, ratings, market-data and research\nvendors) and the FINS SAs who sell to them. **The pain it speaks to:** a provider ships the same\ndata through many channels (feeds, files, portals, marketplaces, AI agents), each with its own copy,\nits own definitions and its own entitlement logic. Helix shows one governed copy serving all of\nthem, with the same metric definition on every surface and an audit trail for both data reads and AI\nanswers.\n\n## What's in the app\n\n| Surface | Route | Shows |\n|---|---|---|\n| Data Explorer / Ontology / Metric views | `/data-explorer`, `/ontology` | UC tables with live row counts; business concepts mapped to certified metric views |\n| Workbench | `/workbench` | SQL against the same metric views (`MEASURE()`) |\n| Genie | `/genie` | 4 curated spaces (Bond Risk, Equity Markets, Stress Testing & Capital, Research) on the Conversation API, with the curation (instructions, trusted SQL, joins) visible |\n| Embedded AI | `/companies`, `/markets`, `/assets` | Page agents (profiler, movers, factor and ESG lenses) and an AI screener that proposes filters |\n| Index Builder | `/index-builder` | AI-assisted index methodology; the backtest and constituents shown are **illustrative** (static) |\n| Catalog + products | `/products` | Data products with schema, ontology, embedded dashboard, query, semantic search and Genie tabs |\n| Connect AI | `/connect-ai` | How a subscriber's own AI agent reaches the data through Databricks managed MCP (Genie, Vector Search) |\n| Audit | `/audit` | Data reads plus live AI-assistant turns (from Lakebase) in one timeline |\n| Ask Helix dock | everywhere | AI assistant answering from a Claude model on Databricks Model Serving |\n\nPresenter controls: the gear menu (reskin the brand, Refresh All page agents) and the avatar menu\n(**Switch persona**: e.g. Beacon Hill Pension Fund, Helios Capital Partners). The talk track is\n`DEMO_SCRIPT.md`; slides are `SLIDES.md`.\n\n## Architecture\n\n```\nYahoo Finance + FRED (real) \u2500\u2500refresh-data.sh\u2500\u2500\u2510\ncommitted parquet snapshot (real + synthetic) \u2500\u2534\u2500> Unity Catalog: <catalog>.<schema>\n                                                     \u251c\u2500 17 tables + 6 metric views\n                                                     \u251c\u2500 Vector Search: research notes, unified search corpus\n                                                     \u251c\u2500 4 Genie spaces, 4 AI/BI dashboards\n                                                     \u2514\u2500 SQL warehouse\nDatabricks App (Next.js) \u2500\u2500 app service principal \u2500\u2500> SQL / Genie / Vector Search / dashboards\n                         \u2514\u2500 Claude via Model Serving (dock + page agents)\n                         \u2514\u2500 Lakebase (Postgres): chat history + live audit of AI turns\n```\n\nAll demo tables live in one schema. The app reaches everything as its own service principal; setup\ngrants it exactly what it needs. Nothing workspace-specific is in the repo: it all comes from\n`helix.config.env` and the CLI profile.\n\n## Prerequisites\n\n- Databricks workspace with Unity Catalog, serverless SQL warehouse, Databricks Apps, Vector Search,\n  Model Serving with a Claude endpoint (default `databricks-claude-sonnet-4-6`), and Lakebase\n  (optional; without it the dock has no history and `/audit` shows no live AI turns).\n- An existing catalog you can create a schema in (FINS demo workspace: `fintech_data`).\n- Workspace admin, or an admin's help, for one setting: allowing the app's domain to embed dashboards.\n- Laptop tools: Databricks CLI (logged in: `databricks auth login --profile <name>`), `uv`\n  (`brew install uv`), Node 20 + `pnpm`.\n\n## Install (empty workspace -> running demo)\n\n```bash\ncp helix.config.example.env helix.config.env   # fill in profile, warehouse, catalog, schema, app name\nscripts/setup.sh      # ~10 min: schema, data, metric views, Genie, Vector Search, dashboards, app, Lakebase, grants\nscripts/deploy.sh     # ~1 min: builds the app for this workspace and deploys it\nscripts/smoke.sh      # ~30 s: 19 checks against the deployed app\n```\n\nEverything is idempotent: re-run `setup.sh` any time (it updates in place and reuses the Genie and\ndashboard IDs it recorded in `helix.config.env`). Remove everything with `scripts/teardown.sh`.\nKeep several installs side by side with `HELIX_CONFIG=helix.config.<name>.env scripts/...`.\n\nThe bundle (`databricks.yml`) owns the schema and its seed volume; `setup.sh` runs\n`databricks bundle deploy` itself and adopts a schema that already exists (the FINS gateway creates\nit). Details and troubleshooting: `docs/bundle/fresh-workspace.md`.\n\n## Before every demo\n\n```bash\nscripts/refresh-data.sh   # ~2-3 min: real market data up to yesterday, dashboards + search refreshed\n```\n\nThen in the app: start a new dock conversation, and run **Refresh All** in the gear menu so the\npage agents regenerate on the fresh data. Full pre-flight in `DEMO_SCRIPT.md`.\n\n## Data\n\n- **Real** (Yahoo Finance, FRED): daily prices for 503 S&P 500 stocks and 20 bond ETFs, dividends\n  and splits, 29 FRED series, quarterly statements for 25 US banks, earnings for 40 large caps.\n  `refresh-data.sh` tops these up with the real values for the missing days.\n- **Synthetic**: 463 mid-cap fundamentals, news, analyst research notes, audit events, personas.\n  Their dates move forward with each refresh. Generator: `bundle/seed/synthetic_data.py`.\n\n## Known limits\n\n- The Index Builder backtest, constituents and scorecard are illustrative, not computed.\n- Research note text refers to spring 2026 events.\n- A few tickers stopped trading on Yahoo after the snapshot (AVB, BK, EA, EQR, SATS); their prices end\n  2026-05-19.\n\n## Local dev\n\n```bash\npnpm install\npnpm dev          # http://localhost:3000\n```\n\nCopy `.env.example` to `.env.local`. You need a workspace host, warehouse, catalog/schema, and\neither a PAT or a service-principal client id/secret; Genie and dashboard IDs come from\n`helix.config.env`.\n\n## Stack\n\nNext.js 15 (App Router, standalone output) \u00b7 Tailwind v4 + shadcn/ui \u00b7 Unity Catalog + metric views\n\u00b7 Genie Conversation API \u00b7 Vector Search (delta-sync, hybrid + rerank) \u00b7 AI/BI dashboards\n(`/embed/dashboardsv3` iframe, viewer SSO) \u00b7 Model Serving (Claude) \u00b7 Lakebase \u00b7 Databricks Apps.\n\n## Contacts and provenance\n\nOwner: Amit Vaswani (FINS FE). Co-maintainer: Lucas de Paula. Originally built by Henry Hai.\nThe Next.js + Tailwind + shadcn foundation started as a fork of\n[databrickslabs/firefly](https://github.com/databrickslabs/firefly); the upstream auth, proxy,\npipeline and admin code has been removed.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

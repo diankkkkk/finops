@@ -1,0 +1,8 @@
+resources:
+  genie_spaces:
+    genie_renewal_strategy:
+      title: "Beacon CFO — Renewal Strategy Genie"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../src/genie_renewal_strategy.geniespace.json
+      description: 'Client profitability and renewal propensity: fully-loaded net margin, TTM revenue, churn probability, and upsell candidates by segment.'
+      parent_path: /Workspace/Users/${workspace.current_user.userName}

@@ -1,0 +1,46 @@
+{
+  "architectures": [
+    {
+      "name": "arch_edw_modernization",
+      "description": "Reference Architecture \u2014 EDW Modernization (CURRENT) \u2014 Migration of a legacy MPP data warehouse (IBM Netezza, Teradata, Oracle Exadata, Azure Synapse, etc.) and its surrounding ETL stack (Informatica, Ab Initio, DataStage, SSIS) onto the Databricks Data Intelligence Platform. The source environment typically also includes proprietary stream-in adapters (Solace/Kafka with bespoke decoders), BI tools (Tableau, QlikView, MicroStrategy) reading via JDBC, and tightly-coupled stored-procedure / graph ",
+      "location": "fins_shared/architectures/arch_edw_modernization/current.md",
+      "versions": [],
+      "changelog": "fins_shared/architectures/arch_edw_modernization/changelog.md"
+    },
+    {
+      "name": "arch_multi_agent_research_assistant",
+      "description": "Reference Architecture \u2014 Multi-Agent Research Assistant (CURRENT) \u2014 Multi-source document ingest \u2192 embedding into a vector index \u2192 Supervisor-routed multi-agent retrieval \u2192 governed model serving \u2192 chat UI. Retrieval-augmented generation with specialized worker agents per task type. Suitable for research-augmentation use cases where a chat-native assistant synthesizes answers across heterogeneous document corpora under enterprise governance. The architectural physics: same-platform governance ov",
+      "location": "fins_shared/architectures/arch_multi_agent_research_assistant/current.md",
+      "versions": [],
+      "changelog": "fins_shared/architectures/arch_multi_agent_research_assistant/changelog.md"
+    },
+    {
+      "name": "arch_portfolio_risk_analytics",
+      "description": "Reference Architecture \u2014 Portfolio Risk Analytics Platform (CURRENT) \u2014 A buyside (asset manager / hedge fund / pension / sovereign wealth) **portfolio risk analytics platform** \u2014 the system that computes and serves risk metrics (VaR / expected shortfall, factor and sensitivity exposures, scenario and stress P&L, concentration, liquidity, ex-ante tracking error) across positions and market data for PMs, risk committees, and client reporting. The incumbent is typically a packaged vendor risk syste",
+      "location": "fins_shared/architectures/arch_portfolio_risk_analytics/current.md",
+      "versions": [],
+      "changelog": "fins_shared/architectures/arch_portfolio_risk_analytics/changelog.md"
+    },
+    {
+      "name": "arch_regulatory_stress_testing",
+      "description": "Reference Architecture \u2014 Regulatory Stress Testing Modernization (CURRENT) \u2014 Modernization of a regulatory stress-testing workload \u2014 CCAR, DFAST, FRTB, IFRS 9, CECL, ICAAP \u2014 onto the Databricks Data Intelligence Platform. The incumbent stack is typically a fragmented chain of SAS Grid (single-threaded model execution), legacy DW (DB2, Oracle Exadata, or Snowflake) as the source tables, a custom Central Execution Service hand-coded against those tables for orchestration, and Excel-based overlay s",
+      "location": "fins_shared/architectures/arch_regulatory_stress_testing/current.md",
+      "versions": [],
+      "changelog": "fins_shared/architectures/arch_regulatory_stress_testing/changelog.md"
+    },
+    {
+      "name": "arch_research_intelligence_platform",
+      "description": "Reference Architecture \u2014 Research Intelligence Platform (CURRENT) \u2014 Structured market data (spreads, yields, fundamentals) and unstructured documents (filings, central- bank text) land in one governed lakehouse, are conformed through a medallion, and feed two coupled loops: a **quant loop** (NLP signal extraction \u2192 factor-model experimentation \u2192 champion model in MLflow \u2192 Model Serving) and an **agentic loop** (Genie + Knowledge Assistant + a Multi-Agent Supervisor over the same governed tables)",
+      "location": "fins_shared/architectures/arch_research_intelligence_platform/current.md",
+      "versions": [],
+      "changelog": null
+    },
+    {
+      "name": "arch_streaming_cdc_to_lakehouse",
+      "description": "Reference Architecture \u2014 Streaming CDC to Lakehouse (CURRENT) \u2014 Continuous change-data-capture from a source system of record (relational DB, mainframe, transactional event stream) is applied declaratively into a Delta Lake medallion under Unity Catalog, with downstream consumption marts materialized incrementally for serving (Databricks SQL, downstream BI, cross-platform shares, or model serving). The architectural physics: applying CDC as streaming deltas to a log-structured storage engine (De",
+      "location": "fins_shared/architectures/arch_streaming_cdc_to_lakehouse/current.md",
+      "versions": [],
+      "changelog": "fins_shared/architectures/arch_streaming_cdc_to_lakehouse/changelog.md"
+    }
+  ]
+}

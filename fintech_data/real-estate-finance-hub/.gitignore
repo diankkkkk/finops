@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+.DS_Store
+data/
+*.parquet
+# …but the bundled star-schema seeds MUST ship with the repo (see setup/seed_data/README.md)
+!setup/seed_data/*.parquet
+
+# Databricks bundle deploy state (workspace-specific — never commit)
+.databricks/
+*.tfstate
+*.tfstate.backup

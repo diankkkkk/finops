@@ -1,0 +1,60 @@
+<svg
+  width="1200"
+  height="630"
+  viewBox="0 0 1200 630"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A3FAF" />
+      <stop offset="1" stop-color="#0F2570" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)" />
+
+  <!-- Helix mark — two interlocking arcs, scaled up -->
+  <g transform="translate(120, 220) scale(7)">
+    <path
+      d="M0 0 C 18 0, 18 26, 36 26"
+      stroke="white"
+      stroke-width="3.4"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <path
+      d="M36 0 C 18 0, 18 26, 0 26"
+      stroke="white"
+      stroke-width="3.4"
+      stroke-linecap="round"
+      fill="none"
+      opacity="0.65"
+    />
+  </g>
+
+  <!-- Wordmark -->
+  <text
+    x="500"
+    y="320"
+    fill="white"
+    font-family="Roboto, system-ui, sans-serif"
+    font-size="140"
+    font-weight="700"
+    letter-spacing="-3"
+  >
+    Helix
+  </text>
+
+  <!-- Tagline -->
+  <text
+    x="500"
+    y="390"
+    fill="white"
+    fill-opacity="0.75"
+    font-family="Roboto, system-ui, sans-serif"
+    font-size="36"
+    font-weight="400"
+  >
+    Unified analytics workspace for financial data
+  </text>
+</svg>

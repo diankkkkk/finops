@@ -1,0 +1,185 @@
+resources:
+  database_instances:
+    demo_agent_ledger_db:
+      name: afc-demo-agent-ledger-db
+      capacity: CU_2
+      custom_tags:
+        - {key: project, value: afc_demo}
+        - {key: layer, value: agent_ledger}
+
+  sql_warehouses:
+    demo_agent_ledger_warehouse:
+      name: "AFC Demo Agent Ledger warehouse"
+      warehouse_type: PRO
+      cluster_size: "Large"
+      enable_serverless_compute: true
+      auto_stop_mins: 15
+
+  jobs:
+    afc_demo_agent_ledger_setup:
+      name: "[${bundle.target}] AFC Demo — Agent Ledger setup"
+      tags: {project: afc_demo, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_demo_onboarding.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      # A classic single-node cluster, not serverless: this notebook blocks for minutes on the Lakebase
+      # reverse-ETL sync (create_synced_database_table + the initial-sync wait). The serverless notebook
+      # stuck-execution monitor reads that block as an unresponsive kernel and kills the run; a classic
+      # driver tolerates the long synchronous wait. The notebook %pip-installs its own libraries.
+      job_clusters:
+        - job_cluster_key: ledger_setup_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "m5d.xlarge"
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            aws_attributes: {availability: ON_DEMAND, first_on_demand: 1}
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: "singleNode"
+            custom_tags: {ResourceClass: SingleNode}
+      tasks:
+        - task_key: setup
+          job_cluster_key: ledger_setup_cluster
+          notebook_task:
+            notebook_path: ../../modules/agent_ledger/notebooks/setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              app_name: ${resources.apps.afc_demo_onboarding.name}
+              lakebase_instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+              warehouse_id: ${resources.sql_warehouses.demo_agent_ledger_warehouse.id}
+              source_schema: audit
+              operator_principal: ${workspace.current_user.userName}
+
+    afc_demo_agent_ledger_register:
+      name: "[${bundle.target}] AFC Demo — Agent Ledger register onboarding"
+      tags: {project: afc_demo, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_demo_onboarding.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      # Classic single-node cluster, not serverless: registering a use case connects to Lakebase over
+      # psycopg, which blocks long enough for the serverless notebook stuck-execution monitor to kill it
+      # as an unresponsive kernel. The notebook %pip-installs its own libraries.
+      job_clusters:
+        - job_cluster_key: register_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "m5d.xlarge"
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            aws_attributes: {availability: ON_DEMAND, first_on_demand: 1}
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: "singleNode"
+            custom_tags: {ResourceClass: SingleNode}
+      tasks:
+        - task_key: register_personal
+          job_cluster_key: register_cluster
+          notebook_task:
+            notebook_path: ../../modules/agent_ledger/notebooks/register_use_case.py
+            base_parameters:
+              lakebase_instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+              use_case_name: "Onboarding — Personal"
+              source_catalog: ${var.catalog}
+              source_schema: audit
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              source_table: demo_kyc_otel_spans
+              verbosity: "0.7"
+              display_name: "Personal checking — SDD"
+              process_path: '["KYC", "Retail", "Checking", "SDD"]'
+              business_key_attribute: "application_id"
+              trace_tag_key: "afc.lane"
+              trace_tag_value: "personal"
+        - task_key: register_business
+          job_cluster_key: register_cluster
+          notebook_task:
+            notebook_path: ../../modules/agent_ledger/notebooks/register_use_case.py
+            base_parameters:
+              lakebase_instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+              use_case_name: "Onboarding — Business"
+              source_catalog: ${var.catalog}
+              source_schema: audit
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              source_table: demo_kyc_otel_spans
+              verbosity: "0.7"
+              display_name: "Business account — CDD"
+              process_path: '["KYC", "Business", "Business account", "CDD"]'
+              business_key_attribute: "application_id"
+              trace_tag_key: "afc.lane"
+              trace_tag_value: "business"
+        - task_key: register_charity
+          job_cluster_key: register_cluster
+          notebook_task:
+            notebook_path: ../../modules/agent_ledger/notebooks/register_use_case.py
+            base_parameters:
+              lakebase_instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+              use_case_name: "Onboarding — Charity"
+              source_catalog: ${var.catalog}
+              source_schema: audit
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              source_table: demo_kyc_otel_spans
+              verbosity: "0.7"
+              display_name: "Charity account — EDD"
+              process_path: '["KYC", "Non-profit", "Charity account", "EDD"]'
+              business_key_attribute: "application_id"
+              trace_tag_key: "afc.lane"
+              trace_tag_value: "charity"
+
+    afc_demo_agent_ledger_extract:
+      name: "[${bundle.target}] AFC Demo — Agent Ledger extract"
+      tags: {project: afc_demo, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_demo_onboarding.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      # Classic single-node cluster, not serverless: the extractor connects to Lakebase over psycopg
+      # (reading registered_use_cases) and blocks on the extraction long enough for the serverless
+      # notebook stuck-execution monitor to kill it as an unresponsive kernel. The notebook %pip-installs
+      # its own libraries.
+      job_clusters:
+        - job_cluster_key: extract_cluster
+          new_cluster:
+            # 17.3 LTS (Spark 4.0), not 15.4: the MLflow UC trace tables (audit_demo_kyc_otel_spans, …)
+            # use newer Delta reader features (variantShredding-preview, catalogManaged) that DBR 15.4
+            # cannot read. A classic cluster (any version) avoids the serverless stuck-execution monitor.
+            spark_version: "17.3.x-scala2.13"
+            node_type_id: "m5d.xlarge"
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            aws_attributes: {availability: ON_DEMAND, first_on_demand: 1}
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: "singleNode"
+            custom_tags: {ResourceClass: SingleNode}
+      tasks:
+        - task_key: extract
+          job_cluster_key: extract_cluster
+          notebook_task:
+            notebook_path: ../../modules/agent_ledger/notebooks/extract_agent_steps.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              lakebase_instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+              app_name: ${resources.apps.afc_demo_onboarding.name}
+              warehouse_id: ${resources.sql_warehouses.demo_agent_ledger_warehouse.id}
+              max_sessions: "20"
+              allow_partial_extraction: "true"
+
+    afc_demo_ledger_bootstrap:
+      name: "[${bundle.target}] AFC Demo — Agent Ledger bootstrap"
+      tags: {project: afc_demo, layer: agent_ledger}
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: setup
+          run_job_task: {job_id: "${resources.jobs.afc_demo_agent_ledger_setup.id}"}
+        - task_key: register
+          depends_on: [{task_key: setup}]
+          run_job_task: {job_id: "${resources.jobs.afc_demo_agent_ledger_register.id}"}

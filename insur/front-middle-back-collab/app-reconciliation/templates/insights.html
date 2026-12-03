@@ -1,0 +1,424 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Insights Header -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-2" style="color: #1e3a8a; font-weight: 600;">Reconciliation Insights</h2>
+            <p class="text-muted">Analytics and trends for reconciliation breaks</p>
+        </div>
+        <div>
+            <a href="{{ genie_url }}" 
+               target="_blank" 
+               class="btn btn-primary">
+                <i class="fas fa-comments"></i> Ask Genie
+            </a>
+        </div>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Date Range Filter</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="/insights" id="dateRangeForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="from_date" class="form-label">From Date</label>
+                        <input type="date" class="form-control" id="from_date" name="from_date" 
+                               value="{{ filters.from_date if filters.from_date else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="to_date" class="form-label">To Date</label>
+                        <input type="date" class="form-control" id="to_date" name="to_date" 
+                               value="{{ filters.to_date if filters.to_date else '' }}">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Apply Filter
+                        </button>
+                        <a href="/insights" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    {% set total_breaks = insights.total_breaks if insights else 0 %}
+    {% set open_count = status_summary.get('Open', 0) if status_summary else 0 %}
+    {% set pending_count = status_summary.get('PendingApproval', 0) if status_summary else 0 %}
+    {% set resolved_count = status_summary.get('Resolved', 0) if status_summary else 0 %}
+    {% set open_percentage = (open_count / total_breaks * 100) if total_breaks > 0 else 0 %}
+    {% set pending_percentage = (pending_count / total_breaks * 100) if total_breaks > 0 else 0 %}
+    {% set resolved_percentage = (resolved_count / total_breaks * 100) if total_breaks > 0 else 0 %}
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Breaks</h6>
+                            <h3 class="mb-0">{{ total_breaks }}</h3>
+                            <small class="text-muted" style="visibility: hidden;">Placeholder</small>
+                        </div>
+                        <div class="text-primary" style="font-size: 2rem;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Open Records</h6>
+                            <h3 class="mb-0">{{ open_count }}</h3>
+                            <small class="text-muted">{{ "%.1f"|format(open_percentage) }}% of total</small>
+                        </div>
+                        <div class="text-danger" style="font-size: 2rem;">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pending Approval</h6>
+                            <h3 class="mb-0">{{ pending_count }}</h3>
+                            <small class="text-muted">{{ "%.1f"|format(pending_percentage) }}% of total</small>
+                        </div>
+                        <div class="text-warning" style="font-size: 2rem;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Resolved</h6>
+                            <h3 class="mb-0">{{ resolved_count }}</h3>
+                            <small class="text-muted">{{ "%.1f"|format(resolved_percentage) }}% of total</small>
+                        </div>
+                        <div class="text-success" style="font-size: 2rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Break Status by Date Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Break Status by Valuation Date</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusByDateChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Root Cause Distribution Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Root Cause Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div id="rootCauseChartsContainer"></div>
+                    <div id="rootCauseUnifiedLegend" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Break Status Summary Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-table"></i> Break Status Summary by Date</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Valuation Date</th>
+                                    <th>Open</th>
+                                    <th>Pending Approval</th>
+                                    <th>Resolved</th>
+                                    <th>Total</th>
+                                    <th>Open %</th>
+                                    <th>Pending %</th>
+                                    <th>Resolved %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for date, statuses in status_by_date.items()|sort(reverse=true) %}
+                                {% set total = (statuses.get('Open', 0) or 0) + (statuses.get('PendingApproval', 0) or 0) + (statuses.get('Resolved', 0) or 0) %}
+                                {% set open_count = statuses.get('Open', 0) or 0 %}
+                                {% set pending_count = statuses.get('PendingApproval', 0) or 0 %}
+                                {% set resolved_count = statuses.get('Resolved', 0) or 0 %}
+                                {% set open_pct = (open_count / total * 100) if total > 0 else 0 %}
+                                {% set pending_pct = (pending_count / total * 100) if total > 0 else 0 %}
+                                {% set resolved_pct = (resolved_count / total * 100) if total > 0 else 0 %}
+                                <tr>
+                                    <td><strong>{{ date }}</strong></td>
+                                    <td><span class="badge bg-danger">{{ open_count }}</span></td>
+                                    <td><span class="badge bg-warning text-dark">{{ pending_count }}</span></td>
+                                    <td><span class="badge bg-success">{{ resolved_count }}</span></td>
+                                    <td><strong>{{ total }}</strong></td>
+                                    <td>{{ "{:.1f}".format(open_pct) }}%</td>
+                                    <td>{{ "{:.1f}".format(pending_pct) }}%</td>
+                                    <td>{{ "{:.1f}".format(resolved_pct) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+// Prepare root cause data grouped by FieldName
+const rootCauseDataByField = {{ root_cause_distribution|tojson }};
+const container = document.getElementById('rootCauseChartsContainer');
+
+if (!container) {
+    // Container not found
+} else {
+    // Color palette for root causes
+    const colors = [
+        'rgba(220, 53, 69, 0.8)',   // Red
+        'rgba(255, 193, 7, 0.8)',   // Yellow
+        'rgba(40, 167, 69, 0.8)',   // Green
+        'rgba(0, 123, 255, 0.8)',   // Blue
+        'rgba(108, 117, 125, 0.8)', // Gray
+        'rgba(23, 162, 184, 0.8)',  // Cyan
+        'rgba(255, 87, 34, 0.8)',   // Orange
+        'rgba(156, 39, 176, 0.8)',  // Purple
+        'rgba(0, 150, 136, 0.8)'    // Teal
+    ];
+
+    if (rootCauseDataByField && Object.keys(rootCauseDataByField).length > 0) {
+        // Collect all unique root causes across all fields
+        const allRootCauses = new Set();
+        Object.keys(rootCauseDataByField).forEach(fieldName => {
+            Object.keys(rootCauseDataByField[fieldName]).forEach(rootCause => {
+                allRootCauses.add(rootCause);
+            });
+        });
+        const sortedRootCauses = Array.from(allRootCauses).sort();
+        
+        // Create color mapping for consistent colors across all charts
+        const colorMap = {};
+        sortedRootCauses.forEach((rootCause, index) => {
+            colorMap[rootCause] = colors[index % colors.length];
+        });
+        
+        // Create row container for charts
+        const chartsRow = document.createElement('div');
+        chartsRow.className = 'row mb-4';
+        container.appendChild(chartsRow);
+        
+        // Create a chart for each FieldName
+        Object.keys(rootCauseDataByField).forEach((fieldName, fieldIndex) => {
+            const fieldData = rootCauseDataByField[fieldName];
+            const labels = Object.keys(fieldData);
+            const counts = Object.values(fieldData);
+            const total = counts.reduce((a, b) => a + b, 0);
+            
+            // Create chart container (col-md-4 for 3 charts per row)
+            const chartCol = document.createElement('div');
+            chartCol.className = 'col-md-4';
+            chartCol.innerHTML = `
+                <h6 class="mb-2 text-center"><strong>${fieldName}</strong></h6>
+                <div class="d-flex justify-content-center">
+                    <canvas id="rootCauseChart_${fieldIndex}" style="max-width: 200px; max-height: 200px;"></canvas>
+                </div>
+            `;
+            chartsRow.appendChild(chartCol);
+            
+            // Map colors based on root cause labels
+            const chartColors = labels.map(label => colorMap[label]);
+            
+            // Create chart
+            const ctx = document.getElementById(`rootCauseChart_${fieldIndex}`).getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: chartColors,
+                        borderColor: chartColors.map(c => c.replace('0.8', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed || 0;
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Create unified legend below all charts
+        const legendContainer = document.getElementById('rootCauseUnifiedLegend');
+        const legendRow = document.createElement('div');
+        legendRow.className = 'row justify-content-center';
+        legendRow.style.fontSize = '0.9rem';
+        
+        sortedRootCauses.forEach((rootCause) => {
+            const legendCol = document.createElement('div');
+            legendCol.className = 'col-auto mb-2';
+            const color = colorMap[rootCause];
+            legendCol.innerHTML = `
+                <span style="display: inline-block; width: 20px; height: 20px; background-color: ${color}; border: 1px solid ${color.replace('0.8', '1')}; margin-right: 8px; border-radius: 3px; vertical-align: middle;"></span>
+                <span>${rootCause}</span>
+            `;
+            legendRow.appendChild(legendCol);
+        });
+        
+        legendContainer.appendChild(legendRow);
+    } else {
+        container.innerHTML = '<p class="text-muted text-center">No root cause data available for the selected date range</p>';
+    }
+}
+
+// Prepare data for chart
+const statusByDateData = {{ (status_by_date|tojson) if status_by_date else '{}' }};
+
+// Check if data exists and chart element exists
+const statusByDateChartEl = document.getElementById('statusByDateChart');
+
+if (statusByDateChartEl && statusByDateData && Object.keys(statusByDateData).length > 0) {
+    // Sort dates
+    const sortedDates = Object.keys(statusByDateData).sort().reverse();
+
+    // Prepare datasets
+    const openData = [];
+    const pendingData = [];
+    const resolvedData = [];
+
+    sortedDates.forEach(date => {
+        const statuses = statusByDateData[date] || {};
+        openData.push(statuses['Open'] || 0);
+        pendingData.push(statuses['PendingApproval'] || 0);
+        resolvedData.push(statuses['Resolved'] || 0);
+    });
+
+    // Create chart
+    const ctx = statusByDateChartEl.getContext('2d');
+    const statusByDateChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedDates,
+                    datasets: [
+                        {
+                            label: 'Open',
+                            data: openData,
+                            backgroundColor: 'rgba(220, 53, 69, 0.8)',
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Pending Approval',
+                            data: pendingData,
+                            backgroundColor: 'rgba(255, 193, 7, 0.8)',
+                            borderColor: 'rgba(255, 193, 7, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Resolved',
+                            data: resolvedData,
+                            backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            title: {
+                                display: true,
+                                text: 'Valuation Date'
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Breaks'
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+} else {
+    if (statusByDateChartEl) {
+        statusByDateChartEl.parentElement.innerHTML = '<p class="text-muted text-center">No status data available for the selected date range</p>';
+    }
+}
+
+</script>
+{% endblock %}

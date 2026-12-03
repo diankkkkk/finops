@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-canvas text-ink font-sans antialiased; }
+}
+
+@keyframes fadeUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.fade-up { animation: fadeUp .5s cubic-bezier(.16,.84,.44,1) both; }
+
+@layer components {
+  .card { @apply bg-surface border border-hair rounded-card shadow-card; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider text-ink-400; }
+  .num { @apply font-mono tabular-nums; }
+  .nav-item { @apply w-full flex items-center gap-3 pl-5 pr-4 py-2 text-sm text-ink-600 hover:bg-canvas transition text-left; }
+  .nav-item-active { @apply bg-brand-50 text-brand-800 font-medium border-l-2 border-brand; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold; }
+  .pill-pos { @apply bg-pos/10 text-pos; }
+  .pill-warn { @apply bg-warn/10 text-warn; }
+  /* Product chip under each module card ("BUILT WITH"). */
+  .chip { @apply inline-flex items-center rounded-md border border-hair bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-600; }
+
+  /* Hero band — a soft brand gradient so the top of the page has presence. */
+  .hero {
+    @apply relative overflow-hidden rounded-card border border-brand-100 p-7;
+    background-image: linear-gradient(120deg, #2E1065 0%, #5B21B6 42%, #7C3AED 100%);
+  }
+  .hero-quote { @apply relative text-sm font-medium; color: #E9D5FF; }
+
+  /* Module card — accent stripe, gradient number, lift + brand ring on hover. */
+  .module-card {
+    @apply relative bg-surface border border-hair rounded-card p-5 pl-6 flex flex-col overflow-hidden
+           shadow-card transition-all duration-200;
+  }
+  .module-card:hover { @apply -translate-y-0.5 border-brand-200 shadow-lg; }
+  .module-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background-image: linear-gradient(180deg, #7C3AED, #A855F7);
+  }
+  .module-num {
+    @apply font-mono font-bold text-3xl leading-none;
+    background-image: linear-gradient(135deg, #7C3AED, #C084FC);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .launch { @apply inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700; }
+  .module-card:hover .launch { @apply text-brand-800; }
+
+  /* Small stat/feature tile in the "one platform" strip. */
+  .feature-tile { @apply rounded-ctl border border-hair bg-surface p-3.5; }
+}

@@ -1,0 +1,979 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" style="width: 100%; margin: 0; padding: 2rem;">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Portfolio Portal</h1>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-4 mb-4">
+        Welcome, {{ user }}. Use this page to respond to customer requests for modifying portfolio parameters such as expected return, maximum telecom exposure, and maximum financial exposure.
+    </div>
+    
+    <!-- Step 1: Client Selection -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Step 1: Select Client</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/modify_portfolio">
+                <div class="form-group">
+                    <label for="client_name">Client Name</label>
+                    <select class="form-control" id="client_name" name="client_name">
+                        {% for client in clients %}
+                        <option value="{{ client }}" {% if data.client_name == client %}selected{% endif %}>{{ client }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <input type="hidden" name="action" value="select_client">
+                <button type="submit" class="btn btn-primary mt-4">Load Client Information</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client Information Section (only show if client has been selected) -->
+    {% if data.client_name and data.client_loaded %}
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">Current Portfolio Information</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Client Details -->
+                <div class="col-md-6">
+                    <h6><strong>Portfolio Details</strong></h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr><td><strong>Client Name:</strong></td><td>{{ data.client_name }}</td></tr>
+                                <tr><td><strong>Portfolio ID:</strong></td><td>{{ data.portfolio_id }}</td></tr>
+                                <tr><td><strong>Expected Return:</strong></td><td>{{ "%.2f"|format(data.expected_return) }}%</td></tr>
+                                <tr><td><strong>Benchmark:</strong></td><td>{{ data.benchmark }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Summary -->
+                <div class="col-md-6">
+                    <h6><strong>Exposure Limits</strong></h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr><td><strong>Max Telecom Exposure:</strong></td><td>{{ "%.2f"|format(data.max_allocation_telecom) }}%</td></tr>
+                                <tr><td><strong>Max Financial Exposure:</strong></td><td>{{ "%.2f"|format(data.max_allocation_financial) }}%</td></tr>
+                                <tr><td><strong>Total Assets:</strong></td><td>${{ "{:,.2f}".format(data.total_assets) }}</td></tr>
+                                <tr><td><strong>Annualized Return:</strong></td><td>{{ "%.2f"|format(data.ytd_return) }}%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+            
+    <!-- Step 2: Modification Request -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Step 2: Select Pending Request</h4>
+        </div>
+        <div class="card-body">
+            <!-- Request Selection Form -->
+            <form method="post" action="/modify_portfolio" id="select-request-form">
+                <input type="hidden" name="client_name" value="{{ data.client_name }}">
+                <input type="hidden" name="action" value="select_request">
+                
+                <div class="form-group mb-3">
+                    <label for="request_id"><strong>Select Pending Request</strong></label>
+                    <select class="form-control" id="request_id" name="request_id" onchange="this.form.submit()">
+                        <option value="">-- Select a pending request --</option>
+                        {% for req in pending_requests %}
+                        <option value="{{ req.request_id }}" {% if data.selected_request_id == req.request_id %}selected{% endif %}>
+                            [{{ req.request_date }}] {{ req.request_description[:80] }}{% if req.request_description|length > 80 %}...{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small class="form-text text-muted">Select a pending customer request from the list above.</small>
+                </div>
+            </form>
+            
+            <!-- Request Details and Modification Form (shown after selection) -->
+            {% if data.selected_request_id %}
+            <hr class="my-4">
+            <div class="alert alert-info">
+                <h6><strong>Selected Request Details</strong></h6>
+                <p class="mb-0"><strong>Request ID:</strong> {{ data.selected_request_id }}</p>
+                <p class="mb-0"><strong>Request Date:</strong> 
+                    {% for req in pending_requests %}
+                        {% if req.request_id == data.selected_request_id %}{{ req.request_date }}{% endif %}
+                    {% endfor %}
+                </p>
+                <p class="mb-2"><strong>Description:</strong> {{ data.modification_request }}</p>
+            </div>
+            
+            <form method="post" action="/modify_portfolio" id="submit-form">
+                <input type="hidden" name="client_name" value="{{ data.client_name }}">
+                <input type="hidden" name="action" value="submit">
+                <input type="hidden" name="request_id" value="{{ data.selected_request_id }}">
+                <input type="hidden" name="modification_request" value="{{ data.modification_request }}">
+                
+                <h6 class="mb-3"><strong>Requested Modifications</strong></h6>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="new_expected_return"><strong>New Expected Return (%)</strong></label>
+                            <input type="number" step="0.01" class="form-control" id="new_expected_return" name="new_expected_return" 
+                                   value="{{ data.new_expected_return }}" placeholder="{{ "%.2f"|format(data.expected_return) }}">
+                            <small class="form-text text-muted">Current: {{ "%.2f"|format(data.expected_return) }}%</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="new_max_telecom"><strong>New Max Telecom Exposure (%)</strong></label>
+                            <input type="number" step="0.01" class="form-control" id="new_max_telecom" name="new_max_telecom" 
+                                   value="{{ data.new_max_telecom }}" placeholder="{{ "%.2f"|format(data.max_allocation_telecom) }}">
+                            <small class="form-text text-muted">Current: {{ "%.2f"|format(data.max_allocation_telecom) }}%</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="new_max_financial"><strong>New Max Financial Exposure (%)</strong></label>
+                            <input type="number" step="0.01" class="form-control" id="new_max_financial" name="new_max_financial" 
+                                   value="{{ data.new_max_financial }}" placeholder="{{ "%.2f"|format(data.max_allocation_financial) }}">
+                            <small class="form-text text-muted">Current: {{ "%.2f"|format(data.max_allocation_financial) }}%</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-edit"></i> <strong>Note:</strong> You can modify the values above if needed before submitting.
+                </div>
+                
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Submit
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="toggleChatPanel()">
+                        <i class="fas fa-robot"></i> AI Companion
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Confirmation Section (only show if request has been submitted) -->
+    {% if data.submitted %}
+    <div class="card mb-4" id="submission-confirmation">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-check-circle"></i> Request Submitted Successfully
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <small class="text-muted">
+                    <i class="fas fa-clock"></i> Submitted on {{ data.submitted_time }}
+                </small>
+            </div>
+            
+            <div class="alert alert-success p-4 rounded border" style="white-space: pre-wrap; font-family: 'Georgia', serif; line-height: 1.8;">{{ data.confirmation_message }}</div>
+        </div>
+    </div>
+    <script>
+    // Prevent any automatic scrolling - just let the confirmation box appear naturally
+    (function() {
+        // Prevent default scroll restoration
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+    })();
+    </script>
+    
+    <!-- Modification Summary -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Requested Modifications Summary</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Current Value</th>
+                            <th>Requested Value</th>
+                            <th>Change</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if data.new_expected_return %}
+                        <tr>
+                            <td><strong>Expected Return</strong></td>
+                            <td>{{ "%.2f"|format(data.expected_return) }}%</td>
+                            <td>{{ data.new_expected_return }}%</td>
+                            <td>
+                                {% set change = (data.new_expected_return|float) - (data.expected_return|float) %}
+                                <span class="{% if change > 0 %}text-success{% elif change < 0 %}text-danger{% endif %}">
+                                    {{ "%+.2f"|format(change) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% if data.new_max_telecom %}
+                        <tr>
+                            <td><strong>Max Telecom Exposure</strong></td>
+                            <td>{{ "%.2f"|format(data.max_allocation_telecom) }}%</td>
+                            <td>{{ data.new_max_telecom }}%</td>
+                            <td>
+                                {% set change = (data.new_max_telecom|float) - (data.max_allocation_telecom|float) %}
+                                <span class="{% if change > 0 %}text-success{% elif change < 0 %}text-danger{% endif %}">
+                                    {{ "%+.2f"|format(change) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% if data.new_max_financial %}
+                        <tr>
+                            <td><strong>Max Financial Exposure</strong></td>
+                            <td>{{ "%.2f"|format(data.max_allocation_financial) }}%</td>
+                            <td>{{ data.new_max_financial }}%</td>
+                            <td>
+                                {% set change = (data.new_max_financial|float) - (data.max_allocation_financial|float) %}
+                                <span class="{% if change > 0 %}text-success{% elif change < 0 %}text-danger{% endif %}">
+                                    {{ "%+.2f"|format(change) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% if not data.new_expected_return and not data.new_max_telecom and not data.new_max_financial %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No modifications requested</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</main>
+
+<!-- AI Companion Chat Panel Backdrop -->
+<div id="chatPanelBackdrop" class="chat-panel-backdrop" onclick="toggleChatPanel()"></div>
+
+<!-- AI Companion Chat Panel -->
+<div id="chatPanel" class="chat-panel">
+    <div class="chat-panel-resize-handle" id="resizeHandle"></div>
+    <div class="chat-panel-header">
+        <h5 class="mb-0">
+            <i class="fas fa-robot"></i> AI Companion <small style="font-size: 0.7em; opacity: 0.9;">(Powered by external MCP servers)</small>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" onclick="toggleChatPanel()" aria-label="Close"></button>
+    </div>
+    <div class="chat-panel-body" id="chatMessages">
+        <div class="chat-message bot-message">
+            <div class="message-content">
+                Hello! I'm your AI Companion. How can I help you with portfolio modifications today?
+            </div>
+        </div>
+    </div>
+    <div class="chat-panel-footer">
+        <div class="input-group">
+            <input type="text" class="form-control" id="chatInput" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+            <button class="btn btn-primary" type="button" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-panel-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1049;
+    display: none;
+    transition: opacity 0.3s ease;
+}
+
+.chat-panel-backdrop.show {
+    display: block;
+    opacity: 1;
+}
+
+.chat-panel {
+    position: fixed;
+    right: -60vw;
+    top: 0;
+    width: 60vw;
+    min-width: 300px;
+    max-width: 80vw;
+    height: 100vh;
+    background: white;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.3s ease, width 0.3s ease;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.chat-panel.open {
+    right: 0;
+    visibility: visible;
+    opacity: 1;
+}
+
+.chat-panel-resize-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: #dee2e6;
+    cursor: ew-resize;
+    z-index: 1051;
+    transition: background 0.2s ease;
+}
+
+.chat-panel-resize-handle:hover {
+    background: #667eea;
+}
+
+.chat-panel-resize-handle:active {
+    background: #764ba2;
+}
+
+.chat-panel-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+}
+
+.chat-message {
+    margin-bottom: 1rem;
+    display: flex;
+}
+
+.chat-message.user-message {
+    justify-content: flex-end;
+}
+
+.chat-message.bot-message {
+    justify-content: flex-start;
+}
+
+.message-content {
+    max-width: 80%;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    word-wrap: break-word;
+}
+
+.user-message .message-content {
+    background: #007bff;
+    color: white;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.bot-message .message-content {
+    background: white;
+    color: #333;
+    border: 1px solid #dee2e6;
+    border-bottom-left-radius: 0.25rem;
+}
+
+/* Markdown styling for bot messages */
+.bot-message .message-content h1,
+.bot-message .message-content h2,
+.bot-message .message-content h3,
+.bot-message .message-content h4,
+.bot-message .message-content h5,
+.bot-message .message-content h6 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.bot-message .message-content h1 { font-size: 1.5rem; }
+.bot-message .message-content h2 { font-size: 1.3rem; }
+.bot-message .message-content h3 { font-size: 1.1rem; }
+
+.bot-message .message-content p {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+}
+
+.bot-message .message-content ul,
+.bot-message .message-content ol {
+    margin-bottom: 0.75rem;
+    padding-left: 1.5rem;
+}
+
+.bot-message .message-content li {
+    margin-bottom: 0.25rem;
+    line-height: 1.5;
+}
+
+.bot-message .message-content strong {
+    font-weight: 600;
+}
+
+.bot-message .message-content code {
+    background-color: #f1f3f5;
+    padding: 0.2em 0.4em;
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+    font-family: 'Courier New', monospace;
+}
+
+.bot-message .message-content pre {
+    background-color: #f1f3f5;
+    padding: 0.75rem;
+    border-radius: 0.25rem;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+}
+
+.bot-message .message-content pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+.bot-message .message-content hr {
+    border: none;
+    border-top: 1px solid #dee2e6;
+    margin: 1rem 0;
+}
+
+.chat-panel-footer {
+    padding: 1rem;
+    background: white;
+    border-top: 1px solid #dee2e6;
+}
+
+.chat-panel-footer .input-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chat-panel-footer input {
+    flex: 1;
+}
+
+.chat-panel-footer button {
+    flex-shrink: 0;
+}
+/* ── Thinking / action-plan section ── */
+.thinking-section {
+    margin-bottom: 0.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid #ddd6fe;
+    overflow: hidden;
+    font-size: 0.82em;
+}
+
+.thinking-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+    cursor: pointer;
+    user-select: none;
+}
+
+.thinking-header:hover {
+    background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+}
+
+.thinking-label {
+    flex: 1;
+    font-weight: 600;
+    color: #4c1d95;
+}
+
+.thinking-chevron {
+    font-size: 0.75em;
+    color: #7c3aed;
+    transition: transform 0.2s ease;
+}
+
+.thinking-section.collapsed .thinking-chevron {
+    transform: rotate(-90deg);
+}
+
+.thinking-steps {
+    padding: 0.4rem 0.7rem 0.5rem;
+    background: #faf9ff;
+    border-top: 1px solid #ede9fe;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.thinking-section.collapsed .thinking-steps {
+    display: none;
+}
+
+/* Pulsing animated dot */
+@keyframes thinking-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+}
+
+.pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7c3aed;
+    animation: thinking-pulse 1.1s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.thinking-section.done .pulse-dot {
+    background: #059669;
+    animation: none;
+}
+
+/* Step rows */
+.step-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.4rem;
+    background: #f0ebff;
+    border: 1px solid #ddd6fe;
+}
+
+.step-icon {
+    font-size: 1em;
+    flex-shrink: 0;
+    width: 1.2em;
+    text-align: center;
+}
+
+.step-name {
+    flex: 1;
+    color: #3b0764;
+    font-family: ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.step-spinner {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* Reasoning log inside collapsible */
+.thinking-log {
+    padding: 0.4rem 0.75rem 0.55rem;
+    font-size: 0.76em;
+    color: #6b7280;
+    line-height: 1.5;
+    max-height: 140px;
+    overflow-y: auto;
+    border-top: 1px solid #ede9fe;
+    background: #fdfcff;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.thinking-log:empty { display: none; }
+
+.response-text p:last-child { margin-bottom: 0; }
+</style>
+
+<script>
+// Prevent scroll restoration on page load
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+let chatPanelOpen = false;
+let isResizing = false;
+let panelWidth = 60; // Default to 60vw
+
+// Initialize panel width from localStorage if available
+window.addEventListener('DOMContentLoaded', function() {
+    const savedWidth = localStorage.getItem('chatPanelWidth');
+    if (savedWidth) {
+        panelWidth = parseFloat(savedWidth);
+        const panel = document.getElementById('chatPanel');
+        if (panel) {
+            panel.style.width = panelWidth + 'vw';
+            const currentRight = panel.classList.contains('open') ? 0 : -panelWidth;
+            panel.style.right = currentRight + 'vw';
+        }
+    }
+    initResize();
+
+    // Warm up the agent endpoint once per session so it scales from zero on new logins
+    if (!sessionStorage.getItem('agentWarmedUp')) {
+        fetch('/api/warmup', { method: 'POST' }).catch(() => {});
+        sessionStorage.setItem('agentWarmedUp', 'true');
+    }
+});
+
+function toggleChatPanel() {
+    const panel = document.getElementById('chatPanel');
+    const backdrop = document.getElementById('chatPanelBackdrop');
+    chatPanelOpen = !chatPanelOpen;
+    if (chatPanelOpen) {
+        backdrop.classList.add('show');
+        panel.classList.add('open');
+        // Update right position based on current width
+        panel.style.right = '0';
+        // Focus on input when opening
+        setTimeout(() => {
+            document.getElementById('chatInput').focus();
+        }, 300);
+    } else {
+        panel.classList.remove('open');
+        backdrop.classList.remove('show');
+        // Update right position to hide panel
+        const currentWidth = parseFloat(panel.style.width) || panelWidth;
+        panel.style.right = '-' + currentWidth + 'vw';
+    }
+}
+
+// Resize functionality
+function initResize() {
+    const resizeHandle = document.getElementById('resizeHandle');
+    const panel = document.getElementById('chatPanel');
+    
+    if (!resizeHandle || !panel) return;
+    
+    resizeHandle.addEventListener('mousedown', function(e) {
+        isResizing = true;
+        document.addEventListener('mousemove', handleResize);
+        document.addEventListener('mouseup', stopResize);
+        e.preventDefault();
+    });
+    
+    function handleResize(e) {
+        if (!isResizing) return;
+        
+        const viewportWidth = window.innerWidth;
+        const rightEdge = viewportWidth - e.clientX;
+        const newWidthPercent = (rightEdge / viewportWidth) * 100;
+        
+        // Constrain width between min and max
+        const minWidthPercent = (300 / viewportWidth) * 100; // 300px minimum
+        const maxWidthPercent = 80; // 80vw maximum
+        
+        if (newWidthPercent >= minWidthPercent && newWidthPercent <= maxWidthPercent) {
+            panelWidth = newWidthPercent;
+            panel.style.width = panelWidth + 'vw';
+            panel.style.transition = 'none'; // Disable transition during resize
+        }
+    }
+    
+    function stopResize() {
+        if (isResizing) {
+            isResizing = false;
+            panel.style.transition = 'right 0.3s ease'; // Re-enable transition
+            localStorage.setItem('chatPanelWidth', panelWidth.toString());
+            document.removeEventListener('mousemove', handleResize);
+            document.removeEventListener('mouseup', stopResize);
+        }
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+async function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    // Disable input while streaming
+    input.disabled = true;
+    const sendBtn = input.nextElementSibling;
+    if (sendBtn) sendBtn.disabled = true;
+
+    addChatMessage(message, 'user');
+    input.value = '';
+
+    // Build conversation history from visible messages
+    const messagesContainer = document.getElementById('chatMessages');
+    const history = [];
+    Array.from(messagesContainer.querySelectorAll('.chat-message')).forEach(msg => {
+        const isUser = msg.classList.contains('user-message');
+        const isBot = msg.classList.contains('bot-message');
+        const textEl = msg.querySelector('.response-text') || msg.querySelector('.message-content');
+        const content = textEl ? textEl.textContent.trim() : '';
+        if (!content || content.startsWith("Hello! I'm your AI Companion")) return;
+        if (isUser) history.push({ role: 'user', content });
+        else if (isBot) history.push({ role: 'assistant', content });
+    });
+
+    const msgId = createStreamingBotMessage();
+
+    try {
+        const response = await fetch('/api/ai_companion/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, history })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        // rawText holds everything the agent streams, including "tool call" markers
+        let rawText = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const jsonStr = line.slice(6).trim();
+                if (!jsonStr) continue;
+                try {
+                    const evt = JSON.parse(jsonStr);
+                    if (evt.type === 'tool_call') {
+                        addActionItem(msgId, evt.name);
+                    } else if (evt.type === 'reasoning_delta') {
+                        appendReasoningDelta(msgId, evt.text);
+                    } else if (evt.type === 'text_delta') {
+                        rawText += evt.text;
+                        const clean = rawText.split(TOOL_CALL_RE).map(p => p.trim()).filter(Boolean).join('\n\n');
+                        updateStreamingText(msgId, clean);
+                    } else if (evt.type === 'done') {
+                        finalizeStreamingMessage(msgId, rawText);
+                        rawText = null;
+                    } else if (evt.type === 'error') {
+                        updateStreamingText(msgId, 'Error: ' + evt.message);
+                        finalizeStreamingMessage(msgId, '');
+                        rawText = null;
+                    }
+                } catch (e) { /* skip malformed JSON */ }
+            }
+        }
+
+        if (rawText !== null) finalizeStreamingMessage(msgId, rawText);
+
+    } catch (error) {
+        updateStreamingText(msgId, 'Error: ' + (error.message || 'Failed to connect'));
+        finalizeStreamingMessage(msgId, '');
+    } finally {
+        input.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+// Create an empty streaming bot message with collapsible thinking section
+function createStreamingBotMessage() {
+    const messagesContainer = document.getElementById('chatMessages');
+    const msgId = 'msg-' + Date.now();
+    const div = document.createElement('div');
+    div.id = msgId;
+    div.className = 'chat-message bot-message';
+    div.innerHTML = `
+        <div class="message-content">
+            <div class="thinking-section" id="${msgId}-actions">
+                <div class="thinking-header" onclick="toggleThinking('${msgId}')">
+                    <span class="pulse-dot"></span>
+                    <span class="thinking-label">Agent thinking…</span>
+                    <span class="thinking-chevron">▼</span>
+                </div>
+                <div class="thinking-steps" id="${msgId}-steps"></div>
+                <div class="thinking-log" id="${msgId}-log"></div>
+            </div>
+            <div class="response-text" id="${msgId}-text"></div>
+        </div>`;
+    messagesContainer.appendChild(div);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return msgId;
+}
+
+function toggleThinking(msgId) {
+    const section = document.getElementById(msgId + '-actions');
+    if (section) section.classList.toggle('collapsed');
+}
+
+function appendReasoningText(msgId, text) {
+    const logEl = document.getElementById(msgId + '-log');
+    if (!logEl) return;
+    logEl.style.display = '';   // make sure it's visible
+    // Append with a separator if there's already content
+    if (logEl.textContent.trim()) logEl.textContent += '\n\n';
+    logEl.textContent += text.trim();
+    logEl.scrollTop = logEl.scrollHeight;
+    document.getElementById('chatMessages').scrollTop = 9999;
+}
+
+function appendReasoningDelta(msgId, text) {
+    const logEl = document.getElementById(msgId + '-log');
+    if (!logEl) return;
+    logEl.style.display = '';
+    logEl.textContent += text;
+    logEl.scrollTop = logEl.scrollHeight;
+    document.getElementById('chatMessages').scrollTop = 9999;
+}
+
+function formatToolName(name) {
+    return name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// Per-message state
+const _toolCallSeenCount = {};
+
+// Matches the literal "tool call" marker the agent embeds in its stream.
+// NO trailing \b — agent writes "tool callLet me..." (no separator), so \b would fail.
+const TOOL_CALL_RE = /\btool[\s_]*call/gi;
+
+// Guess a readable tool name from the text immediately after "tool call"
+function guessToolName(followText) {
+    const t = (followText || '').toLowerCase();
+    if (/search|find|look\s*up|fetch|retriev/.test(t)) return 'web_search';
+    if (/analyz|calculat|comput/.test(t)) return 'analyze_data';
+    if (/creat|writ|generat/.test(t)) return 'generate';
+    return 'tool_call';
+}
+
+
+// Tool icon map — falls back to a wrench
+const TOOL_ICONS = {
+    search: '🔍', get: '📥', fetch: '📥', lookup: '🔎',
+    analyze: '📊', calculate: '🧮', compute: '🧮',
+    send: '📤', submit: '📨', create: '✏️', update: '✏️',
+    read: '📖', write: '💾', save: '💾',
+    default: '🔧'
+};
+
+function toolIcon(name) {
+    const lower = name.toLowerCase();
+    for (const [key, icon] of Object.entries(TOOL_ICONS)) {
+        if (key !== 'default' && lower.includes(key)) return icon;
+    }
+    return TOOL_ICONS.default;
+}
+
+function addActionItem(msgId, toolName) {
+    const stepsEl = document.getElementById(msgId + '-steps');
+    if (!stepsEl) return;
+    const icon = toolIcon(toolName);
+    const label = formatToolName(toolName);
+    const item = document.createElement('div');
+    item.className = 'step-row';
+    item.innerHTML = `
+        <span class="step-icon">${icon}</span>
+        <span class="step-name">${escapeHtml(label)}</span>
+        <span class="step-spinner">
+            <span class="spinner-border spinner-border-sm" role="status" style="width:0.65rem;height:0.65rem;border-width:0.1em;color:#7c3aed;"></span>
+        </span>`;
+    stepsEl.appendChild(item);
+    document.getElementById('chatMessages').scrollTop = 9999;
+}
+
+function markActionsDone(msgId) {
+    const section = document.getElementById(msgId + '-actions');
+    if (!section) return;
+    section.classList.add('done');
+    const label = section.querySelector('.thinking-label');
+    if (label) {
+        const count = section.querySelectorAll('.step-row').length;
+        label.textContent = count > 0
+            ? `Used ${count} tool${count !== 1 ? 's' : ''} — click to expand`
+            : 'Responding…';
+    }
+    // Replace spinners with checkmarks
+    section.querySelectorAll('.step-spinner').forEach(el => { el.textContent = '✅'; el.style.cssText = ''; });
+    // Auto-collapse so the response text gets focus
+    section.classList.add('collapsed');
+}
+
+function updateStreamingText(msgId, text) {
+    const textEl = document.getElementById(msgId + '-text');
+    if (!textEl) return;
+    textEl.innerHTML = (typeof marked !== 'undefined') ? marked.parse(text) : escapeHtml(text);
+    document.getElementById('chatMessages').scrollTop = 9999;
+}
+
+function finalizeStreamingMessage(msgId, rawText) {
+    markActionsDone(msgId);
+
+    // Re-render with final clean text
+    const clean = (rawText || '').split(TOOL_CALL_RE).map(p => p.trim()).filter(Boolean).join('\n\n');
+    const textEl = document.getElementById(msgId + '-text');
+    if (textEl && clean) {
+        textEl.innerHTML = (typeof marked !== 'undefined') ? marked.parse(clean) : escapeHtml(clean);
+    }
+
+    // Hide thinking log only if it has no content
+    const logEl = document.getElementById(msgId + '-log');
+    if (logEl && !logEl.textContent.trim()) logEl.style.display = 'none';
+
+    // Hide thinking section entirely if no tool calls were made
+    const section = document.getElementById(msgId + '-actions');
+    if (section && section.querySelectorAll('.step-row').length === 0) {
+        section.style.display = 'none';
+    }
+
+    document.getElementById('chatMessages').scrollTop = 9999;
+}
+
+function addChatMessage(text, type) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageId = 'msg-' + Date.now();
+    const messageDiv = document.createElement('div');
+    messageDiv.id = messageId;
+    messageDiv.className = `chat-message ${type}-message`;
+    const content = (type === 'bot' && typeof marked !== 'undefined')
+        ? marked.parse(text)
+        : escapeHtml(text);
+    messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return messageId;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+</script>
+
+{% endblock %}
+

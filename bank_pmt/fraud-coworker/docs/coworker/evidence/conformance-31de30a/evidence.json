@@ -1,0 +1,55 @@
+{
+  "evaluation_result": "evaluation-result.json",
+  "evidence_kind": "synthetic",
+  "execution_record": "execution-record.json",
+  "limitations": [
+    "Kit-local synthetic contract evidence only; not deployed evidence."
+  ],
+  "schema_version": "1.0",
+  "tools": [
+    {
+      "audit_fields": [
+        "audit_id",
+        "routing_version"
+      ],
+      "description": "POST /api/proposals/{id}/approve: the approver confirms the exact proposal hash. audit_id is the approval record id",
+      "effect": "consequential",
+      "idempotent": true,
+      "identity_mode": "obo",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal_hash": {
+            "type": "string"
+          },
+          "proposal_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "proposal_hash"
+        ],
+        "type": "object"
+      },
+      "name": "approve_proposal",
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string"
+          },
+          "routing_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "routing_version"
+        ],
+        "type": "object"
+      },
+      "required_capability": "approve"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+# Data contract — Agent Ledger domain (ADOPTED / EXTERNAL).
+#
+# These are the Agent Ledger's OWN output tables. The ledger is an adopted, upstream component (the
+# fold-in of ~/projects/agent_ledger): it was designed to its own conventions, NOT the suite's
+# internal modeling invariants. We declare the tables here — rather than letting the ledger's setup
+# notebook CREATE them — for two reasons the decision note spells out
+# (docs/decisions/2026-07-28-contracts-central-vs-federated.md):
+#
+#   1. INTEGRATION. The suite reads these tables (via the SQL warehouse / the ledger app), so their
+#      shape is a cross-module interface. Declaring them here puts them in the one ERD the bank
+#      reviews and runs them through the same generated-DDL + FK-validation path as every other table.
+#   2. ONE SOURCE OF SCHEMA TRUTH. The ledger's setup notebook still builds everything layered ON TOP
+#      of these tables (the Vector Search index on agent_summary, the Lakebase synced tables, the
+#      Genie space) — but the tables themselves are created here by the afc_data_model_setup job, so their
+#      schema lives in exactly one place.
+#
+# Every table is marked `external: true`, which tells the generator: DECLARE it (ERD + DDL), VALIDATE
+# its FKs, but EXEMPT it from the suite's internal-design invariants (single ULID PK, machine/human
+# split, dedup-key-in-description, effective-dating). Uniqueness here is guaranteed by the extraction
+# job's own logic (anti-join on session_id before insert; MERGE on (session_id, event_seq) for
+# decisions), not by a Delta PK — which on Databricks is NOT ENFORCED and informational regardless.
+#
+# NOTE — what is NOT declared here (deliberately): the ledger's INTERNAL pipeline tables. `raw_spans`
+# has no DDL at all upstream (its schema is inferred from the source on the first extraction run, and
+# grows via mergeSchema as OTEL attributes vary), so it cannot carry a fixed contract. `clean_spans`
+# and `combined_spans` are internal intermediates the ledger both writes and reads; they stay in the
+# ledger's setup notebook. Only the three tables the suite READS live here.
+domain: agent_ledger
+schema: agent_ledger
+version: 0.1.0
+owner: agent_ledger
+tables:
+  agent_steps:
+    kind: event
+    external: true
+    writer: agent_ledger
+    readers: [reporting, investigations]
+    cdf: true
+    description: Conceptual agentic steps extracted from MLflow trace spans via ai_query. Append-only; the extraction job inserts steps only for sessions not already processed (anti-join on session_id). One row per step per session.
+    columns:
+      - {name: session_id, type: STRING, not_null: true, comment: "Logical workflow ID — derived from mlflow.trace.session (or trace_id when no session)"}
+      - {name: trace_ids, type: ARRAY<STRING>, comment: "All trace_ids belonging to this session"}
+      - {name: step_id, type: STRING, not_null: true}
+      - {name: step_number, type: INT, not_null: true}
+      - {name: step_name, type: STRING, not_null: true}
+      - {name: step_type, type: STRING, comment: "One of: trigger, reasoning, tool, guardrail, human_review, decision"}
+      - {name: inputs_summary, type: STRING}
+      - {name: key_facts, type: ARRAY<STRING>}
+      - {name: output_summary, type: STRING}
+      - {name: reasoning, type: STRING}
+      - {name: parent_steps, type: ARRAY<STRING>}
+      - {name: source_span_ids, type: ARRAY<STRING>, comment: "FK to clean_spans.span_id — the raw OTEL spans that compose this step"}
+      - {name: data_sources, type: ARRAY<STRING>, comment: "Tables, APIs, or UC Functions referenced during this step (AI-extracted)"}
+      - {name: evidence_quotes, type: STRING, comment: "JSON array of evidence quotes with span_id, trace_id, span_name, text, field per entry"}
+      - {name: model_name, type: STRING, comment: "LLM model used in this step (derived from linked spans)"}
+      - {name: step_run_timestamp, type: TIMESTAMP}
+      - {name: extracted_at, type: TIMESTAMP, default: "current_timestamp()"}
+
+  agent_summary:
+    kind: state
+    external: true
+    writer: agent_ledger
+    readers: [reporting, investigations]
+    cdf: true
+    description: One-paragraph use-case summary per agent trace for Vector Search embedding (the agent_summary_idx index is built on this table). MUTABLE — the extraction job UPDATEs status/retry_count as an IN_PROGRESS session is re-evaluated across runs. One row per session.
+    columns:
+      - {name: session_id, type: STRING, not_null: true, comment: "Logical workflow ID — derived from mlflow.trace.session (or trace_id when no session)"}
+      - {name: parent_run_id, type: STRING, comment: "Parent application run that correlates related agent sessions — copied from the afc.parent_run_id trace tag when present"}
+      - {name: trace_ids, type: ARRAY<STRING>, comment: "All trace_ids belonging to this session"}
+      - {name: use_case_name, type: STRING}
+      - {name: agent_run_timestamp, type: TIMESTAMP}
+      - {name: summary, type: STRING}
+      - {name: app_link, type: STRING, comment: "Deep link to the trace detail page in the Agent Ledger app"}
+      - {name: model_name, type: STRING, comment: "Primary LLM model used in this session"}
+      - {name: total_input_tokens, type: LONG, comment: "Sum of input tokens across all LLM calls"}
+      - {name: total_output_tokens, type: LONG, comment: "Sum of output tokens across all LLM calls"}
+      - {name: total_tokens, type: LONG, comment: "Sum of total tokens across all LLM calls"}
+      - {name: llm_call_count, type: INT, comment: "Number of LLM calls in this session"}
+      - {name: total_duration_ms, type: LONG, comment: "End-to-end pipeline duration in milliseconds"}
+      - {name: created_at, type: TIMESTAMP, default: "current_timestamp()"}
+      - {name: status, type: STRING, comment: "COMPLETED | IN_PROGRESS | QUARANTINED | PENDING_DELETE"}
+      - {name: retry_count, type: INT, comment: "Number of extraction runs that evaluated this session"}
+
+  agent_decisions:
+    kind: event
+    external: true
+    writer: agent_ledger
+    readers: [reporting, investigations]
+    cdf: true
+    description: Deterministic decision events promoted from decision.* span attributes (no LLM). One row per decision event per session (agent recommendation = event_seq 1, human/QA overrides = 2+). Immutable — the extraction job MERGEs on (session_id, event_seq) and inserts only unmatched events, never updates. Dedup key (session_id, event_seq).
+    columns:
+      - {name: session_id, type: STRING, not_null: true, comment: "Case key — derived from mlflow.trace.session; joins agent_summary"}
+      - {name: event_seq, type: INT, comment: "1 = agent recommendation, 2+ = human/QA events"}
+      - {name: actor, type: STRING, comment: "agent | human | qa"}
+      - {name: outcome, type: STRING, comment: "onboard | escalate | reject (generic enum)"}
+      - {name: confidence, type: DOUBLE}
+      - {name: supersedes, type: INT, comment: "event_seq this overrides (NULL = original)"}
+      - {name: attributes, type: "MAP<STRING, STRING>", comment: "domain dimensions: line, screening_pep, risk_rating, policy_ref…"}
+      - {name: decided_at, type: TIMESTAMP}
+      - {name: extracted_at, type: TIMESTAMP, default: "current_timestamp()"}

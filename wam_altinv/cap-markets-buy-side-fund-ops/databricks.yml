@@ -1,0 +1,95 @@
+bundle:
+  name: fund-operations-demo
+
+variables:
+  catalog_name:
+    description: "Unity Catalog catalog name (FEVM workspaces use <workspace-name-underscored>_catalog)"
+    default: fund_ops_demo_catalog
+  schema_name:
+    description: "Schema name for demo data"
+    default: fund_ops_demo
+  warehouse_id:
+    description: "SQL Warehouse ID (find with: databricks api get /api/2.0/sql/warehouses)"
+  app_name:
+    description: "Databricks App name"
+    default: fund-ops-portal
+  lakebase_instance_name:
+    description: "Lakebase instance name (MUST be unique across entire Databricks account — e.g., fund-ops-<your-initials>)"
+  lakebase_database:
+    description: "Lakebase PostgreSQL database name"
+    default: fund_ops_app
+
+resources:
+  schemas:
+    fund_ops_demo:
+      catalog_name: ${var.catalog_name}
+      name: ${var.schema_name}
+      comment: "Fund Operations Demo — NAV, reconciliation & performance attribution"
+
+  # Lakebase instance is intentionally NOT declared here. post_deploy.py
+  # creates-or-reuses the instance named by ${var.lakebase_instance_name} and
+  # provisions a dedicated `fund_ops_app` database inside it, then adds the
+  # app's lakebase-db resource. This lets the demo either (a) create a fresh
+  # instance, or (b) reference an EXISTING instance and just add a database —
+  # important in workspaces that have hit the Lakebase instance quota.
+
+  # Schema grants (USE_SCHEMA, SELECT) to app SP are handled by post_deploy.py
+  # because the app SP isn't fully provisioned when the schema is first created.
+
+  jobs:
+    generate_data:
+      name: "Fund Ops Data Generation"
+      # Daily rolling refresh: regenerate the trailing window (anchored to the
+      # latest business day) then re-sync Lakebase so the app reflects it.
+      # Starts PAUSED; unpause in the Jobs UI (or set status: UNPAUSED) to go live.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "America/Toronto"
+        pause_status: PAUSED
+      tasks:
+        - task_key: gen
+          notebook_task:
+            notebook_path: ./scripts/generate_all_data.py
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+          environment_key: default
+        - task_key: sync
+          depends_on:
+            - task_key: gen
+          notebook_task:
+            notebook_path: ./scripts/sync_to_lakebase.py
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+              warehouse_id: ${var.warehouse_id}
+              lakebase_instance_name: ${var.lakebase_instance_name}
+              lakebase_database: ${var.lakebase_database}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - numpy
+              - pandas
+              - asyncpg
+              - databricks-sdk
+
+  apps:
+    fund_ops_portal:
+      name: ${var.app_name}
+      description: "CFO-facing Fund Operations Hub for a fictional ~$85B multi-strategy alternative asset manager — real-time NAV traced to source, AI-powered break detection & resolution, performance attribution with full lineage, and audit-ready NAV pack generation across 12 funds, with embedded AI assistants and a Genie space."
+      source_code_path: ./app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        # NOTE: lakebase-db resource is added by post_deploy.py after the
+        # instance is available (DABs creates instance + app in parallel,
+        # but the app resource reference fails if the instance isn't ready)
+
+targets:
+  dev:
+    default: true

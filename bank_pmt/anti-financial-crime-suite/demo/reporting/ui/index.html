@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFC Reporting — CASE-2026-04417</title>
+<link rel="stylesheet" href="/reporting-assets/styles.css">
+</head>
+<body>
+<!-- top bar -->
+<header class="app-top">
+  <div class="bm"><span></span><span></span><span></span></div>
+  <div class="bank">Meridian National Bank, N.A. <i>· Reporting</i></div>
+  <div class="env">PROD · US-EAST</div>
+  <div class="counters">
+    <div><b id="c-sars">417</b><span>SARs filed MTD</span></div>
+    <div><b id="c-valid">100%</b><span>Schema valid</span></div>
+    <div><b id="c-clock">Day 3 / 30</b><span>FinCEN clock</span></div>
+  </div>
+</header>
+
+<!-- subject ribbon: the six-stage journey, File is now -->
+<div class="ribbon">
+  <div class="who"><b id="r-name">Walter H. White</b><span id="r-cust">CUST-US-4471902</span></div>
+  <div class="bizday"><b>Day 172</b><span>Business time</span></div>
+  <div class="stages">
+    <div class="stg done"><div class="bar"></div><em>Onboard</em></div>
+    <div class="stg done"><div class="bar"></div><em>Network</em></div>
+    <div class="stg done"><div class="bar"></div><em>Monitor</em></div>
+    <div class="stg done"><div class="bar"></div><em>Investigate</em></div>
+    <div class="stg now" id="stg-file"><div class="bar"></div><em>File</em></div>
+    <div class="stg" id="stg-exit"><div class="bar"></div><em>Exit</em></div>
+  </div>
+  <div class="riskchip r-sev"><b>3.64</b><span>SEVERE</span></div>
+</div>
+
+<!-- case header -->
+<div class="chead">
+  <div><h3>CASE-2026-04417 · Approval chain</h3>
+    <p>Three lines of defence, one audit trail, one clock</p></div>
+  <div class="right"><span class="pill r" id="chain-status">AWAITING SAR COMMITTEE</span></div>
+</div>
+
+<main class="wrap">
+  <!-- the swimlane: the primary visual -->
+  <div class="card swim-card">
+    <div id="swimlane"></div>
+    <div class="clock-row">
+      <div class="clock">
+        <div class="clock-head"><span>FinCEN filing deadline · 30 days from detection (31 CFR 1020.320)</span>
+          <b class="mono" id="clock-label">day 3 of 30</b></div>
+        <div class="bar-t"><i id="clock-fill" style="width:10%"></i></div>
+      </div>
+      <button id="committee-btn" class="run">Record committee decision</button>
+    </div>
+  </div>
+
+  <!-- SAR form + Delta share -->
+  <div class="grid g2">
+    <div class="card" id="sar-card">
+      <div class="card-h"><h4>FinCEN SAR · Form 111</h4><span class="pill g" id="sar-valid">SCHEMA VALID</span></div>
+      <p class="sub" id="sar-sub">BSA E-Filing · batch acknowledgement pending</p>
+      <pre class="xmlbox mono" id="sar-xml"></pre>
+      <div id="sar-facts"></div>
+    </div>
+    <div class="card" id="share-card">
+      <div class="card-h"><h4>Delta Share to the OCC</h4><span class="pill b" id="share-name">afc_occ_examiner_share</span></div>
+      <p class="sub" id="share-sub">Recipient occ_ews_examiner</p>
+      <table class="tbl" id="share-tbl"></table>
+      <div class="share-note" id="share-note"></div>
+    </div>
+  </div>
+
+  <!-- off-boarding / confidentiality / retrospective -->
+  <div class="grid g3">
+    <div class="card"><div class="lbl">Off-boarding sequence</div>
+      <div class="kv"><span>1 · SAR filed</span><b>day 172</b></div>
+      <div class="kv"><span>2 · Cooling period</span><b>per BSA Officer</b></div>
+      <div class="kv"><span>3 · Notice issued</span><b>day 179</b></div>
+      <div class="kv"><span>4 · Accounts closed</span><b>day 186</b></div>
+    </div>
+    <div class="card"><div class="lbl">SAR confidentiality</div>
+      <p class="note-p">Customer notice contains no reference to the filing, the investigation or the
+      reason. Template version and approver recorded.</p>
+      <div class="kv"><span>Basis</span><b>31 CFR 1020.320(e)</b></div>
+      <div class="kv"><span>Template</span><b>EXIT-US-04 v3</b></div>
+      <div class="kv"><span>Legal review</span><b class="ok">SIGNED</b></div>
+    </div>
+    <div class="card"><div class="lbl">Retrospective sweep</div>
+      <div class="kv"><span>Linked entities</span><b>41</b></div>
+      <div class="kv"><span>Lookback</span><b>24 months</b></div>
+      <div class="kv"><span>Customers re-scored</span><b>1,104</b></div>
+      <div class="kv"><span>New alerts raised</span><b style="color:var(--lava)">7</b></div>
+    </div>
+  </div>
+
+  <!-- prove it in databricks (per Bart: every screen) -->
+  <div class="card prove-card">
+    <div class="lbl">Prove it in Databricks</div>
+    <div class="backend" id="backend"></div>
+  </div>
+</main>
+
+<script src="/reporting-assets/app.js"></script>
+</body>
+</html>

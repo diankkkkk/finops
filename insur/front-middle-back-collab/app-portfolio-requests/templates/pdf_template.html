@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Life Insurance Policy Summary</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .data-row {
+            margin: 10px 0;
+        }
+        .data-row strong {
+            display: inline-block;
+            width: 180px;
+        }
+        .premium-highlight {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .health-status {
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .risk-class {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .risk-preferred-plus { background-color: #4caf50; color: white; }
+        .risk-preferred { background-color: #8bc34a; color: white; }
+        .risk-standard { background-color: #ffc107; color: black; }
+        .risk-substandard { background-color: #ff9800; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Life Insurance Policy Summary</h1>
+        <p>Generated on {{ current_date }}</p>
+    </div>
+
+    <div class="premium-highlight">
+        Monthly Premium: ${{ "%.2f"|format(data.premium|float) }}<br>
+        Annual Premium: ${{ "%.2f"|format(data.premium|float * 12) }}
+    </div>
+
+    <div class="section">
+        <h2>Applicant Information</h2>
+        <div class="data-row">
+            <strong>Name:</strong> {{ data.name }}
+        </div>
+        <div class="data-row">
+            <strong>Age:</strong> {{ data.age }}
+        </div>
+        <div class="data-row">
+            <strong>Gender:</strong> {{ data.gender }}
+        </div>
+        <div class="data-row">
+            <strong>Occupation:</strong> {{ data.occupation }}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Policy Details</h2>
+        <div class="data-row">
+            <strong>Policy Type:</strong> {{ data.policy_type }}
+        </div>
+        <div class="data-row">
+            <strong>Coverage Amount:</strong> ${{ "{:,}".format(data.coverage_amount|int) }}
+        </div>
+        <div class="data-row">
+            <strong>Term Length:</strong> {{ data.term_years }} years
+        </div>
+        <div class="data-row">
+            <strong>Risk Classification:</strong> 
+            <span class="risk-class risk-{{ data.risk_class|lower|replace(' ', '-') }}">{{ data.risk_class }}</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Health Profile</h2>
+        <div class="health-status">
+            <div class="data-row">
+                <strong>Height/Weight:</strong> {{ data.height }} / {{ data.weight }} lbs
+            </div>
+            <div class="data-row">
+                <strong>BMI:</strong> {{ data.bmi }}
+            </div>
+            <div class="data-row">
+                <strong>Smoking Status:</strong> {{ data.smoker }}
+            </div>
+            <div class="data-row">
+                <strong>Health Conditions:</strong> {{ data.health_conditions }}
+            </div>
+            <div class="data-row">
+                <strong>Medications:</strong> {{ data.medications }}
+            </div>
+            <div class="data-row">
+                <strong>Family History:</strong> {{ data.family_history }}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Premium Calculation</h2>
+        <div class="data-row">
+            <strong>Base Rate:</strong> ${{ "%.2f"|format(data.base_rate|float) }}
+        </div>
+        <div class="data-row">
+            <strong>Health Loading:</strong> {{ data.health_loading }}
+        </div>
+        <div class="data-row">
+            <strong>Lifestyle Loading:</strong> {{ data.lifestyle_loading }}
+        </div>
+        <div class="data-row">
+            <strong>Occupation Loading:</strong> {{ data.occupation_loading }}
+        </div>
+        <div class="data-row">
+            <strong>Total Loading:</strong> {{ data.total_loading }}
+        </div>
+        <div class="data-row">
+            <strong>Final Monthly Premium:</strong> ${{ "%.2f"|format(data.premium|float) }}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Summary</h2>
+        <p>This life insurance policy has been underwritten based on the medical history, lifestyle factors, and risk assessment provided. The premium reflects the applicant's health profile, occupation, and coverage requirements. Regular health reviews may be required to maintain this rate.</p>
+        <p><strong>Underwriting Decision:</strong> {{ data.underwriting_decision }}</p>
+    </div>
+</body>
+</html>

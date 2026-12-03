@@ -1,0 +1,54 @@
+{
+  "solution_name": " meridian-fpa-buy-side",
+  "title": "Meridian FP&A Command Center \u2014 Buy-Side CFO Demo",
+  "description": "A fully deployable Databricks App that demonstrates a next-generation FP&A workflow for a buy-side asset manager's CFO, covering expense ratio analysis, unit economics, continuous reforecasting, Investor Day preparation, and an autonomous FP&A agent. The demo shows how Databricks collapses a 2\u20133 week manual variance close into a governed, AI-assisted workflow with every number traceable through Unity Catalog. It advances from 'the number moved' through 'here's exactly why' to 'the agent runs the next cycle with a human in command.'",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "FP&A & expense management",
+    "AI-assisted variance analysis",
+    "Continuous reforecasting",
+    "Investor Day preparation",
+    "Autonomous finance agent"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "meridian_fpa_buy_side",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "Machine Learning (MLflow)",
+    "Mosaic AI / GenAI",
+    "AI/BI Genie",
+    "Unity Catalog (Governance)",
+    "Delta Lake",
+    "Model Serving"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Meridian FP&A Command Center\n\nA live, deployable **Databricks App** demoing a next-generation FP&A workflow for a buy-side\nasset manager's CFO \u2014 **Expense Management & Unit Economics**. Fictional customer \"Meridian\nCapital\" ($180B AUM); persona Dana Ruiz, VP of FP&A. Sibling to the FundOps portal.\n\nThe story: the board meets in 48 hours, the expense ratio ticked up, and Dana must explain\n*why*, defend it by fund/strategy, and commit to a credible reforecast \u2014 then hand the next\ncycle to an autonomous (but human-supervised) FP&A agent.\n\nSee `PROJECT.md` for the full brief, `PLAN.md` for the phased plan.\n\n## Enablement (run this demo)\n\n- **Pitch deck:** [`enablement/PITCH_DECK.md`](enablement/PITCH_DECK.md)\n- **Demo script (talk track):** [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)\n- **Demo video:** see [`enablement/README.md`](enablement/README.md) (recording URL)\n- **Setup / teardown:** [`setup/README.md`](setup/README.md)\n\n## Architecture\n\n- **Data:** synthetic `meridian_fpa.core` schema in Unity Catalog (Delta). Everything ties\n  out to the cent \u2014 see `DATA_MODEL.md`. Generator: `src/generate_data.py`.\n- **Semantic layer:** KPI views + UC functions (`sql/01_semantic_layer.sql`), `ai_forecast()`\n  reforecast (`sql/02_reforecast.sql`), AI variance narratives (`sql/03_ai_narratives.sql`).\n- **App:** React + Vite + Tailwind SPA (`app/frontend`) served by FastAPI (`app/backend`),\n  querying the serverless SQL warehouse. Design tokens extracted from FundOps \u2192 `DESIGN_SYSTEM.md`.\n- **Intelligence:** AI/BI Genie space (\"Ask Meridian\", `GENIE_CONTEXT.md`) + a Mosaic AI FP&A\n  agent (Autonomous Finance view).\n\n## Prerequisites\n\n- Databricks CLI authenticated to the target workspace:\n  `databricks auth login --host <your-workspace-host> --profile <your-profile>`\n- A **CREATE CATALOG** grant (this workspace gates catalog creation). Request via FEVM:\n  `external_data_source` use case. Or have an admin create catalog `meridian_fpa` and grant you `ALL PRIVILEGES`.\n- Python venv: `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`\n- Node 18+ / npm for the frontend.\n\n## Build & deploy (one command)\n\n```bash\npython3 setup/setup.py --profile <your-profile> --warehouse-id <your-warehouse-id> \\\n  --catalog wam_altinv --schema meridian_fpa_buy_side --app-name meridian-fpa-buy-side\n```\n\nThis: generates data \u2192 loads UC tables \u2192 builds the semantic layer + reforecast + narratives\n\u2192 builds the frontend \u2192 deploys the Databricks App. It is **idempotent** \u2014 safe to re-run.\n\nTo tear everything down (no orphans): `python3 setup/teardown.py --profile <profile> --warehouse-id <id> --yes`.\nSee [`setup/README.md`](setup/README.md) for details. (`build.sh` remains as a thin bash equivalent.)\n\n## Local dev\n\n```bash\n# backend (terminal 1)\n.venv/bin/uvicorn app.backend.app:app --reload --port 8000\n# frontend (terminal 2)\ncd app/frontend && npm run dev        # proxies /api to :8000\n```\n\n## Run the demo\n\nFollow `DEMO_SCRIPT.md` \u2014 a 5-question board-prep sign-off walkthrough with talk track.\n\n## Repo layout\n\n```\nPROJECT.md PLAN.md DESIGN_SYSTEM.md DATA_MODEL.md GENIE_CONTEXT.md DEMO_SCRIPT.md\ndatabricks.yml build.sh\nsrc/    generate_data.py  load_to_uc.py  run_sql.py\nsql/    01_semantic_layer.sql  02_reforecast.sql  03_ai_narratives.sql\napp/    app.yaml requirements.txt  backend/  frontend/\ndata/   output/   (generated parquet + reconciliation report)\n```\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

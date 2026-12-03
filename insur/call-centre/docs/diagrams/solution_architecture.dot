@@ -1,0 +1,93 @@
+digraph SolutionArchitecture {
+    rankdir=LR;
+    labelloc="t";
+    fontname="Helvetica";
+    fontsize=22;
+    label="Real-Time Agentic Claims Call Centre — Solution Architecture (Databricks)";
+    nodesep=0.35; ranksep=0.7; compound=true;
+    node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=10, color="#555555"];
+    edge [color="#333333", penwidth=1.4, fontname="Helvetica", fontsize=9];
+
+    /* ---------------- 1. Channels & capture ---------------- */
+    subgraph cluster_capture {
+        label="1 · Capture"; style="filled,rounded"; fillcolor="#E3F0E8"; color="#82B366";
+        fontsize=12; fontname="Helvetica-Bold";
+        channels [label="Voice · Chat · Email\n(inbound contact)", fillcolor="#D5E8D4"];
+        harness  [label="Call stream\nutterance every 1–3s", fillcolor="#D5E8D4"];
+        channels -> harness [style=invis];
+    }
+
+    bronze [label="BRONZE\nraw_utterances (Delta)", shape=cylinder, fillcolor="#FFF2CC"];
+
+    /* ---------------- 2. Real-time enrichment ---------------- */
+    subgraph cluster_enrich {
+        label="2 · Real-time enrichment  (Structured Streaming / pipeline)";
+        style="filled,rounded"; fillcolor="#F5EBD9"; color="#D6B656";
+        fontsize=12; fontname="Helvetica-Bold";
+        intent  [label="Intent + question\ndetection (Haiku)", fillcolor="#F0DCA8"];
+        senti   [label="Sentiment /\nescalation (Haiku)", fillcolor="#F0DCA8"];
+        risk    [label="Risk: fraud +\nvulnerability (Haiku)", fillcolor="#F0DCA8"];
+        cover   [label="Coverage & entitlement\nRAG (Sonnet + Vector Search)", fillcolor="#F0DCA8"];
+        prop    [label="Propensity\n(eligibility rules)", fillcolor="#F0DCA8"];
+        aisql   [label="SQL AI functions\nai_classify · ai_analyze_sentiment\nai_extract · ai_mask · ai_summarize", fillcolor="#FBE7C6"];
+    }
+
+    silver [label="SILVER\nenriched_utterances (Delta)", shape=cylinder, fillcolor="#FFF2CC"];
+
+    /* ---------------- 3. Agentic NBA ---------------- */
+    nba [label="NBA DECISION ENGINE (rules-based)\nranks candidates · 6 guardrails\n(confidence · compliance · vulnerability\nwarning · context · fatigue · channel fit)\nemits reasoning trace",
+         fillcolor="#A63A2E", fontcolor="white", fontsize=11, fontname="Helvetica-Bold"];
+
+    /* ---------------- 4. Customer 360 ---------------- */
+    subgraph cluster_c360 {
+        label="4 · Customer 360"; style="filled,rounded"; fillcolor="#E6E2F0"; color="#7B68A6";
+        fontsize=12; fontname="Helvetica-Bold";
+        sources [label="Policy · Claims · CRM\ndigital · interactions", fillcolor="#D0C7E8"];
+        c360    [label="Golden C360 + journey\nstitching (Gold)", fillcolor="#D0C7E8"];
+        sources -> c360;
+    }
+
+    /* ---------------- 5. Gold + serving ---------------- */
+    subgraph cluster_gold {
+        label="5 · Gold  (Unity Catalog)"; style="filled,rounded"; fillcolor="#DCE8F5"; color="#4A7EBB";
+        fontsize=12; fontname="Helvetica-Bold";
+        gold [label="recommendation_queue ·\nnba_decision_trace ·\nguardrail_audit · call_outcome",
+              shape=cylinder, fillcolor="#BBD3EF"];
+    }
+    lakebase [label="LAKEBASE (Postgres, OLTP)\nmillisecond serving\nc360 · interactions · recs",
+              shape=cylinder, fillcolor="#F8CECC", fontsize=10];
+
+    /* ---------------- 6. Experience ---------------- */
+    app [label="OPERATOR CONSOLE — DATABRICKS APP\nverify → C360 reveal · NBA cards + Why? ·\nask-the-assistant · post-call wrap · Persona Lens",
+         fillcolor="#9CCC8F", fontsize=11, fontname="Helvetica-Bold"];
+
+    /* ---------------- 7. Analytics ---------------- */
+    subgraph cluster_analytics {
+        label="7 · Analytics"; style="filled,rounded"; fillcolor="#E3F0E8"; color="#82B366";
+        fontsize=12; fontname="Helvetica-Bold";
+        genie [label="AI/BI Genie\n(ask in English)", fillcolor="#D5E8D4"];
+        dash  [label="Lakeview Supervisor\nDashboard", fillcolor="#D5E8D4"];
+    }
+
+    /* ---------------- governance band ---------------- */
+    uc [label="UNITY CATALOG — governance, lineage, access control & PII masking across every layer",
+        shape=box, style="filled", fillcolor="#FFE6CC", fontsize=11, fontname="Helvetica-Bold"];
+    fm [label="Foundation Model APIs (Claude Haiku + Sonnet) · Vector Search · MLflow traces",
+        shape=box, style="filled", fillcolor="#FFE6CC", fontsize=10];
+
+    /* ---------------- edges ---------------- */
+    harness -> bronze [ltail=cluster_capture, label="  ingest"];
+    bronze -> intent  [lhead=cluster_enrich, label="  per utterance"];
+    intent -> silver  [ltail=cluster_enrich, label="  enriched"];
+    silver -> nba     [label="  signals"];
+    c360   -> nba     [label="  context", ltail=cluster_c360];
+    nba -> gold       [lhead=cluster_gold, label="  decisions + trace"];
+    gold -> lakebase  [label="  sync (CDC)", color="#B85450"];
+    c360 -> lakebase  [label="  sync", color="#B85450", constraint=false];
+    lakebase -> app   [label="  reads <1–2s", dir=both, style=bold];
+    gold -> genie     [lhead=cluster_analytics, label="  query"];
+
+    /* Phase 2 */
+    cl [label="CustomerLake — Agentic Identity\nResolution (Phase 2)", style="filled,dashed", fillcolor="#EEEeee", fontsize=9];
+    cl -> c360 [style=dashed, color="#999999", label="  when available"];
+}

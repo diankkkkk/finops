@@ -1,0 +1,19 @@
+# Databricks SDK for API interactions
+databricks-sdk==0.78.0
+
+# Streamlit for web interface
+streamlit==1.50.0
+
+# HTTP requests
+requests==2.32.5
+
+# Environment variables
+python-dotenv==1.2.1
+
+# Required for Databricks Knowledge Assistant API (Responses API format)
+openai==2.15.0
+
+# Only needed to (re)generate the synthetic sample PDFs via
+# generate_sample_data.py -- NOT required by the app at runtime.
+reportlab==4.2.5  
+dbdemos-tracker==0.1.11

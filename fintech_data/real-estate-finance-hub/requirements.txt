@@ -1,0 +1,10 @@
+dash==2.17.0
+plotly==5.22.0
+pandas==2.2.0
+numpy==1.26.0
+scikit-learn==1.4.0
+databricks-sql-connector==4.2.5
+databricks-sdk==0.90.0
+requests==2.32.0
+gunicorn==21.2.0
+dbdemos-tracker==0.1.11

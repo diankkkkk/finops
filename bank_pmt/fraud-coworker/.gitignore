@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.databricks/
+node_modules/
+dist/
+.env
+relentless_*.log
+.relentless_logs/
+_relentless_handoff.json
+mlflow.db
+_relentless_handoff*.json
+# a .venv symlink (worktrees borrowing a venv) as well as the directory
+.venv

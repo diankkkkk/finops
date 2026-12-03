@@ -1,0 +1,396 @@
+# Managed Services Intelligence — Service Delivery Cockpit (DAB)
+#
+# Deploy = two CLI commands, nothing else needed locally (no Node, psql, bash):
+#   databricks bundle deploy --var warehouse_id=<id>
+#   databricks bundle run sdi_setup
+#
+# `bundle deploy` creates: schema + raw_data volume, a dedicated Lakebase project
+# (default branch `production`, its default database `databricks_postgres`), the
+# SDP pipeline, the Service Delivery Cockpit app (built IN the Apps container by
+# `npm run build` — standard Node app), the setup job and the paused nightly scan job.
+# `bundle run sdi_setup` then fills them in:
+#   generate_data → publish_config → create_narrative_cache → run_pipeline
+#   → freeze_narratives → deploy_metric_view → deploy_genie (Delivery + Portfolio)
+#   → grant_app_uc → grant_app_lakebase → export_resources (writes app_settings,
+#   restarts the app)
+#
+# Teardown = two CLI commands as well:
+#   databricks bundle run sdi_cleanup   (Genie agents, traces experiment, catalog grant)
+#   databricks bundle destroy
+# setup/setup.sh and setup/teardown.sh are thin wrappers around these commands.
+#
+# app/scripts/{deploy,build-app,lakebase_*,finalize_app}.sh are the Solution
+# Builder demo path only — the bundle does not use them.
+#
+# Not in the bundle: the AI/BI dashboard (not part of the demo) and the parked
+# live mode (advance_day.py, pipeline/live/, *_live.sql, app/.env.live).
+
+bundle:
+  name: managed_services_intelligence
+
+variables:
+  catalog:
+    description: "Unity Catalog for the demo"
+    default: "solution_builder"
+  schema:
+    description: "Schema within the catalog (created by this bundle)"
+    default: "demo_managed_services_incident_cockpit_d849bb"
+  warehouse_id:
+    description: "SQL warehouse — app charts, Genie agents, metric view"
+  solution_builder_tag:
+    description: "Tag value stamped on jobs + pipeline"
+    default: "d849bb46-0d7f-4f7b-b1ce-354fe336ec62_0.0.0.post659.dev0+cb1e0d1f"
+
+  # ── App + Lakebase ────────────────────────────────────────────────────
+  app_name:
+    description: "Workspace app name (unique per workspace)"
+    default: "dbgen-sdi-d849bb"
+  lakebase_project_id:
+    description: "Lakebase project ID created by this bundle (lowercase, digits, -)"
+    default: "sdi-d849bb"
+
+sync:
+  include:
+    - "src/**"
+    - "app/drizzle/**"         # committed Drizzle migrations — applied at app boot (never regenerated in the container)
+  exclude:
+    - "app/node_modules/**"    # present after a local npm install — never ship it
+    - "app/app.yaml"           # demo-path manifest; the bundle sets apps.sdi_app.config
+    - "app/app.yaml.template"
+    - "app/.env"
+    - "app/.env.*"
+    - "app/_archive/**"
+    - "app/tests/**"
+    # not part of the demo / parked live mode / local-only
+    - "dashboard.json"
+    - "pipeline/live/**"
+    - "pipeline/*_live.sql"
+    - "metric_view/*_live.sql"
+    - "data_generation/advance_day.py"
+    - "*.bundle"
+    - "context/**"
+    - "setup/**"               # local setup/teardown drivers, not needed in the workspace
+
+targets:
+  dev:
+    default: true
+    mode: development   # [dev <user>] name prefix + dev_<user>_ schema prefix
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+  fins-demo:
+    # fevm-fins-demo workspace: deploys into the pre-provisioned schema + app
+    # (both created by the FINS Demo Gateway, so bind them before the first deploy;
+    # see dab_instructions.md). No dev_ prefixes, since the names must match exactly.
+    mode: production
+    workspace:
+      host: https://fevm-fins-demo.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: proserv
+      schema: ai_managed_services
+      app_name: ai-managed-services
+      warehouse_id: d9cffc17706c30bc            # FINS Demo Apps (DO NOT DELETE)
+      lakebase_project_id: ai-managed-services
+
+resources:
+  # ── Schema + volume ─────────────────────────────────────────────────────
+  schemas:
+    sdi_schema:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+
+  volumes:
+    raw_data:
+      catalog_name: ${resources.schemas.sdi_schema.catalog_name}
+      schema_name: ${resources.schemas.sdi_schema.name}
+      name: "raw_data"
+      volume_type: "MANAGED"
+      comment: "Synthetic source parquet (ITSM, contact centre, staffing, CRM/MSA) + config CSVs"
+
+  # ── Lakebase (Postgres) project ─────────────────────────────────────────
+  # Created with a default `production` branch, a `primary` endpoint and the
+  # default database `databricks_postgres` (resource id `databricks-postgres`),
+  # owned by the deployer. The app uses that database. `bundle destroy`
+  # deletes the project (purge_on_delete: no soft-deleted leftovers).
+  # No lifecycle.prevent_destroy (same as the app): the no-orphans teardown
+  # must remove it, and its data (app.* mirror) rebuilds from Delta on boot.
+  postgres_projects:
+    sdi_lakebase:
+      project_id: ${var.lakebase_project_id}
+      display_name: "Service Delivery Cockpit_d849bb"
+      pg_version: 17
+      purge_on_delete: true
+
+  # ── SDP pipeline: silver → gold → findings → AI insights ────────────────
+  pipelines:
+    sdi_pipeline:
+      name: "Service Delivery Intelligence Pipeline_d849bb"
+      catalog: ${resources.schemas.sdi_schema.catalog_name}
+      schema: ${resources.schemas.sdi_schema.name}
+      serverless: true
+      photon: true
+      channel: PREVIEW
+      tags:
+        solution_builder: ${var.solution_builder_tag}
+      configuration:
+        raw_root: /Volumes/${resources.schemas.sdi_schema.catalog_name}/${resources.schemas.sdi_schema.name}/raw_data
+        cache_table: ${resources.schemas.sdi_schema.catalog_name}.${resources.schemas.sdi_schema.name}.narrative_cache
+        pipelines.maxFlowRetryAttempts: "0"
+        pipelines.numUpdateRetryAttempts: "0"
+      libraries:
+        - file: { path: ./pipeline/transformations/00_rules.sql }
+        - file: { path: ./pipeline/transformations/01_silver.sql }
+        - file: { path: ./pipeline/transformations/02_gold.sql }
+        - file: { path: ./pipeline/transformations/03_gold_findings.sql }
+        - file: { path: ./pipeline/transformations/04_gold_insights.sql }
+
+  # ── Databricks App: Service Delivery Cockpit (AppKit + Lakebase) ────────
+  apps:
+    sdi_app:
+      name: ${var.app_name}
+      description: "Service Delivery Cockpit — Scan → Explain → Act for a managed-services portfolio"
+      source_code_path: ./app
+      # No lifecycle.prevent_destroy: setup/teardown.sh must remove the app
+      # (no-orphans teardown).
+      # Runtime manifest (replaces app/app.yaml, which is excluded from sync).
+      # Genie space IDs are created by the setup job — the app reads them from
+      # <catalog>.<schema>.app_settings (written by export_resources).
+      config:
+        command: ["node", "--env-file-if-exists=.env", "dist/server.js"]
+        env:
+          - name: NODE_ENV
+            value: production
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: LAKEBASE_ENDPOINT
+            value_from: postgres
+          - name: DEMO_CATALOG
+            value: ${resources.schemas.sdi_schema.catalog_name}
+          - name: DEMO_SCHEMA
+            value: ${resources.schemas.sdi_schema.name}
+          - name: PIPELINE_ID
+            value: ${resources.pipelines.sdi_pipeline.id}
+      # Both scope vocabularies (app.yaml names + API names), same set that
+      # app/scripts/deploy.sh pins — without `model-serving` the agent got
+      # 403 "required scopes: model-serving" (2026-11-05).
+      user_api_scopes:
+        - model-serving               # app.yaml name — agent loop /serving-endpoints/responses
+        - serving.serving-endpoints   # Ask Genie agent LLM (databricks-gpt-5-4)
+        - ai-gateway                  # Responses API routes through AI Gateway
+        - genie                       # app.yaml name — ask_data → Genie
+        - dashboards.genie            # Delivery + Portfolio Genie agents
+        - sql
+        - sql.warehouses
+        - sql.statement-execution
+        - postgres                    # Lakebase live queue / write-back
+        - catalog.catalogs:read
+        - catalog.schemas:read
+        - catalog.tables:read
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          postgres:
+            branch: ${resources.postgres_projects.sdi_lakebase.name}/branches/production
+            database: ${resources.postgres_projects.sdi_lakebase.name}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
+
+  jobs:
+    # ── Setup job: run once after `bundle deploy` ─────────────────────────
+    sdi_setup:
+      name: "Service Delivery Intelligence Setup_d849bb"
+      description: "data → config → pipeline → freeze narratives → metric view → 2 Genie agents → app UC + Lakebase grants → app_settings + app restart"
+      tags:
+        solution_builder: ${var.solution_builder_tag}
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: generate_data
+          spark_python_task:
+            python_file: ./data_generation/generate_data.py
+            parameters:
+              - "--write"
+              - "--catalog=${resources.schemas.sdi_schema.catalog_name}"
+              - "--schema=${resources.schemas.sdi_schema.name}"
+          environment_key: sdk_default
+
+        - task_key: publish_config
+          depends_on: [{ task_key: generate_data }]
+          notebook_task:
+            notebook_path: ./src/deploy/publish_config.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+          environment_key: sdk_default
+
+        # gold_findings / gold_insights read narrative_cache → it must exist first.
+        - task_key: create_narrative_cache
+          notebook_task:
+            notebook_path: ./src/deploy/run_sql_file.py
+            base_parameters:
+              file: pipeline/freeze_narratives.sql
+              statements: "1"
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+          environment_key: sdk_default
+
+        - task_key: run_pipeline
+          depends_on: [{ task_key: publish_config }, { task_key: create_narrative_cache }]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.sdi_pipeline.id}
+
+        - task_key: freeze_narratives
+          depends_on: [{ task_key: run_pipeline }]
+          notebook_task:
+            notebook_path: ./src/deploy/run_sql_file.py
+            base_parameters:
+              file: pipeline/freeze_narratives.sql
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+          environment_key: sdk_default
+
+        - task_key: deploy_metric_view
+          depends_on: [{ task_key: run_pipeline }]
+          notebook_task:
+            notebook_path: ./src/deploy/run_sql_file.py
+            base_parameters:
+              file: metric_view/mv_service.sql
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+          environment_key: sdk_default
+
+        - task_key: deploy_genie
+          depends_on: [{ task_key: deploy_metric_view }, { task_key: freeze_narratives }]
+          notebook_task:
+            notebook_path: ./src/deploy/deploy_genie.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+              warehouse_id: ${var.warehouse_id}
+          environment_key: sdk_latest
+
+        - task_key: grant_app_uc
+          depends_on: [{ task_key: deploy_genie }]
+          notebook_task:
+            notebook_path: ./src/deploy/grant_app_uc.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+              app_name: ${resources.apps.sdi_app.name}
+              genie_space_id: "{{tasks.deploy_genie.values.genie_space_id}}"
+              genie_space_vp_id: "{{tasks.deploy_genie.values.genie_space_vp_id}}"
+          environment_key: sdk_latest
+
+        # Postgres grants for the app SP (replaces lakebase_grant_app_credential.sh).
+        - task_key: grant_app_lakebase
+          depends_on: [{ task_key: grant_app_uc }]
+          notebook_task:
+            notebook_path: ./src/deploy/grant_app_lakebase.py
+            base_parameters:
+              app_name: ${resources.apps.sdi_app.name}
+              lakebase_branch: ${resources.postgres_projects.sdi_lakebase.name}/branches/production
+              pg_database: databricks_postgres
+          environment_key: sdk_latest
+
+        - task_key: export_resources
+          depends_on: [{ task_key: grant_app_lakebase }]
+          notebook_task:
+            notebook_path: ./src/deploy/export_resources.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+              app_name: ${resources.apps.sdi_app.name}
+              pipeline_id: ${resources.pipelines.sdi_pipeline.id}
+              scan_job_id: ${resources.jobs.sdi_portfolio_scan.id}
+              warehouse_id: ${var.warehouse_id}
+              genie_space_id: "{{tasks.deploy_genie.values.genie_space_id}}"
+              genie_space_vp_id: "{{tasks.deploy_genie.values.genie_space_vp_id}}"
+          environment_key: sdk_latest
+
+      environments:
+        - environment_key: sdk_default
+          spec:
+            client: "4"
+            dependencies:
+              - "faker"
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"
+
+    # ── Pre-destroy cleanup: run before `bundle destroy` ──────────────────
+    sdi_cleanup:
+      name: "Service Delivery Intelligence Cleanup_d849bb"
+      description: "Remove what the setup job created outside bundle state (Genie agents, traces experiment, catalog grant)"
+      tags:
+        solution_builder: ${var.solution_builder_tag}
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: cleanup
+          notebook_task:
+            notebook_path: ./src/deploy/cleanup.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+              app_name: ${resources.apps.sdi_app.name}
+          environment_key: sdk_latest
+      environments:
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"
+
+    # ── Nightly portfolio scan (PAUSED: the demo is a pinned single day) ──
+    sdi_portfolio_scan:
+      name: "Nightly Portfolio Scan_d849bb"
+      description: "Refresh pipeline → freeze AI narratives → mirror findings into Lakebase"
+      tags:
+        solution_builder: ${var.solution_builder_tag}
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 12 4 * * ?"
+        timezone_id: "UTC"
+        pause_status: PAUSED
+      tasks:
+        - task_key: portfolio_scan
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.sdi_pipeline.id}
+
+        - task_key: freeze_narratives
+          depends_on: [{ task_key: portfolio_scan }]
+          notebook_task:
+            notebook_path: ./src/deploy/run_sql_file.py
+            base_parameters:
+              file: pipeline/freeze_narratives.sql
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+          environment_key: sdk_default
+
+        - task_key: sync_lakebase_mirror
+          depends_on: [{ task_key: portfolio_scan }, { task_key: freeze_narratives }]
+          max_retries: 2
+          notebook_task:
+            notebook_path: ./pipeline/sync_lakebase.py
+            base_parameters:
+              catalog: ${resources.schemas.sdi_schema.catalog_name}
+              schema: ${resources.schemas.sdi_schema.name}
+              lakebase_endpoint: ${resources.postgres_projects.sdi_lakebase.name}/branches/production/endpoints/primary
+              pg_database: databricks_postgres
+          environment_key: sdk_latest
+
+      environments:
+        - environment_key: sdk_default
+          spec:
+            client: "4"
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"

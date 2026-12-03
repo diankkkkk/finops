@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trade Reconciliation — Terminal</title>
+  <style>
+    @font-face {
+      font-family: 'Monaco';
+      src: local('Monaco'), local('Courier New'), local('monospace');
+    }
+
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --line: #1a1a1a;
+      --text: #ffffff;
+      --muted: #888888;
+      --accent: #d4a500;
+      --danger: #ff4444;
+      --ok: #44dd44;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      border: 1px solid var(--line);
+      border-bottom: 2px solid var(--accent);
+      padding: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left h1 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .header-right {
+      text-align: right;
+    }
+
+    .header-date {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      background: var(--surface);
+    }
+
+    .kpi-card.alarm {
+      border-color: var(--danger);
+      background: rgba(255, 68, 68, 0.05);
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.alarm {
+      color: var(--danger);
+    }
+
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 9px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main grid */
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Pod Risk Distribution */
+    .pod-risk {
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: var(--surface);
+    }
+
+    .pod-risk-title {
+      color: var(--accent);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .pod-risk-viz {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      background: rgba(26, 26, 26, 0.5);
+      border: 1px solid var(--line);
+      padding: 8px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+
+    .pod-risk-axes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .pod-risk-axis-line {
+      position: absolute;
+      border-bottom: 1px dashed var(--muted);
+      opacity: 0.5;
+      width: 100%;
+      left: 0;
+    }
+
+    .pod-risk-axis-mean {
+      top: 75px;
+    }
+
+    .pod-risk-axis-threshold {
+      top: 40px;
+    }
+
+    .pod-risk-axis-label {
+      position: absolute;
+      font-size: 8px;
+      color: var(--muted);
+      right: 2px;
+      width: 30px;
+      text-align: right;
+    }
+
+    .pod-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+
+    .pod-dot.hot {
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-color: var(--danger);
+      opacity: 1;
+    }
+
+    .pod-label {
+      font-size: 9px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    /* Anomaly Chart */
+    .anomaly {
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: var(--surface);
+    }
+
+    .anomaly-title {
+      color: var(--accent);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .anomaly-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 120px;
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 4px;
+    }
+
+    .anomaly-bar {
+      flex: 1;
+      background: var(--accent);
+      min-height: 2px;
+      opacity: 0.7;
+    }
+
+    .anomaly-bar.spike {
+      background: var(--danger);
+      opacity: 1;
+    }
+
+    /* Readiness */
+    .readiness {
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: var(--surface);
+    }
+
+    .readiness-title {
+      color: var(--accent);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .readiness-item {
+      margin-bottom: 8px;
+    }
+
+    .readiness-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    .readiness-bar {
+      width: 100%;
+      height: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      position: relative;
+    }
+
+    .readiness-fill {
+      height: 100%;
+      background: var(--accent);
+      border-right: 1px solid var(--surface);
+    }
+
+    .readiness-fill.low {
+      background: var(--danger);
+    }
+
+    /* Blotter */
+    .blotter {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .blotter-header {
+      border-bottom: 1px solid var(--accent);
+      padding: 6px 8px;
+      background: rgba(212, 165, 0, 0.05);
+    }
+
+    .blotter-title {
+      color: var(--accent);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: bold;
+    }
+
+    .blotter-table {
+      overflow-x: auto;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .blotter-grid {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    .blotter-colhead {
+      display: table-row;
+      position: sticky;
+      top: 0;
+      background: rgba(212, 165, 0, 0.02);
+      z-index: 10;
+    }
+
+    .blotter-colhead > div {
+      display: table-cell;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 4px 6px;
+      color: var(--muted);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: bold;
+    }
+
+    .blotter-row {
+      display: table-row;
+    }
+
+    .blotter-row > div {
+      display: table-cell;
+      border-right: 1px solid var(--line);
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .blotter-row:hover > div {
+      background: rgba(212, 165, 0, 0.03);
+    }
+
+    .blotter-row.break > div {
+      background: rgba(255, 68, 68, 0.03);
+    }
+
+    .cell-id {
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .cell-sym {
+      color: var(--text);
+    }
+
+    .cell-break {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .cell-reconciled {
+      color: var(--ok);
+    }
+
+    .cell-pending {
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 4px;
+      border: 1px solid;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
+    .status-pill.reconciled {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: rgba(68, 221, 68, 0.05);
+    }
+
+    .status-pill.break {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(255, 68, 68, 0.05);
+    }
+
+    .status-pill.pending {
+      color: var(--muted);
+      border-color: var(--muted);
+      background: transparent;
+    }
+
+    /* Detail section */
+    .detail {
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--danger);
+      padding: 8px;
+      background: rgba(255, 68, 68, 0.02);
+    }
+
+    .detail-title {
+      color: var(--text);
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 12px;
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .check-card {
+      border: 1px solid var(--line);
+      padding: 6px;
+      background: var(--surface);
+      font-size: 9px;
+    }
+
+    .check-card.fail {
+      border-color: var(--danger);
+      background: rgba(255, 68, 68, 0.05);
+    }
+
+    .check-name {
+      color: var(--accent);
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .check-status {
+      color: var(--danger);
+    }
+
+    .diff-table {
+      border: 1px solid var(--line);
+      width: 100%;
+      font-size: 9px;
+    }
+
+    .diff-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .diff-cell {
+      padding: 4px 6px;
+      border-right: 1px solid var(--line);
+    }
+
+    .diff-label {
+      color: var(--muted);
+      background: rgba(212, 165, 0, 0.02);
+      font-weight: bold;
+    }
+
+    .diff-old {
+      color: var(--danger);
+      background: rgba(255, 68, 68, 0.05);
+    }
+
+    .diff-new {
+      color: var(--ok);
+      background: rgba(68, 221, 68, 0.05);
+    }
+
+    .nba-section {
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+      margin-top: 8px;
+    }
+
+    .nba-label {
+      color: var(--accent);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .nba-text {
+      color: var(--text);
+      font-size: 9px;
+      line-height: 1.4;
+    }
+
+    /* Scrollbar style for terminal feel */
+    .blotter-table::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .blotter-table::-webkit-scrollbar-track {
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .blotter-table::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border: 1px solid var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <h1>TRADE RECON</h1>
+      </div>
+      <div class="header-right">
+        <div class="header-date">2026-09-21 | Sources: FIX/STP/CSS</div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Total</div>
+        <div class="kpi-value">520</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Reconciled</div>
+        <div class="kpi-value">175</div>
+      </div>
+      <div class="kpi-card alarm">
+        <div class="kpi-label">Breaks</div>
+        <div class="kpi-value alarm">140</div>
+      </div>
+      <div class="kpi-card alarm">
+        <div class="kpi-label">High Sev</div>
+        <div class="kpi-value alarm">101</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pending</div>
+        <div class="kpi-value">205</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Notional</div>
+        <div class="kpi-value">$20.1B</div>
+      </div>
+      <div class="kpi-card alarm">
+        <div class="kpi-label">Break $</div>
+        <div class="kpi-value alarm">$4.9B</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">STP</div>
+        <div class="kpi-value">94%</div>
+      </div>
+    </div>
+
+    <!-- Visualization Grid -->
+    <div class="main">
+      <!-- Pod Risk Distribution -->
+      <div class="pod-risk">
+        <div class="pod-risk-title">Pod Risk Distribution (Break Rate %)</div>
+        <div class="pod-risk-viz">
+          <div class="pod-risk-axes">
+            <div class="pod-risk-axis-line pod-risk-axis-mean" style="top: 75px;"></div>
+            <div class="pod-risk-axis-label" style="top: 75px;">μ 25%</div>
+            <div class="pod-risk-axis-line pod-risk-axis-threshold" style="top: 30px;"></div>
+            <div class="pod-risk-axis-label" style="top: 30px;">T 45%</div>
+          </div>
+          <!-- Clustered normal pods (left, around mean) -->
+          <div class="pod-dot" style="left: 8%; top: 70px;"></div>
+          <div class="pod-dot" style="left: 12%; top: 60px;"></div>
+          <div class="pod-dot" style="left: 16%; top: 75px;"></div>
+          <div class="pod-dot" style="left: 20%; top: 65px;"></div>
+          <div class="pod-dot" style="left: 24%; top: 80px;"></div>
+          <div class="pod-dot" style="left: 28%; top: 68px;"></div>
+          <div class="pod-dot" style="left: 32%; top: 72px;"></div>
+          <div class="pod-dot" style="left: 36%; top: 70px;"></div>
+          <div class="pod-dot" style="left: 40%; top: 75px;"></div>
+          <div class="pod-dot" style="left: 44%; top: 65px;"></div>
+          <div class="pod-dot" style="left: 48%; top: 70px;"></div>
+          <div class="pod-dot" style="left: 52%; top: 78px;"></div>
+          <div class="pod-dot" style="left: 56%; top: 68px;"></div>
+          <div class="pod-dot" style="left: 60%; top: 72px;"></div>
+          <div class="pod-dot" style="left: 64%; top: 70px;"></div>
+          <div class="pod-dot" style="left: 68%; top: 75px;"></div>
+          <div class="pod-dot" style="left: 72%; top: 62px;"></div>
+          <div class="pod-dot" style="left: 76%; top: 70px;"></div>
+          <!-- Scattered outliers (right, past threshold) -->
+          <div class="pod-dot hot" style="left: 80%; top: 25px;"></div>
+          <div class="pod-dot hot" style="left: 83%; top: 35px;"></div>
+          <div class="pod-dot hot" style="left: 86%; top: 20px;"></div>
+          <div class="pod-dot hot" style="left: 89%; top: 30px;"></div>
+          <div class="pod-dot hot" style="left: 92%; top: 28px;"></div>
+        </div>
+        <div class="pod-label">Outliers: Meridian-RVF-04 (52%) | Aegis-EMEA-02 (48%) | ClearingPod-APAC (47%)</div>
+      </div>
+
+      <!-- Anomaly Chart -->
+      <div class="anomaly">
+        <div class="anomaly-title">Failure Rate (3σ Control)</div>
+        <div class="anomaly-chart">
+          <div class="anomaly-bar" style="height: 35%"></div>
+          <div class="anomaly-bar" style="height: 38%"></div>
+          <div class="anomaly-bar" style="height: 41%"></div>
+          <div class="anomaly-bar" style="height: 39%"></div>
+          <div class="anomaly-bar spike" style="height: 78%"></div>
+          <div class="anomaly-bar" style="height: 42%"></div>
+          <div class="anomaly-bar" style="height: 37%"></div>
+          <div class="anomaly-bar spike" style="height: 72%"></div>
+          <div class="anomaly-bar" style="height: 40%"></div>
+          <div class="anomaly-bar" style="height: 36%"></div>
+          <div class="anomaly-bar" style="height: 38%"></div>
+          <div class="anomaly-bar" style="height: 39%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Readiness -->
+    <div class="readiness">
+      <div class="readiness-title">Settlement Readiness</div>
+      <div class="readiness-item">
+        <div class="readiness-label">
+          <span>USD Settlement</span>
+          <span>87%</span>
+        </div>
+        <div class="readiness-bar">
+          <div class="readiness-fill" style="width: 87%"></div>
+        </div>
+      </div>
+      <div class="readiness-item">
+        <div class="readiness-label">
+          <span>JPY Settlement</span>
+          <span>92%</span>
+        </div>
+        <div class="readiness-bar">
+          <div class="readiness-fill" style="width: 92%"></div>
+        </div>
+      </div>
+      <div class="readiness-item">
+        <div class="readiness-label">
+          <span>EUR Settlement</span>
+          <span>68%</span>
+        </div>
+        <div class="readiness-bar">
+          <div class="readiness-fill low" style="width: 68%"></div>
+        </div>
+      </div>
+      <div class="readiness-item">
+        <div class="readiness-label">
+          <span>GBP Settlement</span>
+          <span>79%</span>
+        </div>
+        <div class="readiness-bar">
+          <div class="readiness-fill" style="width: 79%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blotter -->
+    <div class="blotter">
+      <div class="blotter-header">
+        <div class="blotter-title">Trade Blotter (204 active)</div>
+      </div>
+      <div class="blotter-table">
+        <div class="blotter-grid blotter-colhead">
+          <div></div>
+          <div>Trade ID</div>
+          <div>Pod</div>
+          <div>Side</div>
+          <div>Instrument</div>
+          <div>Notional</div>
+          <div>Ccy</div>
+          <div>Cpty</div>
+          <div>Breaks</div>
+          <div>Status</div>
+        </div>
+
+        <div class="blotter-row">
+          <div>▶</div>
+          <div class="cell-id">TRD-20260921-00273</div>
+          <div>Meridian-RVF</div>
+          <div>BUY</div>
+          <div class="cell-sym">AAPL</div>
+          <div>45.2M</div>
+          <div>USD</div>
+          <div>CP06</div>
+          <div class="cell-break">3</div>
+          <div><span class="status-pill break">BREAK</span></div>
+        </div>
+
+        <div class="blotter-row">
+          <div></div>
+          <div class="cell-id">TRD-20260921-00274</div>
+          <div>Aegis-EMEA</div>
+          <div>SELL</div>
+          <div class="cell-sym">USDJPY</div>
+          <div>127.5M</div>
+          <div>JPY</div>
+          <div>CP02</div>
+          <div>0</div>
+          <div><span class="status-pill reconciled">RECON</span></div>
+        </div>
+
+        <div class="blotter-row break">
+          <div></div>
+          <div class="cell-id">TRD-20260921-00275</div>
+          <div>Meridian-RVF</div>
+          <div>BUY</div>
+          <div class="cell-sym">CDS-ITRX-5Y</div>
+          <div>89.0M</div>
+          <div>USD</div>
+          <div>CP08</div>
+          <div class="cell-break">5</div>
+          <div><span class="status-pill break">BREAK</span></div>
+        </div>
+
+        <div class="blotter-row">
+          <div></div>
+          <div class="cell-id">TRD-20260921-00276</div>
+          <div>Aegis-EMEA</div>
+          <div>SELL</div>
+          <div class="cell-sym">MSFT</div>
+          <div>32.1M</div>
+          <div>USD</div>
+          <div>CP04</div>
+          <div>0</div>
+          <div><span class="status-pill reconciled">RECON</span></div>
+        </div>
+
+        <div class="blotter-row">
+          <div></div>
+          <div class="cell-id">TRD-20260921-00277</div>
+          <div>Meridian-RVF</div>
+          <div>BUY</div>
+          <div class="cell-sym">EURUSD</div>
+          <div>156.3M</div>
+          <div>USD</div>
+          <div>CP01</div>
+          <div>1</div>
+          <div><span class="status-pill pending">PENDING</span></div>
+        </div>
+
+        <div class="blotter-row break">
+          <div></div>
+          <div class="cell-id">TRD-20260921-00278</div>
+          <div>Aegis-APAC</div>
+          <div>SELL</div>
+          <div class="cell-sym">NIKKEI225</div>
+          <div>78.4M</div>
+          <div>JPY</div>
+          <div>CP10</div>
+          <div class="cell-break">2</div>
+          <div><span class="status-pill break">BREAK</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail">
+      <div class="detail-title">TRD-20260921-00273 · Meridian-RVF-04 | Break Analysis</div>
+
+      <div class="detail-grid">
+        <div>
+          <div style="margin-bottom: 6px; font-weight: bold; color: var(--accent); font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;">Reconciliation Checks</div>
+          <div class="checks-grid">
+            <div class="check-card fail">
+              <div class="check-name">Quantity</div>
+              <div class="check-status">FAIL: Trade qty 450K vs SSA 448K</div>
+            </div>
+            <div class="check-card">
+              <div class="check-name">Settlement</div>
+              <div class="check-status">PASS</div>
+            </div>
+            <div class="check-card fail">
+              <div class="check-name">Price Match</div>
+              <div class="check-status">FAIL: $142.50 vs $142.48</div>
+            </div>
+            <div class="check-card">
+              <div class="check-name">Date</div>
+              <div class="check-status">PASS</div>
+            </div>
+            <div class="check-card">
+              <div class="check-name">Counterparty</div>
+              <div class="check-status">PASS</div>
+            </div>
+            <div class="check-card fail">
+              <div class="check-name">Commission</div>
+              <div class="check-status">FAIL: Missing broker fee</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="margin-bottom: 6px; font-weight: bold; color: var(--accent); font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;">Field Diff</div>
+          <table class="diff-table">
+            <tr class="diff-row">
+              <td class="diff-cell diff-label">Field</td>
+              <td class="diff-cell diff-label">Expected</td>
+              <td class="diff-cell diff-label">Received</td>
+            </tr>
+            <tr class="diff-row">
+              <td class="diff-cell">Quantity</td>
+              <td class="diff-cell diff-new">450,000</td>
+              <td class="diff-cell diff-old">448,000</td>
+            </tr>
+            <tr class="diff-row">
+              <td class="diff-cell">Price</td>
+              <td class="diff-cell diff-new">142.500</td>
+              <td class="diff-cell diff-old">142.480</td>
+            </tr>
+            <tr class="diff-row">
+              <td class="diff-cell">Commission</td>
+              <td class="diff-cell diff-new">225.00</td>
+              <td class="diff-cell diff-old">---</td>
+            </tr>
+          </table>
+
+          <div class="nba-section">
+            <div class="nba-label">Next Best Action</div>
+            <div class="nba-text">Contact CP06 to confirm commission treatment. Qty variance within 0.5% tolerance — escalate if intentional holding. Request amended SSA confirmation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

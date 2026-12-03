@@ -1,0 +1,1 @@
+import{L as e,P as t}from"./QueryClientProvider-DW0KhOo2.js";var n=e(t(),1),r=globalThis?.document?n.useLayoutEffect:()=>{};function i(e){let t=n.useRef(e);return n.useEffect(()=>{t.current=e}),n.useMemo(()=>(...e)=>t.current?.(...e),[])}export{r as n,i as t};

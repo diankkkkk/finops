@@ -1,0 +1,6 @@
+resources:
+  apps:
+    life_ins_app:
+      name: life-ins-hyper-personalization
+      description: "Life insurance Customer 360 + AI personalization Streamlit app."
+      source_code_path: ../life-demo

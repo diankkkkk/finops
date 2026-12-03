@@ -1,0 +1,42 @@
+name: credit-trader-platform
+title: Credit Trader RFQ Intelligence App
+tagline: Credit trader platform demo
+description: Interactive trading-desk web app that analyzes synthetic credit RFQ and
+  trade activity with low-latency queries backed by managed Postgres. It includes
+  persona-based KPIs, charts, alerts, drilldowns, and an AI chat assistant that answers
+  questions using a briefing plus a computed desk snapshot.
+sub_industry: banking_payments
+use_cases:
+- Trading desk analytics
+- RFQ performance monitoring
+- Sales and coverage insights
+- AI assistant for desk Q&A
+- Operational alerts and triage
+databricks_features:
+- Databricks Apps
+- Lakebase
+- Mosaic AI / GenAI
+personas:
+- Head of Credit
+- Credit Trader
+- Credit Sales
+business_value: Credit RFQ workflows generate high-volume, fast-moving data that is
+  hard to synthesize into actionable insights in time for pricing and coverage decisions.
+  This demo shows how to deliver a single, low-latency desk console with automated
+  KPIs, alerts, and AI-assisted explanations to improve win rates, reduce missed opportunities,
+  and speed up decision-making.
+data: Synthetic datasets representing clients, dealers, securities, RFQs, trades,
+  briefings, and citations. Data is generated deterministically via Python builders
+  and seeded into a managed Postgres database; optional scripts also generate equivalent
+  tables in a governed lakehouse format for alternative seeding paths.
+architecture: A Databricks App hosts a React frontend and FastAPI backend. The backend
+  queries a managed Postgres database for RFQs/trades/metrics and calls a foundation-model
+  endpoint for chat and briefing-style responses; deployment and seeding are automated
+  via a bundle with a job that provisions schema and loads synthetic data.
+builders:
+- name: Nasir Dakri
+  handle: nasir.dakri@databricks.com
+owner: nasir.dakri@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-fe
+app_url: 'https://credit-trader-platform-7474649573853836.aws.databricksapps.com'
+dbdemos_tracker_id: fins-credit-trader-platform

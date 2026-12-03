@@ -1,0 +1,12 @@
+// Archived from client/src/lib/api.ts
+
+export type Warehouse = {
+  id: string | null;
+  name: string | null;
+  state: string | null;
+};
+
+export async function fetchWarehouse(): Promise<Warehouse> {
+  const res = await okOrThrow(await fetch('/api/warehouse'), '/api/warehouse');
+  return res.json();
+}

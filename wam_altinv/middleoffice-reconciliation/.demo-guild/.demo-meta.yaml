@@ -1,0 +1,66 @@
+name: middleoffice-reconciliation
+title: Middle-Office Trade Reconciliation – Live Streaming Dashboard
+tagline: Live trade reconciliation view
+description: A fully streaming middle-office reconciliation demo that ingests a synthetic
+  30,000-trade book and eight external feeds (settlement, custodian, NYFIX, nostro,
+  margin, valuation, regulatory, accounting) through a continuous Lakeflow pipeline,
+  reconciles each trade in real time, and surfaces breaks, KPIs, settlement readiness,
+  and AI-generated next-best-action recommendations in a React/FastAPI app served
+  via Databricks Apps. The demo shows how Lakehouse RT (Real-Time) warehouse, streaming
+  Delta tables, Mosaic AI, and AI/BI Genie can replace a fragmented, batch-oriented
+  middle-office stack with a single, sub-second-latency platform.
+sub_industry: wam_altinv
+use_cases:
+- Real-time trade reconciliation
+- Break detection and remediation workflow
+- Settlement readiness monitoring
+- AI-assisted next-best-action for operations
+- Multi-manager pod risk distribution
+databricks_features:
+- Data Engineering (Lakeflow)
+- Streaming
+- Delta Lake
+- Data Warehousing (Databricks SQL)
+- Mosaic AI / GenAI
+- AI/BI Genie
+- Databricks Apps
+- Unity Catalog (Governance)
+personas:
+- Middle-Office Operations Manager
+- Head of Prime Brokerage / Clearing
+- Chief Risk Officer
+- Platform Engineering Lead
+- Solutions Architect
+business_value: Middle-office teams at hedge funds and asset managers spend hours
+  each day manually chasing reconciliation breaks across siloed batch feeds, with
+  no real-time visibility into which trades are at risk of settlement failure. This
+  demo replaces that workflow with a continuous streaming pipeline that reconciles
+  each trade against eight feeds within seconds of arrival, surfaces breaks with field-level
+  diffs and AI-generated remediation guidance, and tracks settlement readiness by
+  currency—reducing break resolution time and settlement failure risk while eliminating
+  the overnight batch window.
+data: Fully synthetic dataset of 30,000 trades for a single trading day, plus eight
+  corresponding external feed files (accounting, custodian positions, margin/collateral,
+  nostro cash, NYFIX matching, regulatory reporting, settlement agent, valuation/P&L),
+  break detail, settlement readiness checks, daily failure history, FIX execution
+  reports, and a frozen end-of-day snapshot. All data ships with the repo as Parquet
+  files; a replay producer streams them onto the current ET date in real time so the
+  live tables regenerate every day without any external data source.
+architecture: Seed Parquet files are loaded into Unity Catalog via a bootstrap job.
+  A continuous serverless producer job replays the book and eight feeds as Delta append
+  streams at 1× real-time. A continuous Lakeflow (DLT) pipeline performs eight independent
+  watermarked stream-stream joins (book × each feed) into a silver recon_results streaming
+  table, then materializes a gold trade_recon_summary view. A Lakehouse RT (Real-Time)
+  warehouse serves all app reads with sub-second latency. A FastAPI + React application
+  deployed on Databricks Apps polls the RT warehouse for KPIs, blotter, pod stats,
+  and settlement readiness; calls Mosaic AI foundation models for streaming next-best-action
+  recommendations; and exposes an embedded AI/BI Genie panel for natural-language
+  queries. Break workflow case state is persisted in Lakebase (managed
+  Postgres). Unity Catalog governs all schemas and grants.
+builders:
+- name: Chris Steingass
+  handle: chris.steingass@databricks.com
+owner: chris.steingass@databricks.com
+repo_url: https://github.com/databricks-field-eng/fielddemo-middle-office-reconciliation
+app_url: https://middleoffice-reconciliation-7474649573853836.aws.databricksapps.com
+dbdemos_tracker_id: fins-middleoffice-reconciliation

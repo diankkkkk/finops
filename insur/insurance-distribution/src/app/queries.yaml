@@ -1,0 +1,71 @@
+queries:
+  agent_data:
+    sql: |
+      SELECT
+        agent_name, expertise, location, ratings, requests_assigned
+      FROM {catalog}.{schema}.agent{suffix}
+      ORDER BY requests_assigned
+    description: "Query to fetch agent performance data"
+
+  request_queue:
+    sql: |
+      SELECT
+        q.customer_id,
+        CAST(q.request_date AS DATE) AS request_date,
+        q.request_type,
+        ag.agent_name,
+        c.customer_name,
+        ag.location,
+        p.product_type,
+        q.status,
+        q.amount
+      FROM {catalog}.{schema}.request{suffix} q
+      LEFT JOIN {catalog}.{schema}.agent{suffix} ag
+        ON ag.agent_id = q.agent_id
+      LEFT JOIN {catalog}.{schema}.product{suffix} p
+        ON q.product_id = p.product_id
+      LEFT JOIN {catalog}.{schema}.customer{suffix} c
+        ON q.customer_id = c.customer_id
+      WHERE
+        q.status = 'Assigned'
+        AND ag.agent_name = '{agent_name}'
+      ORDER BY q.request_date DESC
+    description: "Query to fetch assigned requests for an agent"
+    parameters:
+      - agent_name
+
+  matching_data:
+    sql: |
+      SELECT
+        c.customer_name Customer,
+        DATE(fq.request_date) Request,
+        a.location Location,
+        p.product_type Product,
+        fq.amount Amount,
+        a.agent_name Agent,
+        DATE(fa.assignment_date) Assignment,
+        fa.matching_score Score
+      FROM {catalog}.{schema}.assignment{suffix} fa
+      LEFT JOIN {catalog}.{schema}.request{suffix} fq
+        ON fq.request_id = fa.request_id
+      LEFT JOIN {catalog}.{schema}.agent{suffix} a
+        ON fa.assigned_agent_id = a.agent_id
+      LEFT JOIN {catalog}.{schema}.customer{suffix} c
+        ON fq.customer_id = c.customer_id
+      LEFT JOIN {catalog}.{schema}.product{suffix} p
+        ON fq.product_id = p.product_id
+      WHERE fq.status = 'Assigned'
+      ORDER BY fa.matching_score
+      LIMIT 200
+    description: "Query to fetch agent-customer matching data"
+
+  life_events:
+    sql: |
+      SELECT event_type
+      FROM {catalog}.{schema}.social_event{suffix}
+      WHERE customer_id = {customer_id}
+    description: "Query to fetch customer life events"
+    parameters:
+      - customer_id
+
+default_agent: "Aaron Guerrero"

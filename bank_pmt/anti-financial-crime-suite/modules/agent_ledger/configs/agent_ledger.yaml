@@ -1,0 +1,21 @@
+# NOTE: `catalog` + `schema` here are vestigial for the AFC fold-in — the setup/extract notebooks
+# take `catalog` as a job parameter (per-target ${var.catalog}) and hardcode schema `agent_ledger`.
+# Only `model_endpoint` is load-bearing: it is the endpoint the extraction notebook's ai_query uses.
+catalog: afc_suite
+schema: agent_ledger
+# The extraction LLM — set to the endpoint the KYC intake app already uses (known-available in the
+# AFC workspace, cost-appropriate). A bank pins its own available endpoint per target at deploy.
+model_endpoint: databricks-claude-sonnet-4-5
+
+# Lossless extraction keeps every MLflow TOOL span as its own Ledger step. Rich CDD/EDD traces can
+# therefore require substantially more structured output than the endpoint default permits.
+max_output_tokens: 16000
+
+# Optional: separate model for dependency graph resolution (Pass 2).
+# Falls back to model_endpoint if not set.
+graph_model_endpoint:
+
+# Maximum character length of combined trace spans sent to ai_query.
+# Traces exceeding this limit are skipped during extraction to avoid
+# model context window overflows. Remove or leave blank for no limit.
+max_trace_chars:

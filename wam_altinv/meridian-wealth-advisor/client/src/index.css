@@ -1,0 +1,187 @@
+@import "@databricks/appkit-ui/styles.css";
+
+/* ============================================================================
+   Meridian Partners palette — light mode is "Alpine Navy" (deep navy structure
+   + alpine-sky accent); dark mode keeps the navy + bright-cyan scheme.
+   Overrides AppKit's shadcn token defaults. Both themes flip via the .dark class
+   that next-themes sets on <html>.
+
+   - :root          → light theme (specificity beats AppKit's :root by source order)
+   - :root.dark     → dark theme  (specificity 0,2,0 beats AppKit's .dark and its
+                       prefers-color-scheme media fallback :root:not(.light))
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --background: #fafbfc;          /* near-white content */
+  --foreground: #1c2831;          /* deep navy text */
+  --card: #ffffff;
+  --card-foreground: #1c2831;
+  --popover: #ffffff;
+  --popover-foreground: #1c2831;
+
+  /* Brand roles */
+  --primary: #234a67;             /* alpine navy */
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f5;           /* light grey-blue */
+  --secondary-foreground: #1c2831;
+  --muted: #f0f3f6;
+  --muted-foreground: #54606e;
+  --accent: #e2eef5;              /* pale alpine-sky tint */
+  --accent-foreground: #234a67;
+
+  /* Status */
+  --destructive: #d9534f;
+  --destructive-foreground: #ffffff;
+  --success: #15926b;
+  --success-foreground: #ffffff;
+  --warning: #d9a441;
+  --warning-foreground: #1a1300;
+
+  /* Lines & focus */
+  --border: #e0e6ec;
+  --input: #e0e6ec;
+  --ring: #3f7ea3;                /* alpine-sky focus */
+
+  /* Sidebar — a few shades darker than the content so the nav reads distinct */
+  --sidebar: #eef1f5;
+  --sidebar-foreground: #223441;
+  --sidebar-primary: #3f7ea3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dde5ee;
+  --sidebar-accent-foreground: #223441;
+  --sidebar-border: #dbe2ea;
+  --sidebar-ring: #3f7ea3;
+
+  /* Charts — Meridian ramp: navy → teal → cyan → green → gold */
+  --chart-1: #234a67;
+  --chart-2: #3f7ea3;
+  --chart-3: #6ba7c8;
+  --chart-4: #4f8f96;
+  --chart-5: #c9a06a;
+  --chart-6: #2f6d78;
+  --chart-7: #7d8f9c;
+  --chart-8: #8b7fa8;
+
+  /* AppKit charts read --chart-cat-* for its categorical palette; mirror the Meridian
+     ramp here so DonutChart/LineChart default to brand colors instead of the
+     library's rainbow fallback. */
+  --chart-cat-1: #234a67;
+  --chart-cat-2: #3f7ea3;
+  --chart-cat-3: #6ba7c8;
+  --chart-cat-4: #4f8f96;
+  --chart-cat-5: #c9a06a;
+  --chart-cat-6: #8b7fa8;
+  --chart-cat-7: #7d8f9c;
+  --chart-cat-8: #2f6d78;
+
+  /* Logo brand color — Meridian navy in light mode; flips to the sidebar foreground
+     (near-white) in dark so the summit mark + wordmark stay legible on the navy rail. */
+  --logo-brand: #234a67;
+
+  /* Meridian brand accents (theme-aware, exposed as utilities below) */
+  --brand-navy: #234a67;
+  --brand-teal: #3f7ea3;
+  --brand-cyan: #6ba7c8;
+  --brand-green: #4f8f96;
+  --brand-gold: #c9a06a;
+}
+
+:root.dark {
+  /* Surfaces */
+  --background: #0a2233;          /* deep navy content */
+  --foreground: #eaf2f6;
+  --card: #0e2a3f;               /* slightly lighter navy card/nav */
+  --card-foreground: #eaf2f6;
+  --popover: #0e2a3f;
+  --popover-foreground: #eaf2f6;
+
+  /* Brand roles */
+  --primary: #22c7d6;             /* bright cyan */
+  --primary-foreground: #04121c;
+  --secondary: #14344a;
+  --secondary-foreground: #eaf2f6;
+  --muted: #14344a;
+  --muted-foreground: #8fa6b6;
+  --accent: #123a44;              /* deep teal tint */
+  --accent-foreground: #a6eef3;
+
+  /* Status */
+  --destructive: #ff7a75;
+  --destructive-foreground: #1a0000;
+  --success: #43c59e;
+  --success-foreground: #04121c;
+  --warning: #e8c37a;
+  --warning-foreground: #1a1300;
+
+  /* Lines & focus */
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #22c7d6;
+
+  /* Sidebar — distinct from the content surface */
+  --sidebar: #0e2a3f;
+  --sidebar-foreground: #eaf2f6;
+  --sidebar-primary: #22c7d6;
+  --sidebar-primary-foreground: #04121c;
+  --sidebar-accent: #14344a;
+  --sidebar-accent-foreground: #eaf2f6;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #22c7d6;
+
+  /* Charts — brighter ramp for dark backgrounds */
+  --chart-1: #4f9fe0;
+  --chart-2: #22c7d6;
+  --chart-3: #43c59e;
+  --chart-4: #7bd389;
+  --chart-5: #d9bc84;
+  --chart-6: #2a8f9c;
+  --chart-7: #a6eef3;
+  --chart-8: #8fa6b6;
+
+  /* AppKit categorical palette (dark) — bright, high-contrast on the navy card. */
+  --chart-cat-1: #22c7d6;
+  --chart-cat-2: #4f9fe0;
+  --chart-cat-3: #43c59e;
+  --chart-cat-4: #d9bc84;
+  --chart-cat-5: #a6eef3;
+  --chart-cat-6: #7bd389;
+  --chart-cat-7: #8fa6b6;
+  --chart-cat-8: #2a8f9c;
+
+  /* Logo brand color — dark mode uses the sidebar foreground (near-white). */
+  --logo-brand: var(--sidebar-foreground);
+
+  /* Meridian brand accents */
+  --brand-navy: #0a2233;
+  --brand-teal: #22c7d6;
+  --brand-cyan: #22c7d6;
+  --brand-green: #43c59e;
+  --brand-gold: #d9bc84;
+}
+
+/* Expose the Meridian brand accents as Tailwind color utilities (bg-brand-gold,
+   text-brand-cyan, border-brand-teal, …). These reference the theme-aware
+   vars above, so they flip with the toggle. */
+@theme inline {
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-brand-green: var(--brand-green);
+  --color-brand-gold: var(--brand-gold);
+}
+
+/* ── Markdown draft body ── */
+.md-body {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--foreground);
+}
+.md-body p          { margin: 0 0 0.65em; }
+.md-body p:last-child { margin-bottom: 0; }
+.md-body strong     { font-weight: 600; color: inherit; }
+.md-body em         { font-style: italic; }
+.md-body a          { color: var(--primary); text-decoration: underline; }
+.md-body ul         { list-style: disc; padding-left: 1.25rem; margin: 0.5em 0; }
+.md-body ol         { list-style: decimal; padding-left: 1.25rem; margin: 0.5em 0; }
+.md-body li         { margin: 0.2em 0; }

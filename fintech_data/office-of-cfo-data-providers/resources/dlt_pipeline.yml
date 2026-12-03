@@ -1,0 +1,16 @@
+resources:
+  pipelines:
+    beacon_cfo_dlt:
+      name: beacon_cfo_dlt_pipeline
+      catalog: ${var.catalog}
+      target: ${var.gold_schema}
+      photon: true
+      serverless: true
+      libraries:
+        - notebook:
+            path: ../pipelines/dlt_bronze_silver_gold.py
+      configuration:
+        bronze_catalog: ${var.catalog}
+        bronze_schema: ${var.bronze_schema}
+        silver_schema: ${var.silver_schema}
+        gold_schema: ${var.gold_schema}

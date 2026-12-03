@@ -1,0 +1,17 @@
+# AI/BI dashboards linked from the Role Assignment app (Operations and Investment Office personas).
+# Queries use unqualified table names; dataset_catalog/dataset_schema point them at this target's schema.
+resources:
+  dashboards:
+    middle_office_operations:
+      display_name: Middle Office Operations
+      file_path: ../dashboards/middle_office_operations.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
+
+    investment_office_data_hub:
+      display_name: Investment Office Data Hub
+      file_path: ../dashboards/investment_office_data_hub.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}

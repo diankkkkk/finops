@@ -1,0 +1,2025 @@
+{
+  "datasets": [
+    {
+      "name": "41cf84a3",
+      "displayName": "agent_activities",
+      "queryLines": [
+        "SELECT\n",
+        "  q.request_date,\n",
+        "  q.agent_id,\n",
+        "  ag.agent_name,\n",
+        "  ag.location,\n",
+        "  p.product_type,\n",
+        "  p.category,\n",
+        "  act.activity_type,\n",
+        "  COUNT(DISTINCT act.request_id) AS total_activities\n",
+        "FROM financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent_activity act\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request q\n",
+        "ON act.request_id = q.request_id\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent ag\n",
+        "  ON ag.agent_id = q.agent_id\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product p\n",
+        "  ON q.product_id = p.product_id\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "39d2d540",
+      "displayName": "fact_quote_request_open",
+      "queryLines": [
+        "SELECT\n",
+        "  q.request_id,\n",
+        "  q.request_date,\n",
+        "  q.agent_id,\n",
+        "  ag.agent_name,\n",
+        "  c.customer_name,\n",
+        "  ag.location,\n",
+        "  p.product_type,\n",
+        "  p.category,\n",
+        "  q.status,\n",
+        "  q.conversion_flag,\n",
+        "  q.amount,\n",
+        "  q.request_type\n",
+        "FROM financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request q\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent ag\n",
+        "  ON ag.agent_id = q.agent_id\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product p\n",
+        "  ON q.product_id = p.product_id\n",
+        "LEFT JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer c\n",
+        "  ON q.customer_id = c.customer_id"
+      ],
+      "columns": [
+        {
+          "displayName": "Conversion Rate",
+          "description": "",
+          "expression": "try_divide(\n  SUM(\n    CASE\n      WHEN status = 'Closed' AND conversion_flag = 1 THEN 1\n      ELSE 0\n    END\n  ),\n  SUM(\n    CASE\n      WHEN status = 'Closed' THEN 1\n      ELSE 0\n    END\n  )\n)"
+        },
+        {
+          "displayName": "Total Requests Assigned",
+          "description": "",
+          "expression": "COUNT(DISTINCT request_id)"
+        },
+        {
+          "displayName": "Total Requests Closed",
+          "description": "",
+          "expression": "SUM(CASE WHEN status = 'Closed' THEN 1 ELSE 0 END)"
+        },
+        {
+          "displayName": "Closed Revenue",
+          "description": "",
+          "expression": "SUM(CASE WHEN conversion_flag = 1 THEN amount ELSE 0 END)"
+        },
+        {
+          "displayName": "Open Revenue",
+          "description": "",
+          "expression": "SUM(CASE WHEN status = 'Assigned' THEN amount ELSE 0 END)"
+        },
+        {
+          "displayName": "Lost Revenue",
+          "description": "",
+          "expression": "SUM(CASE WHEN conversion_flag = 0 AND status = 'Closed' THEN amount ELSE 0 END)"
+        },
+        {
+          "displayName": "Total Requests Converted",
+          "description": "",
+          "expression": "SUM(CASE WHEN conversion_flag = 1 THEN 1 ELSE 0 END)"
+        },
+        {
+          "displayName": "NB Conversion Rate",
+          "description": "",
+          "expression": "try_divide(\n  SUM(\n    CASE\n      WHEN status = 'Closed' AND conversion_flag = 1 AND request_type = 'New Business' THEN 1\n      ELSE 0\n    END\n  ),\n  SUM(\n    CASE\n      WHEN status = 'Closed' AND request_type = 'New Business' THEN 1\n      ELSE 0\n    END\n  )\n)"
+        },
+        {
+          "displayName": "Renewal Rate",
+          "description": "",
+          "expression": "try_divide(\n  SUM(\n    CASE\n      WHEN status = 'Closed' AND conversion_flag = 1 AND request_type = 'Renewal' THEN 1\n      ELSE 0\n    END\n  ),\n  SUM(\n    CASE\n      WHEN status = 'Closed' AND request_type = 'Renewal' THEN 1\n      ELSE 0\n    END\n  )\n)"
+        }
+      ]
+    },
+    {
+      "name": "6725bfa4",
+      "displayName": "fact_policy",
+      "queryLines": [
+        "SELECT\n",
+        "  *\n",
+        "FROM\n",
+        "  financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}policy"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "agent_distribution_analytics",
+      "displayName": "Agent Analytics",
+      "layout": [
+        {
+          "widget": {
+            "name": "6744cd72",
+            "queries": [
+              {
+                "name": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c379718389dc819a96377a715_agent_name",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "agent_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c3797181ab48e967ba7bca693_agent_name",
+                "query": {
+                  "datasetName": "41cf84a3",
+                  "fields": [
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "agent_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c37971845a8525ec7b856a745_agent_name",
+                "query": {
+                  "datasetName": "6725bfa4",
+                  "fields": [
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "agent_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "agent_name",
+                    "displayName": "agent_name",
+                    "queryName": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c379718389dc819a96377a715_agent_name"
+                  },
+                  {
+                    "fieldName": "agent_name",
+                    "displayName": "agent_name",
+                    "queryName": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c3797181ab48e967ba7bca693_agent_name"
+                  },
+                  {
+                    "fieldName": "agent_name",
+                    "displayName": "agent_name",
+                    "queryName": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c37971845a8525ec7b856a745_agent_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              },
+              "disallowAll": true,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "Aaron Guerrero"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "1aa43248",
+            "queries": [
+              {
+                "name": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d61bec518c1af4dc84c45f512c3_product_type",
+                "query": {
+                  "datasetName": "41cf84a3",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "product_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d6200311246b1416c3a8952c65e_product_type",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "product_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f0771d78471fc3b22a5446acb8833c_product_type",
+                "query": {
+                  "datasetName": "6725bfa4",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "product_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "product_type",
+                    "displayName": "product_type",
+                    "queryName": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d61bec518c1af4dc84c45f512c3_product_type"
+                  },
+                  {
+                    "fieldName": "product_type",
+                    "displayName": "product_type",
+                    "queryName": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d6200311246b1416c3a8952c65e_product_type"
+                  },
+                  {
+                    "fieldName": "product_type",
+                    "displayName": "product_type",
+                    "queryName": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f0771d78471fc3b22a5446acb8833c_product_type"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "e72b7043",
+            "queries": [
+              {
+                "name": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d6200311246b1416c3a8952c65e_category",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "category",
+                    "queryName": "dashboards/01f06d61bec5106381eab43c32173ce9/datasets/01f06d6200311246b1416c3a8952c65e_category"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "587eca4c",
+            "queries": [
+              {
+                "name": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c3797181ab48e967ba7bca693_request_date",
+                "query": {
+                  "datasetName": "41cf84a3",
+                  "fields": [
+                    {
+                      "name": "request_date",
+                      "expression": "`request_date`"
+                    },
+                    {
+                      "name": "request_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c379718389dc819a96377a715_request_date",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "request_date",
+                      "expression": "`request_date`"
+                    },
+                    {
+                      "name": "request_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "request_date",
+                    "queryName": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c3797181ab48e967ba7bca693_request_date"
+                  },
+                  {
+                    "fieldName": "request_date",
+                    "queryName": "dashboards/01f0837c3797152b97a159f93d33c105/datasets/01f0837c379718389dc819a96377a715_request_date"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Date"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "range": {
+                    "dataType": "DATETIME",
+                    "min": {
+                      "value": "2025-05-01T00:00:00.000"
+                    },
+                    "max": {
+                      "value": "2025-10-31T23:59:59.999"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "6dad1f21",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "monthly(request_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `request_date`)"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(request_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Date"
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "# of Requests"
+                },
+                "color": {
+                  "fieldName": "product_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "product_type"
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "title": "Monthly Total Requests Assigned by Product",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c146cf8e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "monthly(request_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `request_date`)"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(request_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Date"
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "# of Requests"
+                },
+                "color": {
+                  "fieldName": "product_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "product_type"
+                }
+              },
+              "frame": {
+                "title": "Monthly Total Requests Closed by Product",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 14,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "4b417471",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "request_date",
+                      "expression": "`request_date`"
+                    },
+                    {
+                      "name": "location",
+                      "expression": "`location`"
+                    },
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "request_type",
+                      "expression": "`request_type`"
+                    },
+                    {
+                      "name": "customer_name",
+                      "expression": "`customer_name`"
+                    },
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "`amount`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "request_date",
+                    "dateTimeFormat": "DD/MM/YYYY",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "date",
+                    "displayAs": "datetime",
+                    "visible": true,
+                    "order": 0,
+                    "title": "Request Date",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "request_date"
+                  },
+                  {
+                    "fieldName": "location",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 3,
+                    "title": "Location",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "location"
+                  },
+                  {
+                    "fieldName": "product_type",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 4,
+                    "title": "Product",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "product_type"
+                  },
+                  {
+                    "fieldName": "request_type",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 5,
+                    "title": "Request Type",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "request_type"
+                  },
+                  {
+                    "fieldName": "customer_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 6,
+                    "title": "Customer",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "customer_name"
+                  },
+                  {
+                    "fieldName": "agent_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 8,
+                    "title": "Agent",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "agent_name"
+                  },
+                  {
+                    "fieldName": "status",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 9,
+                    "title": "Status",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "status"
+                  },
+                  {
+                    "fieldName": "amount",
+                    "numberFormat": "0.00",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 11,
+                    "title": "Amount",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "amount"
+                  }
+                ]
+              },
+              "invisibleColumns": [
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "request_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 1,
+                  "title": "request_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "category",
+                  "type": "string",
+                  "displayAs": "string",
+                  "order": 7,
+                  "title": "category",
+                  "allowSearch": false,
+                  "alignContent": "left",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "conversion_flag",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 10,
+                  "title": "conversion_flag",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "agent_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 100002,
+                  "title": "agent_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                }
+              ],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Request Assignments"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "eaa6e4b3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "41cf84a3",
+                  "fields": [
+                    {
+                      "name": "activity_type",
+                      "expression": "`activity_type`"
+                    },
+                    {
+                      "name": "weekly(request_date)",
+                      "expression": "DATE_TRUNC(\"WEEK\", `request_date`)"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekly(request_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "request_date"
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Count of Records"
+                },
+                "color": {
+                  "fieldName": "activity_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "activity_type"
+                }
+              },
+              "frame": {
+                "title": "Weekly Activities",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "220c5742",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Total Requests Assigned)",
+                      "expression": "MEASURE(`Total Requests Assigned`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total Requests Assigned)",
+                  "displayName": "Total Requests Assigned"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Open Requests"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "db53d6d4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Total Requests Converted)",
+                      "expression": "MEASURE(`Total Requests Converted`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total Requests Converted)",
+                  "displayName": "Total Requests Converted"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Requests Converted"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "dc201fd3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Conversion Rate)",
+                      "expression": "MEASURE(`Conversion Rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Conversion Rate)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Conversion Rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Requests Converted"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "0d69a513",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Lost Revenue)",
+                      "expression": "MEASURE(`Lost Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Lost Revenue)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Lost Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lost Revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "24848b4b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Closed Revenue)",
+                      "expression": "MEASURE(`Closed Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Closed Revenue)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Closed Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue Converted"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "2ba51268",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Total Requests Closed)",
+                      "expression": "MEASURE(`Total Requests Closed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total Requests Closed)",
+                  "displayName": "Total Requests Closed"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Requests Closed"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "faa4c622",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Total Requests Assigned)",
+                      "expression": "MEASURE(`Total Requests Assigned`)"
+                    },
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Assigned')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(Total Requests Assigned)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total Requests Assigned"
+                },
+                "color": {
+                  "fieldName": "product_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "product_type"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Open Requests by Product Type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "2458e54c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Open Revenue)",
+                      "expression": "MEASURE(`Open Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Open Revenue)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Open Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Open Revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "1c04c94d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    },
+                    {
+                      "name": "request_type",
+                      "expression": "`request_type`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`status` IN ('Assigned')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Count of Records"
+                },
+                "color": {
+                  "fieldName": "request_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "request_type"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Open Requests by Request Type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 8,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "87c9c89f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(Renewal Rate)",
+                      "expression": "MEASURE(`Renewal Rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Renewal Rate)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "Renewal Rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Renewal Rate"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "a2430323",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39d2d540",
+                  "fields": [
+                    {
+                      "name": "measure(NB Conversion Rate)",
+                      "expression": "MEASURE(`NB Conversion Rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(NB Conversion Rate)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "NB Conversion Rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "New Business Converted"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "460ddbf3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6725bfa4",
+                  "fields": [
+                    {
+                      "name": "customer_name",
+                      "expression": "`customer_name`"
+                    },
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "premium",
+                      "expression": "`premium`"
+                    },
+                    {
+                      "name": "coverage_amount",
+                      "expression": "`coverage_amount`"
+                    },
+                    {
+                      "name": "start_date",
+                      "expression": "`start_date`"
+                    },
+                    {
+                      "name": "end_date",
+                      "expression": "`end_date`"
+                    },
+                    {
+                      "name": "renewal_date",
+                      "expression": "`renewal_date`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`policy_status` IN ('Inforce')"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "customer_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 0,
+                    "title": "Customer",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "customer_name"
+                  },
+                  {
+                    "fieldName": "product_type",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 1,
+                    "title": "Product",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "product_type"
+                  },
+                  {
+                    "fieldName": "agent_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 2,
+                    "title": "Agent",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "agent_name"
+                  },
+                  {
+                    "fieldName": "premium",
+                    "numberFormat": "0.00",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 3,
+                    "title": "premium",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "premium"
+                  },
+                  {
+                    "fieldName": "coverage_amount",
+                    "numberFormat": "0.00",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 4,
+                    "title": "coverage_amount",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "coverage_amount"
+                  },
+                  {
+                    "fieldName": "start_date",
+                    "dateTimeFormat": "DD/MM/YYYY",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "datetime",
+                    "displayAs": "datetime",
+                    "visible": true,
+                    "order": 5,
+                    "title": "start_date",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "start_date"
+                  },
+                  {
+                    "fieldName": "end_date",
+                    "dateTimeFormat": "DD/MM/YYYY",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "datetime",
+                    "displayAs": "datetime",
+                    "visible": true,
+                    "order": 6,
+                    "title": "end_date",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "end_date"
+                  },
+                  {
+                    "fieldName": "renewal_date",
+                    "dateTimeFormat": "DD/MM/YYYY",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "datetime",
+                    "displayAs": "datetime",
+                    "visible": true,
+                    "order": 7,
+                    "title": "renewal_date",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "renewal_date"
+                  }
+                ]
+              },
+              "invisibleColumns": [
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "policy_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 8,
+                  "title": "policy_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "customer_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 9,
+                  "title": "customer_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "agent_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 10,
+                  "title": "agent_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "numberFormat": "0",
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "product_id",
+                  "type": "integer",
+                  "displayAs": "number",
+                  "order": 11,
+                  "title": "product_id",
+                  "allowSearch": false,
+                  "alignContent": "right",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "policy_status",
+                  "type": "string",
+                  "displayAs": "string",
+                  "order": 12,
+                  "title": "policy_status",
+                  "allowSearch": false,
+                  "alignContent": "left",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                },
+                {
+                  "booleanValues": [
+                    "false",
+                    "true"
+                  ],
+                  "imageUrlTemplate": "{{ @ }}",
+                  "imageTitleTemplate": "{{ @ }}",
+                  "imageWidth": "",
+                  "imageHeight": "",
+                  "linkUrlTemplate": "{{ @ }}",
+                  "linkTextTemplate": "{{ @ }}",
+                  "linkTitleTemplate": "{{ @ }}",
+                  "linkOpenInNewTab": true,
+                  "name": "channel",
+                  "type": "string",
+                  "displayAs": "string",
+                  "order": 13,
+                  "title": "channel",
+                  "allowSearch": false,
+                  "alignContent": "left",
+                  "allowHTML": false,
+                  "highlightLinks": false,
+                  "useMonospaceFont": false,
+                  "preserveWhitespace": false
+                }
+              ],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Inforce Policies"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 35,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "genieSpace": {
+      "isEnabled": false,
+      "enablementMode": "ENABLEMENT_MODE_UNSPECIFIED"
+    }
+  }
+}
+

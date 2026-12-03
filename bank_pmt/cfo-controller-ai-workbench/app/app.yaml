@@ -1,0 +1,23 @@
+command:
+  - "uvicorn"
+  - "api:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: DATABRICKS_APP_PORT
+    value: "8000"
+  - name: UC_CATALOG
+    value: "serverless_stable_7wiqr3_catalog"
+  - name: UC_SCHEMA
+    value: "rwa"
+  - name: PG_INSTANCE_NAME
+    value: "rwa-recon-lakebase"
+  - name: PG_SCHEMA
+    value: "rwa_recon_agentic"
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "baaa70b3a1760612"
+  - name: AI_MODEL
+    value: "databricks-claude-sonnet-4-5"

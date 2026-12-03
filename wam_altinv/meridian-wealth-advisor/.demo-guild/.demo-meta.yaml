@@ -1,0 +1,59 @@
+name: meridian-wealth-advisor
+title: "Relationship Intelligence Hub — Wealth & Trust [ADVANCED]"
+tagline: "Household, trust, and estate intelligence in one governed pane. Includes Management View."
+description: 'A full-stack Databricks App that gives ultra-high-net-worth wealth advisors
+  a single governed workspace for their day: 360° household data, AI-surfaced relationship
+  insights, trust & estate complexity, clause-level document intelligence, multi-agent
+  outreach drafting, and a leadership dashboard — all in one application instead of
+  five siloed systems. It demonstrates how Databricks unifies structured portfolio
+  analytics, unstructured legal and SEC filing documents, and agentic AI workflows
+  under Unity Catalog governance.'
+sub_industry: wam_altinv
+use_cases:
+- Wealth advisor morning briefing automation
+- AI-powered trust & estate document clause intelligence
+- Multi-agent client outreach drafting with human-in-the-loop approval
+- Natural-language portfolio querying
+- Leadership book-of-business analytics and attrition monitoring
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Vector Search
+- Unity Catalog (Governance)
+- Lakebase
+personas:
+- Wealth Advisor
+- Trust Officer
+- Head of Business / Regional Leader
+- Solutions Architect / SA
+business_value: Wealth advisors waste hours each morning toggling between portfolio
+  systems, CRM, trust documents, and SEC filings to identify client risk and draft
+  communications. This demo shows how Databricks unifies structured household data
+  and unstructured legal/filing documents into a single governed platform — automatically
+  surfacing trust restructuring opportunities, clause-level document alerts, and AI-drafted
+  client emails, reducing research time from hours to minutes while maintaining full
+  audit lineage for compliance.
+data: Synthetic UHNW household and portfolio data including managed assets, held-away
+  estimates, wallet share, trust entities, and attrition risk stored as pre-computed
+  gold tables; trust and estate legal documents (trust agreements, wills, prenups,
+  memos) chunked and indexed in Vector Search; SEC filings (10-K, 10-Q, 8-K) and earnings
+  call transcripts for alternative investment holdings; AI-generated morning briefings,
+  agent cascade outputs, and outreach drafts — all generated via setup SQL scripts
+  with no real PII.
+architecture: React/TypeScript frontend (Vite, Tailwind, shadcn) served by an Express/Node
+  backend via Databricks AppKit. SQL analytics queries run against a Serverless SQL
+  Warehouse over Unity Catalog gold tables. A Mosaic AI Supervisor Agent (Agent Bricks)
+  routes questions to a Knowledge Assistant sub-agent (Vector Search over trust documents
+  and SEC filings) and a Genie Space (natural-language SQL over household data). Model
+  Serving streams LLM-generated outreach email drafts cached in Lakebase (Postgres).
+  All resources are bound via Databricks Asset Bundles with cross-cloud deploy tooling.
+builders:
+- name: Russ Houberg
+  handle: russ.houberg@databricks.com
+owner: russ.houberg@databricks.com
+repo_url: https://github.com/databricks-field-eng/wealth-advisor-demo
+app_url: ''
+dbdemos_tracker_id: fins-meridian-wealth-advisor

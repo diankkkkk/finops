@@ -1,0 +1,28 @@
+command:
+  - streamlit
+  - run
+  - app/main.py
+
+# NOTE: This file is a template. The values below are placeholders.
+# Run `python configure_app.py ...` after creating the Knowledge Assistant to
+# fill in the correct workspace host, catalog/schema, warehouse ID, job ID, and
+# KA endpoint for your deployment. See docs/Installation_README.md.
+env:
+  - name: DATABRICKS_HOST
+    value: https://your-workspace.cloud.databricks.com
+  - name: CATALOG
+    value: your_catalog
+  - name: SCHEMA
+    value: loan_doc_assistant
+  - name: KNOWLEDGE_ASSISTANT_ENDPOINT
+    value: https://your-workspace.cloud.databricks.com/serving-endpoints/your-ka-endpoint/invocations
+  - name: DATABRICKS_JOB_ID
+    value: "TBD"
+  - name: UC_VOLUME_PATH
+    value: /Volumes/your_catalog/loan_doc_assistant/loan_documents
+  - name: UC_TABLE_NAME
+    value: your_catalog.loan_doc_assistant.loan_chunks
+  - name: UC_INDEX_NAME
+    value: your_catalog.loan_doc_assistant.loan_chunks_index
+  - name: DATABRICKS_SQL_WAREHOUSE_ID
+    value: "TBD"

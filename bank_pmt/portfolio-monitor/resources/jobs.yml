@@ -1,0 +1,107 @@
+resources:
+  # ── Lakeflow Jobs ─────────────────────────────────────────────────────────
+  jobs:
+    ironshore_daily_pricing:
+      name: "Ironshore — Daily Pricing Refresh"
+      tasks:
+        # Step 1: Generate fresh Bloomberg pricing snapshot
+        - task_key: generate_prices
+          notebook_task:
+            notebook_path: ../notebooks/daily_pricing_refresh.py
+          existing_cluster_id: ""  # Uses serverless
+        # Step 2: Refresh pipeline to flow new prices through silver/gold
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: generate_prices
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ironshore_lakehouse_pipeline.id}
+            full_refresh: false
+      schedule:
+        quartz_cron_expression: "0 0 5 ? * MON-FRI"  # Weekdays at 5am ET
+        timezone_id: America/New_York
+        pause_status: PAUSED  # Unpause after deployment
+
+    ironshore_credit_risk_training:
+      name: "Ironshore — Credit Risk Model Training"
+      tasks:
+        - task_key: train_model
+          notebook_task:
+            notebook_path: ../notebooks/credit_risk_training.py
+          existing_cluster_id: ""  # Uses serverless
+
+    ironshore_batch_scoring:
+      name: "Ironshore — Batch Credit Risk Scoring"
+      parameters:
+        - name: quarter
+          default: "Q1 2026"
+      tasks:
+        - task_key: batch_score
+          notebook_task:
+            notebook_path: ../notebooks/credit_risk_batch_scoring.py
+            base_parameters:
+              quarter: "{{job.parameters.quarter}}"
+          existing_cluster_id: ""  # Uses serverless
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"  # Daily 6am (runs after quarterly data load)
+        timezone_id: America/New_York
+        pause_status: PAUSED  # Unpause when data lands
+
+    ironshore_quant_analytics:
+      name: "Ironshore — Quant Analytics & Risk Assessment"
+      parameters:
+        - name: quarter
+          default: "Q1 2026"
+      tasks:
+        - task_key: quant_run
+          notebook_task:
+            notebook_path: ../notebooks/quant_analytics.py
+            base_parameters:
+              quarter: "{{job.parameters.quarter}}"
+          existing_cluster_id: ""
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"  # Daily 7am (after batch scoring)
+        timezone_id: America/New_York
+        pause_status: PAUSED
+
+    ironshore_quarterly_orchestration:
+      name: "Ironshore — Quarterly Data Load Orchestration"
+      parameters:
+        - name: quarter
+          default: "Q1 2026"
+      tasks:
+        # Step 1: Refresh the pipeline (Bronze → Silver → Gold)
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ironshore_lakehouse_pipeline.id}
+            full_refresh: false
+
+        # Step 2a: AI-enrich management commentary (parallel with 2b)
+        - task_key: ai_enrichment
+          depends_on:
+            - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ironshore_ai_enrichment_pipeline.id}
+            full_refresh: false
+
+        # Step 2b: Batch score all portfolio companies (parallel with 2a)
+        - task_key: batch_scoring
+          depends_on:
+            - task_key: refresh_pipeline
+          run_job_task:
+            job_id: ${resources.jobs.ironshore_batch_scoring.id}
+            job_parameters:
+              quarter: "{{job.parameters.quarter}}"
+
+        # Step 3: Run quant analytics (after scoring completes)
+        - task_key: quant_analytics
+          depends_on:
+            - task_key: batch_scoring
+          run_job_task:
+            job_id: ${resources.jobs.ironshore_quant_analytics.id}
+            job_parameters:
+              quarter: "{{job.parameters.quarter}}"
+
+      schedule:
+        quartz_cron_expression: "0 0 5 1 1,4,7,10 ?"  # Quarterly: Jan/Apr/Jul/Oct 1st at 5am
+        timezone_id: America/New_York
+        pause_status: PAUSED

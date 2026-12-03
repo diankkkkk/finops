@@ -1,0 +1,39 @@
+{
+  "approval_digest": "16f70bbeac6beefc6b33048d6f6378fa542d6ff9d78ebf2b5df54d4bc7985145",
+  "approval_reference": "records/approvals/apr-18792c49ff",
+  "approver_subject": "user-f76a4a03525d7675",
+  "artifact_digest": "sha256:185d945b347108c1735e3c1e781f589137fd197735a57b71aeac1aeb58591f4e",
+  "artifact_reference": "fixture/app-wheel/fraud_false_decline_demo-0.0.0.20261026235327-py3-none-any.whl",
+  "audit_ids": {
+    "audit_id": "apr-18792c49ff",
+    "routing_version": "v2"
+  },
+  "audit_references": {
+    "audit_id": "records/approvals/apr-18792c49ff",
+    "routing_version": "records/routing/v2"
+  },
+  "case_id": "fraud-proposal.prop-0001",
+  "case_version": 1,
+  "consumer_revision": "3113c95ec56f7807f2e40401ade9da5775b7fbad",
+  "evidence_ids": [
+    "fixture://app/fixtures/proposals"
+  ],
+  "evidence_kind": "synthetic",
+  "executed_at": "2026-10-27T00:02:43Z",
+  "idempotency_key": "prop-0001:4ff7790e77952b48:approve",
+  "kit_revision": "710d955e26904e9a767459c1b7f51e9763d2e1a5",
+  "limitations": [
+    "Synthetic fraud tile data and mock approval path; local conformance only, not deployed evidence.",
+    "Synthetic fixture; not deployed AML evidence."
+  ],
+  "proposal_digest": "4ff7790e77952b4897508244f24a46de51e416c5156478d43f631943e28d6344",
+  "proposal_reference": "records/proposals/prop-0001",
+  "proposer_subject": "user-7a0d9db030b0784d",
+  "record_digest": "9c90c4af2f64f15a78c08e0190fd5e26cd215700594524c36f9558a5751e2a69",
+  "registry_digest": "9cd92e55744dcd6a805d48316e7f443f2049aac2ce9d878b4954df5037dfe4ba",
+  "result_digest": "e0902a3c5a6d512895b372211597f1c74ec420e60a7086bef8848fc4b6f88ddc",
+  "result_reference": "records/routing/v2",
+  "run_id": "conformance.3113c95ec56f",
+  "schema_version": "1.0",
+  "tool_name": "approve_proposal"
+}

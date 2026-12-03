@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+
+# Node / frontend build
+node_modules/
+frontend/dist/
+dist/
+*.tsbuildinfo
+
+# Databricks
+.databricks/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

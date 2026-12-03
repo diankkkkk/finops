@@ -1,0 +1,26 @@
+{
+  "name": "global-risk-cockpit-risk-engine-registration",
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {
+        "client": "1",
+        "dependencies": [
+          "mlflow>=2.10.0",
+          "numpy>=1.26.0",
+          "pandas>=2.0.0"
+        ]
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "register_model",
+      "description": "Register the RiskEngineModel pyfunc in Unity Catalog",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/<WORKSPACE_USER>/global-risk-cockpit/06_risk_engine/register_risk_engine.py"
+      },
+      "environment_key": "default"
+    }
+  ]
+}

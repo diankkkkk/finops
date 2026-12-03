@@ -1,0 +1,8 @@
+# Pinned for reproducible builds (targets the Databricks Apps Python runtime).
+# Bump deliberately; re-test the app after any change.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+databricks-sdk==0.40.0
+databricks-sql-connector==3.7.0
+psycopg[binary]==3.2.4
+dbdemos-tracker==0.1.11

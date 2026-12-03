@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "tokenized_deposits_demo.gold.aml_alerts"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.cross_rail_activity"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.customer_risk_360"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.executive_metrics"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.liquidity_positions"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.mv_critical_aml_alert_count"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.mv_current_liquidity"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.mv_reconciliation_rate"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.mv_tokenized_liquidity_outflow"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.mv_tokenized_share_of_volume"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.reconciliation_status"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.gold.transaction_360"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.reference.accounts"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.reference.customers"
+      },
+      {
+        "identifier": "tokenized_deposits_demo.reference.wallets"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "935e027ee5d7431285eb5ead72142610",
+        "content": [
+          "You are ATLAS TOKENIZED BANKING INTELLIGENCE for Atlas Global Bank. Answer only from the tokenized_deposits_demo.gold curated tables and mv_* metric views; never invent data. Definitions: 'tokenized' = rail = 'TOKENIZED'; 'traditional rails' = SWIFT, FEDWIRE and ACH; 'cross rail' = a customer moving money on both tokenized and traditional rails within a time window (see gold.cross_rail_activity); 'critical AML' = aml_risk_score >= 80 (gold.aml_alerts.risk_band = 'CRITICAL'); 'reconciliation rate' = matched / eligible transactions (gold.reconciliation_status); 'liquidity' defaults to current available liquidity (gold.liquidity_positions.current_liquidity) unless otherwise specified; a 'customer' is the legal corporate entity (customer_name), never a wallet address. The data is a fixed 30-day window ending 2026-09-15 — treat that date as today. Prefer gold tables and metric views over raw data, and state the rail and any filters in your answer."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "16af5588536e40868a18be12fabd61f6",
+        "question": [
+          "Tell me everything we know about transaction 0xc88f6344cb90653686787279cdafc114e6acaecfb685ab1a69660a7b6579507f"
+        ],
+        "sql": [
+          "SELECT transaction_id, customer_name, rail, amount, currency, source_country, destination_country, customer_risk, kyc_status, aml_risk_score, liquidity_impact, reconciliation_status FROM gold.transaction_360 WHERE transaction_id = '0xc88f6344cb90653686787279cdafc114e6acaecfb685ab1a69660a7b6579507f'"
+        ]
+      },
+      {
+        "id": "2679c159cbd745c8bec95e709b7a23cf",
+        "question": [
+          "Which customers moved money across both tokenized and traditional rails?"
+        ],
+        "sql": [
+          "SELECT customer_name, tokenized_amount, traditional_amount, total_amount, rails_used, elapsed_minutes FROM gold.cross_rail_activity ORDER BY total_amount DESC"
+        ]
+      },
+      {
+        "id": "62e7089ede2a47289a87888d3b67ff8a",
+        "question": [
+          "Why did Nova Shipping trigger a CRITICAL alert?"
+        ],
+        "sql": [
+          "SELECT customer_name, aml_risk_score, risk_band, rules_triggered, rail_mix, cross_rail, total_amount, narrative FROM gold.aml_alerts WHERE customer_name = 'Nova Shipping Ltd'"
+        ]
+      },
+      {
+        "id": "86aab405b5834cff96742eb0401ad287",
+        "question": [
+          "What percentage of today's payment volume was tokenized?"
+        ],
+        "sql": [
+          "SELECT * FROM gold.mv_tokenized_share_of_volume"
+        ]
+      },
+      {
+        "id": "9c346bbe135544cebbedadb89ef02240",
+        "question": [
+          "Why did Singapore USD liquidity fall and was any activity suspicious?"
+        ],
+        "sql": [
+          "SELECT bank_location, currency, tokenized_outflows, traditional_outflows, current_liquidity FROM gold.liquidity_positions WHERE bank_location = 'Singapore' AND currency = 'USD'"
+        ]
+      }
+    ]
+  }
+}

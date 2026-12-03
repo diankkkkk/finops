@@ -1,0 +1,1 @@
+ALTER TABLE "app"."client_scorecard" ADD COLUMN IF NOT EXISTS "dwell_hours" double precision;

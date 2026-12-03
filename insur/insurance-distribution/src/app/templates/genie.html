@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Virtual Data Assistant 💡</h1>
+        <button id="new-conversation-btn" class="btn btn-outline-secondary btn-sm">New Conversation</button>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-2 mb-3">
+        {% if app == 'ncap' %}
+            Hi {{ user }}! 👋 Welcome to your personal data assistant. I'm here to help you explore and understand your data. Feel free to ask me anything related to Insurance Agency Distribution Optimization data — what can I assist you with today?
+        {% elif app == 'cap' %}
+            Hi {{ user }}! 👋 Welcome to your personal data assistant. I'm here to help you explore and understand your data. Feel free to ask me anything related to Insurance Agent Distribution Optimization data — what can I assist you with today?
+        {% elif app == 'agent' %}
+            Hi {{ user }}! 👋 Welcome to your personal data assistant. I'm here to help you explore and understand your data. Feel free to ask me anything related to customer requests assigned to you — what can I assist you with today?
+        {% else %}
+            Hi {{ user }}! 👋 Welcome to your personal data assistant. I'm here to help you explore and understand your data. Feel free to ask me anything related to {{ title_name }} data — what can I assist you with today?
+        {% endif %}
+    </div>
+
+    <!-- Chat Section -->
+    <div id="chat-section" class="chat-container">
+        <!-- Conversation History -->
+        <div id="conversation-history" class="conversation-history"></div>
+
+        <!-- Example questions --> 
+        {% if app == 'ncap' %}
+        <div id="sample-questions" class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('What policy type has the highest appetite right now across all of my agencies?')">
+        📊 What policy type has the highest appetite right now across all of my agencies? 
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show me the top agency by number of policies issued')">
+        🏆 Top agency by number of policies issued
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show the agency with the highest % decrease in issuance')">
+            ⚠️ Agency with highest % decrease in issuance
+        </button>
+        </div> 
+
+        {% elif app == 'cap' %}
+        <div id="sample-questions" class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('What is the average NPS across all agents?')">
+        📊 What is the average NPS across all of my agents?
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show top 5 agents with the highest average NPS')">
+        🏆 Top 5 agents by highest NPS 
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Which activity type had the lowest conversion rate?')">
+            ⚠️  Which activity type had the lowest conversion rate?
+        </button>
+        </div>
+
+        {% elif app == 'agent' %}
+
+        <div id="sample-questions" class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Which policy type has the highest average conversion rate?')">
+        📊 Which policy type has the highest average conversion rate?
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show me top 5 agents by revenue converted')">
+        🏆 Top 5 agents by revenue converted
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show top 5 customers who churned by revenue')">
+            ⚠️ Top 5 customers who churned by revenue  
+        </button>
+        </div>
+
+        {% else %}
+
+        <div id="sample-questions" class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('What tables are available to query?')">
+        📊 What tables are available to query?
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show me top agents by revenue')">
+        🏆 Top agents by revenue -- ELSE 
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="handleSampleQuery('Show churn risk customers')">
+            ⚠️ Churn risk customers -- ELSE 
+        </button>
+        </div>
+
+        {% endif %}
+
+
+        <!-- Loading Bar -->
+        <div id="loading-bar" style="display: none;">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        
+
+        <!-- Input Section -->
+        <form id="genie-form">
+            <input type="text" id="user-query" placeholder="Ask a question..." required />
+            <button type="submit" id="submit-query-btn" class="btn btn-primary">Send</button>
+        </form>
+    </div>
+
+</main>
+
+<script src="/static/js/scripts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+{% endblock %}

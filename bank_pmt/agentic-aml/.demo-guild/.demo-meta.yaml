@@ -1,0 +1,63 @@
+name: agentic-aml
+title: 'SherlockAML: Agentic Anti-Money Laundering Investigation Platform'
+tagline: Agentic AML investigation workspace, built on DB
+description: SherlockAML is a full-stack AML investigation workspace that collapses
+  10+ siloed compliance systems into a single Databricks-native application. It deploys
+  a Supervisor Agent over three Knowledge Assistants, two Genie Spaces, and an optional
+  web-search MCP server to automate data gathering, pattern analysis, and SAR narrative
+  drafting—reducing case processing from 3–6 hours to ~10–20 minutes. The solution
+  includes synthetic data generation, automated agent provisioning, an executive AI/BI
+  dashboard, a graph explorer, and a React/FastAPI app deployed as a Databricks App.
+sub_industry: banking_payments
+use_cases:
+- AML alert triage and false-positive reduction
+- Automated SAR narrative generation
+- Customer risk graph exploration
+- Regulatory compliance reporting
+- AML investigator workflow automation
+databricks_features:
+- Mosaic AI / GenAI
+- Agent Bricks
+- Model Serving
+- Vector Search
+- AI/BI Dashboards
+- AI/BI Genie
+- Databricks Apps
+- Unity Catalog (Governance)
+personas:
+- AML Investigator
+- AML Investigation Unit Lead / Head of AML
+- Financial Services Solution Architect
+- Compliance Officer
+business_value: AML compliance costs $206B/year globally; investigators spend 3–6
+  hours per case manually gathering data across 10+ systems, with 90% of alerts being
+  false positives. SherlockAML reduces end-to-end case processing to ~10–20 minutes,
+  cuts false positives by ~75%, and produces audit-ready SAR documentation by default—delivering
+  an estimated $5–10M annual efficiency gain for a large institution.
+data: 'Fully synthetic AML dataset generated fresh on each deployment: customers,
+  accounts, transactions, alerts, cases, SAR filings, watchlist screening results,
+  and graph nodes/edges. Unstructured knowledge base documents (EDD memos, SAR narratives,
+  case notes, adverse media reports, policy documents, correspondence) are LLM-generated
+  and stored in Unity Catalog Volumes. Graph embeddings are derived from node metadata
+  for semantic search.'
+architecture: Databricks Asset Bundle pipeline (serverless jobs) generates synthetic
+  Delta Lake tables and LLM-authored documents into Unity Catalog Volumes, then provisions
+  a Supervisor Agent wiring three Knowledge Assistants (Vector Search-backed), two
+  Genie Spaces, and an optional You.com MCP server. A FastAPI backend deployed as
+  a Databricks App queries Delta tables via a SQL Warehouse (or optionally Lakebase
+  Postgres for sub-10ms graph reads), calls the Supervisor Agent endpoint for chat
+  and SAR generation, and serves a React frontend with Executive Overview, Alert Investigation,
+  and Graph Explorer surfaces. An AI/BI Dashboard provides embedded executive reporting.
+builders:
+- name: Emerson Bayuk
+  handle: emerson.bayuk@databricks.com
+- name: Kateryna Savchyn
+  handle: kateryna.savchyn@databricks.com
+- name: Mimi Park
+  handle: mimi.park@databricks.com
+- name: Pavithra Rao
+  handle: pavithra.rao@databricks.com
+owner: emerson.bayuk@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-aml-amer
+app_url: ''
+dbdemos_tracker_id: fins-agentic-aml

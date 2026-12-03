@@ -1,0 +1,100 @@
+{
+  "solution_name": "tripwise",
+  "title": "TripWise: Usage-Based Insurance Agent Portal",
+  "description": "An end-to-end usage-based (telematics) insurance demo that scores driver behavior from trip telemetry, surfaces contextual per-trip embedded insurance offers, predicts fair premium discounts with a governed ML model, and lets agents act on everything from a single portal with natural-language analytics. The demo deploys as a Databricks Asset Bundle and covers the full carrier loop: risk scoring, embedded distribution, and conversion analytics.",
+  "sub_industry": "insurance",
+  "use_cases": [
+    "Usage-based / telematics insurance pricing",
+    "Embedded insurance offer targeting and conversion",
+    "ML-driven premium discount prediction",
+    "Real-time device registration and streaming",
+    "Natural-language analytics for insurance agents"
+  ],
+  "arch_slug": "arch_ml_risk_scoring",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold \u2014 features | Engineered, point-in-time-correct features | customer_features |\n| Gold \u2014 predictions | Model outputs written back, versioned by model | risk_scores, fraud_flags |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Data + model registry, lineage source\u2192feature\u2192model\u2192prediction, audit |\n| Store | Delta Lake / UC gold + feature tables | Training features + prediction outputs |\n| Features | Feature Engineering (UC) | Consistent train/serve features |\n| Train | MLflow \u00b7 AutoML | Tracked experiments, evaluation, champion selection |\n| Serve | Model Serving \u00b7 batch jobs | Real-time endpoint or scheduled batch scoring |\n| Orchestrate | Workflows | Feature build \u2192 train \u2192 evaluate \u2192 register \u2192 score |",
+  "waf_alignment_md": "- **Operational Excellence** \u2014 MLflow tracking + UC registry make training reproducible and certifiable.\n- **Reliability** \u2014 champion/challenger + governed serving; consistent train/serve features.\n- **Performance Efficiency / Cost** \u2014 serverless training + serving instead of a standing grid.\n- **Production gap-fill (for IGs):** monitoring/drift, retraining cadence, feature-store adoption,\n  A/B or shadow serving, model-risk documentation.",
+  "arch_deviations": [],
+  "catalog": "insur",
+  "schema": "tripwise",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Data Engineering (Lakeflow)",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Dashboards",
+    "AI/BI Genie",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Insurance TripWise\n\nA usage-based (telematics) insurance demo on Databricks. It shows how a carrier can score driver\nbehavior from trip telemetry, surface **embedded per-trip insurance offers**, predict a fair\npremium discount with a governed ML model, and let an agent act on it all from a single portal \u2014\nwith natural-language analytics via Genie.\n\nThe whole demo deploys as a **Databricks Asset Bundle** (`databricks.yml`) and stands up in any\nworkspace with `databricks bundle deploy`.\n\n---\n\n## What it does\n\nThe **TripWise agent portal** (a Databricks App) provides:\n\n- **Analytics** \u2014 KPI tiles, conversion funnel, offer-performance charts, and a US registration\n  map, plus an embedded Lakeview dashboard (*Offer Performance & Driver Conversion*).\n- **Genie assistant** \u2014 ask questions in natural language over the TripWise tables.\n- **Premium actions** \u2014 for a selected driver, predict a discount from the served ML model,\n  adjust premium/discount, and generate a personalized customer email via the LLM endpoint.\n- **Live registrations & offers** \u2014 a device-registration stream (Lakebase) drives per-trip\n  embedded-offer targeting.\n\n## Business value\n\nUsage-based insurance (UBI) turns driving behavior into pricing and product. This demo\nillustrates the full loop a carrier cares about:\n\n- **Risk & pricing** \u2014 behavior-based driving scores \u2192 a model-predicted premium discount.\n- **Embedded distribution** \u2014 contextual per-trip offers (weather, zone, road-condition riders)\n  shown at the moment of risk.\n- **Conversion analytics** \u2014 funnel from offers shown \u2192 conversions, by trigger, product, and\n  geography, so the business can see what actually converts.\n\n## Architecture\n\n```mermaid\nflowchart LR\n  subgraph UC[\"Unity Catalog: financial_services.insurance_trip_wise\"]\n    T[dim_drivers / policies / trips<br/>fact_offers / fact_conversions]\n    A[agg_* tables]\n    F[ml_premium_features]\n    M[(premium_forecast_model<br/>UC model)]\n  end\n  LB[(Lakebase / Postgres<br/>devices stream)]\n  T --> A --> F --> M\n  M --> EP[Model Serving:<br/>premium_forecast_tripwise]\n  LLM[AI Gateway LLM endpoint]\n  DASH[Lakeview dashboard]\n  GEN[Genie space]\n  APP[[TripWise App \u2014 Flask]]\n  T --> DASH\n  T --> GEN\n  T --> APP\n  EP --> APP\n  LLM --> APP\n  LB --> APP\n```\n\n- **Data & ML** (notebooks, run by the `tripwise_setup` job): synthetic UC data \u2192\n  aggregates \u2192 ML feature table \u2192 XGBoost premium-forecast model registered in UC and deployed to\n  a scale-to-zero serving endpoint.\n- **Serving/AI**: the model serving endpoint and a foundation-model (LLM) endpoint via the\n  AI Gateway.\n- **OLTP**: an autoscaling **Lakebase** instance holds the real-time device-registration stream.\n- **App**: a Flask Databricks App that reads UC (SQL warehouse), queries the two endpoints,\n  connects to Lakebase, and embeds the dashboard + Genie space.\n\n## Repository layout\n\n| Path | Purpose |\n|------|---------|\n| `databricks.yml` | Asset Bundle: app, setup job, teardown job, dashboard, variables |\n| `tripwise/` | The Flask app (`app.py`, `genie_embedding.py`, `dashboard_embedding.py`, templates, static) |\n| `notebooks/` | Data generation, aggregates, feature table, model train + endpoint deploy, streaming |\n| `scripts/00_setup_uc.py` | Idempotent catalog/schema/volume creation |\n| `scripts/teardown.py` | Idempotent teardown of everything the setup job creates |\n| `*.lvdash.json` | Lakeview dashboard definition |\n| `MANUAL_DEPLOY.md` | Components that must be created by hand (Genie, Lakebase, secrets, grants) |\n\n## Prerequisites\n\n- Databricks CLI \u2265 1.4 authenticated to the target workspace (`databricks auth login`).\n- A SQL warehouse id, and the manual components in **[`MANUAL_DEPLOY.md`](./MANUAL_DEPLOY.md)**\n  (Genie space, autoscaling Lakebase instance + service-principal role, and \u2014 only for the\n  optional live ingest \u2014 the `zerobus` secret scope).\n\n## Setup & run\n\n1. **Configure the target.** Edit `targets.dev.variables` in `databricks.yml` (or pass `--var`):\n   set `warehouse_id`, `genie_space_id`, and the `lakebase_*` values for your workspace.\n\n2. **Validate & deploy:**\n   ```bash\n   databricks bundle validate -t dev\n   databricks bundle deploy   -t dev\n   ```\n\n   > The bundle has two targets: **`dev`** (default, `mode: development`) and **`prod`**\n   > (`mode: production`, for the published demo). Swap `-t dev` for `-t prod` to deploy to\n   > production; configure `targets.prod.variables` the same way.\n\n3. **Build the data, model, and endpoint** (idempotent \u2014 safe to re-run):\n   ```bash\n   databricks bundle run tripwise_setup -t dev\n   ```\n\n4. **Grant the app service principal** the access listed in `MANUAL_DEPLOY.md` (\u00a74), then open\n   the deployed **tripwise-dev** app from the workspace Apps page.\n\nAll workspace-specific configuration lives in bundle variables \u2014 no host, warehouse id, endpoint,\nor Lakebase value is hardcoded in the app or notebook code.\n\n## Teardown\n\n```bash\ndatabricks bundle run tripwise_teardown -t dev   # drops endpoint, model, volume, tables\ndatabricks bundle destroy -t dev                 # removes app, jobs, dashboard\n```\n\nPass `--var drop_schema=true` style overrides only if you also want the schema removed (it may be\nshared with other demos). `setup \u2192 teardown \u2192 setup` always returns to a clean, working state.\n\n## License\n\nApache 2.0 \u2014 see [`LICENSE`](./LICENSE).\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "Insurance TripWise Genie Space",
+        "id": "${var.genie_space_id}",
+        "kind": "genie_space",
+        "note": "Manually created; ID captured from /genie/rooms/<space_id> URL and set via bundle variable genie_space_id. Backed by tables dim_drivers, policies, trips, fact_offers, fact_conversions, agg_driver_conversions, agg_location from financial_services.insurance_trip_wise."
+      }
+    ],
+    "knowledge_assistants": [],
+    "mas_supervisors": [],
+    "dashboards": [
+      {
+        "name": "Insurance TripWise Lakeview Dashboard",
+        "id": "",
+        "kind": "lakeview_dashboard",
+        "note": "Deployed via databricks bundle deploy as part of the Databricks Asset Bundle (databricks.yml)."
+      }
+    ],
+    "apps": [
+      {
+        "name": "Insurance TripWise App",
+        "id": "",
+        "kind": "databricks_app",
+        "note": "Deployed via databricks bundle deploy. Entry point tripwise/app.py. Reads device-registration stream from Lakebase (Postgres) instance named 'tripwise'. Queries serving endpoint premium_forecast_tripwise."
+      }
+    ],
+    "mlflow_experiments": [],
+    "uc_models": [],
+    "volumes": [],
+    "vector_search": [],
+    "jobs": [
+      {
+        "name": "tripwise_setup",
+        "id": "",
+        "kind": "job",
+        "note": "Deployed via databricks bundle deploy. Creates the serving endpoint premium_forecast_tripwise. Run with: databricks bundle run tripwise_setup."
+      },
+      {
+        "name": "register_devices_streaming",
+        "id": "",
+        "kind": "job",
+        "note": "Notebook job that populates the devices table in the Lakebase tripwise_demo schema. Must be run manually against the Lakebase instance."
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

@@ -1,0 +1,1877 @@
+{
+  "datasets": [
+    {
+      "name": "afc_metrics",
+      "displayName": "AFC management metrics",
+      "queryLines": [
+        "SELECT organisation, region, line_of_business, regulatory_scope AS regulatory, time_window, product_channel, customer_risk_tier AS risk_tier, typology, case_stage, open_items, new_items, closed_items, service_level_risk_items AS sla_risk, alerts, escalated_cases AS escalated, suspicious_activity_reports_filed AS sars_filed, quality_assurance_pass_rate AS qa_pass_rate, alerts_aged_over_30_days AS aged_over_30, overdue_kyc_reviews AS overdue_kyc FROM insights_metrics WHERE snapshot_version = '2026-08-31-v1'"
+      ]
+    },
+    {
+      "name": "ageing_metrics",
+      "displayName": "AFC ageing distribution",
+      "queryLines": [
+        "SELECT organisation, regulatory_scope AS regulatory, time_window, product_channel, customer_risk_tier AS risk_tier, typology, case_stage, age_bucket, age_count FROM insights_metrics LATERAL VIEW STACK(4, '0–7d', CAST(ROUND(open_items * 0.6324) AS BIGINT), '8–14d', CAST(ROUND(open_items * 0.3045) AS BIGINT), '15–30d', CAST(ROUND(open_items * 0.0530) AS BIGINT), '30d+', CAST(ROUND(open_items * 0.0101) AS BIGINT)) ageing AS age_bucket, age_count WHERE snapshot_version = '2026-08-31-v1'"
+      ]
+    },
+    {
+      "name": "funnel_metrics",
+      "displayName": "AFC thirty-day funnel",
+      "queryLines": [
+        "SELECT organisation, regulatory_scope AS regulatory, time_window, product_channel, customer_risk_tier AS risk_tier, typology, case_stage, funnel_stage, funnel_count FROM insights_metrics LATERAL VIEW STACK(5, 'Alerts', alerts, 'Escalated', escalated_cases, 'Cases', escalated_cases, 'SAR referral', CAST(ROUND(escalated_cases * 0.2976) AS BIGINT), 'Filed', suspicious_activity_reports_filed) funnel AS funnel_stage, funnel_count WHERE snapshot_version = '2026-08-31-v1'"
+      ]
+    },
+    {
+      "name": "operations_capacity",
+      "displayName": "Operations capacity",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='operations' AND dashboard_section='capacity'"
+      ]
+    },
+    {
+      "name": "operations_quality",
+      "displayName": "Operations quality",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='operations' AND dashboard_section='quality'"
+      ]
+    },
+    {
+      "name": "mlro_obligations",
+      "displayName": "MLRO regulatory obligations",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, metric_value AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='mlro' AND dashboard_section='regulatory_obligations'"
+      ]
+    },
+    {
+      "name": "mlro_scenarios",
+      "displayName": "MLRO detection effectiveness",
+      "queryLines": [
+        "SELECT display_order, metric_label AS scenario, metric_value AS alerts, comparison_value AS sar_conversion, secondary_value AS precision, owner AS last_tuned, status_value AS scenario_status FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='mlro' AND dashboard_section='scenario_effectiveness'"
+      ]
+    },
+    {
+      "name": "mlro_controls",
+      "displayName": "MLRO testing and cost",
+      "queryLines": [
+        "SELECT dashboard_section AS section, display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='mlro' AND dashboard_section IN ('below_the_line','cost') ORDER BY section,display_order"
+      ]
+    },
+    {
+      "name": "mlro_below_line",
+      "displayName": "Below-the-line testing",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, metric_value AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='mlro' AND dashboard_section='below_the_line'"
+      ]
+    },
+    {
+      "name": "mlro_cost",
+      "displayName": "MLRO cost",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='mlro' AND dashboard_section='cost'"
+      ]
+    },
+    {
+      "name": "audit_kri",
+      "displayName": "Audit key risk indicators",
+      "queryLines": [
+        "SELECT display_order, metric_label AS indicator, metric_value AS actual, comparison_value AS appetite, status_value AS rag, secondary_value AS trend FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='audit' AND dashboard_section='key_risk_indicators'"
+      ]
+    },
+    {
+      "name": "audit_detail",
+      "displayName": "Audit standing and assurance",
+      "queryLines": [
+        "SELECT dashboard_section AS section, display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='audit' AND dashboard_section IN ('regulatory_standing','assurance') ORDER BY section,display_order"
+      ]
+    },
+    {
+      "name": "audit_standing",
+      "displayName": "Regulatory standing",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, metric_value AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='audit' AND dashboard_section='regulatory_standing'"
+      ]
+    },
+    {
+      "name": "audit_assurance",
+      "displayName": "Three lines of defence",
+      "queryLines": [
+        "SELECT display_order, metric_label AS metric, concat(metric_value,coalesce(concat(' ',status_value),'')) AS value FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='audit' AND dashboard_section='assurance'"
+      ]
+    },
+    {
+      "name": "audit_remediation",
+      "displayName": "Audit remediation",
+      "queryLines": [
+        "SELECT display_order, metric_label AS remediation, metric_value AS open_items, comparison_value AS overdue_items, owner FROM insights_detail_metrics WHERE snapshot_version='2026-08-31-v1' AND dashboard_page='audit' AND dashboard_section='remediation'"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "operations",
+      "displayName": "Operations",
+      "layout": [
+        {
+          "widget": {
+            "name": "ops_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Financial Crime — Operations\nLive management oversight of workload, ageing, throughput and quality."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_region-v3",
+            "queries": [
+              {
+                "name": "ops_region_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "organisation",
+                      "expression": "`organisation`"
+                    },
+                    {
+                      "name": "organisation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_region-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "organisation",
+                      "expression": "`organisation`"
+                    },
+                    {
+                      "name": "organisation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_region-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "organisation",
+                      "expression": "`organisation`"
+                    },
+                    {
+                      "name": "organisation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "organisation",
+                    "displayName": "Organisation",
+                    "queryName": "ops_region_q-v3"
+                  },
+                  {
+                    "fieldName": "organisation",
+                    "displayName": "Organisation",
+                    "queryName": "ops_region-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "organisation",
+                    "displayName": "Organisation",
+                    "queryName": "ops_region-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Organisation"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_lob-v3",
+            "queries": [
+              {
+                "name": "ops_lob_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "regulatory",
+                      "expression": "`regulatory`"
+                    },
+                    {
+                      "name": "regulatory_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_lob-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "regulatory",
+                      "expression": "`regulatory`"
+                    },
+                    {
+                      "name": "regulatory_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_lob-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "regulatory",
+                      "expression": "`regulatory`"
+                    },
+                    {
+                      "name": "regulatory_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "regulatory",
+                    "displayName": "Regulatory",
+                    "queryName": "ops_lob_q-v3"
+                  },
+                  {
+                    "fieldName": "regulatory",
+                    "displayName": "Regulatory",
+                    "queryName": "ops_lob-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "regulatory",
+                    "displayName": "Regulatory",
+                    "queryName": "ops_lob-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Regulatory"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_time-v3",
+            "queries": [
+              {
+                "name": "ops_time_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "time_window",
+                      "expression": "`time_window`"
+                    },
+                    {
+                      "name": "time_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_time-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "time_window",
+                      "expression": "`time_window`"
+                    },
+                    {
+                      "name": "time_window_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_time-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "time_window",
+                      "expression": "`time_window`"
+                    },
+                    {
+                      "name": "time_window_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "time_window",
+                    "displayName": "Time",
+                    "queryName": "ops_time_q-v3"
+                  },
+                  {
+                    "fieldName": "time_window",
+                    "displayName": "Time",
+                    "queryName": "ops_time-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "time_window",
+                    "displayName": "Time",
+                    "queryName": "ops_time-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Time"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_product-v3",
+            "queries": [
+              {
+                "name": "ops_product_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "product_channel",
+                      "expression": "`product_channel`"
+                    },
+                    {
+                      "name": "product_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_product-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "product_channel",
+                      "expression": "`product_channel`"
+                    },
+                    {
+                      "name": "product_channel_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_product-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "product_channel",
+                      "expression": "`product_channel`"
+                    },
+                    {
+                      "name": "product_channel_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "product_channel",
+                    "displayName": "Product / channel",
+                    "queryName": "ops_product_q-v3"
+                  },
+                  {
+                    "fieldName": "product_channel",
+                    "displayName": "Product / channel",
+                    "queryName": "ops_product-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "product_channel",
+                    "displayName": "Product / channel",
+                    "queryName": "ops_product-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Product / channel"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_risk-v3",
+            "queries": [
+              {
+                "name": "ops_risk_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "risk_tier",
+                      "expression": "`risk_tier`"
+                    },
+                    {
+                      "name": "risk_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_risk-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "risk_tier",
+                      "expression": "`risk_tier`"
+                    },
+                    {
+                      "name": "risk_tier_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_risk-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "risk_tier",
+                      "expression": "`risk_tier`"
+                    },
+                    {
+                      "name": "risk_tier_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "risk_tier",
+                    "displayName": "Customer risk",
+                    "queryName": "ops_risk_q-v3"
+                  },
+                  {
+                    "fieldName": "risk_tier",
+                    "displayName": "Customer risk",
+                    "queryName": "ops_risk-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "risk_tier",
+                    "displayName": "Customer risk",
+                    "queryName": "ops_risk-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Customer risk"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_typology-v3",
+            "queries": [
+              {
+                "name": "ops_typology_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "typology",
+                      "expression": "`typology`"
+                    },
+                    {
+                      "name": "typology_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_typology-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "typology",
+                      "expression": "`typology`"
+                    },
+                    {
+                      "name": "typology_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_typology-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "typology",
+                      "expression": "`typology`"
+                    },
+                    {
+                      "name": "typology_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "typology",
+                    "displayName": "Typology",
+                    "queryName": "ops_typology_q-v3"
+                  },
+                  {
+                    "fieldName": "typology",
+                    "displayName": "Typology",
+                    "queryName": "ops_typology-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "typology",
+                    "displayName": "Typology",
+                    "queryName": "ops_typology-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Typology"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_stage-v3",
+            "queries": [
+              {
+                "name": "ops_stage_q-v3",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "case_stage",
+                      "expression": "`case_stage`"
+                    },
+                    {
+                      "name": "stage_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_stage-v3_ageing_metrics_q",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "case_stage",
+                      "expression": "`case_stage`"
+                    },
+                    {
+                      "name": "case_stage_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ops_stage-v3_funnel_metrics_q",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "case_stage",
+                      "expression": "`case_stage`"
+                    },
+                    {
+                      "name": "case_stage_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "case_stage",
+                    "displayName": "Case stage",
+                    "queryName": "ops_stage_q-v3"
+                  },
+                  {
+                    "fieldName": "case_stage",
+                    "displayName": "Case stage",
+                    "queryName": "ops_stage-v3_ageing_metrics_q"
+                  },
+                  {
+                    "fieldName": "case_stage",
+                    "displayName": "Case stage",
+                    "queryName": "ops_stage-v3_funnel_metrics_q"
+                  }
+                ]
+              },
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Case stage"
+              }
+            }
+          },
+          "position": {
+            "x": 11,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "open_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "sum(open_items)",
+                      "expression": "MAX(`open_items`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(open_items)",
+                  "rowNumber": 1,
+                  "displayName": "Open"
+                }
+              },
+              "frame": {
+                "title": "Open",
+                "showTitle": true,
+                "description": "Target ≤ 1,200",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "new_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "sum(new_items)",
+                      "expression": "MAX(`new_items`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(new_items)",
+                  "rowNumber": 1,
+                  "displayName": "New"
+                }
+              },
+              "frame": {
+                "title": "New today",
+                "showTitle": true,
+                "description": "Target ~200/day",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "closed_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "sum(closed_items)",
+                      "expression": "MAX(`closed_items`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(closed_items)",
+                  "rowNumber": 1,
+                  "displayName": "Closed"
+                }
+              },
+              "frame": {
+                "title": "Closed today",
+                "showTitle": true,
+                "description": "Target ≥ 200/day",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "net_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "Net",
+                      "expression": "MAX(`new_items`) - MAX(`closed_items`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "Net",
+                  "rowNumber": 1
+                }
+              },
+              "frame": {
+                "title": "Net",
+                "showTitle": true,
+                "description": "Target ≤ 0/day",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "sla_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "sum(sla_risk)",
+                      "expression": "MAX(`sla_risk`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(sla_risk)",
+                  "rowNumber": 1,
+                  "displayName": "At risk"
+                }
+              },
+              "frame": {
+                "title": "Breaching SLA in 48h",
+                "showTitle": true,
+                "description": "Target 0 ▲",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "sar_clock_kpi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "afc_metrics",
+                  "fields": [
+                    {
+                      "name": "Past day 25",
+                      "expression": "MAX(`sla_risk`) * 4 / 37"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "style": {
+                "fontColor": {
+                  "light": "#EE0C5E",
+                  "dark": "#FF6396"
+                }
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "Past day 25",
+                  "rowNumber": 1
+                }
+              },
+              "frame": {
+                "title": "Past SAR day 25",
+                "showTitle": true,
+                "description": "Target 0 · BREACH ▲",
+                "showDescription": true
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ageing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ageing_metrics",
+                  "fields": [
+                    {
+                      "name": "age_bucket",
+                      "expression": "`age_bucket`"
+                    },
+                    {
+                      "name": "max(age_count)",
+                      "expression": "MAX(`age_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "max(age_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "age_bucket",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "0–7d",
+                        "8–14d",
+                        "15–30d",
+                        "30d+"
+                      ]
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Ageing",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "funnel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "funnel_metrics",
+                  "fields": [
+                    {
+                      "name": "funnel_stage",
+                      "expression": "`funnel_stage`"
+                    },
+                    {
+                      "name": "max(funnel_count)",
+                      "expression": "MAX(`funnel_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "max(funnel_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "funnel_stage",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Alerts",
+                        "Escalated",
+                        "Cases",
+                        "SAR referral",
+                        "Filed"
+                      ]
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Funnel, rolling 30d",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "capacity_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "operations_capacity",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "value"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Capacity",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "operations_quality",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "value"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Quality",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "mlro",
+      "displayName": "MLRO",
+      "layout": [
+        {
+          "widget": {
+            "name": "mlro_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Financial Crime — Executive\nRegulatory obligations, detection effectiveness and control quality."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "obligations_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mlro_obligations",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Obligation"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Result"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Regulatory obligations",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "scenario_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mlro_scenarios",
+                  "fields": [
+                    {
+                      "name": "scenario",
+                      "expression": "`scenario`"
+                    },
+                    {
+                      "name": "alerts",
+                      "expression": "`alerts`"
+                    },
+                    {
+                      "name": "sar_conversion",
+                      "expression": "`sar_conversion`"
+                    },
+                    {
+                      "name": "precision",
+                      "expression": "`precision`"
+                    },
+                    {
+                      "name": "last_tuned",
+                      "expression": "`last_tuned`"
+                    },
+                    {
+                      "name": "scenario_status",
+                      "expression": "`scenario_status`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "scenario",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Scenario"
+                  },
+                  {
+                    "fieldName": "alerts",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Alerts"
+                  },
+                  {
+                    "fieldName": "sar_conversion",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "SAR conversion"
+                  },
+                  {
+                    "fieldName": "precision",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Precision"
+                  },
+                  {
+                    "fieldName": "last_tuned",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Last tuned"
+                  },
+                  {
+                    "fieldName": "scenario_status",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Status"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Detection effectiveness by scenario",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "below_line_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mlro_below_line",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "value"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Below-the-line testing",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cost_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mlro_cost",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "value"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Cost",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "displayName": "Audit",
+      "layout": [
+        {
+          "widget": {
+            "name": "audit_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Financial Crime — Board & Audit\nKey risk indicators and assurance status through 31 August 2026."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kri_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "audit_kri",
+                  "fields": [
+                    {
+                      "name": "indicator",
+                      "expression": "`indicator`"
+                    },
+                    {
+                      "name": "actual",
+                      "expression": "`actual`"
+                    },
+                    {
+                      "name": "appetite",
+                      "expression": "`appetite`"
+                    },
+                    {
+                      "name": "rag",
+                      "expression": "`rag`"
+                    },
+                    {
+                      "name": "trend",
+                      "expression": "`trend`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "indicator",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Key risk indicator"
+                  },
+                  {
+                    "fieldName": "actual",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Actual"
+                  },
+                  {
+                    "fieldName": "appetite",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Appetite"
+                  },
+                  {
+                    "fieldName": "rag",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "RAG"
+                  },
+                  {
+                    "fieldName": "trend",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Trend"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Key risk indicators",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "standing_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "audit_standing",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "value"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Regulatory standing",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "assurance_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "audit_assurance",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "metric",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Line of defence"
+                  },
+                  {
+                    "fieldName": "value",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Assurance status"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Three lines of defence — assurance status",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "remediation_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "audit_remediation",
+                  "fields": [
+                    {
+                      "name": "remediation",
+                      "expression": "`remediation`"
+                    },
+                    {
+                      "name": "open_items",
+                      "expression": "`open_items`"
+                    },
+                    {
+                      "name": "overdue_items",
+                      "expression": "`overdue_items`"
+                    },
+                    {
+                      "name": "owner",
+                      "expression": "`owner`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "remediation",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Remediation"
+                  },
+                  {
+                    "fieldName": "open_items",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Open"
+                  },
+                  {
+                    "fieldName": "overdue_items",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Overdue"
+                  },
+                  {
+                    "fieldName": "owner",
+                    "type": "string",
+                    "displayAs": "string",
+                    "title": "Owner"
+                  }
+                ]
+              },
+              "frame": {
+                "title": "Remediation",
+                "showTitle": true
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 3
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    }
+  }
+}

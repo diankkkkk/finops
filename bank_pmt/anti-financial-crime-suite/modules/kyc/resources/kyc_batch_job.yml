@@ -1,0 +1,96 @@
+# AFC Suite — KYC inference: batch-onboard the seeded prospects, then verify. This is the headless
+# CDD spine and it is INFERENCE ONLY — provisioning (register UC functions, publish the wheel, grant
+# the app SP) lives in the separate afc_kyc_setup job (run on deploy). batch_onboard runs the
+# three-sub-pass pipeline (screen+write → read Risk Engine tier → decide → cdd_records) over every
+# prospect; verify is the fail-loud gate (every prospect decided, decisions valid, risk-together
+# invariants hold). Run AFTER: afc_kyc_setup (registers the UC functions this calls) and the data
+# chain afc_data_model_setup → afc_synthetic_seed → afc_data_model_seed_reference → afc_risk_engine_batch
+# (so v_customers_current has tiers). A red verify task means a broken KYC pass.
+resources:
+  jobs:
+    afc_kyc_batch:
+      name: "[${bundle.target}] AFC Suite — KYC batch onboard + verify"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: kyc_schema
+          default: gold
+        # full_refresh (default false): DESTRUCTIVE — purges the batch's own silver-backed KYC gold
+        # output then regenerates the whole population (drops rows a superseded pass wrote). Live
+        # walk-ins + transaction screens survive. Pass "true" only for an intentional rebuild.
+        - name: full_refresh
+          default: "false"
+        # max_prospects (0 = the whole book): caps the cohort for a dev iteration — the agent spends
+        # several model turns and a dozen checks per case, so a capped run is the affordable way to
+        # validate a change end-to-end through the identical pipeline.
+        - name: max_prospects
+          default: "0"
+        # The model the compliance gate judges each case's assembled evidence with (the same endpoint
+        # the intake app's gate uses). The gate fails CLOSED without it: every case escalates for a
+        # human rather than passing on an unevaluated gate.
+        - name: compliance_endpoint
+          default: databricks-claude-sonnet-4-5
+        # The warehouse the agent's evidence checks (registry lookup, filings, enhanced PEP,
+        # ownership) execute on — the same one the intake app uses. Resolved BY NAME at runtime.
+        - name: warehouse_name
+          default: "AFC Suite KYC warehouse"
+        # Where the review traces land — the headless paths get their OWN experiment and
+        # table prefix (MLflow 3 links an experiment to ONE UC trace location permanently, so they cannot
+        # share the intake app's). The Agent Ledger extracts from both.
+        - name: batch_mlflow_experiment
+          default: "/Shared/afc-kyc-batch-traces-${var.catalog}"
+        - name: trace_schema
+          default: audit
+        - name: batch_trace_table_prefix
+          default: kyc_batch
+        # The Lakebase instance holding the reviewer's work list and the LangGraph checkpoints. The batch needs
+        # it for the review pass that runs AFTER the verdicts are written: an escalated case is put on the queue
+        # and its human-review step is SUSPENDED there, so a reviewer's decision resumes the same graph and the
+        # Agent Ledger shows one journey rather than a story ending at "escalated". Without it every case is
+        # still decided and recorded — they simply reach no reviewer until the work-list rebuild is run, which
+        # the pass reports at ERROR rather than passing over quietly.
+        - name: lakebase_instance
+          default: kyc-onboarding-db
+
+      environments:
+        - environment_key: kyc_env
+          spec:
+            client: "5"
+            dependencies:
+              # the afc-kyc + afc-agent-framework wheels (built by the DABs artifacts: section)
+              # provide the `kyc` and `agent_framework` packages the notebooks import — no
+              # repo-root-on-sys.path. Paths are relative to THIS yaml's dir (modules/kyc/resources/):
+              # ../dist = the kyc wheel, ../../../libs/dist = the shared framework wheel.
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+
+      tasks:
+        - task_key: batch_onboard
+          notebook_task:
+            notebook_path: ../notebooks/batch_onboard.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              kyc_schema: "{{job.parameters.kyc_schema}}"
+              full_refresh: "{{job.parameters.full_refresh}}"
+              max_prospects: "{{job.parameters.max_prospects}}"
+              compliance_endpoint: "{{job.parameters.compliance_endpoint}}"
+              warehouse_name: "{{job.parameters.warehouse_name}}"
+              batch_mlflow_experiment: "{{job.parameters.batch_mlflow_experiment}}"
+              trace_schema: "{{job.parameters.trace_schema}}"
+              batch_trace_table_prefix: "{{job.parameters.batch_trace_table_prefix}}"
+              lakebase_instance: "{{job.parameters.lakebase_instance}}"
+          environment_key: kyc_env
+
+        - task_key: verify
+          depends_on: [{task_key: batch_onboard}]
+          notebook_task:
+            notebook_path: ../notebooks/verify.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              # verify needs the cap so it can tell "a subset was decided by design" from "customers
+              # were missed" — the latter is a control gap, the former is a dev iteration.
+              max_prospects: "{{job.parameters.max_prospects}}"
+          environment_key: kyc_env

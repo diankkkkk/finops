@@ -1,0 +1,609 @@
+{
+  "datasets": [
+    {
+      "name": "ds_kpi",
+      "displayName": "Headline KPIs (2025)",
+      "queryLines": [
+        "SELECT\n",
+        "  ROUND(100*SUM(CASE WHEN sub_lob IN ('General Liability','Workers Compensation') THEN ay_ultimate_loss ELSE ay_case_incurred END)/NULLIF(SUM(earned_premium),0),1) AS blended_governed_lr,\n",
+        "  ROUND(SUM(earned_premium)/1e6,1) AS earned_premium_m,\n",
+        "  ROUND(100*SUM(ay_cat_case_incurred)/NULLIF(SUM(earned_premium),0),1) AS cat_load_pts\n",
+        "FROM gld_fact_underwriting_result_monthly WHERE period_year=2025"
+      ]
+    },
+    {
+      "name": "ds_by_line",
+      "displayName": "Governed loss ratio by sub-line (2025)",
+      "queryLines": [
+        "SELECT sub_lob, default_loss_ratio_basis,\n",
+        "  ROUND(100*CASE WHEN default_loss_ratio_basis='ultimate' THEN MEASURE(ultimate_lr) ELSE MEASURE(incurred_lr) END,1) AS governed_lr_pct,\n",
+        "  ROUND(MEASURE(earned_premium),0) AS earned_premium\n",
+        "FROM mv_loss_ratio WHERE accident_year=2025\n",
+        "GROUP BY sub_lob, default_loss_ratio_basis ORDER BY governed_lr_pct DESC"
+      ]
+    },
+    {
+      "name": "ds_gl_bases",
+      "displayName": "The six answers — General Liability 2025",
+      "queryLines": [
+        "SELECT b AS basis, v AS loss_ratio_pct FROM (\n",
+        "  SELECT ROUND(100*MEASURE(paid_lr),1) p, ROUND(100*MEASURE(incurred_lr),1) i,\n",
+        "         ROUND(100*MEASURE(net_lr),1) n, ROUND(100*MEASURE(calendar_year_lr),1) c,\n",
+        "         ROUND(100*MEASURE(ultimate_lr),1) u\n",
+        "  FROM mv_loss_ratio WHERE sub_lob='General Liability' AND accident_year=2025)\n",
+        "LATERAL VIEW stack(5,'1 Paid',p,'2 Case-incurred',i,'3 Net of reins.',n,'4 Calendar-year',c,'5 Ultimate (governed)',u) t AS b,v\n",
+        "ORDER BY b"
+      ]
+    },
+    {
+      "name": "ds_trend",
+      "displayName": "Loss ratio trend by accident year",
+      "queryLines": [
+        "SELECT accident_year,\n",
+        "  ROUND(100*SUM(ay_ultimate_loss)/NULLIF(SUM(earned_premium),0),1) AS ultimate_lr_pct,\n",
+        "  ROUND(100*SUM(ay_case_incurred)/NULLIF(SUM(earned_premium),0),1) AS incurred_lr_pct\n",
+        "FROM gld_fact_underwriting_result_monthly GROUP BY accident_year ORDER BY accident_year"
+      ]
+    },
+    {
+      "name": "ds_cat",
+      "displayName": "Catastrophe distortion — Home & Farm 2025",
+      "queryLines": [
+        "SELECT CONCAT('Q',accident_quarter) AS quarter,\n",
+        "  ROUND(100*SUM(cy_incurred_loss)/NULLIF(SUM(earned_premium),0),1) AS calendar_year_lr,\n",
+        "  ROUND(100*SUM(ay_ex_cat_case_incurred)/NULLIF(SUM(earned_premium),0),1) AS accident_year_ex_cat_lr\n",
+        "FROM gld_fact_underwriting_result_monthly\n",
+        "WHERE lob IN ('Homeowners','Farm & Ag') AND accident_year=2025\n",
+        "GROUP BY accident_quarter ORDER BY accident_quarter"
+      ]
+    },
+    {
+      "name": "ds_paid_to_ult",
+      "displayName": "Paid-to-ultimate at 12 months",
+      "queryLines": [
+        "SELECT sub_lob, ROUND(MEASURE(paid_to_ultimate_ratio),3) AS paid_to_ultimate\n",
+        "FROM mv_reserve_development WHERE development_age_months=12\n",
+        "GROUP BY sub_lob ORDER BY paid_to_ultimate"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Loss Ratio & Reserve Health",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Acme Mutual P&C — Loss Ratio & Reserve Health\n",
+                "**Governed consumption.** Every figure below reads the same metric views the Genie Agents answer from — so the dashboard and the AI cannot disagree. Loss ratio is reported on each line's authoritative basis: **ultimate** for long-tail lines (General Liability, Workers Compensation), **case-incurred** for short-tail. _Illustrative synthetic data — not actuarial work product._"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_blended",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "blended_governed_lr",
+                      "expression": "`blended_governed_lr`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "blended_governed_lr",
+                  "displayName": "Blended governed LR",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    },
+                    "suffix": "%"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Blended loss ratio, 2025 (governed basis)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ep",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "earned_premium_m",
+                      "expression": "`earned_premium_m`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "earned_premium_m",
+                  "displayName": "Earned premium",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    },
+                    "prefix": "$",
+                    "suffix": "M"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Earned premium, 2025",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_cat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "cat_load_pts",
+                      "expression": "`cat_load_pts`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "cat_load_pts",
+                  "displayName": "Cat load",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    },
+                    "suffix": " pts"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Catastrophe load on 2025 loss ratio",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "by_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_by_line",
+                  "fields": [
+                    {
+                      "name": "sub_lob",
+                      "expression": "`sub_lob`"
+                    },
+                    {
+                      "name": "sum(governed_lr_pct)",
+                      "expression": "SUM(`governed_lr_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(governed_lr_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Loss ratio %"
+                },
+                "y": {
+                  "fieldName": "sub_lob",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "displayName": "Sub-line"
+                }
+              },
+              "frame": {
+                "title": "Loss ratio by sub-line — governed basis (what Genie answers)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "gl_bases",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_gl_bases",
+                  "fields": [
+                    {
+                      "name": "basis",
+                      "expression": "`basis`"
+                    },
+                    {
+                      "name": "sum(loss_ratio_pct)",
+                      "expression": "SUM(`loss_ratio_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "basis",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "alphabetical"
+                    }
+                  },
+                  "displayName": "Basis"
+                },
+                "y": {
+                  "fieldName": "sum(loss_ratio_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Loss ratio %"
+                },
+                "color": {
+                  "fieldName": "basis",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "1 Paid",
+                        "color": "#FF7054"
+                      },
+                      {
+                        "value": "2 Case-incurred",
+                        "color": "#FFA600"
+                      },
+                      {
+                        "value": "3 Net of reins.",
+                        "color": "#DE5582"
+                      },
+                      {
+                        "value": "4 Calendar-year",
+                        "color": "#995495"
+                      },
+                      {
+                        "value": "5 Ultimate (governed)",
+                        "color": "#2e7d4f"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "title": "Same question, five defensible answers — General Liability 2025",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_trend",
+                  "fields": [
+                    {
+                      "name": "accident_year",
+                      "expression": "`accident_year`"
+                    },
+                    {
+                      "name": "sum(ultimate_lr_pct)",
+                      "expression": "SUM(`ultimate_lr_pct`)"
+                    },
+                    {
+                      "name": "sum(incurred_lr_pct)",
+                      "expression": "SUM(`incurred_lr_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "accident_year",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Accident year"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(ultimate_lr_pct)",
+                      "displayName": "Ultimate LR %"
+                    },
+                    {
+                      "fieldName": "sum(incurred_lr_pct)",
+                      "displayName": "Case-incurred LR %"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "title": "Loss ratio by accident year — the gap is undeveloped IBNR",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_cat",
+                  "fields": [
+                    {
+                      "name": "quarter",
+                      "expression": "`quarter`"
+                    },
+                    {
+                      "name": "sum(calendar_year_lr)",
+                      "expression": "SUM(`calendar_year_lr`)"
+                    },
+                    {
+                      "name": "sum(accident_year_ex_cat_lr)",
+                      "expression": "SUM(`accident_year_ex_cat_lr`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "quarter",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "alphabetical"
+                    }
+                  },
+                  "displayName": "2025 quarter"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(calendar_year_lr)",
+                      "displayName": "Calendar-year LR %"
+                    },
+                    {
+                      "fieldName": "sum(accident_year_ex_cat_lr)",
+                      "displayName": "Accident-year ex-cat LR %"
+                    }
+                  ]
+                },
+                "mark": {
+                  "layout": "group"
+                }
+              },
+              "frame": {
+                "title": "Storm Corwin (Q2): calendar year spikes, underlying stays flat",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "paid_to_ult",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_paid_to_ult",
+                  "fields": [
+                    {
+                      "name": "sub_lob",
+                      "expression": "`sub_lob`"
+                    },
+                    {
+                      "name": "sum(paid_to_ultimate)",
+                      "expression": "SUM(`paid_to_ultimate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(paid_to_ultimate)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Share of ultimate paid at 12mo"
+                },
+                "y": {
+                  "fieldName": "sub_lob",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "displayName": "Sub-line"
+                }
+              },
+              "frame": {
+                "title": "Why one basis can't serve all lines — paid-to-ultimate at 12 months",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FCFCFC",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#1a1446",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#005eb8",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#005eb8",
+        "#1a1446",
+        "#FFA600",
+        "#2e7d4f",
+        "#DE5582",
+        "#995495",
+        "#5ADBFF"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

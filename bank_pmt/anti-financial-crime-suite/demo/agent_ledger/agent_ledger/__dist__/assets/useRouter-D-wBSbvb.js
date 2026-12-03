@@ -1,0 +1,1 @@
+import{H as e,z as t}from"./utils-hIjeLlT0.js";var n=e(t(),1);function r(e,t){}var i=n.createContext(null);function a(){return typeof document>`u`?i:window.__TSR_ROUTER_CONTEXT__?window.__TSR_ROUTER_CONTEXT__:(window.__TSR_ROUTER_CONTEXT__=i,i)}function o(e){let t=n.useContext(a());return e?.warn,t}export{a as n,r,o as t};

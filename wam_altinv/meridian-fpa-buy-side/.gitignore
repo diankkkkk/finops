@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / frontend build
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/static/
+
+# Generated data (regenerate with src/generate_data.py) — keep the reconciliation report
+data/output/*.parquet
+
+# Design-reference screenshots (large)
+design-ref/*.png
+
+# Pre-existing local tooling (not part of the demo; contains example secrets in docs)
+.ai-dev-kit/
+.claude/
+.cursor/
+.isaac/
+.mcp.json
+
+# OS
+.DS_Store
+
+# Generated Genie benchmark grades (rebuild via src/setup_genie.py)
+data/output/genie_benchmark_grades.json

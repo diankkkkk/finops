@@ -1,0 +1,108 @@
+# The Genie space over the demo's tables, created by the deploy itself. Genie rejects
+# tables that don't exist yet, so the deploy first runs the bootstrap job
+# (job_runs.bootstrap_run: seed tables, pipeline, serving view); the space references that
+# run, which orders it after. A second run then records the space's id where the app
+# looks it up (app_config in the live schema).
+#
+# Genie requires the table list sorted by identifier. Every table lives in ${var.schema},
+# so sorting by table name keeps the order for any catalog and schema.
+resources:
+  job_runs:
+    bootstrap_run:
+      job_id: ${resources.jobs.bootstrap.id}
+    register_genie_run:
+      job_id: ${resources.jobs.register_genie.id}
+      # re-fires whenever the space id changes
+      job_parameters:
+        genie_space_id: ${resources.genie_spaces.recon.id}
+
+  genie_spaces:
+    recon:
+      title: Middle-Office Reconciliation
+      description: >-
+        Live middle-office trade reconciliation for a hedge fund: trades stream in through
+        the day and each is reconciled against eight external feeds. Tables loaded by the
+        deploy's setup run (${resources.job_runs.bootstrap_run.state.result_state}).
+      warehouse_id: ${var.warehouse_id}
+      permissions:
+        - level: CAN_RUN
+          service_principal_name: ${resources.apps.mo_recon_react.service_principal_client_id}
+      serialized_space:
+        version: 2
+        data_sources:
+          tables:
+            - identifier: ${var.catalog}.${var.schema}.break_detail
+              description:
+                - "Field-level detail behind breaks: field_name, our_value, their_value, tolerance, within_tolerance."
+            - identifier: ${var.catalog}.${var.schema}.break_playbook
+              description:
+                - "Remediation guidance per root-cause reason_code."
+            - identifier: ${var.catalog}.${var.schema}.bronze_fix_execution_reports
+              description:
+                - "Raw FIX execution reports behind each order: exec_type, ord_status, fills."
+            - identifier: ${var.catalog}.${var.schema}.daily_failure_history
+              description:
+                - "Daily settlement failure rate across the book, multi-day history. Ends on its last recorded date; read 'last 30 days' as the 30 most recent dates in it."
+            - identifier: ${var.catalog}.${var.schema}.eod_recon_results
+              description:
+                - "Frozen end-of-day snapshot of 2026-09-11: one row per trade per check, status PASS or BREAK, our_value vs their_value. Use it only for questions about the end-of-day snapshot; everything else uses the live tables."
+            - identifier: ${var.catalog}.${var.schema}.eod_trade_recon_summary
+              description:
+                - "Frozen end-of-day snapshot of 2026-09-11: one row per trade with the closing reconciliation rollup (overall_status, break_count, breaking_domains). Use it only for questions about the end-of-day snapshot; everything else uses the live tables."
+            - identifier: ${var.catalog}.${var.schema}.fact_readiness_check
+              description:
+                - "Settlement readiness per trade and resource (cash, securities, margin, FX, stock borrow): required vs available amounts, shortfall, cure action, owner queue."
+            - identifier: ${var.catalog}.${var.schema}.pod_daily_failure
+              description:
+                - "Daily settlement failure rate per pod, multi-day history. Ends on its last recorded date; read 'last 30 days' as the 30 most recent dates in it."
+            - identifier: ${var.catalog}.${var.schema}.recon_results
+              description:
+                - "One row per trade per reconciliation check (domain) for today. status is PASS or BREAK; a check that has not arrived yet has no row. Carries severity, root_cause, reason_code, our_value vs their_value, and suggested_action. Join it to remediations on trade_id and domain to tell open breaks from remediated ones. Today is the latest trade date in recon_results, America/New_York: max(to_date(trade_ts)). Never use current_date(); the SQL warehouse runs in UTC."
+            - identifier: ${var.catalog}.${var.schema}.remediations
+              description:
+                - "Operator remediations once they have streamed through the pipeline: trade_id, domain, resolution_kind, note, remediated_by, remediated_ts. A BREAK with a matching remediation (same trade_id and domain) is resolved."
+            - identifier: ${var.catalog}.${var.schema}.stream_accounting_raw
+              description:
+                - "The accounting system (internal front-to-back) feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_book_raw
+              description:
+                - "Our booked trades as they streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_custodian_raw
+              description:
+                - "The custodian positions feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_margin_raw
+              description:
+                - "The counterparty margin and collateral feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_nostro_raw
+              description:
+                - "The nostro cash statement feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_nyfix_raw
+              description:
+                - "The NYFIX matching and confirmation feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_reg_raw
+              description:
+                - "The regulatory reporting feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_settlement_raw
+              description:
+                - "The settlement agent feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.stream_valuation_raw
+              description:
+                - "The independent pricing (valuation and P&L) feed as it streamed in; event_ts is the arrival time. Keeps every replayed day and trade ids repeat each day, so filter to today unless the question is about history."
+            - identifier: ${var.catalog}.${var.schema}.trade_recon_summary_live
+              description:
+                - "One row per trade booked today: trade attributes plus the reconciliation rollup. Use it for counts of trades, open breaks and remediated breaks. overall_status is RECONCILED, BREAK, or PENDING while checks are still arriving. break_count counts open breaks, remediated_count breaks an operator has remediated, detected_break_count every break found. breaking_domains lists the open ones. Today is the latest trade date in recon_results, America/New_York: max(to_date(trade_ts)). Never use current_date(); the SQL warehouse runs in UTC."
+
+  jobs:
+    register_genie:
+      name: ${var.resource_prefix}-register-genie
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: live_schema
+          default: ${var.schema}
+        - name: genie_space_id
+          default: ""
+      tasks:
+        - task_key: register
+          notebook_task:
+            notebook_path: ../pipeline/register_genie.py

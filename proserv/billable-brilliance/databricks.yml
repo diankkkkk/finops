@@ -1,0 +1,65 @@
+# Databricks Asset Bundle — Billable Brilliance (Handoff)
+#
+# Self-contained deployment of the Billable Brilliance demo:
+#   - Flask Databricks App
+#   - Finished demo data (shipped as a seed snapshot — no base demo prerequisite)
+#   - Vector Search endpoint + indexes
+#   - AI/BI dashboard
+#   - Genie Space
+#
+# Quick start (see README.md for prerequisites):
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run data_generation_pipeline -t dev   # loads data, builds VS + Genie
+#   databricks bundle run billable_brilliance_cfo  -t dev   # starts the app
+
+bundle:
+  name: billable-brilliance-cfo
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: "Unity Catalog catalog (must already exist; needs CREATE SCHEMA)."
+    default: "financial_services"
+  schema:
+    description: "Unity Catalog schema for all demo tables (created by the bundle)."
+    default: "billable_brilliance"
+  warehouse_id:
+    description: "SQL Warehouse ID the app and setup job use."
+    default: "75fd8278393d07eb"
+  vs_endpoint:
+    description: "Vector Search endpoint name (created if it does not exist)."
+    default: "one-env-shared-endpoint-0"
+  embedding_model:
+    description: "Foundation Model embedding endpoint for Vector Search indexes."
+    default: "databricks-gte-large-en"
+  llm_model_opus:
+    description: "Foundation Model Claude endpoint for chat / swap explanations."
+    default: "databricks-claude-opus-4-6"
+  llm_model_sonnet:
+    description: "Foundation Model Claude endpoint (reserved for content generation)."
+    default: "databricks-claude-sonnet-4-6"
+  app_name:
+    description: "Base name for the Databricks App (target is appended)."
+    default: "bb-cfo"
+  notification_email:
+    description: "Email for setup-job failure notifications."
+    default: "${workspace.current_user.userName}"
+
+# Workspace host is intentionally NOT hardcoded here. The `workspace.host` field
+# does not support ${var.*} interpolation, so the target workspace is supplied at
+# deploy time (the CLI resolves it) via either:
+#   • a CLI profile:  --profile <your-profile>                     (recommended)
+#   • an env var:      export DATABRICKS_HOST=https://<your-workspace>.cloud.databricks.com
+# This keeps the bundle portable across workspaces with no hardcoded URL.
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

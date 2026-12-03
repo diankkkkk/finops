@@ -1,0 +1,4 @@
+{"name":"vantage_service_ops_live_d849bb","catalog":"${CATALOG}","schema":"${LIVE_SCHEMA}","serverless":true,"channel":"PREVIEW","development":true,"continuous":false,
+"configuration":{"raw_root":"/Volumes/${CATALOG}/${LIVE_SCHEMA}/raw_data","cache_table":"${CATALOG}.${LIVE_SCHEMA}.narrative_cache","pipelines.maxFlowRetryAttempts":"0","pipelines.numUpdateRetryAttempts":"0"},
+"libraries":[{"glob":{"include":"${WORKSPACE_FOLDER}/transformations/**"}}],
+"tags":{"demo":"vantage_service_delivery_d849bb","mode":"live"}}

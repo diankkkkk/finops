@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFC Investigation · CASE-2026-04417</title>
+<link rel="stylesheet" href="investigation-assets/styles.css">
+</head>
+<body>
+<!-- top bar: the whole book, always live -->
+<header class="app-top">
+  <div class="bm"><span></span><span></span><span></span></div>
+  <div class="bank" id="bank-label">Meridian National Bank, N.A. <i>· Investigations</i></div>
+  <div class="env">PROD · US-EAST</div>
+  <div class="counters">
+    <div><b id="c-open">1,847</b><span>Open cases</span></div>
+    <div><b id="c-invs">212</b><span>Investigators</span></div>
+    <div><b id="c-elapsed">·</b><span>Run elapsed</span></div>
+    <div><b id="c-case">·</b><span>Active</span></div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- left rail: the whole suite (Investigations, Reporting, Agent Ledger live; rest coming soon) -->
+  <nav class="rail">
+    <div class="rail-brand"><b>AFC</b> Suite</div>
+    <div class="rail-h">Modules</div>
+    <a class="rail-item soon" data-mod="overview"><i></i>Overview</a>
+    <a class="rail-item soon" data-mod="onboarding"><i></i>Onboarding &amp; KYC</a>
+    <a class="rail-item soon" data-mod="payments"><i></i>Screening</a>
+    <a class="rail-item soon" data-mod="monitoring"><i></i>Monitoring</a>
+    <a class="rail-item active" data-mod="investigations"><i></i>Investigations</a>
+    <a class="rail-item" data-mod="reporting"><i></i>Filing</a>
+    <a class="rail-item" data-mod="exit"><i></i>Exit</a>
+    <div class="rail-h">Always on</div>
+    <a class="rail-item soon" data-mod="risk"><i></i>Risk Engine</a>
+    <a class="rail-item" data-mod="ledger"><i></i>Agent Ledger</a>
+    <a class="rail-item" data-mod="insights"><i></i>Insights</a>
+  </nav>
+
+  <div class="module-area">
+  <!-- ══════════ MODULE: INVESTIGATIONS ══════════ -->
+  <div id="mod-investigations" class="module">
+
+<!-- ══════════ VIEW: WORKLIST (the backlog start screen — cases by number, no PII) ══════════ -->
+<section id="view-worklist">
+  <div class="wl-head">
+    <div class="wl-eyebrow">INVESTIGATION QUEUE</div>
+    <h2>Your backlog.</h2>
+    <p class="wl-sub">Cases are worked by number. The person of interest is revealed only when you open a case.</p>
+  </div>
+  <div class="wl-strip" id="wl-strip"></div>
+  <div class="wl-toolbar">
+    <span class="wl-filter-lbl">FILTER</span>
+    <div class="wl-filters" id="wl-filters">
+      <button class="wl-fpill active" data-f="all">All cases</button>
+      <button class="wl-fpill" data-f="mine">Mine</button>
+      <button class="wl-fpill" data-f="unassigned">Unassigned</button>
+      <button class="wl-fpill" data-f="open">Open</button>
+      <button class="wl-fpill" data-f="in_review">In review</button>
+      <button class="wl-fpill" data-f="awaiting_qc">Awaiting QC</button>
+    </div>
+    <input id="wl-search" class="wl-search" type="text" placeholder="Search by case number or typology…" autocomplete="off">
+    <button id="wl-take-next" class="run" type="button" title="Open the highest-priority unassigned case">Take next →</button>
+  </div>
+  <div class="wl-table-wrap">
+    <table class="wl-table">
+      <thead><tr>
+        <th>Case</th><th>Type</th><th>Priority</th><th>Status</th><th>Typology</th><th>Age</th><th>Assigned</th><th></th>
+      </tr></thead>
+      <tbody id="wl-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ VIEW: CASE (opened case, with a Investigation ⇄ Trace tab bar) ══════════ -->
+<section id="view-case" style="display:none">
+<!-- back + tab bar -->
+<div class="case-nav">
+  <button class="back-btn" id="back-btn">← Back to queue</button>
+  <div class="case-tabs" id="case-tabs"></div>
+</div>
+
+<!-- full-width subject banner: the entity under investigation (AFC-relevant fields, no photo) -->
+<div class="subject-banner" id="subject-banner"></div>
+
+<!-- case action row: run status and control -->
+<div class="chead">
+  <div><h3 id="c-title">CASE-2026-04417 · Full EDD</h3>
+    <p>Investigator L. Brandt · agent afc_investigator · <span id="model-tag">databricks-claude-sonnet-4-5</span></p></div>
+  <div class="right">
+    <span class="runchip idle" id="run-chip"><i class="dot"></i><b id="run-chip-label">Ready</b><span class="el" id="run-chip-el"></span></span>
+    <button id="run-btn" class="run">Run investigation</button>
+  </div>
+</div>
+
+<!-- ── PANEL: Investigation (subject banner + flow | check cards | actions) ── -->
+<div id="panel-investigation" class="tab-panel">
+<main class="grid-work">
+  <!-- LEFT: the live flow (real agent execution stream) -->
+  <section class="card trace-card">
+    <div class="lbl">Agent flow · live</div>
+    <div id="trace" class="trace"></div>
+    <div class="ledger-foot">
+      <div class="kv"><span>Spans written</span><b id="f-spans">0</b></div>
+      <div class="kv"><span>Human gates</span><b id="f-gates">0</b></div>
+      <div class="kv"><span>Table</span><b class="mono" id="f-table">demo_inv_otel_spans</b></div>
+      <div class="kv"><span>Grants</span><b class="ok" id="f-grants">APPEND ONLY</b></div>
+    </div>
+    <div class="backend" id="backend"></div>
+  </section>
+
+  <!-- CENTER: the 8 agent-check cards (grey → amber+spinner → green; click a done card for findings) -->
+  <section class="checks-col">
+    <!-- human gate banner: the run pauses here until the investigator decides (visible, unmistakable) -->
+    <div id="gate-zone" class="gate-zone"></div>
+    <div class="lbl" style="padding:0 2px 4px">Agent checks</div>
+    <div id="checks-grid" class="checks-grid"></div>
+    <!-- legacy render targets the live engine still writes to; kept off-screen -->
+    <div id="findings" hidden></div>
+    <div id="contradiction" hidden></div>
+  </section>
+
+  <!-- RIGHT: disposition actions, risk, override -->
+  <section class="right">
+    <div class="card actions-primary" id="actions-card">
+      <div class="lbl">Actions</div>
+      <div id="actions"><p class="muted">Available once the investigation concludes.</p></div>
+    </div>
+    <div class="card" id="risk-card">
+      <div class="lbl">Re-scored risk</div>
+      <div class="risk-pending-copy" id="risk-pending-copy">Calculated during investigation</div>
+      <div class="big" id="risk-big"></div>
+      <span class="pill m" id="risk-band" style="display:none">SEVERE · FULL EDD</span>
+      <div class="kv" id="risk-inherent-row" style="display:none"><span>Inherent</span><b id="risk-inh"></b></div>
+      <div class="kv" id="risk-controls-row" style="display:none"><span>Controls</span><b id="risk-ctl"></b></div>
+      <div class="kv"><span>Was</span><b>2.81</b></div>
+    </div>
+    <div class="card override-card" id="override-card" style="display:none">
+      <div class="lbl" style="color:var(--lava)">Human override captured</div>
+      <div id="override"></div>
+    </div>
+    <div class="card genie-card" id="genie-card" style="display:none">
+      <div class="lbl">Ask the ledger · Genie</div>
+      <div id="genie-samples" class="genie-samples"></div>
+      <div id="genie-log" class="genie-log"></div>
+      <div class="genie-input">
+        <input id="genie-q" type="text" placeholder="Ask about the case decisions…" autocomplete="off">
+        <button id="genie-send">Ask</button>
+      </div>
+      <a class="genie-open" id="genie-open" href="#" target="_blank" rel="noopener">open in Databricks ↗</a>
+    </div>
+  </section>
+</main>
+</div><!-- /panel-investigation -->
+
+<!-- ── TAB PANEL: Trace (Michael-style Agent Ledger — Summary + Decision Graph) ── -->
+<div id="panel-trace" class="tab-panel" style="display:none">
+  <div class="trace-back"><button class="back-btn" id="trace-back">← Back to investigation</button></div>
+  <div class="trace-meta" id="trace-meta"></div>
+  <div class="trace-subtabs">
+    <button class="subtab active" id="subtab-summary" data-sub="summary">Summary</button>
+    <button class="subtab" id="subtab-graph" data-sub="graph">Decision Graph</button>
+  </div>
+  <div id="trace-summary" class="trace-sub"></div>
+  <div id="trace-graph" class="trace-sub" style="display:none">
+    <div class="graph-wrap">
+      <div class="graph-canvas" id="graph-canvas"></div>
+      <aside class="graph-inspector card" id="graph-inspector">
+        <div class="insp-empty" id="insp-empty">
+          <div class="lbl">Inspector</div>
+          <p class="muted">Select a node to review its raw input/output, metadata, and evidence links.</p>
+        </div>
+        <div id="insp-detail" style="display:none"></div>
+      </aside>
+    </div>
+  </div>
+</div><!-- /panel-trace -->
+</section><!-- /view-case -->
+  </div><!-- /mod-investigations -->
+
+  <!-- ══════════ MODULE: FILING ══════════ -->
+  <div id="mod-reporting" class="module" style="display:none">
+    <div class="ribbon">
+      <div class="stages">
+        <div class="stg done"><div class="bar"></div><em>Onboard</em></div>
+        <div class="stg done"><div class="bar"></div><em>Screening</em></div>
+        <div class="stg done"><div class="bar"></div><em>Monitor</em></div>
+        <div class="stg done"><div class="bar"></div><em>Investigate</em></div>
+        <div class="stg now" id="rep-stg-file"><div class="bar"></div><em>File</em></div>
+        <div class="stg" id="rep-stg-exit"><div class="bar"></div><em>Exit</em></div>
+      </div>
+    </div>
+    <div class="chead"><div><div class="wl-eyebrow">FILING</div><h3>CASE-2026-04417 · Suspicious Activity Report</h3><p>Filed within the 30-day SAR clock · investigation closed Day 17</p></div><div class="right"><span class="pill r" id="rep-chain-status">AWAITING QA REVIEW</span></div></div>
+    <main class="wrap">
+      <div class="card swim-card">
+        <div id="rep-swimlane"></div>
+        <div id="rep-external-event" class="external-event hidden"><span>EXTERNAL EVENT</span><b>DEA keep-open request received</b><small>A request — not a direction; the decision to keep the accounts open remains the bank’s.</small></div>
+        <div class="disclosure-action"><div><b id="rep-action-title">Four-eyes quality review</b><span id="rep-action-copy">Review the prepared SAR and confirm it is complete and accurate.</span></div><button id="rep-committee-btn" class="run">Sign off QA review</button></div>
+      </div>
+      <section id="rep-open-outcome" class="open-outcome hidden"><div><small>RELATIONSHIP OUTCOME</small><strong>ACCOUNT RELATIONSHIP REMAINS OPEN</strong><span id="rep-open-copy">Approved exit paused at the DEA’s keep-open request; the decision remains the bank’s.</span></div></section>
+      <div class="grid g3">
+        <div class="card"><div class="lbl">Relationship outcome</div>
+          <div class="kv"><span>Exit instruction</span><b id="rep-exit">PENDING</b></div><div class="kv"><span>Account relationship</span><b id="rep-account">OPEN</b></div>
+        </div>
+        <div class="card"><div class="lbl">Enhanced due diligence</div>
+          <div class="kv"><span>Ongoing EDD</span><b id="rep-edd">NOT SET</b></div><div class="kv"><span>Review cadence</span><b id="rep-cadence">—</b></div>
+        </div>
+        <div class="card"><div class="lbl">Watchlist control</div>
+          <div class="kv"><span>Internal watchlist</span><b id="rep-watch">NOT SET</b></div>
+          <div class="rep-accts"><span>PERS-8841</span><span>BUS-2207</span><span>BUS-0417</span></div>
+          <div class="kv"><span>Next review (diarised)</span><b id="rep-review">—</b></div>
+        </div>
+      </div>
+    </main>
+  </div><!-- /mod-reporting -->
+
+  <!-- ══════════ MODULE: INSIGHTS ══════════ -->
+  <div id="mod-insights" class="module" style="display:none">
+    <div class="ins-head"><div><div class="wl-eyebrow">INSIGHTS</div><h2>Financial crime operations</h2><p>Management oversight across the AFC lifecycle.</p></div><div class="ins-period">ROLLING 12 MONTHS · THROUGH 31 AUG 2026</div></div>
+    <div class="ins-tabs"><button class="active" data-ins-view="operations">Operations</button><button data-ins-view="mlro">MLRO</button><button data-ins-view="audit">Audit</button></div>
+    <div class="ins-filters"><label>Organisation<select id="ins-org"><option>Group</option><option>Americas</option><option>Meridian National Bank, N.A.</option><option>Retail Banking</option><option>Retail West</option></select></label><label>Regulatory<select><option>All jurisdictions</option><option>United States</option><option>FinCEN</option><option>OCC</option></select></label><label>Time<select><option>Rolling 12 months</option><option>Intraday</option><option>Day</option><option>Month to date</option><option>Quarter to date</option></select></label><label>Product / channel<select><option>All products</option><option>Retail</option><option>Commercial</option><option>Correspondent</option><option>Cards</option><option>Payments</option><option>Crypto</option></select></label><label>Customer risk<select><option>All risk tiers</option><option>Low</option><option>Standard</option><option>Increased</option><option>High</option><option>PEP</option><option>High-risk jurisdiction</option></select></label><label>Typology<select><option>All typologies</option><option>Structuring</option><option>TBML</option><option>Fraud</option><option>Sanctions</option><option>HT</option><option>Narcotics</option><option>Cyber</option></select></label><label>Case stage<select><option>All stages</option><option>Alert</option><option>Triage</option><option>Investigation</option><option>Referral</option><option>Decision</option><option>Filed</option><option>Customer Exit</option></select></label></div><div class="ins-scope" id="ins-scope">ENTERPRISE VIEW · ALL POPULATIONS</div>
+    <main class="ins-body">
+      <section class="ins-view active" data-view="operations"><div class="report-title"><b>Financial Crime — Operations</b><span>US–Retail · 01 Sep 2026 09:14 MST</span></div><div class="ops-summary"><div><span>Open</span><b data-base="1284">1,284</b></div><div><span>New today</span><b data-base="212">212</b></div><div><span>Closed today</span><b data-base="198">198</b></div><div><span>Net</span><b data-base="14" data-prefix="+">+14</b></div><div class="warning"><span>▲ Breaching SLA in 48h</span><b data-base="37">37</b></div><div class="warning"><span>▲ Past SAR day 25</span><b data-base="4">4</b></div></div><div class="report-grid"><article class="report-panel"><h3>Ageing</h3><div class="age-bars"><div><span>0–7d</span><i style="--v:100%"></i><b data-base="812">812</b></div><div><span>8–14d</span><i style="--v:48%"></i><b data-base="391">391</b></div><div><span>15–30d</span><i style="--v:8%"></i><b data-base="68">68</b></div><div><span>30d+</span><i style="--v:2%"></i><b data-base="13">13</b></div></div></article><article class="report-panel"><h3>Funnel, rolling 30d</h3><dl><div><dt>Alerts</dt><dd data-base="6340">6,340</dd></div><div><dt>→ Escalated</dt><dd><span data-base="551">551</span> · <span data-base="8.7" data-format="percent">8.7%</span></dd></div><div><dt>→ Cases</dt><dd data-base="551">551</dd></div><div><dt>→ SAR referral</dt><dd><span data-base="164">164</span> · <span data-base="29.8" data-format="percent">29.8%</span></dd></div><div><dt>→ Filed</dt><dd><span data-base="147">147</span> · <span data-base="2.3" data-format="percent">2.3%</span> of all</dd></div></dl></article><article class="report-panel"><h3>Capacity</h3><dl><div><dt>Analysts on shift</dt><dd data-base="24">24</dd></div><div><dt>Median handling</dt><dd data-base="18" data-format="minutes">18m</dd></div><div><dt>p90 handling</dt><dd data-base="74" data-format="minutes">74m</dd></div><div><dt>Throughput / analyst</dt><dd data-base="8.3" data-format="per-day">8.3/d</dd></div><div><dt>Forecast to clear</dt><dd data-base="6.5" data-format="days">6.5d</dd></div></dl></article><article class="report-panel"><h3>Quality</h3><dl><div><dt>QA sample pass</dt><dd data-base="91.2" data-format="percent">91.2%</dd></div><div><dt>Rework rate</dt><dd data-base="8.8" data-format="percent">8.8%</dd></div><div><dt>L2 overturn of L1</dt><dd data-base="6.1" data-format="percent">6.1%</dd></div><div><dt>FP re-alert ≤90d</dt><dd><span data-base="4.2" data-format="percent">4.2%</span> ▲</dd></div></dl></article></div></section>
+      <section class="ins-view" data-view="mlro"><div class="report-title"><b>Financial Crime — Executive</b><span>Aug 2026 · Group</span></div><article class="report-panel wide"><h3>Regulatory obligations</h3><div class="two-col"><dl><div><dt>SARs filed</dt><dd data-base="147">147</dd></div><div><dt>Filed within 30d</dt><dd data-base="100" data-format="percent">100%</dd></div><div><dt>Continuing activity due</dt><dd data-base="23">23</dd></div><div><dt>No-file decisions</dt><dd data-base="17">17</dd></div><div><dt>314(a) responses</dt><dd data-base="8" data-format="fraction" data-denominator="8" data-suffix=" ≤14d">8/8 ≤14d</dd></div><div><dt>CTR filings</dt><dd data-base="12904">12,904</dd></div></dl><dl><div><dt>Late filings</dt><dd data-base="0">0</dd></div><div><dt>Median days to file</dt><dd data-base="19" data-format="days-number">19</dd></div><div><dt>Overdue</dt><dd data-base="0">0</dd></div><div><dt>QA'd</dt><dd data-base="17">17</dd></div><div><dt>314(b) sent</dt><dd data-base="6">6</dd></div><div><dt>Error rate</dt><dd data-base="0.02" data-format="percent-small">0.02%</dd></div></dl></div></article><article class="report-panel wide"><h3>Detection effectiveness by scenario</h3><table class="report-table"><tr><th>Scenario</th><th>Alerts</th><th>SAR conversion</th><th>Precision</th><th>Last tuned</th><th>Status</th></tr><tr><td>TM-014</td><td data-base="412">412</td><td data-base="31.2" data-format="percent">31.2%</td><td data-base="0.31" data-format="fixed2">0.31</td><td>Feb 2026</td><td>●</td></tr><tr><td>TM-022</td><td data-base="188">188</td><td data-base="12.8" data-format="percent">12.8%</td><td data-base="0.13" data-format="fixed2">0.13</td><td>Nov 2025</td><td>●</td></tr><tr><td>TM-003</td><td data-base="2140">2,140</td><td data-base="0.4" data-format="percent">0.4%</td><td data-base="0.004" data-format="fixed3">0.004</td><td>Mar 2023</td><td>▲ RETUNE</td></tr><tr><td>TM-009</td><td data-base="890">890</td><td data-base="0" data-format="percent">0.0%</td><td data-base="0" data-format="fixed2">0.00</td><td>Jan 2022</td><td>■ ZERO</td></tr></table></article><div class="report-grid"><article class="report-panel"><h3>Below-the-line testing</h3><dl><div><dt>Sampled</dt><dd data-base="1200">1,200</dd></div><div><dt>Would-have-filed</dt><dd data-base="3">3</dd></div><div><dt>Threshold verdict</dt><dd>Adequate</dd></div><div><dt>Last run</dt><dd>Jul 2026</dd></div></dl></article><article class="report-panel"><h3>Cost</h3><dl><div><dt>Cost per alert</dt><dd data-base="18.4" data-format="currency2">$18.40</dd></div><div><dt>Cost per SAR</dt><dd data-base="793" data-format="currency0">$793</dd></div><div><dt>Auto-triage rate</dt><dd><span data-base="34" data-format="percent">34%</span> ▲</dd></div><div><dt>FTE vs plan</dt><dd><span data-base="24" data-format="ratio" data-denominator="28">24 / 28</span> ▲</dd></div></dl></article></div></section>
+      <section class="ins-view" data-view="audit"><div class="report-title stacked"><b>Financial Crime — Board Risk Report <span>Q3 2026</span></b><small>Prepared 01 Sep 2026 · Data as at 31 Aug 2026 · Owner: MLRO</small></div><article class="report-panel wide"><h3>Key risk indicators</h3><table class="report-table"><tr><th></th><th>Actual</th><th>Appetite</th><th>RAG</th><th>Trend</th></tr><tr><td>Late regulatory filings</td><td data-base="0">0</td><td>0</td><td>●</td><td>→</td></tr><tr><td>Alerts aged &gt;30 days</td><td data-base="13">13</td><td>&lt;25</td><td>●</td><td>▼</td></tr><tr><td>Overdue periodic KYC reviews</td><td data-base="1847">1,847</td><td>&lt;1,000</td><td>▲</td><td>▲</td></tr><tr><td>High-risk customers unreviewed</td><td data-base="42">42</td><td>0</td><td>■</td><td>▲</td></tr><tr><td>Models overdue validation</td><td data-base="2">2</td><td>0</td><td>▲</td><td>→</td></tr><tr><td>Sanctions screening downtime</td><td data-base="0.02" data-format="percent-small">0.02%</td><td>&lt;0.1%</td><td>●</td><td>→</td></tr><tr><td>AFC headcount vs approved plan</td><td data-base="24" data-format="ratio-compact" data-denominator="28">24/28</td><td>≥95%</td><td>▲</td><td>▼</td></tr></table></article><article class="report-panel wide"><h3>Regulatory standing</h3><dl class="compact"><div><dt>Open exam findings / MRAs</dt><dd><span data-base="3">3</span> (<span data-base="1">1</span> overdue)</dd></div><div><dt>Consent orders / enforcement</dt><dd data-base="0">0</dd></div><div><dt>Regulatory interactions this quarter</dt><dd data-base="4">4</dd></div><div><dt>Next exam</dt><dd>Nov 2026</dd></div></dl></article><article class="report-panel wide"><h3>Three lines of defence — assurance status</h3><dl class="compact"><div><dt>1st line · Control self-assessment</dt><dd><span data-base="92" data-format="percent">92%</span> complete ●</dd></div><div><dt>2nd line · Compliance testing</dt><dd><span data-base="14">14</span> tests, <span data-base="2">2</span> fails ▲</dd></div><div><dt>3rd line · Internal audit opinion</dt><dd>Satisfactory w/ exceptions</dd></div><div><dt>Last audit</dt><dd>Mar 2026 · <span data-base="6">6</span> actions · <span data-base="1">1</span> overdue ▲</dd></div><div><dt>External · Model validation</dt><dd>Complete Feb 2026 ●</dd></div></dl></article><article class="report-panel wide"><h3>Remediation</h3><table class="report-table"><tr><th></th><th>Open</th><th>Overdue</th><th>Owner</th></tr><tr><td>Periodic review backlog</td><td data-base="1">1</td><td data-base="1">1</td><td>COO</td></tr><tr><td>TM-009 scenario decommission</td><td data-base="1">1</td><td data-base="0">0</td><td>MLRO</td></tr><tr><td>Beneficial ownership data gaps</td><td data-base="1">1</td><td data-base="0">0</td><td>CDO</td></tr></table></article></section>
+    </main>
+  </div><!-- /mod-insights -->
+
+  <!-- ══════════ MODULE: AGENT LEDGER (cross-case decision ledger, Michael-style) ══════════ -->
+  <div id="mod-ledger" class="module" style="display:none">
+    <div class="wl-head" style="padding:22px 22px 0">
+      <div class="wl-eyebrow" id="ledger-eyebrow">DECISION LEDGER</div>
+      <h2>Every agent decision, <span style="color:var(--lava);font-style:italic">traced and shelved.</span></h2>
+      <p class="wl-sub">Open a run to see its trace: what the agent did, what it saw, and how it decided.</p>
+    </div>
+    <div style="max-width:1320px;margin:0 auto;padding:14px 22px 60px">
+      <div class="wl-table-wrap">
+        <table class="wl-table">
+          <thead><tr><th>Session (case)</th><th>Agent</th><th>Spans</th><th>Recommendation</th><th>Decided</th><th></th></tr></thead>
+          <tbody id="ledger-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /mod-ledger -->
+
+  </div><!-- /module-area -->
+</div><!-- /shell -->
+
+<!-- findings modal (opens when a done agent-check card is clicked) -->
+<div id="finding-modal" class="fmodal hidden">
+  <div class="fmodal-in">
+    <div class="fmodal-head">
+      <div><span class="fmodal-eyebrow" id="fmodal-eyebrow">CHECK</span><h3 id="fmodal-title">Finding</h3></div>
+      <button id="fmodal-close">✕</button>
+    </div>
+    <div class="fmodal-body" id="fmodal-body"></div>
+  </div>
+</div>
+
+<!-- citation drawer -->
+<div id="drawer" class="drawer hidden">
+  <div class="drawer-in">
+    <div class="drawer-head"><b id="drawer-title">Source</b><button id="drawer-close">✕</button></div>
+    <pre id="drawer-body" class="source"></pre>
+    <div class="drawer-foot mono" id="drawer-foot"></div>
+  </div>
+</div>
+
+<script src="investigation-assets/app.js?v=20260901-compact-disclosure"></script>
+</body>
+</html>

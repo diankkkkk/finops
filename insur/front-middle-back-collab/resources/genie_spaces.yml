@@ -1,0 +1,120 @@
+# Genie spaces linked from the Role Assignment app (persona Genie links) and the Reconciliation app (Ask Genie).
+# serialized_space is written as YAML so the tables follow ${var.catalog}.${var.schema}; lists stay sorted by id/identifier.
+resources:
+  genie_spaces:
+    liabilities_data:
+      title: Liabilities Data
+      description: Life insurance inforce policies and 360-month liability cash-flow projections for asset/liability management.
+      warehouse_id: ${var.warehouse_id}
+      serialized_space:
+        version: 2
+        config:
+          sample_questions:
+            - id: 18b5347e07f14a17b140825df2526b2a
+              question: ["What is the liability duration by product?"]
+            - id: 5c77e86ad3284257b98d6240ced2ff17
+              question: ["What is the total policy reserve by product at the latest valuation date?"]
+            - id: e9f7036c55c74714ad11a5b8e017b42e
+              question: ["How did the inforce policy count and reserves change between valuation dates?"]
+        data_sources:
+          tables:
+            - identifier: ${var.catalog}.${var.schema}.liability_cashflow
+            - identifier: ${var.catalog}.${var.schema}.liability_inforce
+        instructions:
+          text_instructions:
+            - id: e4323fb6e9994fae93d937403a3fb3c3
+              content:
+                - "You are an asset/liability management assistant for a life insurer's actuarial team.\n"
+                - "liability_inforce holds one row per policy per ValuationDate (seriatim). liability_cashflow holds projected monthly liability cash flows per ProductCode and ValuationDate.\n"
+                - "Unless asked otherwise, use the latest ValuationDate.\n"
+                - "Liability duration means Macaulay duration in years: discount each cash flow at 4% a year, with time t = months_between(ProjectionDate, ValuationDate) / 12, and weight t by the discounted cash flow.\n"
+                - "Show amounts in millions of USD, rounded to one decimal place.\n"
+          example_question_sqls:
+            - id: 43bc465229ba4e8295b0bc7d5fe77e2c
+              question: ["What is the liability duration by product?"]
+              sql:
+                - "WITH cf AS (\n"
+                - "  SELECT ProductCode,\n"
+                - "         months_between(ProjectionDate, ValuationDate) / 12 AS t,\n"
+                - "         LiabilityCashFlow AS cf\n"
+                - "  FROM ${var.catalog}.${var.schema}.liability_cashflow\n"
+                - "  WHERE ValuationDate = (SELECT max(ValuationDate) FROM ${var.catalog}.${var.schema}.liability_cashflow)\n"
+                - ")\n"
+                - "SELECT ProductCode,\n"
+                - "       ROUND(SUM(t * cf / POWER(1.04, t)) / SUM(cf / POWER(1.04, t)), 2) AS macaulay_duration_years,\n"
+                - "       ROUND(SUM(cf / POWER(1.04, t)) / 1e6, 1) AS pv_liability_cf_musd\n"
+                - "FROM cf\n"
+                - "GROUP BY ProductCode\n"
+                - "ORDER BY ProductCode"
+            - id: e5276ce9d14c434194b10376da53c51d
+              question: ["What is the total policy reserve by product at the latest valuation date?"]
+              sql:
+                - "SELECT ProductCode, ProductName,\n"
+                - "       COUNT(*) AS policies,\n"
+                - "       ROUND(SUM(PolicyReserve) / 1e6, 1) AS policy_reserve_musd\n"
+                - "FROM ${var.catalog}.${var.schema}.liability_inforce\n"
+                - "WHERE ValuationDate = (SELECT max(ValuationDate) FROM ${var.catalog}.${var.schema}.liability_inforce)\n"
+                - "GROUP BY ProductCode, ProductName\n"
+                - "ORDER BY policy_reserve_musd DESC"
+
+    investment_data:
+      title: Investment Data
+      description: Security master, client mandates, daily positions and trades for the general account and client portfolios.
+      warehouse_id: ${var.warehouse_id}
+      serialized_space:
+        version: 2
+        config:
+          sample_questions:
+            - id: 3ee04939169f4e30b37c2493eec5eab7
+              question: ["What is the asset duration of each insurance portfolio?"]
+            - id: 456e580ac9ae4005acc438e35b441b80
+              question: ["What is the sector exposure of Alpha Pension Fund?"]
+            - id: 693290323bad41469fcebcab84876ae6
+              question: ["Which portfolios traded the most in January 2026?"]
+        data_sources:
+          tables:
+            - identifier: ${var.catalog}.${var.schema}.asset_holdings
+            - identifier: ${var.catalog}.${var.schema}.portfolios
+            - identifier: ${var.catalog}.${var.schema}.positions
+            - identifier: ${var.catalog}.${var.schema}.transcations
+        instructions:
+          text_instructions:
+            - id: ad1860c4a41f4b45a0d613534dffc85d
+              content:
+                - "You are an investment data assistant for portfolio managers, investment operations and finance.\n"
+                - "transcations (spelled this way) holds trades. positions holds daily BOD and EOD snapshots; use PositionType = 'EOD' and the latest EOD PositionDate for current holdings unless asked otherwise.\n"
+                - "Portfolio (asset) duration is the market-value-weighted average of asset_holdings.Duration over a portfolio's positions. Insurance portfolios are portfolios with ClientType = 'Insurance'.\n"
+                - "Sector exposure is the share of a portfolio's market value held in each asset_holdings.IndustrySector.\n"
+                - "ExpectedReturn, MaxTelecom and MaxFinancials in portfolios are percentages stored as strings; cast them to DOUBLE.\n"
+                - "Show amounts in millions of USD, rounded to one decimal place.\n"
+          example_question_sqls:
+            - id: 6daf6332bdd64a739f89dcc9bf4aa563
+              question: ["What is the asset duration of each insurance portfolio?"]
+              sql:
+                - "SELECT p.PortfolioID, p.ClientName,\n"
+                - "       ROUND(SUM(pos.MarketValUSD * a.Duration) / SUM(pos.MarketValUSD), 2) AS asset_duration_years,\n"
+                - "       ROUND(SUM(pos.MarketValUSD) / 1e6, 1) AS market_value_musd\n"
+                - "FROM ${var.catalog}.${var.schema}.positions pos\n"
+                - "JOIN ${var.catalog}.${var.schema}.asset_holdings a ON pos.AssetID = a.AssetID\n"
+                - "JOIN ${var.catalog}.${var.schema}.portfolios p ON pos.PortfolioID = p.PortfolioID\n"
+                - "WHERE pos.PositionType = 'EOD'\n"
+                - "  AND pos.PositionDate = (SELECT max(PositionDate) FROM ${var.catalog}.${var.schema}.positions WHERE PositionType = 'EOD')\n"
+                - "  AND p.ClientType = 'Insurance'\n"
+                - "GROUP BY p.PortfolioID, p.ClientName\n"
+                - "ORDER BY p.PortfolioID"
+          join_specs:
+            - id: 19d8a48854014bf69af0952de8c6f3c5
+              left: {identifier: "${var.catalog}.${var.schema}.positions"}
+              right: {identifier: "${var.catalog}.${var.schema}.asset_holdings"}
+              sql: ["positions.AssetID = asset_holdings.AssetID", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+              comment: ["Positions to security master"]
+            - id: ba00e0d6d1e342e28bee441aca117d5d
+              left: {identifier: "${var.catalog}.${var.schema}.positions"}
+              right: {identifier: "${var.catalog}.${var.schema}.portfolios"}
+              sql: ["positions.PortfolioID = portfolios.PortfolioID", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+              comment: ["Positions to portfolio mandates"]
+            - id: e0cf0a4f9ccc423aa8f2a294bd0b4e0f
+              left: {identifier: "${var.catalog}.${var.schema}.transcations"}
+              right: {identifier: "${var.catalog}.${var.schema}.portfolios"}
+              sql: ["transcations.PortfolioID = portfolios.PortfolioID", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+              comment: ["Trades to portfolio mandates"]

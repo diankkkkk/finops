@@ -1,0 +1,20 @@
+resources:
+  model_serving_endpoints:
+    demo_transcription:
+      name: ${var.transcription_endpoint_name}
+      description: "AFC Demo speech recognition for the recorded charity verification call."
+      config:
+        served_entities:
+          - name: whisper_large_v3-3
+            entity_name: system.ai.whisper_large_v3
+            entity_version: "3"
+            workload_type: GPU_LARGE
+            min_provisioned_concurrency: 4
+            max_provisioned_concurrency: 8
+            scale_to_zero_enabled: false
+        traffic_config:
+          routes:
+            - served_model_name: whisper_large_v3-3
+              traffic_percentage: 100
+      tags:
+        - {key: project, value: afc_demo}

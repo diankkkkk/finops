@@ -1,0 +1,28 @@
+# Databricks App entrypoint for the KYC conversational intake.
+#
+# This file lives in the KYC module (source_code_path = modules/kyc/, set in
+# resources/kyc_app.yml). The `kyc` package is present here as source, so the app imports kyc.*
+# directly. The SHARED `agent_framework` package (per the PRD, used by every agentic module) is NOT
+# in this tree — boot.py fetches its wheel from ${CATALOG}.${KYC_SCHEMA}.artifacts at startup (Files
+# API + app-SP creds) and pip-installs it, then execs uvicorn. It can't go in requirements.txt: a
+# requirements.txt wheel path must be LITERAL (no ${var}/env interpolation) but the catalog is
+# per-target, and Databricks Apps don't FUSE-mount /Volumes at runtime. See modules/kyc/boot.py.
+#
+# NOTE: the bundle config.command in resources/kyc_app.yml OVERRIDES this command per target and is
+# the authoritative one; this app.yaml command is the standalone fallback (kept identical). The ERD
+# app (resources afc_erd) roots at ./data_model with its own data_model/app.yaml — no collision.
+command: [python, boot.py]
+
+env:
+  # Standalone fallbacks (the bundle config.env in resources/kyc_app.yml sets these + CATALOG +
+  # DATABRICKS_WAREHOUSE_NAME + LAKEBASE_INSTANCE_NAME per target, and overrides this file). The
+  # warehouse is resolved BY NAME at runtime via the bound sql-warehouse resource (CAN_USE), not a
+  # valueFrom id injection — a bound sql_warehouse does not populate DATABRICKS_WAREHOUSE_ID.
+  - name: KYC_SCHEMA
+    value: gold
+  - name: KYC_MODEL_ENDPOINT
+    value: databricks-claude-sonnet-4-5
+  - name: KYC_COMPLIANCE_ENDPOINT
+    value: databricks-claude-sonnet-4-5
+  - name: KYC_RISK_ENDPOINT
+    value: afc-risk-engine

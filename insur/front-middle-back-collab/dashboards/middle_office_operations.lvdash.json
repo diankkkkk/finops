@@ -1,0 +1,545 @@
+{
+  "datasets": [
+    {
+      "name": "ops_kpis",
+      "displayName": "Latest-day KPIs",
+      "queryLines": [
+        "SELECT\n",
+        "  COUNT_IF(BreakStatus = 'Open') AS open_breaks,\n",
+        "  COUNT_IF(BreakStatus = 'PendingApproval') AS pending_approval,\n",
+        "  COUNT_IF(BreakStatus = 'Investigating') AS investigating,\n",
+        "  ROUND(SUM(ABS(Difference)), 2) AS in_flight_abs_difference\n",
+        "FROM reconciliation_breaks\n",
+        "WHERE ValuationDate = (SELECT MAX(ValuationDate) FROM reconciliation_breaks)\n",
+        "  AND BreakStatus IN ('Open', 'PendingApproval', 'Investigating')"
+      ]
+    },
+    {
+      "name": "ops_daily",
+      "displayName": "Breaks by day",
+      "queryLines": [
+        "SELECT ValuationDate, FieldName, BreakStatus, RootCause, COUNT(*) AS breaks, SUM(ABS(Difference)) AS abs_difference\n",
+        "FROM reconciliation_breaks\n",
+        "WHERE BreakStatus <> 'NoMismatch'\n",
+        "GROUP BY ValuationDate, FieldName, BreakStatus, RootCause"
+      ]
+    },
+    {
+      "name": "ops_in_flight",
+      "displayName": "In-flight breaks",
+      "queryLines": [
+        "SELECT BreakID, ValuationDate, PortfolioID, AssetID, FieldName, IBORValue, ABORValue, Difference, BreakStatus, RootCause\n",
+        "FROM reconciliation_breaks\n",
+        "WHERE ValuationDate = (SELECT MAX(ValuationDate) FROM reconciliation_breaks)\n",
+        "  AND BreakStatus IN ('Open', 'PendingApproval', 'Investigating')"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "operations",
+      "displayName": "Operations",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Middle Office Operations"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitle",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Daily IBOR vs ABOR reconciliation: breaks still in flight on the latest valuation date, and how breaks trend and get root-caused over time."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_open",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_kpis",
+                  "fields": [
+                    {
+                      "name": "open_breaks",
+                      "expression": "`open_breaks`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "open_breaks",
+                  "displayName": "Open breaks"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Open breaks"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pending",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_kpis",
+                  "fields": [
+                    {
+                      "name": "pending_approval",
+                      "expression": "`pending_approval`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pending_approval",
+                  "displayName": "Pending approval"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pending approval"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_investigating",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_kpis",
+                  "fields": [
+                    {
+                      "name": "investigating",
+                      "expression": "`investigating`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "investigating",
+                  "displayName": "Investigating"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Investigating"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "trends_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Trends"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "breaks_per_day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_daily",
+                  "fields": [
+                    {
+                      "name": "ValuationDate",
+                      "expression": "`ValuationDate`"
+                    },
+                    {
+                      "name": "FieldName",
+                      "expression": "`FieldName`"
+                    },
+                    {
+                      "name": "sum(breaks)",
+                      "expression": "SUM(`breaks`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "ValuationDate",
+                  "displayName": "Valuation date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(breaks)",
+                  "displayName": "Breaks",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "FieldName",
+                  "displayName": "Field",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Breaks per day by field"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "root_causes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_daily",
+                  "fields": [
+                    {
+                      "name": "RootCause",
+                      "expression": "`RootCause`"
+                    },
+                    {
+                      "name": "sum(breaks)",
+                      "expression": "SUM(`breaks`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "RootCause",
+                  "displayName": "Root cause",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(breaks)",
+                  "displayName": "Breaks",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Most common root causes (resolved breaks)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "details_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### In-flight breaks (latest valuation date)"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "in_flight_by_portfolio",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_in_flight",
+                  "fields": [
+                    {
+                      "name": "PortfolioID",
+                      "expression": "`PortfolioID`"
+                    },
+                    {
+                      "name": "BreakStatus",
+                      "expression": "`BreakStatus`"
+                    },
+                    {
+                      "name": "count(BreakID)",
+                      "expression": "COUNT(`BreakID`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "PortfolioID",
+                  "displayName": "Portfolio",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(BreakID)",
+                  "displayName": "Breaks",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "BreakStatus",
+                  "displayName": "Status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Open",
+                        "color": "#FF3621"
+                      },
+                      {
+                        "value": "Investigating",
+                        "color": "#FFAB00"
+                      },
+                      {
+                        "value": "PendingApproval",
+                        "color": "#8BCAE7"
+                      },
+                      {
+                        "value": "Resolved",
+                        "color": "#00A972"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "In-flight breaks by portfolio"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "in_flight_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ops_in_flight",
+                  "fields": [
+                    {
+                      "name": "BreakID",
+                      "expression": "`BreakID`"
+                    },
+                    {
+                      "name": "PortfolioID",
+                      "expression": "`PortfolioID`"
+                    },
+                    {
+                      "name": "AssetID",
+                      "expression": "`AssetID`"
+                    },
+                    {
+                      "name": "FieldName",
+                      "expression": "`FieldName`"
+                    },
+                    {
+                      "name": "IBORValue",
+                      "expression": "`IBORValue`"
+                    },
+                    {
+                      "name": "ABORValue",
+                      "expression": "`ABORValue`"
+                    },
+                    {
+                      "name": "Difference",
+                      "expression": "`Difference`"
+                    },
+                    {
+                      "name": "BreakStatus",
+                      "expression": "`BreakStatus`"
+                    },
+                    {
+                      "name": "RootCause",
+                      "expression": "`RootCause`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "BreakID",
+                    "displayName": "Break"
+                  },
+                  {
+                    "fieldName": "PortfolioID",
+                    "displayName": "Portfolio"
+                  },
+                  {
+                    "fieldName": "AssetID",
+                    "displayName": "Asset"
+                  },
+                  {
+                    "fieldName": "FieldName",
+                    "displayName": "Field"
+                  },
+                  {
+                    "fieldName": "IBORValue",
+                    "displayName": "IBOR"
+                  },
+                  {
+                    "fieldName": "ABORValue",
+                    "displayName": "ABOR"
+                  },
+                  {
+                    "fieldName": "Difference",
+                    "displayName": "Difference"
+                  },
+                  {
+                    "fieldName": "BreakStatus",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "RootCause",
+                    "displayName": "Root cause"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "In-flight break details"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}

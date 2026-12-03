@@ -1,0 +1,34 @@
+{% extends "_layout.html" %}
+{% block title %}Conversational · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}AI{% endblock %}
+{% block scene_title %}Conversational{% endblock %}
+{% block scene_sub %}One copilot across your Product P&amp;L, Usage &amp; Renewal agents — ask in plain language and it routes for you.{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-[calc(100vh-9.5rem)] max-w-4xl mx-auto w-full">
+  <div class="flex items-center justify-between mb-3">
+    <div class="flex items-center gap-2 text-[11px] text-db-text-muted">
+      <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+      <span id="genie-agent-label" class="text-beacon-gold font-bold">Beacon CFO copilot</span>
+      <span>· routes across Product P&amp;L, Usage &amp; Renewal</span>
+    </div>
+    <button id="cc-reset" title="New conversation" class="flex items-center gap-1.5 text-[11px] text-db-text-muted hover:text-db-text border border-db-border rounded-lg px-2.5 py-1.5">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      New chat
+    </button>
+  </div>
+
+  <div id="cc-stream" class="flex-1 overflow-y-auto space-y-4 pr-1 panel p-5"></div>
+
+  <div class="mt-3 flex gap-2">
+    <input id="cc-input" type="text" autocomplete="off"
+           placeholder="Ask the Beacon CFO copilot anything…"
+           class="flex-1 bg-db-navy-deep border border-db-border-strong rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-beacon-gold" />
+    <button id="cc-send" class="bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep px-6 py-3 rounded-lg text-sm font-bold">Send</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/conversational.js"></script>
+{% endblock %}

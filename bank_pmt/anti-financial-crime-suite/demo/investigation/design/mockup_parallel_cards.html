@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFC Investigation - Parallel Task Cards Design</title>
+<style>
+:root{
+  --navy:#1B3139; --navy-2:#0E2229; --navy-3:#25454F;
+  --lava:#FF3621; --lava-soft:#FFEAE6; --lava-dim:#C4290F;
+  --oat:#F9F7F4; --sand:#EEEDE9; --line:#DEDCD6; --line-dk:#2E4A54;
+  --ink:#1B3139; --muted:#6B7B80; --green:#00A972; --green-soft:#E2F5EE;
+  --amber:#E8A33D; --amber-soft:#FBEFD9; --maroon:#8A1538; --maroon-soft:#F7E3E9;
+  --blue:#2272B4; --blue-soft:#E4EEF7;
+  --f-d:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --f-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:var(--f-d);font-size:13px;-webkit-font-smoothing:antialiased}
+/* top bar */
+.app-top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:11px 20px}
+.bm{width:18px;height:18px;position:relative;flex:0 0 auto}
+.bm span{position:absolute;left:0;width:18px;height:3px;background:var(--lava);border-radius:1px;transform:skewX(-24deg)}
+.bm span:nth-child(1){top:1px;opacity:.55}.bm span:nth-child(2){top:7px;opacity:.78}.bm span:nth-child(3){top:13px}
+.bank{font-size:13.5px;font-weight:500}.bank i{font-style:normal;color:#8AA3AB;font-weight:400}
+.env{font-family:var(--f-m);font-size:9.5px;letter-spacing:.1em;padding:3px 6px;border:1px solid var(--line-dk);border-radius:4px;color:#8AA3AB}
+.counters{margin-left:auto;display:flex;gap:22px;align-items:center}
+.counters div{text-align:right}
+.counters b{display:block;font-family:var(--f-m);font-size:13px;font-weight:500;color:#fff}
+.counters span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7E979F}
+.run-controls{display:flex;align-items:center;gap:12px;margin-right:12px;padding-right:12px;border-right:1px solid rgba(255,255,255,.1)}
+.run-btn{background:var(--lava);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-family:var(--f-d);font-weight:700;font-size:11.5px;cursor:pointer}
+.run-btn:hover{background:#E6260D}
+.run-btn.paused{background:var(--amber)}
+.timer{font-family:var(--f-m);font-size:11.5px;color:#fff;min-width:50px}
+/* ribbon */
+.ribbon{background:#fff;border-bottom:1px solid var(--line);padding:11px 22px;display:flex;align-items:center;gap:16px}
+.ribbon .who{flex:0 0 auto;padding-right:16px;border-right:1px solid var(--line)}
+.ribbon .who b{display:block;font-size:13.5px}.ribbon .who span{font-family:var(--f-m);font-size:10.5px;color:var(--muted)}
+.bizday{flex:0 0 auto;padding-right:16px;border-right:1px solid var(--line);text-align:center}
+.bizday b{display:block;font-family:var(--f-m);font-size:15px;line-height:1.1}
+.bizday span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stages{display:flex;align-items:center;flex:1;gap:5px}
+.stg{flex:1;text-align:center}
+.stg .bar{height:3px;background:var(--line);border-radius:2px;transition:background .4s}
+.stg.done .bar{background:var(--navy-3)}.stg.now .bar{background:var(--lava)}
+.stg em{display:block;font-style:normal;font-size:10px;margin-top:6px;color:var(--muted)}
+.stg.now em{color:var(--lava);font-weight:700}.stg.done em{color:var(--navy)}
+.riskchip{flex:0 0 auto;text-align:right;padding-left:16px;border-left:1px solid var(--line)}
+.riskchip b{font-family:var(--f-m);font-size:19px;letter-spacing:-.02em;display:block;line-height:1}
+.riskchip span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.r-sev b{color:var(--maroon)}
+/* layout */
+.container{max-width:1400px;margin:0 auto;padding:16px 22px 60px}
+.header{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+.header h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.header p{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+.header .pills{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-family:var(--f-m);font-size:10px;padding:4px 9px;border-radius:20px;background:var(--sand);color:var(--ink)}
+.pill.dk{background:var(--navy);color:#fff}
+.pill.r{background:var(--lava-soft);color:var(--lava-dim)}
+.pill.m{background:var(--maroon-soft);color:var(--maroon)}
+/* card grid */
+.cards-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;transition:border-color .3s,box-shadow .3s}
+.card.expanded{box-shadow:0 8px 24px rgba(27,49,57,.15)}
+.card.expanded-wide{grid-column:span 2}
+/* RAG indicator */
+.rag-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.rag-dot.green{background:var(--green)}
+.rag-dot.amber{background:var(--amber)}
+.rag-dot.red{background:var(--maroon)}
+/* card header */
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;cursor:pointer}
+.card-header h4{margin:0;font-size:14px;letter-spacing:-.01em;display:flex;align-items:center;flex:1}
+.card-header .elapsed{font-family:var(--f-m);font-size:10px;color:var(--muted);text-align:right}
+/* card body - summary state */
+.card-summary{font-size:12px;line-height:1.5;color:var(--muted)}
+/* card body - expanded state */
+.card-body{display:none;margin-top:10px}
+.card.expanded .card-body{display:block}
+.card.expanded .card-summary{display:none}
+/* approval flag */
+.approval-flag{display:inline-block;background:var(--amber-soft);color:#8A5B00;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.05em;margin-bottom:10px;text-transform:uppercase}
+/* citations */
+.citations{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cite-chip{display:inline-flex;align-items:center;gap:4px;background:var(--lava-soft);border:1px solid rgba(255,54,33,.3);color:var(--lava-dim);border-radius:16px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer}
+.cite-chip:hover{border-color:var(--lava);background:var(--lava);color:#fff}
+/* gate approval buttons */
+.approval-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:7px;padding:9px 15px;font-family:var(--f-d);font-weight:700;font-size:12px;cursor:pointer;transition:background .2s}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.primary:hover{background:#0E2229}
+.btn.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.secondary:hover{border-color:var(--lava);color:var(--lava)}
+/* ownership chain */
+.ownership-chain{font-family:var(--f-m);font-size:11px;background:var(--sand);border-radius:6px;padding:9px;line-height:1.7;margin-top:8px}
+/* inline citation preview */
+.citation-preview{background:var(--sand);border-left:3px solid var(--lava);border-radius:4px;padding:8px;margin-top:8px;font-size:11px;line-height:1.5}
+.citation-preview .doc-header{font-family:var(--f-m);color:var(--lava);font-weight:700;margin-bottom:4px}
+.citation-preview .doc-text{color:var(--ink)}
+.highlight{background:var(--lava-soft);color:var(--lava-dim);padding:0 2px;font-weight:700}
+/* key-value pairs */
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}.kv b{font-family:var(--f-m);font-weight:500;text-align:right}
+/* side panel */
+.side-panel{display:grid;grid-template-columns:1fr;gap:14px}
+.side-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.side-card h4{margin:0 0 8px;font-size:13px;letter-spacing:-.01em}
+.lbl{font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.big{font-family:var(--f-m);font-size:28px;letter-spacing:-.03em;font-weight:500;line-height:1;margin-top:6px}
+.big.sev{color:var(--maroon)}
+/* prove it in databricks */
+.prove-box{background:#fff;border:1px solid var(--lava);border-radius:10px;padding:14px;margin-top:14px}
+.prove-box .lbl{color:var(--lava)}
+.prove-link{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--navy);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-family:var(--f-m);margin-top:8px}
+.prove-link:hover{border-color:var(--lava);color:var(--lava)}
+.prove-link::after{content:' \2197'}
+</style>
+</head>
+<body>
+
+<!-- top bar -->
+<header class="app-top">
+  <div class="bm"><span></span><span></span><span></span></div>
+  <div class="bank">Meridian National Bank, N.A. <i>· Investigations</i></div>
+  <div class="env">PROD · US-EAST</div>
+  <div class="run-controls">
+    <button class="run-btn" id="runBtn">Run</button>
+    <button class="run-btn paused" id="pauseBtn">Pause</button>
+    <span class="timer" id="timer">00:00</span>
+  </div>
+  <div class="counters">
+    <div><b>1,847</b><span>Open cases</span></div>
+    <div><b>212</b><span>Investigators</span></div>
+    <div><b id="elapsed">41.8s</b><span>Run elapsed</span></div>
+    <div><b>CASE-2026-04417</b><span>Active</span></div>
+  </div>
+</header>
+
+<!-- subject ribbon -->
+<div class="ribbon">
+  <div class="who"><b>Walter H. White</b><span>CUST-US-4471902</span></div>
+  <div class="bizday"><b>Day 171</b><span>Business time</span></div>
+  <div class="stages">
+    <div class="stg done"><div class="bar"></div><em>Onboard</em></div>
+    <div class="stg done"><div class="bar"></div><em>Network</em></div>
+    <div class="stg done"><div class="bar"></div><em>Monitor</em></div>
+    <div class="stg now"><div class="bar"></div><em>Investigate</em></div>
+    <div class="stg"><div class="bar"></div><em>File</em></div>
+    <div class="stg"><div class="bar"></div><em>Exit</em></div>
+  </div>
+  <div class="riskchip r-sev"><b>3.64</b><span>Re-scored</span></div>
+</div>
+
+<!-- case header -->
+<div class="container">
+  <div class="header">
+    <div>
+      <h3>CASE-2026-04417 · Full EDD</h3>
+      <p>Investigator L. Brandt · agent afc_investigator v3.1 · prompt registry v4.2</p>
+    </div>
+    <div class="pills">
+      <span class="pill dk">47 evidence items</span>
+      <span class="pill r">3 findings</span>
+    </div>
+  </div>
+
+  <!-- parallel cards grid -->
+  <div class="cards-container">
+    <!-- CARD 1: gather_data -->
+    <div class="card" id="card-1">
+      <div class="card-header" onclick="toggleCard('card-1')">
+        <h4>
+          <span class="rag-dot green"></span>
+          Gather Data
+        </h4>
+        <span class="elapsed">8.2s</span>
+      </div>
+      <div class="card-summary">6 sources, 1,284 records</div>
+      <div class="card-body">
+        <div class="kv"><span>Sources accessed</span><b>6</b></div>
+        <div class="kv"><span>Total records</span><b>1,284</b></div>
+        <div class="kv"><span>Status</span><b style="color:var(--green)">Complete</b></div>
+        <div class="citations">
+          <span class="cite-chip" onclick="showCitation('cite-1')">1</span>
+          <span class="cite-chip" onclick="showCitation('cite-2')">2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: analyse_network -->
+    <div class="card expanded" id="card-2">
+      <div class="card-header" onclick="toggleCard('card-2')">
+        <h4>
+          <span class="rag-dot green"></span>
+          Analyse Network
+        </h4>
+        <span class="elapsed">11.9s</span>
+      </div>
+      <div class="card-summary">2-hop network, 41 parties discovered</div>
+      <div class="card-body">
+        <div class="kv"><span>Hops analyzed</span><b>2</b></div>
+        <div class="kv"><span>Parties found</span><b>41</b></div>
+        <div class="ownership-chain">
+          A1A Car Wash LLC (NM)<br>
+          &nbsp;&nbsp;↳ Wexler Holdings LLC (NM) <span style="color:var(--muted)">62.0%</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;↳ Ocotillo Investments LLC (DE) <span style="color:var(--muted)">44.2%</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ beneficial owner <b style="color:var(--maroon)">27.4%</b> <span style="color:var(--lava)">> 25% CDD threshold</span>
+        </div>
+        <div class="citation-preview" id="cite-2">
+          <div class="doc-header">SoS Filing · New Mexico (Page 1)</div>
+          <div class="doc-text">Wexler Holdings LLC registered member share structure confirmed. <span class="highlight">27.4% beneficial ownership through Ocotillo Investments</span> disclosed in amendment filed 2026-08-09.</div>
+        </div>
+        <div class="citations">
+          <span class="cite-chip">2</span>
+          <span class="cite-chip">3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: resolve_identity - FLAGGED FOR APPROVAL -->
+    <div class="card expanded" id="card-3" style="border:2px solid var(--amber);background:var(--amber-soft)">
+      <div class="approval-flag">Needs Your Approval</div>
+      <div class="card-header" onclick="toggleCard('card-3')">
+        <h4>
+          <span class="rag-dot amber"></span>
+          Resolve Identity
+        </h4>
+        <span class="elapsed">Awaiting review</span>
+      </h4>
+      </div>
+      <div class="card-body">
+        <div class="kv"><span>Alias identified</span><b>"Heisenberg"</b></div>
+        <div class="kv"><span>Confidence score</span><b>0.91</b></div>
+        <div class="kv"><span>Autonomy floor</span><b>0.95</b></div>
+        <div class="kv"><span>Gap</span><b style="color:var(--lava)">Below threshold</b></div>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0">Found across 3 inbound crypto-rail donations to NPO-0417. Linked via device fingerprint, phone hash, and account reuse patterns.</p>
+        <div class="approval-buttons">
+          <button class="btn primary">Confirm link</button>
+          <button class="btn secondary">Reject</button>
+          <button class="btn secondary">Request more evidence</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4: score_risk -->
+    <div class="card" id="card-4">
+      <div class="card-header" onclick="toggleCard('card-4')">
+        <h4>
+          <span class="rag-dot red"></span>
+          Score Risk
+        </h4>
+        <span class="elapsed">2.8s</span>
+      </div>
+      <div class="card-summary">2.81 → 3.64 SEVERE</div>
+      <div class="card-body">
+        <div class="kv"><span>Prior score</span><b>2.81</b></div>
+        <div class="kv"><span>New score</span><b style="color:var(--maroon);font-size:16px">3.64</b></div>
+        <div class="kv"><span>Band</span><b>SEVERE (≥3.25)</b></div>
+        <div class="kv"><span>Inherent</span><b>4.00</b></div>
+        <div class="kv"><span>Controls</span><b>3.60</b></div>
+      </div>
+    </div>
+
+    <!-- CARD 5: determine_nba - FLAGGED FOR APPROVAL -->
+    <div class="card expanded" id="card-5" style="border:2px solid var(--amber);background:var(--amber-soft)">
+      <div class="approval-flag">Needs Your Approval</div>
+      <div class="card-header" onclick="toggleCard('card-5')">
+        <h4>
+          <span class="rag-dot amber"></span>
+          Determine NBA
+        </h4>
+        <span class="elapsed">4.6s</span>
+      </h4>
+      </div>
+      <div class="card-body">
+        <p style="font-size:13px;font-weight:700;margin:0 0 8px;color:var(--ink)">Recommended actions:</p>
+        <div style="font-size:12px;line-height:1.6;margin-bottom:10px">
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px dotted var(--line)">
+            <span style="color:var(--lava);font-family:var(--f-m)">1</span>
+            <div><b>File SAR</b><br><span style="color:var(--muted);font-size:11px">FinCEN Form 111 · structuring</span></div>
+          </div>
+          <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px dotted var(--line)">
+            <span style="color:var(--lava);font-family:var(--f-m)">2</span>
+            <div><b>Exit relationship</b><br><span style="color:var(--muted);font-size:11px">All three accounts</span></div>
+          </div>
+          <div style="display:flex;gap:8px;padding:6px 0">
+            <span style="color:var(--lava);font-family:var(--f-m)">3</span>
+            <div><b>Retrospective review</b><br><span style="color:var(--muted);font-size:11px">Linked entities, 24 months</span></div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Human approval always required for recommended actions. Agent confidence: HIGH.</div>
+        <div class="approval-buttons" style="margin-top:12px">
+          <button class="btn primary">Approve all</button>
+          <button class="btn secondary">Approve with changes</button>
+          <button class="btn secondary">Reject</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6: assemble_case -->
+    <div class="card" id="card-6">
+      <div class="card-header" onclick="toggleCard('card-6')">
+        <h4>
+          <span class="rag-dot green"></span>
+          Assemble Case
+        </h4>
+        <span class="elapsed">2.4s</span>
+      </h4>
+      </div>
+      <div class="card-summary">9 pages, 47 exhibits compiled</div>
+      <div class="card-body">
+        <div class="kv"><span>Pages generated</span><b>9</b></div>
+        <div class="kv"><span>Exhibits compiled</span><b>47</b></div>
+        <div class="kv"><span>Status</span><b style="color:var(--green)">Complete</b></div>
+        <div class="kv"><span>File size</span><b>2.8 MB</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- side panel: risk recap + actions + prove it -->
+  <div class="side-panel" style="grid-template-columns:1fr;max-width:320px;margin-left:auto">
+    <!-- Re-scored risk card -->
+    <div class="side-card">
+      <div class="lbl">Re-scored risk</div>
+      <div class="big sev">3.64</div>
+      <span class="pill m" style="display:inline-block;margin-top:8px">SEVERE · FULL EDD</span>
+      <div class="kv" style="margin-top:10px"><span>Inherent</span><b>4.00</b></div>
+      <div class="kv"><span>Controls</span><b>3.60</b></div>
+      <div class="kv"><span>Was</span><b>2.81</b></div>
+    </div>
+
+    <!-- Recommended actions card -->
+    <div class="side-card">
+      <div class="lbl">Recommended actions</div>
+      <div style="font-size:12px;line-height:1.6;margin-top:8px">
+        <div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px dotted var(--line)">
+          <span style="color:var(--lava);font-family:var(--f-m)">1</span>
+          <div><b>File SAR</b></div>
+        </div>
+        <div style="display:flex;gap:7px;padding:6px 0;border-bottom:1px dotted var(--line)">
+          <span style="color:var(--lava);font-family:var(--f-m)">2</span>
+          <div><b>Exit relationship</b></div>
+        </div>
+        <div style="display:flex;gap:7px;padding:6px 0">
+          <span style="color:var(--lava);font-family:var(--f-m)">3</span>
+          <div><b>Retrospective review</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prove it in Databricks -->
+    <div class="prove-box">
+      <div class="lbl">Prove it in Databricks</div>
+      <a class="prove-link" href="#">SELECT * FROM gold.cases WHERE case_id = 'CASE-2026-04417'</a>
+      <a class="prove-link" href="#">SELECT * FROM agents.ledger_spans WHERE case_id = 'CASE-2026-04417'</a>
+      <a class="prove-link" href="#">SELECT * FROM gold.customer_network WHERE customer_id = 'CUST-US-4471902'</a>
+      <a class="prove-link" href="#">SELECT * FROM gold.risk_assessments WHERE customer_id = 'CUST-US-4471902'</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleCard(cardId){
+  const card=document.getElementById(cardId);
+  card.classList.toggle('expanded');
+}
+function showCitation(citId){
+  const elem=document.getElementById(citId);
+  if(elem){
+    elem.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+// timer simulation
+let elapsed=0;
+let timerRunning=false;
+function startTimer(){
+  timerRunning=true;
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('pauseBtn').disabled=false;
+  const interval=setInterval(function(){
+    if(timerRunning){
+      elapsed++;
+      const sec=elapsed%60;
+      const min=Math.floor(elapsed/60);
+      document.getElementById('timer').textContent=(min<10?'0':'')+min+':'+(sec<10?'0':'')+sec;
+    }else{
+      clearInterval(interval);
+    }
+  },1000);
+}
+function pauseTimer(){
+  timerRunning=false;
+  document.getElementById('runBtn').disabled=false;
+  document.getElementById('pauseBtn').disabled=true;
+}
+document.getElementById('runBtn').addEventListener('click',startTimer);
+document.getElementById('pauseBtn').addEventListener('click',pauseTimer);
+</script>
+
+</body>
+</html>

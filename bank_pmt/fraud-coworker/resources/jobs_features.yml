@@ -1,0 +1,23 @@
+# Training features on serverless (fevm-disputes-demo, 2026-10-21). The classic version runs inside
+# build_features_and_train under targets.demo. Executor-side imports of /Workspace files work on serverless
+# (probe run 995911975225259). label_mode in the generator config picks chargeback or ground-truth labels.
+resources:
+  jobs:
+    build_training_features:
+      name: fraud-demo build_training_features
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3"]
+      tasks:
+        - task_key: build_training_features
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/features/build_training_features.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo

@@ -1,0 +1,353 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "10000000000000000000000000000001",
+        "question": [
+          "How many assets are waiting for sanitization, by practice?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000002",
+        "question": [
+          "How did the triage model route assets across clear-pass, human-review and dual-review?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000003",
+        "question": [
+          "Which content types carry the most sensitive fields to redact?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000004",
+        "question": [
+          "What are the most reused assets available to reuse across the firm?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000005",
+        "question": [
+          "How many cleared, reusable assets are there per practice?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000006",
+        "question": [
+          "Where is the firm thin on reusable content by practice and content type?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000007",
+        "question": [
+          "What share of our knowledge is stale, and what is the reuse rate?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000008",
+        "question": [
+          "Which practices have the most stale Tier 2 content?"
+        ]
+      },
+      {
+        "id": "10000000000000000000000000000009",
+        "question": [
+          "What is our search-success rate, and how often are results withheld by entitlements?"
+        ]
+      },
+      {
+        "id": "1000000000000000000000000000000a",
+        "question": [
+          "What is flagged stale or duplicate and should be retired?"
+        ]
+      },
+      {
+        "id": "1000000000000000000000000000000c",
+        "question": [
+          "What's in the intake inbox, by industry and document type?"
+        ]
+      },
+      {
+        "id": "1000000000000000000000000000000d",
+        "question": [
+          "Which inbox documents contain PHI or PII that must be sanitized?"
+        ]
+      },
+      {
+        "id": "1000000000000000000000000000000e",
+        "question": [
+          "Which documents discuss cloud migration, and what do they say?"
+        ]
+      },
+      {
+        "id": "1000000000000000000000000000000f",
+        "question": [
+          "Which frameworks have the most published knowledge-base documents?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.gold_asset_lifecycle"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.gold_discoverable_assets"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.gold_knowledge_health"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.gold_sanitization_triage_predictions"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.meridian_documents"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.mv_knowledge_health"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.silver_assets"
+      },
+      {
+        "identifier": "proserv.knowledge_intelligence_hub.silver_sanitization"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "20000000000000000000000000000001",
+        "question": [
+          "How many assets are waiting for sanitization, by practice?"
+        ],
+        "sql": [
+          "SELECT practice, COUNT(*) AS assets_waiting\n",
+          "FROM proserv.knowledge_intelligence_hub.silver_assets\n",
+          "WHERE lifecycle_state = 'In-sanitization'\n",
+          "GROUP BY practice ORDER BY assets_waiting DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000002",
+        "question": [
+          "How did the triage model route assets across clear-pass, human-review and dual-review?"
+        ],
+        "sql": [
+          "SELECT predicted_route, COUNT(*) AS assets,\n",
+          "  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct\n",
+          "FROM proserv.knowledge_intelligence_hub.gold_sanitization_triage_predictions\n",
+          "GROUP BY predicted_route ORDER BY assets DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000003",
+        "question": [
+          "Which content types carry the most sensitive fields to redact?"
+        ],
+        "sql": [
+          "SELECT content_type, SUM(entity_count) AS total_sensitive_fields,\n",
+          "  ROUND(AVG(entity_count), 1) AS avg_per_asset\n",
+          "FROM proserv.knowledge_intelligence_hub.silver_sanitization\n",
+          "GROUP BY content_type ORDER BY total_sensitive_fields DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000004",
+        "question": [
+          "What are the most reused assets available to reuse across the firm?"
+        ],
+        "sql": [
+          "SELECT title, practice, content_type, reuse_count\n",
+          "FROM proserv.knowledge_intelligence_hub.gold_discoverable_assets\n",
+          "ORDER BY reuse_count DESC LIMIT 10"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000005",
+        "question": [
+          "How many cleared, reusable assets are there per practice?"
+        ],
+        "sql": [
+          "SELECT practice, COUNT(*) AS reusable_assets\n",
+          "FROM proserv.knowledge_intelligence_hub.gold_discoverable_assets\n",
+          "GROUP BY practice ORDER BY reusable_assets DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000006",
+        "question": [
+          "Where is the firm thin on reusable content by practice and content type?"
+        ],
+        "sql": [
+          "SELECT practice, content_type, COUNT(*) AS reusable_assets\n",
+          "FROM proserv.knowledge_intelligence_hub.gold_discoverable_assets\n",
+          "GROUP BY practice, content_type ORDER BY reusable_assets ASC LIMIT 15"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000007",
+        "question": [
+          "What share of our knowledge is stale, and what is the reuse rate?"
+        ],
+        "sql": [
+          "SELECT MEASURE(pct_stale) AS pct_stale, MEASURE(reuse_rate) AS reuse_rate\n",
+          "FROM proserv.knowledge_intelligence_hub.mv_knowledge_health"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000008",
+        "question": [
+          "Which practices have the most stale Tier 2 content?"
+        ],
+        "sql": [
+          "SELECT practice, MEASURE(stale_assets) AS stale_tier2_assets\n",
+          "FROM proserv.knowledge_intelligence_hub.mv_knowledge_health\n",
+          "WHERE confidentiality_tier = 2\n",
+          "GROUP BY practice ORDER BY stale_tier2_assets DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000009",
+        "question": [
+          "What is our search-success rate, and how often are results withheld by entitlements?"
+        ],
+        "sql": [
+          "SELECT MEASURE(search_success_rate) AS search_success_rate,\n",
+          "  MEASURE(entitlement_block_rate) AS entitlement_block_rate\n",
+          "FROM proserv.knowledge_intelligence_hub.mv_knowledge_health"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000a",
+        "question": [
+          "What is flagged stale or duplicate and should be retired?"
+        ],
+        "sql": [
+          "SELECT title, practice, lifecycle_state, ROUND(freshness_score, 2) AS freshness,\n",
+          "  retirement_flag, dedup_cluster_id, is_canonical\n",
+          "FROM proserv.knowledge_intelligence_hub.gold_asset_lifecycle\n",
+          "WHERE retirement_flag = true OR dedup_cluster_id IS NOT NULL\n",
+          "ORDER BY freshness ASC LIMIT 20"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000b",
+        "question": [
+          "How much knowledge has been published versus still in review or stale?"
+        ],
+        "sql": [
+          "SELECT lifecycle_state, COUNT(*) AS assets\n",
+          "FROM proserv.knowledge_intelligence_hub.silver_assets\n",
+          "GROUP BY lifecycle_state ORDER BY assets DESC"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000c",
+        "question": [
+          "Which practices reuse their knowledge the most?"
+        ],
+        "sql": [
+          "SELECT practice, SUM(reuse_count) AS total_reuses, ROUND(AVG(reuse_count), 1) AS avg_reuse_per_asset\n",
+          "FROM proserv.knowledge_intelligence_hub.silver_assets\n",
+          "GROUP BY practice ORDER BY total_reuses DESC"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000d",
+        "question": [
+          "What's in the intake inbox, by industry and document type?"
+        ],
+        "sql": [
+          "SELECT industry, content_type, COUNT(*) AS documents\n",
+          "FROM proserv.knowledge_intelligence_hub.meridian_documents\n",
+          "WHERE collection = 'inbox'\n",
+          "GROUP BY industry, content_type\n",
+          "ORDER BY documents DESC"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000e",
+        "question": [
+          "Which inbox documents contain PHI or PII that must be sanitized?"
+        ],
+        "sql": [
+          "SELECT doc_id, title, client_name, industry, content_type, has_pii, has_phi, has_financials, summary\n",
+          "FROM proserv.knowledge_intelligence_hub.meridian_documents\n",
+          "WHERE collection = 'inbox' AND (has_pii OR has_phi)\n",
+          "ORDER BY has_phi DESC, industry, doc_id"
+        ]
+      },
+      {
+        "id": "2000000000000000000000000000000f",
+        "question": [
+          "Which documents discuss cloud migration, and what do they say?"
+        ],
+        "sql": [
+          "SELECT doc_id, title, collection, client_name, practice, industry, summary\n",
+          "FROM proserv.knowledge_intelligence_hub.meridian_documents\n",
+          "WHERE title ILIKE '%cloud migration%' OR topic ILIKE '%cloud migration%'\n",
+          "   OR summary ILIKE '%cloud migration%' OR body_text ILIKE '%cloud migration%'\n",
+          "ORDER BY collection, last_updated DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000010",
+        "question": [
+          "Which frameworks have the most published knowledge-base documents?"
+        ],
+        "sql": [
+          "SELECT framework, COUNT(*) AS documents, SUM(reuse_count) AS total_reuse\n",
+          "FROM proserv.knowledge_intelligence_hub.meridian_documents\n",
+          "WHERE collection = 'knowledge_base'\n",
+          "GROUP BY framework\n",
+          "ORDER BY documents DESC"
+        ]
+      },
+      {
+        "id": "20000000000000000000000000000011",
+        "question": [
+          "How many documents are in the intake inbox versus the knowledge base?"
+        ],
+        "sql": [
+          "SELECT collection, COUNT(*) AS documents,\n",
+          "       SUM(CASE WHEN has_pii OR has_phi THEN 1 ELSE 0 END) AS with_pii_or_phi\n",
+          "FROM proserv.knowledge_intelligence_hub.meridian_documents\n",
+          "GROUP BY collection\n",
+          "ORDER BY collection"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "id": "30000000000000000000000000000001",
+        "content": [
+          "ROLE. You answer questions about Meridian Advisory's firm knowledge lifecycle for consultants and partners. Always lead with the concrete number or named result, then one sentence of context. Never reply with just 'there are no assets' when a GROUP BY would return real rows; pick the table below that actually holds the data.\n",
+          "\n",
+          "DATA DICTIONARY (use these EXACT column values, do not invent synonyms):\n",
+          "- lifecycle_state (silver_assets) is one of: 'Raw', 'In-sanitization', 'Cleared', 'Stale', 'Retired'. 'Waiting for sanitization' or 'in review' means lifecycle_state = 'In-sanitization'. 'Published' or 'discoverable' or 'reusable' means lifecycle_state = 'Cleared'.\n",
+          "- predicted_route (gold_sanitization_triage_predictions) is one of: 'clear-pass', 'human-review', 'dual-review'. There is NO value called 'auto-clear' or 'auto-cleared'. 'Auto-cleared' = predicted_route = 'clear-pass'. 'Needs review' = 'human-review'. 'Restricted / ethical wall' = 'dual-review'.\n",
+          "- confidentiality_tier is an integer 0-3: 0 Public, 1 Firm-internal, 2 Client-confidential, 3 Restricted. 'Tier 2' means confidentiality_tier = 2; 'sensitive' or 'Tier 2/3' means confidentiality_tier >= 2.\n",
+          "- practice is one of: 'Strategy', 'Operations', 'Risk & Regulatory', 'Deal Advisory'.\n",
+          "- content_type is one of: 'Engagement deliverable', 'Engagement workpaper', 'Proprietary IP', 'Publication', 'Commercial', 'Reference'.\n",
+          "- entity_count (silver_sanitization) is the number of sensitive fields detected in an asset (client names, personal data, financials, project codenames). 'Sensitive fields to redact' = SUM(entity_count).\n",
+          "- reuse_count (silver_assets, gold_discoverable_assets) is how many times an asset has been reused.\n",
+          "\n",
+          "WHICH TABLE TO USE:\n",
+          "- Sanitization queue / what is waiting / by practice: silver_assets filtered to lifecycle_state = 'In-sanitization'.\n",
+          "- Triage routing / how the model routed / clear-pass vs review: gold_sanitization_triage_predictions, group by predicted_route.\n",
+          "- Sensitive fields to redact / detection counts: silver_sanitization, sum entity_count (optionally by content_type or practice).\n",
+          "- Discoverable / reusable / published catalogue, most-reused, coverage by practice: gold_discoverable_assets (this table is already filtered to Cleared, sanitized assets).\n",
+          "- Headline rates (pct_stale, reuse_rate, search_success_rate, entitlement_block_rate) and stale counts by practice/tier: mv_knowledge_health, using MEASURE(...) and GROUP BY ALL. These match the leadership dashboard exactly.\n",
+          "- Stale / retirement / duplicate cleanup: gold_asset_lifecycle, filter retirement_flag = true OR dedup_cluster_id IS NOT NULL.\n",
+          "- Whole-corpus lifecycle counts: silver_assets group by lifecycle_state.\n",
+          "\n",
+          "NOTE: silver_assets.source_system is not populated in this dataset, so never group by source_system. Reference the source-system column only on bronze tables if asked, otherwise omit it.",
+          "\nMERIDIAN DOCUMENTS (proserv.knowledge_intelligence_hub.meridian_documents) — the actual document corpus: one row per PDF in the Meridian volume, with metadata plus the FULL extracted text (body_text) and a one-sentence AI summary. Use this table for any question about what documents SAY or CONTAIN, specific clients, engagements, frameworks, topics, owners/SMEs, or the intake inbox. Use the gold_/silver_ tables only for lifecycle/health analytics.\n- collection: 'inbox' = 100 raw intake documents captured from source systems and awaiting sanitization (status 'pending_triage', sensitivity_tier 'Unclassified', titles end '(UNSANITIZED DRAFT)'); 'knowledge_base' = 155 published firm-knowledge documents (status 'active' or 'stale'). 'Inbox', 'intake', 'raw', 'unsanitized', 'new captures' mean collection = 'inbox'. 'Published', 'knowledge base', 'KB' mean collection = 'knowledge_base'.\n- content_type values: inbox = intake_record, clinical_summary, engagement_notes, case_study, proposal_sow, engagement_deliverable; knowledge_base = thought_leadership, case_study, engagement_deliverable, methodology, proposal_sow, expert_bio, benchmark.\n- sensitivity_tier (knowledge_base): Green = public/cleared for reuse, Yellow = firm-internal, Blue = client-confidential, Purple = privileged/partner approval. Inbox docs are 'Unclassified'.\n- practice: Strategy & Corporate Finance, Data & AI, Technology & Digital, Risk & Regulatory, Customer & Growth, People & Organization, Sustainability & ESG, Operations. region: North America, EMEA, APAC, LATAM. industry: Healthcare & Life Sciences, Consumer Goods & Retail, Financial Services, TMT, Industrial & Manufacturing, Energy & Utilities, Public Sector.\n- framework is the Meridian proprietary method (e.g. 'Horizon Growth Model', 'Intelligence Stack', 'LeanBridge', 'RiskLens', 'Data Trust Framework'). owner/sme are Meridian people; client_name is the client (NULL for anonymized docs).\n- has_pii / has_phi / has_financials / has_client_name flag sensitive content that sanitization must remove.\nTEXT SEARCH RULES: for 'which documents mention/discuss/cover X' or 'what do we have on X', search case-insensitively across title, topic, summary and body_text, e.g. WHERE (title ILIKE '%x%' OR topic ILIKE '%x%' OR summary ILIKE '%x%' OR body_text ILIKE '%x%'); split multi-word ideas into separate ILIKE terms joined with OR. Always return doc_id, title, collection, client_name, practice, industry and summary (never SELECT body_text in full — use substr(body_text, 1, 400) if an excerpt is needed). For 'what does document X say / summarize X', select summary and substr(body_text, 1, 2000) for that doc_id or title and answer from that text. Mention the doc_id of every document you cite."
+        ]
+      }
+    ]
+  }
+}

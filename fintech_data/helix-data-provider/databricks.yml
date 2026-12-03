@@ -1,0 +1,44 @@
+# Helix demo — Databricks Asset Bundle.
+#
+# The bundle owns the Unity Catalog skeleton (the demo schema + its seed volume). Everything else is
+# created by scripts/setup.sh, because it either mints per-workspace IDs or can't be expressed as a
+# bundle resource today: the app (built + deployed by scripts/deploy.sh), data seed, metric views,
+# Genie spaces, Vector Search endpoint + indexes, dashboards, Lakebase, and the app SP grants.
+#
+#   Set up:     scripts/setup.sh      (runs `databricks bundle deploy` itself)
+#   Tear down:  scripts/teardown.sh   (removes the script-created resources, then `bundle destroy`)
+#
+# No workspace host here on purpose: it comes from the CLI profile (HELIX_PROFILE in
+# helix.config.env, passed as --profile).
+
+bundle:
+  name: helix-data-provider
+
+include:
+  - resources/*.yml
+
+# The bundle only declares UC objects, so sync just its resource YAML (the app is built and uploaded
+# by scripts/deploy.sh). Without this it would sync the whole repo folder, .venv included.
+sync:
+  paths:
+    - resources
+
+variables:
+  catalog:
+    description: "Catalog that holds the demo schema (must already exist). FINS gateway: fintech_data."
+    default: fintech_data
+  schema:
+    description: "Demo schema; every Helix table, metric view and index lives here."
+    default: helix_data_provider
+  app_name:
+    description: "Databricks App name (HELIX_APP_NAME). Keys the bundle state so each install is separate."
+    default: helix-data-provider
+
+targets:
+  # No `mode: development`: it would prefix the schema name, and the app expects the exact name.
+  dev:
+    default: true
+    workspace:
+      # One state per install (app name), so two configs in one workspace can never touch each
+      # other's schema.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${var.app_name}

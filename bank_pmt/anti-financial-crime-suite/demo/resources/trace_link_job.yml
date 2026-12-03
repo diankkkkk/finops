@@ -1,0 +1,27 @@
+resources:
+  jobs:
+    afc_demo_link_trace_locations:
+      name: "[${bundle.target}] AFC Demo — link MLflow trace locations"
+      tags: {project: afc_demo, layer: tracing}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_demo_onboarding.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      environments:
+        - environment_key: trace_link_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../libs/dist/*.whl
+              - mlflow>=3.11,<3.12
+      tasks:
+        - task_key: link_trace_locations
+          environment_key: trace_link_env
+          notebook_task:
+            notebook_path: ../notebooks/link_trace_locations.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema_mode: ${var.schema_mode}
+              demo_schema: ${var.demo_schema}
+              warehouse_id: ${resources.sql_warehouses.demo_agent_ledger_warehouse.id}
+              app_name: ${resources.apps.afc_demo_onboarding.name}

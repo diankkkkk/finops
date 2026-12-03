@@ -1,0 +1,17 @@
+# The exec Loss Ratio & Reserve Health dashboard (O20). Reads the SAME metric views the Genie Agents
+# answer from, so the dashboard and the AI cannot disagree — that is the point of the surface.
+# Its queries use unqualified view names; dataset_catalog / dataset_schema point them at the schema.
+resources:
+  dashboards:
+    loss_ratio_reserve_health:
+      display_name: "Acme Mutual P&C — Loss Ratio & Reserve Health"
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
+      file_path: ../dashboards/loss_ratio_reserve_health.lvdash.json
+      parent_path: ${workspace.resource_path}
+      # Viewers reach it from the app's "Open in Databricks" menu; without this the link is "page not found"
+      # for anyone but the owner and admins.
+      permissions:
+        - group_name: users
+          level: CAN_READ

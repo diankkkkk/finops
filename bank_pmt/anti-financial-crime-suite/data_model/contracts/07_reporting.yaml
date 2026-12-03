@@ -1,0 +1,96 @@
+# Data contract — Reporting domain. Tipping-off (AMLR Art. 73): SAR status is visible only
+# to authorised compliance roles — enforce with UC grants on this schema.
+domain: reporting
+schema: reporting
+version: 0.1.0
+owner: reporting
+tables:
+  sar_reports:
+    kind: state
+    writer: reporting
+    readers: [investigations, agent_ledger]
+    description: Suspicious transaction/activity reports (STR/SAR, AMLR Art. 69) — sar_status is the O(1) current value; the monotonic timestamps (created_at = draft, review_started_at, filed_at, acknowledged_at / rejected_at) are the transition history of this most regulator-sensitive artifact.
+    columns:
+      - {name: sar_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_id, type: STRING, fk: cases.case_id, not_null: true}
+      - {name: disposition_id, type: STRING, fk: case_dispositions.disposition_id, not_null: true, comment: "The exact case decision (four-eyes approved) that mandated this filing — dispositions are amendable, so the case alone does not identify it"}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: sar_status, type: STRING, not_null: true, enum: [draft, review, filed, acknowledged, rejected], comment: "rejected = the financial intelligence unit (FIU) refused the filing — re-filing starts a new report row"}
+      - {name: suspicion_identified_at, type: TIMESTAMP, comment: "When suspicion was first identified — the AMLR Art. 69 prompt-filing clock and the RPT-006 metric numerator (filed_at minus this)"}
+      - {name: review_started_at, type: TIMESTAMP, comment: "When the draft moved to compliance review"}
+      - {name: filed_at, type: TIMESTAMP, comment: "When the report was filed with the FIU — TIMESTAMP so the AMLR Art. 69 prompt-filing SLA (filed_at minus suspicion_identified_at, RPT-006) keeps time-of-day granularity"}
+      - {name: acknowledged_at, type: TIMESTAMP, comment: "When the financial intelligence unit (FIU) acknowledged the filing"}
+      - {name: rejected_at, type: TIMESTAMP, comment: "When the FIU rejected the filing — re-filing starts a new report row"}
+      - {name: fiu_country, type: STRING, comment: "Which country's financial intelligence unit (FIU) receives the filing — channels are jurisdiction-specific (RPT-004)"}
+      - {name: fiu_reference, type: STRING, comment: "FIU-assigned reference, set on acknowledgement"}
+      - {name: reviewer, type: STRING, comment: "Compliance officer (RPT-003)"}
+      - {name: approver, type: STRING, comment: "Money laundering reporting officer (MLRO) for high-risk filings"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}
+      - {name: updated_at, type: TIMESTAMP, not_null: true}
+
+  regulatory_submissions:
+    kind: state
+    writer: reporting
+    readers: [reporting]
+    description: All regulatory submissions (SAR filings, supervisory exports, beneficial-ownership register discrepancy reports).
+    columns:
+      - {name: submission_id, type: STRING, pk: true, comment: ULID}
+      - {name: submission_type, type: STRING, not_null: true, enum: [sar_filing, supervisory_export, beneficial_ownership_discrepancy, threshold_report], comment: "threshold_report = AMLR Art. 74 high-value goods / cash threshold reporting; beneficial_ownership_discrepancy per AMLR Art. 24"}
+      - {name: regulator, type: STRING, not_null: true, enum: [national_supervisor, fiu, amla, law_enforcement], comment: "fiu = financial intelligence unit; amla = the EU Anti-Money Laundering Authority"}
+      - {name: sar_id, type: STRING, fk: sar_reports.sar_id, comment: "Set for sar_filing submissions"}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, comment: "The customer the submission concerns, where applicable"}
+      - {name: verification_id, type: STRING, fk: beneficial_owner_verifications.verification_id, comment: "For beneficial_ownership_discrepancy: the verification event that found the discrepancy (AMLR Art. 24)"}
+      - {name: submitted_at, type: TIMESTAMP, comment: "When the submission was sent to the FIU — TIMESTAMP (not DATE) because the AMLR Art. 69 prompt-filing SLA is intraday"}
+      - {name: content_reference, type: STRING, comment: "Pointer to the submitted artifact (volume path / share), not the content itself"}
+      - {name: submission_status, type: STRING, not_null: true, enum: [pending, submitted, acknowledged]}
+      - {name: acknowledged_at, type: TIMESTAMP, comment: "Monotonic lifecycle timestamps (created_at = pending, submitted_at, acknowledged_at) are the transition history"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}
+      - {name: updated_at, type: TIMESTAMP, comment: "When any field of this row was last changed (e.g. off-stage edit/correction); NULL = unchanged since created. The named stage timestamps (created_at=pending, submitted_at, acknowledged_at) remain the transition history"}
+
+  insights_metrics:
+    kind: event
+    writer: reporting
+    readers: [reporting]
+    description: Immutable dimensional snapshots serving management, money-laundering-reporting-officer, and audit oversight dashboards; each publication is independently reproducible by snapshot_version. Dedup key (insight_metric_id).
+    columns:
+      - {name: insight_metric_id, type: STRING, pk: true, comment: "Deterministic identifier within the published snapshot"}
+      - {name: snapshot_version, type: STRING, not_null: true, comment: "Pinned publication version consumed by the dashboard"}
+      - {name: snapshot_at, type: TIMESTAMP, not_null: true}
+      - {name: organisation, type: STRING, not_null: true}
+      - {name: region, type: STRING, not_null: true}
+      - {name: line_of_business, type: STRING, not_null: true}
+      - {name: regulatory_scope, type: STRING, not_null: true}
+      - {name: time_window, type: STRING, not_null: true}
+      - {name: product_channel, type: STRING, not_null: true}
+      - {name: customer_risk_tier, type: STRING, not_null: true}
+      - {name: typology, type: STRING, not_null: true}
+      - {name: case_stage, type: STRING, not_null: true}
+      - {name: open_items, type: BIGINT, not_null: true}
+      - {name: new_items, type: BIGINT, not_null: true}
+      - {name: closed_items, type: BIGINT, not_null: true}
+      - {name: service_level_risk_items, type: BIGINT, not_null: true}
+      - {name: alerts, type: BIGINT, not_null: true}
+      - {name: escalated_cases, type: BIGINT, not_null: true}
+      - {name: suspicious_activity_reports_filed, type: BIGINT, not_null: true}
+      - {name: quality_assurance_pass_rate, type: "DECIMAL(5,2)", not_null: true}
+      - {name: alerts_aged_over_30_days, type: BIGINT, not_null: true}
+      - {name: overdue_kyc_reviews, type: BIGINT, not_null: true}
+
+  insights_detail_metrics:
+    kind: event
+    writer: reporting
+    readers: [reporting]
+    description: Immutable ordered detail rows for management dashboard tables and control summaries, pinned to the same publication as the dimensional metric snapshot. Dedup key (insight_detail_metric_id).
+    columns:
+      - {name: insight_detail_metric_id, type: STRING, pk: true}
+      - {name: snapshot_version, type: STRING, not_null: true}
+      - {name: snapshot_at, type: TIMESTAMP, not_null: true}
+      - {name: dashboard_page, type: STRING, not_null: true, enum: [operations, mlro, audit]}
+      - {name: dashboard_section, type: STRING, not_null: true}
+      - {name: display_order, type: INT, not_null: true}
+      - {name: metric_label, type: STRING, not_null: true}
+      - {name: metric_value, type: STRING, not_null: true}
+      - {name: comparison_value, type: STRING}
+      - {name: secondary_value, type: STRING}
+      - {name: status_value, type: STRING}
+      - {name: owner, type: STRING}

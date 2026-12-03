@@ -1,0 +1,51 @@
+name: insurance-distribution
+title: Insurance Distribution Optimization App
+tagline: Optimize insurance policy distribution
+description: A Databricks App that unifies captive insurer, non-captive agency, agent,
+  and NPS views into a single distribution optimization platform. It embeds AI/BI
+  dashboards and Genie conversational analytics, and uses an LLM to auto-generate
+  personalized outreach emails for agents. The demo is fully deployable via a Databricks
+  bundle with synthetic seed data.
+sub_industry: insurance
+use_cases:
+- Insurance distribution analytics
+- Agent performance management
+- Net Promoter Score tracking
+- AI-generated customer outreach
+- Non-captive agency lead management
+databricks_features:
+- Databricks Apps
+- AI/BI Dashboards
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Data Warehousing (Databricks SQL)
+- Unity Catalog (Governance)
+- Delta Lake
+personas:
+- Insurance Distribution Manager
+- Captive Agent
+- Non-Captive Agency Manager
+- Sales Operations Analyst
+business_value: Insurers struggle to give agents and managers a unified, real-time
+  view of distribution performance across captive and non-captive channels. This demo
+  delivers embedded dashboards, conversational data exploration, AI-drafted outreach
+  emails, and an agent-matching approval workflow—reducing manual reporting effort
+  and accelerating policy conversion.
+data: Synthetic insurance data covering agents, supervisors, customers, quote requests,
+  policies, products, regions, agent activities, assignments, social events, and business/personal
+  insurance customer leads—seeded from CSV files into Delta tables via a Databricks
+  job.
+architecture: Seed data is loaded into Delta Lake tables in Unity Catalog via a Databricks
+  Jobs notebook. A Flask-based Databricks App embeds AI/BI Dashboards (captive, non-captive,
+  agent, NPS views) using OAuth token embedding, integrates two AI/BI Genie spaces
+  for natural-language data queries, and calls a Databricks Model Serving endpoint
+  to generate personalized agent emails. All resource wiring (warehouse, serving endpoint,
+  Genie space IDs, dashboard IDs) is managed declaratively through a Databricks Asset
+  Bundle.
+builders:
+- name: Yash Balar
+  handle: yash.balar@databricks.com
+owner: yash.balar@databricks.com
+repo_url: https://github.com/databricks-field-eng/insurance-distribution
+app_url: ''
+dbdemos_tracker_id: ins-distribution-demo

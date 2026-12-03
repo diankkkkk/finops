@@ -1,0 +1,85 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.next-test/
+/next-build/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env
+go/.env
+.env.local
+.env.local.dev
+.env.dev
+.env.prod
+.env.test
+.env.staging
+.env.production
+.env.development
+.env.testing
+.env.staging
+.env.production
+.env.development
+.env.testing
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+.env.local.bck
+pg_dump/
+
+# Go build artifacts
+go/databricks-proxy
+go/proxy
+# Local skills and personal tooling
+.local/
+deploy/
+
+# transient backups
+pnpm-lock.yaml.backup
+
+# NOTE: app-server/ (~25MB build output) is NOT gitignored. `databricks sync`
+# respects .gitignore, so ignoring it would also stop the prod bundle from
+# uploading to Apps. Leave it untracked; just don't `git add` it.
+
+# Next.js standalone build output (distDir)
+/app-server/
+.databricks-resources.json
+
+# Helix per-workspace config (copy from helix.config.example.env)
+helix.config.env
+helix.config.*.env
+!helix.config.example.env
+
+# local Python env
+.venv/

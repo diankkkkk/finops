@@ -1,0 +1,24 @@
+command:
+  - "python"
+  - "app.py"
+
+# AI Spend Intelligence — serverless FEVM deploy (app: ai-spend-intelligence).
+# Reads governed data from finance_hub.ai_tokenomics via the FEVM SQL warehouse,
+# overlaying LIVE provider/surface mix + telemetry from the system tables.
+env:
+  - name: FLASK_RUN_HOST
+    value: "0.0.0.0"
+  - name: PORT
+    value: "8080"
+  - name: USE_MOCK_BACKEND
+    value: "false"
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "19878da49c41243d"
+  - name: DATABRICKS_CATALOG
+    value: "finance_hub"
+  - name: DATABRICKS_SCHEMA
+    value: "ai_tokenomics"
+  - name: GENIE_SPACE_ID
+    value: "01f19cea88251780b283f2ae1389a5ed"
+  - name: GENIE_USE_APP_IDENTITY
+    value: "true"

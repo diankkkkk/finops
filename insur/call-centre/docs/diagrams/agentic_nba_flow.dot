@@ -1,0 +1,107 @@
+digraph AgenticNBA {
+    rankdir=TB;
+    labelloc="t";
+    fontname="Helvetica";
+    fontsize=20;
+    label="Agentic Next-Best-Action — Insurance Claims Call Centre on Databricks";
+    nodesep=0.4;
+    ranksep=0.6;
+    compound=true;
+
+    node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=10, color="#555555"];
+    edge [color="#333333", penwidth=1.4, fontname="Helvetica", fontsize=9];
+
+    // ---------- Customer interaction ----------
+    interaction [label="Inbound call / chat / portal session", fillcolor="#E0E0E0", fontsize=12, fontname="Helvetica-Bold"];
+
+    // ---------- Real-time capture ----------
+    subgraph cluster_capture {
+        label="Real-time capture";
+        style="filled,rounded"; fillcolor="#E3F0E8"; color="#82B366"; fontsize=11; fontname="Helvetica-Bold";
+        transcript [label="Call transcript\nSpeech-to-text (streaming)", fillcolor="#D5E8D4"];
+        ivr        [label="IVR path + DTMF\nMenu selections, hold time", fillcolor="#D5E8D4"];
+        desktop    [label="Agent desktop\nWrap code, AHT, screen context", fillcolor="#D5E8D4"];
+        sentiment  [label="Real-time sentiment\nTone, silence, escalation", fillcolor="#D5E8D4"];
+    }
+
+    // ---------- Enrichment ----------
+    subgraph cluster_enrich {
+        label="Enrichment data (batch + streaming)";
+        style="filled,rounded"; fillcolor="#E6E2F0"; color="#7B68A6"; fontsize=11; fontname="Helvetica-Bold";
+        crm      [label="Policy admin / CRM\nSegment, lifetime value, NPS", fillcolor="#D0C7E8"];
+        policies [label="Policy portfolio\nCoverage, premium, renewal, no-claims", fillcolor="#D0C7E8"];
+        claims   [label="Claims & payment history\nFrequency, severity, arrears", fillcolor="#D0C7E8"];
+        digital  [label="Digital engagement\nPortal sessions, quotes, docs", fillcolor="#D0C7E8"];
+    }
+
+    // ---------- Unified layer ----------
+    subgraph cluster_unified {
+        label="Unified data layer — Databricks Lakehouse (Delta) + Unity Catalog";
+        style="filled,rounded"; fillcolor="#DCE8F5"; color="#4A7EBB"; fontsize=11; fontname="Helvetica-Bold";
+        customerlake [label="CUSTOMERLAKE (agentic CDP)\nProfile Agents · Agentic Identity Resolution\nGolden Customer 360 profile · segments",
+                      fillcolor="#4A7EBB", fontcolor="white", fontsize=11, fontname="Helvetica-Bold"];
+        lakehouse    [label="Lakehouse + Feature Store\ncall + policy + claims joined\nfeatures for agents",
+                      fillcolor="#7FA9D4", fontcolor="white", fontsize=11, fontname="Helvetica-Bold"];
+    }
+
+    // ---------- Agentic AI layer ----------
+    subgraph cluster_agents {
+        label="Agentic AI layer — specialist agents (Mosaic AI)";
+        style="filled,rounded"; fillcolor="#F5EBD9"; color="#D6B656"; fontsize=11; fontname="Helvetica-Bold";
+        intent     [label="Intent classifier\nReason for call, urgency,\nquestion detection", fillcolor="#F0DCA8"];
+        csat       [label="CSAT / sentiment agent\nPredicts satisfaction,\nescalation risk", fillcolor="#F0DCA8"];
+        propensity [label="Propensity model\nOffer / product\nlikelihood scores", fillcolor="#F0DCA8"];
+        coverage   [label="Coverage & entitlement\nRAG over policy wordings\n+ claims playbooks", fillcolor="#F0DCA8"];
+        risk       [label="Risk agent\nFraud signals +\nvulnerability / hardship", fillcolor="#F0DCA8"];
+    }
+
+    // ---------- Orchestrator ----------
+    nba [label="NBA DECISION ENGINE (orchestrator)\nGathers candidate actions  ·  ranks by expected value × confidence\nApplies guardrails: compliance / Consumer Duty  ·  vulnerability suppression\nfatigue  ·  channel fit  ·  confidence threshold\nSelects best action  ·  emits reasoning trace (MLflow)",
+          fillcolor="#A63A2E", fontcolor="white", fontsize=12, fontname="Helvetica-Bold"];
+
+    // ---------- Actions ----------
+    subgraph cluster_actions {
+        label="Real-time actions";
+        style="filled,rounded"; fillcolor="#E3F0E8"; color="#82B366"; fontsize=11; fontname="Helvetica-Bold";
+        prompt   [label="Agent prompt\nOn-screen nudge + script", fillcolor="#D5E8D4"];
+        offer    [label="Offer delivery\nProduct, premium, excess waiver", fillcolor="#D5E8D4"];
+        retention[label="Retention / escalation flag\nSupervisor alert", fillcolor="#D5E8D4"];
+        postcall [label="Post-call task\nClaim update, email draft, CRM write-back", fillcolor="#D5E8D4"];
+    }
+
+    // ---------- Serving + console ----------
+    lakebase [label="LAKEBASE (Postgres, OLTP)\nserving layer — millisecond reads\nlive call state · C360 read-model (synced)\nrecommendation queue · decision trace",
+              shape=cylinder, fillcolor="#F8CECC", fontsize=10];
+    console  [label="OPERATOR CONSOLE — DATABRICKS APP (front end)\nNBA card pop-ups · C360 timeline · sentiment\nask-the-assistant · accept / dismiss",
+              fillcolor="#9CCC8F", fontsize=11, fontname="Helvetica-Bold"];
+
+    // ---------- Outcome loop ----------
+    outcome [label="Outcome capture  →  model retraining / prompt tuning\nDid the offer convert?  ·  Was CSAT right?  ·  Did the operator accept the nudge?",
+             fillcolor="#BDBDBD", fontsize=11, fontname="Helvetica-Bold"];
+
+    // ================= EDGES =================
+    interaction -> transcript [lhead=cluster_capture, label="  customer interaction"];
+
+    transcript -> crm   [lhead=cluster_enrich, ltail=cluster_capture, label="  real-time signals"];
+
+    crm      -> customerlake [ltail=cluster_enrich, label="  raw customer data"];
+    customerlake -> lakehouse [label="  golden profile"];
+
+    // C360 read-model sync into the serving layer
+    customerlake -> lakebase [label="  C360 read-model sync (CDC)  ", style=bold, color="#B85450", constraint=false];
+
+    lakehouse -> intent [lhead=cluster_agents, label="  features + context"];
+
+    intent     -> nba [ltail=cluster_agents, label="  candidate actions + scores"];
+
+    nba -> prompt [lhead=cluster_actions, label="  selected action(s)"];
+
+    // serving path
+    nba      -> lakebase [label="  write decision\n  + reasoning trace", style=bold];
+    lakebase -> console  [label="  reads < 1-2s", dir=both, style=bold];
+
+    // outcome loop
+    prompt  -> outcome [ltail=cluster_actions, label="  outcome feedback"];
+    console -> outcome [label="  accepted / dismissed", style=dashed];
+    outcome -> customerlake [label="  closes the loop  ", style=dashed, color="#666666", constraint=false];
+}

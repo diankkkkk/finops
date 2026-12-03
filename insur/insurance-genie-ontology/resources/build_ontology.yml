@@ -1,0 +1,145 @@
+# The full build, in dependency order. Each task maps to one Unit of Work.
+#
+# Two units are deliberately NOT tasks here, because neither has an API:
+#   U6 Pages publication — Genie Code bulk import is UI-driven (ADR-0003). Notebook 06
+#      stages everything; a human does the import. Notebook 06 IS a task (it validates and
+#      renders the source material); only the import itself is manual.
+#   Preview toggles — account/workspace console only.
+# Both are enumerated in operations/runbook.md.
+
+resources:
+  jobs:
+    build_pc_genie_ontology:
+      name: "[Acme P&C Ontology - ${bundle.target}] Full build"
+      max_concurrent_runs: 1
+      timeout_seconds: 10800
+      email_notifications:
+        no_alert_for_skipped_runs: true
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: raw_prefix
+          default: ${var.raw_prefix}
+        - name: warehouse_id
+          default: ${var.warehouse_id}
+        - name: volume_name
+          default: ${var.volume_name}
+        - name: parent_domain_tag
+          default: ${var.parent_domain_tag}
+        - name: subdomain_prefix
+          default: ${var.subdomain_prefix}
+        - name: create_parent_domain
+          default: ${var.create_parent_domain}
+        - name: data_seed
+          default: ${var.data_seed}
+        - name: policy_terms
+          default: ${var.policy_terms}
+        - name: dashboard_name
+          default: ${resources.dashboards.loss_ratio_reserve_health.display_name}
+
+      tasks:
+        # ---- U2 — synthetic bronze. Highest data risk; everything depends on it.
+        - task_key: u2_generate_bronze
+          notebook_task:
+            notebook_path: ../notebooks/01_generate_bronze.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U3 — silver/gold, comments (O1), PK/FK (O2)
+        - task_key: u3_silver_gold
+          depends_on:
+            - task_key: u2_generate_bronze
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_gold.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U3 gate — actuarial plausibility. FAILS THE JOB if the data is not credible.
+        # Deliberately blocking: an actuary spots implausible numbers in 30 seconds, and
+        # every downstream unit is wasted effort if this does not hold (FR-6, NFR-04).
+        - task_key: u3_validation_gate
+          depends_on:
+            - task_key: u3_silver_gold
+          notebook_task:
+            notebook_path: ../notebooks/03_validation_report.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U4 — metric views + semantic metadata (O3, O4)
+        - task_key: u4_metric_views
+          depends_on:
+            - task_key: u3_validation_gate
+          notebook_task:
+            notebook_path: ../notebooks/04_metric_views.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U8 — the ungoverned twin. Depends only on silver/gold, so it can run
+        # alongside U4/U5 rather than behind them.
+        - task_key: u8_raw_baseline
+          depends_on:
+            - task_key: u3_validation_gate
+          notebook_task:
+            notebook_path: ../notebooks/08_raw_baseline.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U5 — domains, subdomains, governed tags, certification, ABAC (O5-O9, O19)
+        - task_key: u5_domains_and_trust
+          depends_on:
+            - task_key: u4_metric_views
+          notebook_task:
+            notebook_path: ../notebooks/05_domains_tags.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U6 — validate the glossary and render Pages bulk-import source material.
+        # Does NOT create Pages; no API exists (ADR-0003). Prints the human steps.
+        - task_key: u6_pages_stage
+          depends_on:
+            - task_key: u5_domains_and_trust
+          notebook_task:
+            notebook_path: ../notebooks/06_pages_bulk_import.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U7 — Genie Agents, instructions, verified answers, eval benchmark
+        - task_key: u7_genie_agents
+          depends_on:
+            - task_key: u5_domains_and_trust
+            - task_key: u8_raw_baseline
+          notebook_task:
+            notebook_path: ../notebooks/07_genie_agents.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U10 — PLACEHOLDER. Succeeds without doing anything. To be implemented when the public Pages
+        # API is available (targeted with Pages GA, 2026-11-09): load the staged Pages and publish them.
+        # Until then the Pages are imported and published by hand (see MANUAL_DEPLOY.md).
+        - task_key: u10_pages_load_and_publish
+          depends_on:
+            - task_key: u6_pages_stage
+          notebook_task:
+            notebook_path: ../notebooks/10_pages_load_and_publish.py
+            source: WORKSPACE
+          environment_key: build_env
+
+        # ---- U9 — record the dashboard id (found by name at run time) so the app can link to it.
+        - task_key: u9_register_assets
+          depends_on:
+            - task_key: u7_genie_agents
+          notebook_task:
+            notebook_path: ../notebooks/09_register_assets.py
+            source: WORKSPACE
+          environment_key: build_env
+
+      environments:
+        - environment_key: build_env
+          spec:
+            client: "2"
+            dependencies:
+              - "databricks-sdk==0.157.0"
+              - "Faker==40.43.0"

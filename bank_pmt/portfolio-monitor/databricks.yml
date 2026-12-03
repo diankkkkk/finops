@@ -1,0 +1,65 @@
+bundle:
+  name: ironshore-capital-partners-demo
+
+# No hardcoded workspace URL: the host comes from the CLI profile
+# (default `ironshore-capital`, override via DATABRICKS_CONFIG_PROFILE / -p /
+# DATABRICKS_HOST env). See WORKSPACE_NOTES.md.
+workspace:
+  profile: ironshore-capital
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: ironshore_capital_catalog
+  warehouse_id:
+    description: SQL warehouse ID (override per environment)
+    default: c0ec05bd6714e7be
+  supervisor_model_version:
+    description: UC model version served by the supervisor agent endpoint
+    default: "1"
+  financial_expert_model_version:
+    description: UC model version served by the financial expert agent endpoint
+    default: "1"
+  credit_risk_model_version:
+    description: UC model version served by the credit risk scorer endpoint
+    default: "1"
+
+# ============================================================================
+# Resources — defined in resources/*.yml (see include: above):
+#   pipelines.yml       — 2 Lakeflow declarative pipelines
+#   jobs.yml            — 5 jobs (training, scoring, quant, pricing, orchestration)
+#   app.yml             — Databricks App + service-principal resource grants
+#   model_serving.yml   — 3 serving endpoints (credit risk, supervisor, financial expert)
+#   alerts.yml          — 4 SQL alerts (covenant breach/headroom, extraction, risk)
+# ============================================================================
+
+# ============================================================================
+# Targets (Environments)
+# ============================================================================
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: ironshore_capital_catalog
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: ironshore_capital_catalog
+    resources:
+      pipelines:
+        ironshore_lakehouse_pipeline:
+          development: false
+          photon: true
+        ironshore_ai_enrichment_pipeline:
+          development: false
+          photon: true
+      jobs:
+        ironshore_quarterly_orchestration:
+          schedule:
+            pause_status: UNPAUSED

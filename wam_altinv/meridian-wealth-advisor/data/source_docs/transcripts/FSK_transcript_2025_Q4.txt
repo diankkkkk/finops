@@ -1,0 +1,43 @@
+FS KKR Capital Corp. (FSK) — Q4 2025 Earnings Conference Call
+Fiscal Year 2025, Fourth Quarter | Tone: Negative / Cautious
+Synthetic document for demonstration purposes only. Not an actual earnings call.
+
+============================================================
+PREPARED REMARKS
+============================================================
+
+Operator:
+Good morning, and welcome to the FS KKR Capital Corp. fourth quarter 2025 earnings conference call. Joining us today are the Chief Executive Officer and the Chief Financial Officer. Please note that today's remarks include forward-looking statements.
+
+Chief Executive Officer:
+Thank you, and good morning, everyone. I'll be direct: this was a challenging quarter for FSK, and the theme is income quality, not a headline collapse in net asset value. Our covenant-stress screen this quarter shows PIK income at 33.1% of net investment income, dividend coverage of 83.6%, and a cumulative loss to NAV of 79.8% that now sits on our watch list. We are treating these as clear warning signs. In peer screens, TCPC, FSK, and GBDC are showing the most covenant stress, and we do not shy away from that placement.
+
+The core issue is that roughly one-third of our net investment income — 33.1%, or about 33% on a rounded basis — is now payment-in-kind. That income is accruing on paper rather than arriving as cash, and it directly pressures our ability to cover the distribution.
+
+Chief Financial Officer:
+Thank you. Let me put numbers to the picture. PIK income as a percentage of net investment income, or PIK to NII, is 33.1% this period. Dividend coverage has slipped to 83.6%, which means the payout is currently undercovered by cash earnings. Cumulative loss relative to NAV of 79.8% is flagged on our watch list. Together with our elevated non-accrual trend, these produce two red flags in the covenant-stress screen. We are prioritizing cash-pay income and reducing exposure to the most stressed credits.
+
+============================================================
+QUESTION AND ANSWER
+============================================================
+
+Analyst 1 (Research Bank):
+You flagged PIK at 33.1% of NII. How should we think about dividend sustainability from here?
+
+Chief Financial Officer:
+It's the right question. With dividend coverage at 83.6%, the payout is undercovered on a cash basis, and the 33.1% PIK share is the main reason. Until more of that income converts to cash, coverage stays below one hundred percent, and we are managing the distribution conservatively.
+
+Analyst 2 (Capital Markets Group):
+The screen puts TCPC, FSK, and GBDC as the most covenant-stressed names, and you now have two red flags. What drove the second flag?
+
+Chief Executive Officer:
+The two red flags come from the combination of the 79.8% cumulative loss to NAV on our watch list and the deterioration in income quality captured by the 33.1% PIK reliance. We acknowledge being grouped with TCPC and GBDC, and we are acting to address it.
+
+Analyst 3 (Global Advisors):
+Are you seeing this as a portfolio-wide credit event or company specific?
+
+Chief Executive Officer:
+Credit stress is broader across the BDC space this cycle. But for FSK specifically, this is about income quality — a third of NII in PIK at 33.1%, and coverage at 83.6% — rather than an outright NAV collapse. We are de-risking selectively.
+
+Operator:
+That concludes today's question and answer session. Thank you for joining the FS KKR Capital Corp. fourth quarter 2025 earnings call.

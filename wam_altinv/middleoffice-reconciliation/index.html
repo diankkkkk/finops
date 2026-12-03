@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trade Reconciliation · Middle Office</title>
+  <script>
+    // Stamp the saved theme BEFORE first paint so a light-mode user never sees a
+    // dark flash (and vice-versa). Dark is the default (bare :root); light adds
+    // the data-theme attribute the CSS token layer keys off.
+    try { if (localStorage.getItem('mo_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

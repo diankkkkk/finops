@@ -1,0 +1,56 @@
+name: lakebase-fsi-credit-decision
+title: Real-Time FSI Credit Decisioning with Lakebase
+tagline: Real-time credit decisions on one platform
+description: Demonstrates how Databricks Lakebase collapses a fragmented multi-system
+  credit decisioning stack (separate training, feature store, and model serving) into
+  a single platform. The accelerator covers banking (consumer credit scoring with
+  champion/challenger models) and insurance (actuarial underwriting) segments, with
+  sub-15ms feature lookups, full Unity Catalog lineage, and a Databricks App for interactive
+  decisioning and risk officer portfolio views.
+sub_industry: banking_payments
+use_cases:
+- Real-time credit decisioning
+- Champion/challenger model governance
+- Regulatory audit trail
+- Insurance underwriting automation
+- Bancassurance cross-sell propensity
+databricks_features:
+- Lakebase
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+- Databricks Apps
+- Delta Lake
+- Data Engineering (Lakeflow)
+personas:
+- Chief Credit Officer / CRO
+- Head of Data Science
+- Credit Risk Director
+- Chief Underwriting Officer
+- Model Risk Manager
+business_value: Banks and insurers running decisioning on fragmented stacks face broken
+  lineage, multiple on-call rotations, and weeks of effort to answer a single regulatory
+  audit question. This accelerator shows how Lakebase unifies feature serving, model
+  inference, and audit logging in one platform, delivering sub-15ms p95 feature lookups,
+  automated reason codes for adverse action compliance, and a single Unity Catalog
+  lineage graph that answers regulatory inquiries instantly.
+data: Synthetic credit application data (100K rows by default) generated programmatically
+  with realistic statistical distributions for features such as credit score, income,
+  utilization, payment history, and derogatory marks. Data is written to both Delta
+  tables (for training) and Lakebase PostgreSQL tables (for real-time serving), with
+  derived features and simulated decision logs also persisted in both layers.
+architecture: Synthetic features are generated and written to Delta (bronze/silver)
+  via Spark and simultaneously loaded into Lakebase (PostgreSQL-compatible OLTP endpoint).
+  Three LightGBM, XGBoost, and calibrated Logistic Regression models are trained on
+  Delta data and registered in the MLflow Unity Catalog model registry with champion/challenger
+  aliases. At inference time, a Databricks App queries Lakebase for sub-15ms feature
+  lookups, runs in-process model inference, applies compliance gates (KYC, PEP, fraud
+  velocity), and writes decisions back to both Delta and Lakebase audit tables. Unity
+  Catalog governs lineage across the full pipeline from raw features through model
+  to decision log.
+builders:
+- name: Fabricio Hamada
+  handle: fabricio.hamada@databricks.com
+owner: fabricio.hamada@databricks.com
+repo_url: https://github.com/databricks-field-eng/lakebase-fsi-credit-decisioning
+app_url: ''
+dbdemos_tracker_id: fins-lakebase-fsi-credit-decision

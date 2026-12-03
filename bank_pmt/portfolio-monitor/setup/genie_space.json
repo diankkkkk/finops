@@ -1,0 +1,40 @@
+{
+  "title": "Ironshore Portfolio Analytics",
+  "description": "Natural language queries against Ironshore Capital Partners portfolio analytics: KPIs, covenant compliance, fund performance, portfolio health, management commentary, position intelligence.",
+  "serialized_space": {
+    "version": 2,
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "__CATALOG__.gold.covenant_compliance",
+          "column_configs": [
+            {
+              "column_name": "company_id"
+            }
+          ]
+        },
+        {
+          "identifier": "__CATALOG__.gold.document_ingestion_log"
+        },
+        {
+          "identifier": "__CATALOG__.gold.fund_performance"
+        },
+        {
+          "identifier": "__CATALOG__.gold.mgmt_commentary_themes"
+        },
+        {
+          "identifier": "__CATALOG__.gold.portfolio_companies"
+        },
+        {
+          "identifier": "__CATALOG__.gold.portfolio_health_scorecard"
+        },
+        {
+          "identifier": "__CATALOG__.gold.portfolio_kpis_quarterly"
+        },
+        {
+          "identifier": "__CATALOG__.gold.position_intelligence"
+        }
+      ]
+    }
+  }
+}

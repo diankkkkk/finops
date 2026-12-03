@@ -1,0 +1,8 @@
+{
+  "valid_user": "disputes-demo-profile-user",
+  "allowed_user": "not-in-read-only-scope",
+  "denied_user": "not-in-read-only-scope",
+  "proposer": "not-in-read-only-scope",
+  "approver": "not-in-read-only-scope",
+  "auditor": "not-in-read-only-scope"
+}

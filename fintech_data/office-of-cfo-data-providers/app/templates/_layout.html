@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Beacon CFO Pulse{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: {
+          'db-navy': '#0B2026',
+          'db-navy-deep': '#071519',
+          'db-panel': '#0F2A30',
+          'db-panel-2': '#163840',
+          'db-border': 'rgba(238,237,233,0.10)',
+          'db-border-strong': 'rgba(238,237,233,0.22)',
+          'db-text': '#EEEDE9',
+          'db-text-muted': 'rgba(238,237,233,0.55)',
+          'db-lava': '#FF3621',
+          'beacon-blue': '#002663',
+          'beacon-gold': '#c8a951',
+          'beacon-gold-soft': '#e8d5a3',
+        },
+        fontFamily: {
+          sans: ['DM Sans', 'system-ui', 'sans-serif'],
+          mono: ['DM Mono', 'monospace'],
+        },
+      }},
+    };
+  </script>
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: #071519; color: #EEEDE9; }
+    .fade-in { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+    .kpi-card { transition: all 0.2s ease; border-left: 3px solid transparent; background: linear-gradient(135deg, rgba(15,42,48,0.95) 0%, rgba(7,21,25,0.95) 100%); }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+    .kpi-card.good { border-left-color: #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.10) 0%, rgba(7,21,25,0.95) 100%); }
+    .kpi-card.warn { border-left-color: #f59e0b; background: linear-gradient(135deg, rgba(245,158,11,0.10) 0%, rgba(7,21,25,0.95) 100%); }
+    .kpi-card.bad  { border-left-color: #ef4444; background: linear-gradient(135deg, rgba(239,68,68,0.10) 0%, rgba(7,21,25,0.95) 100%); }
+    .kpi-card.info { border-left-color: #3b82f6; background: linear-gradient(135deg, rgba(59,130,246,0.10) 0%, rgba(7,21,25,0.95) 100%); }
+    .panel { background: rgba(15,42,48,0.85); border: 1px solid rgba(238,237,233,0.10); border-radius: 12px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+    .pill-good { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .pill-warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .pill-bad  { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .pill-info { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    table.data-table thead th { color: rgba(238,237,233,0.6); background: rgba(15,42,48,0.5); font-weight: 500; text-transform: uppercase; font-size: 10px; letter-spacing: 0.08em; }
+    table.data-table tbody tr { border-top: 1px solid rgba(238,237,233,0.06); }
+    table.data-table tbody tr:hover { background: rgba(238,237,233,0.04); }
+    .skeleton { background: linear-gradient(90deg, rgba(238,237,233,0.04) 25%, rgba(238,237,233,0.10) 37%, rgba(238,237,233,0.04) 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; border-radius: 4px; }
+    @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; color: rgba(238,237,233,0.75); font-weight: 500; }
+    .nav-link:hover { background: rgba(238,237,233,0.05); color: #EEEDE9; }
+    .nav-link.active { background: rgba(200,169,81,0.12); color: #c8a951; border-left: 3px solid #c8a951; padding-left: 11px; }
+    .nav-link svg { width: 18px; height: 18px; opacity: 0.7; }
+    .persona-card { transition: all 0.2s; cursor: pointer; }
+    .persona-card:hover { background: rgba(238,237,233,0.04); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(7,21,25,0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(238,237,233,0.12); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(238,237,233,0.20); }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-db-navy border-r border-db-border flex flex-col flex-shrink-0">
+      <div class="px-5 py-5 border-b border-db-border">
+        <a href="/" class="block">
+          <div class="text-lg font-black tracking-tight">Beacon <span class="text-beacon-gold">CFO Pulse</span></div>
+          <div class="text-xs text-db-text-muted mt-1">Office of the CFO · Data-Provider Edition</div>
+        </a>
+      </div>
+
+      <!-- Persona switcher -->
+      <div class="px-3 py-4 border-b border-db-border">
+        <div class="text-[10px] uppercase tracking-widest text-db-text-muted px-2 mb-2">Viewing as</div>
+        <div id="persona-current" class="persona-card flex items-center gap-3 px-2 py-2 rounded-lg border border-db-border">
+          <div id="persona-avatar" class="w-9 h-9 rounded-lg bg-gradient-to-br from-beacon-blue to-blue-900 flex items-center justify-center text-sm font-black">EM</div>
+          <div class="flex-1 min-w-0">
+            <div id="persona-name" class="text-sm font-bold truncate">Elena Marchetti</div>
+            <div id="persona-title" class="text-[11px] text-db-text-muted truncate">CFO, Beacon Data Group</div>
+          </div>
+          <svg class="w-4 h-4 text-db-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+        </div>
+        <div id="persona-menu" class="hidden mt-2 space-y-1"></div>
+      </div>
+
+      <!-- Nav -->
+      <nav id="main-nav" class="flex-1 px-3 py-4 space-y-1">
+        <!-- populated by JS based on persona role -->
+      </nav>
+
+      <div class="px-5 py-4 border-t border-db-border text-[10px] text-db-text-muted">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+          <span>Live · UC + Genie + MLflow</span>
+        </div>
+        <div class="font-mono">{{ catalog }}.{{ gold }}</div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="border-b border-db-border bg-db-navy/60 backdrop-blur sticky top-0 z-10">
+        <div class="px-8 py-4 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="text-2xl font-black text-beacon-gold">{% block scene_num %}{% endblock %}</span>
+              <h1 class="text-xl font-bold">{% block scene_title %}{% endblock %}</h1>
+            </div>
+            <p class="text-xs text-db-text-muted mt-1">{% block scene_sub %}{% endblock %}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-db-text-muted">As of</div>
+            <div id="as-of" class="text-sm font-mono">—</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-8 py-6 fade-in">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== Beacon CFO copilot — global floating drawer (a supervisor over the Genie spaces) ===== -->
+  <button id="genie-fab" aria-label="Ask the CFO copilot"
+    class="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep font-bold text-sm px-5 py-3 rounded-full shadow-2xl transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    Ask CFO copilot
+  </button>
+
+  <div id="genie-overlay" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"></div>
+
+  <aside id="genie-drawer" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[440px] bg-db-navy border-l border-db-border-strong shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out">
+    <div class="px-5 py-4 border-b border-db-border flex items-center justify-between flex-shrink-0">
+      <div class="min-w-0">
+        <div class="text-sm font-black"><span id="genie-agent-label" class="text-beacon-gold">Beacon CFO copilot</span></div>
+        <div class="text-[11px] text-db-text-muted truncate">Routes across your Product P&amp;L, Usage &amp; Renewal agents</div>
+      </div>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button id="genie-fullscreen" title="Toggle full screen" class="text-db-text-muted hover:text-db-text p-1">
+          <svg id="genie-fs-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m7-5h4m0 0v4m0-4l-5 5M8 20H4m0 0v-4m0 4l5-5m7 5h4m0 0v-4m0 4l-5-5"/></svg>
+        </button>
+        <button id="genie-reset" title="New conversation" class="text-db-text-muted hover:text-db-text p-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button id="genie-close" aria-label="Close" class="text-db-text-muted hover:text-db-text p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="genie-stream" class="flex-1 overflow-y-auto px-5 py-4 space-y-4 min-h-0"></div>
+    <div class="border-t border-db-border p-3 flex gap-2 flex-shrink-0">
+      <input id="genie-input" type="text" placeholder="Ask the Beacon CFO copilot…"
+             class="flex-1 bg-db-navy-deep border border-db-border-strong rounded px-3 py-2.5 text-sm focus:outline-none focus:border-beacon-gold" />
+      <button id="genie-send" class="bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep px-4 py-2.5 rounded text-sm font-bold">Send</button>
+    </div>
+  </aside>
+
+  <!-- Full-screen lightbox for Genie chart images -->
+  <div id="genie-lightbox" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out">
+    <img id="genie-lightbox-img" src="" alt="Genie chart" class="max-w-full max-h-full rounded-lg shadow-2xl bg-white" />
+  </div>
+
+  <script>
+    // ---- Persona switcher (cookie-backed, role-gated nav) ----
+    const PERSONAS = {
+      cfo:        { id: 'cfo',        name: "Elena Marchetti", title: "CFO, Beacon Data Group",          initials: 'EM', grad: 'from-beacon-blue to-blue-900',
+                    access: ['welcome','copilot','fpa','overview','assurance','usage','vendors','clients','approvals'] },
+      revops:     { id: 'revops',     name: "Marcus Chen",     title: "VP Revenue Operations",            initials: 'MC', grad: 'from-amber-600 to-amber-800',
+                    access: ['welcome','copilot','assurance','usage','clients','approvals'] },
+      controller: { id: 'controller', name: "Daniel Okafor",   title: "Group Controller",                 initials: 'DO', grad: 'from-emerald-700 to-emerald-900',
+                    access: ['welcome','copilot','fpa','overview','vendors','approvals'] },
+    };
+    const NAV_ITEMS = [
+      { key:'welcome',  href:'/welcome',    label:'Welcome',             num:'★',  icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+      { key:'fpa',      href:'/',           label:'FP&A',                num:'01', icon:'M3 3v18h18M7 15l3-4 4 3 5-7' },
+      { key:'overview', href:'/product-pl', label:'Product P&L',         num:'02', icon:'M3 12l2-2 4 4 8-8 4 4' },
+      { key:'assurance',href:'/assurance',  label:'Revenue Assurance',   num:'03', icon:'M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { key:'usage',    href:'/usage',      label:'Usage & Leakage',     num:'04', icon:'M9 17v-6a3 3 0 116 0v6m-3-9V5m-7 14h14' },
+      { key:'vendors',  href:'/vendors',    label:'Vendor Economics',    num:'05', icon:'M20 7l-8-4-8 4m16 0v10l-8 4m8-14L12 11M4 7l8 4M4 7v10l8 4m0-14v14' },
+      { key:'clients',  href:'/clients',    label:'Client Profitability',num:'06', icon:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' },
+      { key:'approvals',href:'/approvals',  label:'Approvals',           num:'07', icon:'M5 13l4 4L19 7' },
+      { key:'copilot',  href:'/conversational', label:'Conversational', num:'AI', icon:'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+    ];
+    function getPersona() {
+      const m = document.cookie.match(/persona=([^;]+)/);
+      return PERSONAS[m && m[1]] || PERSONAS.cfo;
+    }
+    function setPersona(id) {
+      document.cookie = `persona=${id}; path=/; max-age=86400`;
+      location.reload();
+    }
+    function renderPersona() {
+      const p = getPersona();
+      document.getElementById('persona-avatar').className = `w-9 h-9 rounded-lg bg-gradient-to-br ${p.grad} flex items-center justify-center text-sm font-black`;
+      document.getElementById('persona-avatar').textContent = p.initials;
+      document.getElementById('persona-name').textContent = p.name;
+      document.getElementById('persona-title').textContent = p.title;
+      // Build menu (other personas)
+      const menu = document.getElementById('persona-menu');
+      menu.innerHTML = Object.values(PERSONAS).filter(x => x.id !== p.id).map(x => `
+        <button data-persona="${x.id}" class="persona-card w-full text-left flex items-center gap-3 px-2 py-2 rounded-lg border border-db-border">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${x.grad} flex items-center justify-center text-xs font-black">${x.initials}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold truncate">${x.name}</div>
+            <div class="text-[11px] text-db-text-muted truncate">${x.title}</div>
+          </div>
+        </button>`).join('');
+      menu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setPersona(b.dataset.persona)));
+      document.getElementById('persona-current').addEventListener('click', () => menu.classList.toggle('hidden'));
+
+      // Build nav filtered by access
+      const path = location.pathname;
+      document.getElementById('main-nav').innerHTML = NAV_ITEMS.filter(n => p.access.includes(n.key)).map(n => {
+        const inner = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${n.icon}"/></svg>
+          <span class="flex-1">${n.label}</span>
+          <span class="text-[10px] font-mono text-db-text-muted">${n.num}</span>`;
+        const active = (n.href === '/' ? path === '/' : path.startsWith(n.href));
+        return `<a href="${n.href}" class="nav-link ${active?'active':''}">${inner}</a>`;
+      }).join('');
+    }
+    renderPersona();
+  </script>
+  <script src="/static/copilot-core.js"></script>
+  <script src="/static/genie-drawer.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

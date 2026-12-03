@@ -1,0 +1,53 @@
+resources:
+  apps:
+    ins_distribution:
+      name: ${var.app_name}
+      description: "Insurance Distribution Optimization app"
+      source_code_path: ../src/app
+      # App resources grant the app's service principal access and expose IDs via value_from.
+      resources:
+        - name: warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: llm
+          serving_endpoint:
+            name: ${var.model_endpoint}
+            permission: CAN_QUERY
+        - name: genie-nps
+          genie_space:
+            name: insurance_distribution_optimization_net_promoter_score
+            space_id: ${resources.genie_spaces.insurance_distribution_optimization_net_promoter_score.id}
+            permission: CAN_RUN
+        - name: genie-ncap
+          genie_space:
+            name: insurance_distribution_optimization_non_captive_view
+            space_id: ${resources.genie_spaces.insurance_distribution_optimization_non_captive_view.id}
+            permission: CAN_RUN
+      # Replaces src/app/app.yaml. Applied when the app is deployed via `bundle run ins_distribution`.
+      config:
+        command: ["flask", "--app", "app.py", "run"]
+        # DATABRICKS_HOST is injected by the Apps runtime, so the workspace URL isn't set here.
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: warehouse
+          - name: CATALOG_NAME
+            value: ${var.catalog_name}
+          - name: SCHEMA_NAME
+            value: ${var.schema_name}
+          - name: MODEL_ENDPOINT
+            value_from: llm
+          - name: DATABRICKS_DASHBOARD_ID_CAP
+            value: ${resources.dashboards.captive.id}
+          - name: DATABRICKS_DASHBOARD_ID_NCAP
+            value: ${resources.dashboards.non_captive.id}
+          - name: DATABRICKS_DASHBOARD_ID_AGENT
+            value: ${resources.dashboards.agent.id}
+          - name: DATABRICKS_DASHBOARD_ID_NPS
+            value: ${resources.dashboards.nps.id}
+          - name: DATABRICKS_GENIE_SPACE_ID_CAP
+            value_from: genie-nps
+          - name: DATABRICKS_GENIE_SPACE_ID_AGENT
+            value_from: genie-nps
+          - name: DATABRICKS_GENIE_SPACE_ID_NCAP
+            value_from: genie-ncap

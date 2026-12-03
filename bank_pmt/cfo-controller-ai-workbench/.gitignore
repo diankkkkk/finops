@@ -1,0 +1,18 @@
+# dependencies / build artifacts
+node_modules/
+dist/
+# …but DO commit the app's pre-built frontend bundle so deploy needs no npm.
+# The frontend is workspace-agnostic; rebuild with `npm run build` only if it changes.
+!/app/dist/
+!/app/dist/**
+.venv/
+__pycache__/
+*.pyc
+
+# local / editor / tooling
+.DS_Store
+.databricks/
+
+# never commit the node_modules symlink
+node_modules
+app/node_modules

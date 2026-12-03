@@ -1,0 +1,49 @@
+Golub Capital BDC, Inc. (GBDC)
+First Quarter Fiscal Year 2025 Earnings Conference Call
+Quarter Ended December 31, 2024
+(SYNTHETIC TRANSCRIPT — created for demonstration and testing purposes only)
+
+---
+
+PREPARED REMARKS
+
+Operator:
+Good morning, and welcome to the Golub Capital BDC first quarter fiscal year 2025 earnings conference call. Joining us today are the Chief Executive Officer and the Chief Financial Officer.
+
+Chief Executive Officer:
+Thank you, and good morning, everyone. This was a mixed quarter for Golub Capital BDC. On one hand, the core of our portfolio continued to perform, and covenant headroom across the vast majority of our borrowers remains adequate. On the other hand, we are not going to sugarcoat the credit picture. We placed one portfolio company, Maverick, on non-accrual status during the quarter. That single action lifted our non-accrual rate to 1.6% of the portfolio at fair value.
+
+Stepping back, we are seeing a growing tail of stressed borrowers across private credit. To be candid, much of that stress is concentrated among less experienced lenders who underwrote aggressively in 2021 and 2022. We think our disciplined origination has kept us on the better side of that divide, but we are not immune, and Maverick is a reminder of that.
+
+Chief Financial Officer:
+Thank you. Let me walk through the numbers. Net asset value per share declined about 1% sequentially to $16.63 per share. The primary driver was the Maverick non-accrual, which resulted in roughly an $8 million combined realized and unrealized loss this quarter. I'd note that a portion of Maverick's income in prior periods had been recognized as PIK income, and we stopped accruing both cash and PIK interest on that name once it moved to non-accrual.
+
+On distributions, net investment income covered our dividend at 90.3% this quarter. I want to be transparent: that means the dividend was only barely covered. We are watching that coverage ratio closely.
+
+---
+
+QUESTION AND ANSWER
+
+Analyst — Wells Fargo:
+Thanks for taking the question. We've been flagging looser covenants and higher leverage across private credit this quarter. How does GBDC's book stack up against that backdrop?
+
+Chief Executive Officer:
+It's a fair flag, and frankly we agree with your read on the market. Looser covenants and higher leverage are real trends across private credit right now. Where we differ from some peers is documentation discipline. Outside of Maverick, our covenant headroom remains adequate. We screen as one of the more covenant-stressed names in some third-party rankings, alongside TCPC and FSK, but our aggregate severity is lower — really it comes down to a single red flag, which is that 90.3% dividend coverage.
+
+Analyst — Bank of America:
+Can you size the Maverick impact and tell us whether you see contagion to other names?
+
+Chief Financial Officer:
+The Maverick non-accrual drove approximately an $8 million realized and unrealized loss and pushed non-accruals to 1.6%. We don't see it as systemic to our book. It's idiosyncratic. But we'd be naive to say the broader tail of stressed borrowers isn't growing, so we're monitoring adjacent credits carefully.
+
+Analyst — KBW:
+On the dividend — at 90.3% coverage, is the distribution at risk?
+
+Chief Financial Officer:
+We're not signaling a cut today. Coverage is barely there at 90.3%, we acknowledge that. NAV at $16.63 reflects the Maverick markdown. Our stance is monitoring rather than immediate action, and we'll update the market if that changes.
+
+Chief Executive Officer:
+Thank you all. We'll continue to prioritize credit quality over growth in this environment.
+
+Operator:
+This concludes today's call.

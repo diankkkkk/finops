@@ -1,0 +1,189 @@
+/*
+ * Treasury Data Hub – design tokens (aligned with reference Databank theme)
+ * Light background, green primary, semantic status colors.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 97%;
+    --foreground: 220 20% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 10%;
+    --primary: 152 55% 41%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 20% 10%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 152 55% 41%;
+    --radius: 0.75rem;
+    --status-green: 152 55% 41%;
+    --status-yellow: 25 95% 53%;
+    --status-red: 0 84% 60%;
+    --status-blue: 217 91% 60%;
+    --chart-1: 152 55% 41%;
+    --chart-2: 217 91% 60%;
+    --chart-3: 25 95% 53%;
+    --chart-4: 263 70% 50%;
+    --chart-5: 0 84% 60%;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Genie-style assistant drawer — aligned with Harbor Sentinel / insurance demo */
+@layer components {
+  .genie-msg {
+    max-width: 88%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    animation: genie-msg-in 0.28s ease-out;
+  }
+  .genie-msg.user {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-bottom-right-radius: 4px;
+    margin-left: auto;
+  }
+  .genie-msg.assistant {
+    background: hsl(var(--muted) / 0.55);
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+    border-bottom-left-radius: 4px;
+  }
+  .genie-typing {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .genie-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+    opacity: 0.4;
+    animation: genie-type-dot 1.2s infinite;
+  }
+  .genie-typing span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .genie-typing span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  .genie-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .genie-table th {
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 700;
+    color: hsl(var(--primary));
+    border-bottom: 1.5px solid hsl(var(--border));
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .genie-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid hsl(var(--border) / 0.6);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .genie-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(180 35% 32%));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .genie-action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.35);
+  }
+  .genie-action-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid #86efac;
+  }
+}
+
+@keyframes genie-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes genie-type-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Market ticker — continuous marquee (Command Center LIVE strip) */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 36s linear infinite;
+}
+
+.ticker-viewport:hover .ticker-track {
+  animation-play-state: paused;
+}

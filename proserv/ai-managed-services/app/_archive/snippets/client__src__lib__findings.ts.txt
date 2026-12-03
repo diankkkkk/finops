@@ -1,0 +1,9 @@
+// Archived from client/src/lib/findings.ts
+
+export async function fetchActivity(limit = 20): Promise<ActivityEvent[]> {
+  const res = await okOrThrow(
+    await fetch(`/api/activity/recent?limit=${limit}`),
+    '/api/activity/recent',
+  );
+  return res.json();
+}

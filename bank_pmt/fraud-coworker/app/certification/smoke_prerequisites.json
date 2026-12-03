@@ -1,0 +1,11 @@
+{
+  "governed_read": "app/fraud-ffd-ui/api/comparison",
+  "isolation_fixture": "not-in-read-only-scope",
+  "gateway_route": "not-in-read-only-scope",
+  "state_store": "not-in-read-only-scope",
+  "restart_control": "not-in-read-only-scope",
+  "action_fixture": "not-in-read-only-scope",
+  "ui_surface": "not-in-read-only-scope",
+  "mcp_surface": "not-in-read-only-scope",
+  "audit_store": "not-in-read-only-scope"
+}

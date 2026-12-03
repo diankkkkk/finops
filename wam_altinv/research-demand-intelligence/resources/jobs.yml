@@ -1,0 +1,39 @@
+# Jobs: daily proactive-pipeline refresh + on-demand full reset.
+# Both run the same notebook on serverless (no cluster spec => serverless compute).
+
+resources:
+  jobs:
+    research_demo_refresh:
+      name: "[ACME Demo] Daily Research Workspace Refresh"
+      tags:
+        project: ai-research-demo-suite
+        demo: market_research
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # 06:00 daily
+        timezone_id: America/New_York
+        pause_status: UNPAUSED
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+      tasks:
+        - task_key: refresh
+          notebook_task:
+            notebook_path: ../jobs/refresh_demo1.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              mode: refresh
+
+    research_demo_reset:
+      name: "[ACME Demo] Research Workspace Full Reset"
+      tags:
+        project: ai-research-demo-suite
+        demo: market_research
+      tasks:
+        - task_key: reset
+          notebook_task:
+            notebook_path: ../jobs/refresh_demo1.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              mode: reset

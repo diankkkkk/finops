@@ -1,0 +1,47 @@
+Blackstone PE Strategic Capital IV (BXPESC4) — Q3 2025 Earnings Call — August 14, 2025
+Asset Class: Private Equity | Strategy: Buyout / Secondaries
+[Synthetic transcript prepared for demonstration purposes only.]
+
+PREPARED REMARKS
+
+Operator:
+Good morning, and welcome to the Blackstone PE Strategic Capital IV third quarter 2025 earnings call. Trading under reference symbol BXPESC4. I will now turn the call over to management.
+
+Chief Executive Officer:
+Thank you, and good morning, everyone. I want to be direct with you today, because the third quarter presented real challenges for our core buyout and secondaries holdings. While our year-to-date return remains positive at 8.4%, and the position continues to represent a meaningful $312.0 million of assets under management — roughly 12.9% of the sponsoring account's book — the underlying credit picture deteriorated in ways that warrant a more cautious tone from this management team, particularly on leverage.
+
+Let me be candid. Aggregate portfolio EBITDA declined 5.8% this quarter, falling from $242 million in the second quarter to $228 million in the third quarter. That contraction, combined with incremental borrowing at the portfolio-company level, pushed our net leverage ratio up from 4.2 times to 4.8 times, an increase of about 14.3%. We are not satisfied with that trajectory, and we are taking it seriously.
+
+Chief Financial Officer:
+Thank you. I'll add the detail behind those headline figures, and I'll be straightforward about where the pressure is. The most important development this quarter is the compression of our covenant headroom. Headroom fell from 0.7 times to 0.3 times against our 1.0 times maintenance covenant — a decline of roughly 57%. That leaves us with only 0.3 times of cushion, and I won't sugarcoat it: that is tight.
+
+Interest coverage also moved the wrong way, declining from 3.1 times to 2.4 times, a drop of about 22.6%, against our 2.0 times interest coverage covenant. Revenue growth, while still positive, decelerated from plus 12% to plus 7% — roughly a 41.7% deceleration in the growth rate. Given the compression to 0.3 times headroom, we furnished an 8-K covenant notice this quarter to keep our investors fully informed. Our priority for the remainder of the year is balance-sheet repair: cost discipline, working-capital improvement, and constructive dialogue with our lenders to protect covenant headroom.
+
+QUESTION AND ANSWER
+
+Analyst — Morgan Stanley:
+Thanks for the candor. I have to start with the covenant headroom. Moving from 0.7 times to 0.3 times against a 1.0 times covenant in a single quarter is alarming. How close are you really to a breach, and what happens if EBITDA slips again?
+
+Chief Financial Officer:
+It's a fair and pointed question, and I won't minimize it. At 0.3 times of headroom, we have very little margin for error. If EBITDA were to contract further from the current $228 million level, we could approach a breach. We are modeling several downside scenarios and are in active discussions with our lenders about the path forward. This is our top priority.
+
+Analyst — Goldman Sachs:
+Following on that — interest coverage at 2.4 times versus a 2.0 times covenant is also uncomfortably close. Between the 0.3 times headroom and the 2.4 times coverage, which covenant are you more worried about breaching first?
+
+Chief Executive Officer:
+Honestly, we are watching both closely, but the covenant headroom at 0.3 times is the more immediate concern given how quickly it compressed — 57% in one quarter. Interest coverage at 2.4 times gives us 0.4 times of cushion against the 2.0 times floor, but with net leverage now at 4.8 times, that cushion could erode if rates or earnings move against us. I want to be transparent: neither metric gives us comfort right now.
+
+Analyst — JPMorgan:
+The year-to-date return is still 8.4%, which seems disconnected from the credit stress you're describing. Should investors be concerned that the mark is lagging the fundamentals?
+
+Chief Financial Officer:
+That's a reasonable challenge. Private equity marks can lag credit deterioration, and I'd encourage investors to read the 8.4% return in the context of what we've disclosed today — EBITDA down 5.8% to $228 million, net leverage up to 4.8 times, headroom at 0.3 times, and coverage at 2.4 times. We think the prudent posture is caution, not complacency, and we are advising our largest holders, who hold this $312 million position, to review it carefully against their policy bands.
+
+Analyst — Barclays:
+Last one. Revenue growth decelerating from plus 12% to plus 7% — is that a demand problem or a one-time issue, and how does that feed into your covenant math for the fourth quarter?
+
+Chief Executive Officer:
+It's primarily softening demand in a couple of our larger portfolio companies rather than a one-time item, which is why we're being cautious. Slower revenue growth pressures EBITDA, and with EBITDA already down to $228 million, that flows directly into leverage and headroom. That linkage is exactly why we furnished the covenant notice and why our tone today is deliberately more guarded. Thank you all for joining.
+
+Operator:
+This concludes today's call. Thank you for participating.

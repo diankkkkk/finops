@@ -1,0 +1,149 @@
+bundle:
+  name: meridian-wealth-demo
+
+include:
+  - resources/ingestion_pipeline.yml
+  - resources/setup_teardown.yml
+
+variables:
+  app_name:
+    description: Databricks App name (unique per isolated instance)
+  catalog:
+    description: Unity Catalog catalog for demo data
+    default: demo
+  schema:
+    description: Unity Catalog schema for demo data
+    default: meridian_wealth_demo
+  sql_warehouse_id:
+    description: SQL Warehouse ID
+  files_path:
+    description: Volume path for file storage (e.g. /Volumes/catalog/schema/volume_name)
+  files_id:
+    description: Permission to write to volumes
+  genie_space_id:
+    description: Default Genie Space ID
+  genie_space_name:
+    description: Genie Space for AI-powered data queries. Space IDs configured via plugin config.
+  serving_endpoint_name:
+    description: Mosaic AI Supervisor Agent (MAS) serving endpoint name (provisioned by scripts/provision_mas.sh).
+  postgres_branch:
+    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches projects/{project-id}`, select the desired item from the output array and use its .name value.
+  postgres_database:
+    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+  outreach_model_endpoint_name:
+    description: Foundation Model serving endpoint name for LLM-backed outreach email drafts. Defaults to databricks-claude-sonnet-4-5 (workspace-hosted Sonnet). If unset at deploy time the route falls back to the DEFAULT_MODEL constant in outreach-routes.ts and returns 503 when that endpoint is unavailable.
+    default: databricks-claude-sonnet-4-5
+
+resources:
+  apps:
+    app:
+      name: "${var.app_name}"
+      description: "Meridian Wealth Demo — relationship-intelligence wealth-advisor app with Genie, Knowledge Assistant, Multi-Agent Supervisor, and Lakebase (Postgres) CRUD"
+      source_code_path: ./
+      user_api_scopes:
+        - dashboards.genie
+        - files.files
+        - serving.serving-endpoints
+
+      # The resources which this app has access to.
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: files
+          uc_securable:
+            securable_full_name: ${var.files_id}
+            securable_type: VOLUME
+            permission: WRITE_VOLUME
+        - name: genie-space
+          genie_space:
+            name: ${var.genie_space_name}
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: serving-endpoint
+          serving_endpoint:
+            name: ${var.serving_endpoint_name}
+            permission: CAN_QUERY
+        - name: postgres
+          postgres:
+            branch: ${var.postgres_branch}
+            database: ${var.postgres_database}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: outreach-model
+          serving_endpoint:
+            name: ${var.outreach_model_endpoint_name}
+            permission: CAN_QUERY
+
+# The workspace host is intentionally NOT hardcoded here. Provide it at runtime
+# via the DATABRICKS_HOST environment variable or `-p <profile>` (DABs does not
+# allow ${var.*} interpolation on workspace.host).
+targets:
+  dev:
+    default: true
+    mode: development
+
+    variables:
+      app_name: meridian-wealth-demo-dev
+      sql_warehouse_id: a51cce403d44980c
+      files_path: /Volumes/demo/meridian_wealth_demo/files
+      files_id: demo.meridian_wealth_demo.files
+      catalog: demo
+      schema: meridian_wealth_demo
+      genie_space_id: placeholder
+      genie_space_name: Meridian Wealth Demo Genie
+      serving_endpoint_name: placeholder
+      outreach_model_endpoint_name: databricks-claude-sonnet-4-5
+      postgres_branch: projects/lakebase-demo/branches/production
+      postgres_database: projects/lakebase-demo/branches/production/databases/meridian-wealth-demo
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      app_name: placeholder
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      sql_warehouse_id: placeholder
+      files_path: placeholder
+      files_id: placeholder
+      genie_space_id: placeholder
+      genie_space_name: placeholder
+      serving_endpoint_name: placeholder
+      outreach_model_endpoint_name: placeholder
+      postgres_branch: placeholder
+      postgres_database: placeholder
+
+  aws:
+    mode: development
+    variables:
+      app_name: ${var.app_name}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      sql_warehouse_id: ${var.sql_warehouse_id}
+      files_path: ${var.files_path}
+      files_id: ${var.files_id}
+      genie_space_id: ${var.genie_space_id}
+      genie_space_name: ${var.genie_space_name}
+      serving_endpoint_name: ${var.serving_endpoint_name}
+      outreach_model_endpoint_name: ${var.outreach_model_endpoint_name}
+      postgres_branch: ${var.postgres_branch}
+      postgres_database: ${var.postgres_database}
+
+  gcp:
+    mode: development
+    variables:
+      app_name: ${var.app_name}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      sql_warehouse_id: ${var.sql_warehouse_id}
+      files_path: ${var.files_path}
+      files_id: ${var.files_id}
+      genie_space_id: ${var.genie_space_id}
+      genie_space_name: ${var.genie_space_name}
+      serving_endpoint_name: ${var.serving_endpoint_name}
+      outreach_model_endpoint_name: ${var.outreach_model_endpoint_name}
+      postgres_branch: ${var.postgres_branch}
+      postgres_database: ${var.postgres_database}

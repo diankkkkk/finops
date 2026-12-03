@@ -1,0 +1,63 @@
+# Data contract — Transactions domain. transactions is APPEND-ONLY (it is screening's
+# streaming source); the suite's per-transaction verdict lives in screening_checks.
+domain: transactions
+schema: gold
+version: 0.1.0
+owner: screening
+tables:
+  transactions:
+    schema: silver
+    kind: event
+    writer: integration
+    readers: [screening, monitoring, investigations]
+    description: Transaction events as booked and delivered by the bank — append-only, never updated (this table is the screening pipeline's streaming source; no state column may ever be added to it). The suite's verdict per screen lives in screening_checks.screening_verdict; execution and holds are the bank's own systems. Dedup key transaction_id (source-assigned).
+    cluster_by: [event_ts, customer_id]
+    columns:
+      - {name: transaction_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true, comment: "The customer this transaction belongs to — screening resolves transaction → customer directly"}
+      - {name: counterparty_customer_id, type: STRING, fk: customers.customer_id, comment: "Internal customer on the other side of an on-us payment; NULL for an external counterparty. Monitoring uses this governed identity to construct relationship graphs without fuzzy name matching"}
+      - {name: transaction_type, type: STRING, not_null: true, enum: [sepa, swift, domestic, card, crypto, cash]}
+      - {name: amount, type: "DECIMAL(18,2)", not_null: true, comment: "DECIMAL, never FLOAT — threshold logic breaks under binary float"}
+      - {name: currency, type: STRING, not_null: true, comment: "ISO 4217"}
+      - {name: originator_name, type: STRING, pii: true, comment: "Originator party name — Transfer of Funds Regulation (TFR) AMLR Arts. 4-5; maps to ISO 20022 Dbtr"}
+      - {name: beneficiary_name, type: STRING, pii: true, comment: "Beneficiary party name (TFR AMLR Arts. 4-5); maps to ISO 20022 Cdtr"}
+      - {name: originator_country, type: STRING, comment: "ISO 3166-1 alpha-2"}
+      - {name: beneficiary_country, type: STRING, comment: "ISO 3166-1 alpha-2"}
+      - {name: transaction_channel, type: STRING, enum: [online, branch, atm, api]}
+      - {name: event_ts, type: TIMESTAMP, not_null: true}
+
+  payment_messages:
+    schema: silver
+    kind: event
+    writer: integration
+    readers: [screening]
+    description: Structured payment message data — a named ISO 20022 pacs.008 core subset (TFR AMLR Arts. 4-5 validation, SCR-030), not a full ISO 20022 replication. Dedup key (transaction_id, message_type).
+    columns:
+      - {name: message_id, type: STRING, pk: true, comment: ULID}
+      - {name: transaction_id, type: STRING, fk: transactions.transaction_id, not_null: true}
+      - {name: message_type, type: STRING, not_null: true, enum: [swift_mt103, sepa_pacs008, domestic]}
+      - {name: debtor_name, type: STRING, pii: true, comment: "Originator party (ISO 20022 pacs.008 Dbtr)"}
+      - {name: debtor_account, type: STRING, pii: true, comment: IBAN}
+      - {name: debtor_agent_bic, type: STRING, comment: "Originator bank BIC (DbtrAgt)"}
+      - {name: creditor_name, type: STRING, pii: true, comment: "Beneficiary party (Cdtr)"}
+      - {name: creditor_account, type: STRING, pii: true, comment: IBAN}
+      - {name: creditor_agent_bic, type: STRING, comment: "Beneficiary bank BIC (CdtrAgt)"}
+      - {name: intermediary_agent_bic, type: STRING, comment: "Intermediary bank BIC when the payment is routed"}
+      - {name: remittance_info, type: STRING, pii: true, comment: "Free-text payment purpose — input to fraud and AML screening; can carry personal data"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}
+
+  crypto_transfers:
+    schema: silver
+    kind: event
+    writer: integration
+    readers: [screening]
+    description: Crypto-asset transfer data per the Transfer of Funds Regulation (TFR) Travel Rule (AMLR Arts. 14-16; no de-minimis threshold). Dedup key transaction_id.
+    columns:
+      - {name: transfer_id, type: STRING, pk: true, comment: ULID}
+      - {name: transaction_id, type: STRING, fk: transactions.transaction_id, not_null: true}
+      - {name: originator_casp, type: STRING, comment: "Crypto-asset service provider"}
+      - {name: beneficiary_casp, type: STRING, comment: "Beneficiary crypto-asset service provider"}
+      - {name: wallet_type, type: STRING, enum: [hosted, self_hosted], comment: "self_hosted triggers risk assessment"}
+      - {name: originator_data, type: STRING, pii: true, comment: "Travel Rule originator information (TFR AMLR Arts. 14-16, no de-minimis threshold)"}
+      - {name: beneficiary_data, type: STRING, pii: true, comment: "Travel Rule beneficiary information (TFR AMLR Arts. 14-16)"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}

@@ -1,0 +1,15 @@
+# The AI Spend Intelligence Databricks App.
+# Built assets (static/ + templates/) are produced by app/build_frontend.sh
+# before `bundle deploy`. The app's own runtime config lives in app/app.yaml.
+resources:
+  apps:
+    ai_spend_intelligence:
+      name: ${var.app_name}
+      description: "AI spend visibility and control for bank CFOs."
+      source_code_path: ../app
+      resources:
+        - name: "sql-warehouse"
+          description: "Warehouse the app queries for governed AI-spend data."
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: "CAN_USE"

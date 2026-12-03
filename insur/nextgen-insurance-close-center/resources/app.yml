@@ -1,0 +1,20 @@
+resources:
+  apps:
+    nextgen_life_close_center:
+      name: ${var.app_name}
+      description: "NextGen Life Insurance Co. — Financial Close Control Center"
+      source_code_path: ../app
+
+      config:
+        compute_size: MEDIUM
+
+      resources:
+        - name: sql-warehouse
+          description: "SQL Warehouse for data queries"
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+      permissions:
+        - level: CAN_USE
+          group_name: users

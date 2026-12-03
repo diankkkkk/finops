@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, Helvetica, Arial, sans-serif">
+  <!-- Fraud false-decline demo, as built in fevm-disputes-demo (2026-10-22). Hand-built slide figure, style of
+       pnl/plays/fraud-prevention/assets/fraud-arch-v2.svg. Render: docs/architecture/render-16x9.sh.
+       Solid = live in the workspace. Gray dashed = simulated or issuer-owned. White dashed = built, not live yet. -->
+  <defs>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#FF3621"/>
+    </marker>
+    <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1B3139"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64757C"/>
+    </marker>
+    <filter id="soft" x="-12%" y="-12%" width="124%" height="135%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="3" flood-color="#1B3139" flood-opacity="0.12"/>
+    </filter>
+    <style>
+      .ttl{fill:#1B3139;font-size:31px;font-weight:700}
+      .sub{fill:#46535A;font-size:16px;font-weight:400}
+      .zone{fill:#1B3139;font-size:14px;font-weight:700;letter-spacing:1.3px}
+      .ext{fill:#5F6B72;font-size:14px;font-weight:700;letter-spacing:1.3px}
+      .cardttl{fill:#1B3139;font-size:15.5px;font-weight:700}
+      .cardln{fill:#46535A;font-size:13px;font-weight:400}
+      .heroln{fill:#7a2418;font-size:13px;font-weight:500}
+      .pend{fill:#5F6B72;font-size:12.5px;font-weight:500;font-style:italic}
+      .pill{fill:#1B3139;font-size:13px;font-weight:700}
+      .tag{fill:#5F6B72;font-size:10.5px;font-weight:700;letter-spacing:.9px}
+      .noteh{fill:#FF3621;font-size:11.5px;font-weight:700;letter-spacing:.7px}
+      .note{fill:#1B3139;font-size:13.5px;font-weight:400}
+      .uc{fill:#1B3139;font-size:14px;font-weight:700;letter-spacing:1.3px}
+      .edge{fill:#1B3139;font-size:12.5px;font-weight:600}
+      .tlh{fill:#5F6B72;font-size:12.5px;font-weight:700;letter-spacing:1.3px}
+      .tl{fill:#1B3139;font-size:14.5px;font-weight:700}
+      .tls{fill:#5F6B72;font-size:12.5px;font-weight:400}
+      .gov{fill:#1B3139;font-size:15px;font-weight:400}
+      .leg{fill:#46535A;font-size:13px;font-weight:500}
+      .bdg{fill:#FFFFFF;font-size:15px;font-weight:700}
+      .bdgs{fill:#FFFFFF;font-size:12px;font-weight:700}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+
+  <text class="ttl" x="60" y="62">Fraud false-decline demo, as built</text>
+  <text class="sub" x="60" y="96">Databricks scores inside the authorization window and recommends. The issuer's host decides. Routing changes only when a person approves.</text>
+
+  <!-- legend -->
+  <rect x="1560" y="28" width="20" height="14" rx="3" fill="#FFE3DC" stroke="#FF3621"/>
+  <text class="leg" x="1588" y="40">scoring path</text>
+  <rect x="1560" y="48" width="20" height="14" rx="3" fill="#F5F7F8" stroke="#C7D0D4"/>
+  <text class="leg" x="1588" y="60">live in the workspace</text>
+  <rect x="1560" y="68" width="20" height="14" rx="3" fill="#F4F6F7" stroke="#9AA6AC" stroke-dasharray="3 2"/>
+  <text class="leg" x="1588" y="80">simulated · issuer-owned</text>
+  <rect x="1560" y="88" width="20" height="14" rx="3" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="3 2"/>
+  <text class="leg" x="1588" y="100">built, not live yet</text>
+
+  <!-- zones -->
+  <rect x="40" y="124" width="240" height="708" rx="16" fill="#F4F6F7" stroke="#9AA6AC" stroke-dasharray="6 4"/>
+  <text class="ext" x="62" y="156">SOURCES  ·  SYNTHETIC</text>
+  <rect x="304" y="124" width="1176" height="708" rx="16" fill="#FBFCFC" stroke="#D5DCDF"/>
+  <text class="zone" x="332" y="156">DATABRICKS  ·  FEVM-DISPUTES-DEMO  ·  ONE GOVERNED PLANE</text>
+  <rect x="1504" y="124" width="376" height="708" rx="16" fill="#F4F6F7" stroke="#9AA6AC" stroke-dasharray="6 4"/>
+  <text class="ext" x="1528" y="156">ISSUER-OWNED  ·  SIMULATED</text>
+
+  <!-- SOURCES -->
+  <rect x="60" y="204" width="200" height="116" rx="11" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="6 4" filter="url(#soft)"/>
+  <text class="cardttl" x="160" y="242" text-anchor="middle">Card authorizations</text>
+  <text class="cardln" x="160" y="265" text-anchor="middle">IDM shape · 90 days</text>
+  <text class="cardln" x="160" y="285" text-anchor="middle">cardholders, labels</text>
+  <text class="tag" x="160" y="306" text-anchor="middle">SIMULATED</text>
+
+  <rect x="60" y="384" width="200" height="116" rx="11" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="6 4" filter="url(#soft)"/>
+  <text class="cardttl" x="160" y="422" text-anchor="middle">Vendor scores</text>
+  <text class="cardln" x="160" y="445" text-anchor="middle">network · consortium</text>
+  <text class="cardln" x="160" y="465" text-anchor="middle">bureau</text>
+  <text class="tag" x="160" y="486" text-anchor="middle">SIMULATED</text>
+
+  <path d="M160,320 L160,384" stroke="#64757C" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M160,500 L160,634 L326,634" fill="none" stroke="#64757C" stroke-width="2" marker-end="url(#arrGray)"/>
+  <text class="tls" x="172" y="562">lands in</text>
+  <text class="tls" x="172" y="580">Unity Catalog</text>
+
+  <!-- ROW A: score inside the authorization window -->
+  <rect x="332" y="204" width="288" height="116" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="476" y="242" text-anchor="middle">UC model @champion</text>
+  <text class="cardln" x="476" y="265" text-anchor="middle">fraud_scoring_service</text>
+  <text class="cardln" x="476" y="285" text-anchor="middle">trained on AI Runtime</text>
+
+  <path d="M476,204 L476,184 L1165,184 L1165,198" fill="none" stroke="#64757C" stroke-width="2" marker-end="url(#arrGray)"/>
+  <rect x="756" y="172" width="132" height="24" rx="12" fill="#FFFFFF" stroke="#C7D0D4"/>
+  <text class="edge" x="822" y="188" text-anchor="middle">serves @champion</text>
+
+  <rect x="700" y="204" width="260" height="116" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="830" y="240" text-anchor="middle">Lakebase</text>
+  <text class="cardln" x="830" y="263" text-anchor="middle">card features · vendor signals</text>
+  <text class="cardln" x="830" y="283" text-anchor="middle">the active routing row</text>
+  <text class="cardln" x="830" y="303" text-anchor="middle">fraud-demo-online</text>
+
+  <line x1="960" y1="262" x2="1026" y2="262" stroke="#FF3621" stroke-width="2.2" marker-end="url(#arrOrange)"/>
+  <text class="edge" x="995" y="252" text-anchor="middle">read-only</text>
+
+  <!-- hero: Model Serving -->
+  <rect x="1030" y="198" width="270" height="128" rx="11" fill="#FFE3DC" stroke="#FF3621" stroke-width="2.2" filter="url(#soft)"/>
+  <text class="cardttl" x="1165" y="236" text-anchor="middle">Model Serving</text>
+  <text class="heroln" x="1165" y="259" text-anchor="middle">fraud-demo-scoring</text>
+  <text class="heroln" x="1165" y="280" text-anchor="middle">four scores · TreeSHAP reasons</text>
+  <text class="heroln" x="1165" y="301" text-anchor="middle">a recommendation</text>
+
+  <!-- request in, score out, across the boundary -->
+  <path d="M1522,236 L1306,236" stroke="#1B3139" stroke-width="2" marker-end="url(#arrNavy)"/>
+  <rect x="1352" y="224" width="120" height="24" rx="12" fill="#FFFFFF" stroke="#1B3139"/>
+  <text class="pill" x="1412" y="240" text-anchor="middle">score request</text>
+  <path d="M1300,292 L1518,292" stroke="#FF3621" stroke-width="2.6" marker-end="url(#arrOrange)"/>
+  <rect x="1322" y="280" width="180" height="24" rx="12" fill="#FFFFFF" stroke="#FF3621"/>
+  <text class="pill" x="1412" y="296" text-anchor="middle">score + recommendation</text>
+
+  <!-- ISSUER: authorization host -->
+  <rect x="1524" y="204" width="336" height="116" rx="11" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="6 4" filter="url(#soft)"/>
+  <text class="cardttl" x="1692" y="240" text-anchor="middle">Issuer authorization host</text>
+  <text class="cardln" x="1692" y="263" text-anchor="middle">approves or declines</text>
+  <text class="cardln" x="1692" y="283" text-anchor="middle">played by the feed_simulator job</text>
+  <text class="tag" x="1692" y="306" text-anchor="middle">SIMULATED</text>
+
+  <!-- 4: active-row upsert under the approver's OBO Lakebase role (pending, g2-gov V1) -->
+  <path d="M820,384 L820,326" stroke="#FF3621" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrOrange)"/>
+  <circle cx="844" cy="355" r="11" fill="#FF3621"/>
+  <text class="bdgs" x="844" y="355" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="edge" x="862" y="352">active row · approver OBO role</text>
+  <text class="pend" x="862" y="370">pending</text>
+
+  <!-- ROW B: act -->
+  <rect x="332" y="384" width="278" height="168" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="471" y="424" text-anchor="middle">Portfolio agent · agent SP</text>
+  <text class="cardln" x="471" y="448" text-anchor="middle">LangGraph on fins-coworker-kit</text>
+  <text class="cardln" x="471" y="469" text-anchor="middle">three read-only UC tools</text>
+  <text class="cardln" x="471" y="490" text-anchor="middle">Claude via AI Gateway</text>
+  <text class="heroln" x="471" y="520" text-anchor="middle">proposes; has no write tool</text>
+  <circle cx="336" cy="388" r="17" fill="#FF3621"/>
+  <text class="bdg" x="336" y="388" text-anchor="middle" dominant-baseline="central">3</text>
+
+  <line x1="610" y1="468" x2="676" y2="468" stroke="#1B3139" stroke-width="2" marker-end="url(#arrNavy)"/>
+  <text class="edge" x="644" y="458" text-anchor="middle">proposal</text>
+
+  <rect x="680" y="384" width="450" height="168" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="905" y="424" text-anchor="middle">Databricks App · fraud-ffd-ui · live mode</text>
+  <text class="cardln" x="905" y="448" text-anchor="middle">OBO reads · kit ExactApprovalBroker</text>
+  <text class="cardln" x="905" y="469" text-anchor="middle">replay against today's routing</text>
+  <rect x="692" y="494" width="134" height="40" rx="20" fill="#FFFFFF" stroke="#FF3621"/>
+  <circle cx="712" cy="514" r="11" fill="#FF3621"/>
+  <text class="bdgs" x="712" y="514" text-anchor="middle" dominant-baseline="central">1</text>
+  <text class="pill" x="730" y="519">The decline</text>
+  <rect x="838" y="494" width="134" height="40" rx="20" fill="#FFFFFF" stroke="#FF3621"/>
+  <circle cx="858" cy="514" r="11" fill="#FF3621"/>
+  <text class="bdgs" x="858" y="514" text-anchor="middle" dominant-baseline="central">2</text>
+  <text class="pill" x="876" y="519">The compare</text>
+  <rect x="984" y="494" width="134" height="40" rx="20" fill="#FFFFFF" stroke="#FF3621"/>
+  <circle cx="1004" cy="514" r="11" fill="#FF3621"/>
+  <text class="bdgs" x="1004" y="514" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="pill" x="1022" y="519">The approval</text>
+
+  <line x1="1130" y1="430" x2="1158" y2="430" stroke="#64757C" stroke-width="1.6"/>
+
+  <rect x="1158" y="384" width="296" height="112" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="1306" y="414" text-anchor="middle">Genie · OBO</text>
+  <text class="cardln" x="1306" y="436" text-anchor="middle">G1 Ask panel · fraud + disputes</text>
+  <rect x="1176" y="450" width="260" height="32" rx="8" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="5 3"/>
+  <text class="pend" x="1306" y="471" text-anchor="middle">G2 explain · G3 chat · not merged</text>
+
+  <!-- ISSUER: the approver -->
+  <rect x="1524" y="384" width="336" height="168" rx="11" fill="#FFFFFF" stroke="#9AA6AC" stroke-dasharray="6 4" filter="url(#soft)"/>
+  <text class="cardttl" x="1692" y="424" text-anchor="middle">Fraud strategy approver</text>
+  <text class="cardln" x="1692" y="448" text-anchor="middle">a person in fraud-demo-approvers</text>
+  <text class="cardln" x="1692" y="469" text-anchor="middle">no service principals in the group</text>
+  <text class="cardln" x="1692" y="490" text-anchor="middle">approves under their own identity</text>
+
+  <path d="M1522,514 L1124,514" stroke="#1B3139" stroke-width="2" marker-end="url(#arrNavy)"/>
+  <text class="edge" x="1300" y="540" text-anchor="middle">approve · exact digest</text>
+
+  <!-- 4: version N+1 and audit rows on the approver's OBO token -->
+  <path d="M1051,534 L1051,612" stroke="#FF3621" stroke-width="2.2" marker-end="url(#arrOrange)"/>
+  <text class="edge" x="1064" y="578">N+1 + audit rows · approver OBO token</text>
+
+  <!-- UC band -->
+  <rect x="332" y="596" width="1122" height="84" rx="11" fill="#EAF0F1" stroke="#C7D0D4"/>
+  <text class="uc" x="356" y="628">UNITY CATALOG  ·  ONE METASTORE</text>
+  <text class="cardln" x="356" y="652">fraud catalog · ops.gate_run · ops.injector_pick</text>
+  <text class="cardln" x="356" y="670">disputes catalog, read-only here</text>
+  <rect x="908" y="614" width="296" height="52" rx="9" fill="#FFFFFF" stroke="#FF3621" stroke-width="1.8"/>
+  <text class="cardttl" x="1056" y="636" text-anchor="middle">fraud.rule_version</text>
+  <text class="heroln" x="1056" y="656" text-anchor="middle">MODIFY only to fraud-demo-approvers</text>
+  <rect x="1218" y="614" width="222" height="52" rx="9" fill="#FFFFFF" stroke="#C7D0D4"/>
+  <text class="cardttl" x="1329" y="636" text-anchor="middle">ops.routing_change_audit</text>
+  <text class="cardln" x="1329" y="656" text-anchor="middle">one digest per version</text>
+
+  <!-- ROW C: build and prove -->
+  <rect x="332" y="704" width="220" height="104" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="442" y="740" text-anchor="middle">Chargeback labels</text>
+  <text class="cardln" x="442" y="763" text-anchor="middle">derive_chargebacks</text>
+  <text class="cardln" x="442" y="783" text-anchor="middle">IDM dispute_case</text>
+
+  <rect x="568" y="704" width="240" height="104" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="688" y="740" text-anchor="middle">AI Runtime · GPU</text>
+  <text class="cardln" x="688" y="763" text-anchor="middle">Ray XGBoost training</text>
+  <text class="cardln" x="688" y="783" text-anchor="middle">registers the UC model</text>
+
+  <rect x="824" y="704" width="260" height="104" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="954" y="740" text-anchor="middle">Gates T1 · T2 · T4 · T5 · T7</text>
+  <text class="cardln" x="954" y="763" text-anchor="middle">plant a failure, then run real</text>
+  <text class="cardln" x="954" y="783" text-anchor="middle">verdicts in ops.gate_run</text>
+
+  <rect x="1100" y="704" width="354" height="104" rx="11" fill="#F5F7F8" stroke="#C7D0D4" filter="url(#soft)"/>
+  <text class="cardttl" x="1277" y="740" text-anchor="middle">Live jobs · serverless</text>
+  <text class="cardln" x="1277" y="763" text-anchor="middle">feed_simulator · segment_metrics_eval</text>
+  <text class="cardln" x="1277" y="783" text-anchor="middle">injector_pick saves the version N response</text>
+
+  <!-- ISSUER: what comes back -->
+  <rect x="1524" y="596" width="336" height="212" rx="11" fill="#FFF6F4" stroke="#FF3621"/>
+  <text class="noteh" x="1546" y="624">WHAT DATABRICKS RETURNS</text>
+  <text class="note" x="1546" y="654">Four scores, the reasons, and a</text>
+  <text class="note" x="1546" y="676">recommendation. The issuer's host</text>
+  <text class="note" x="1546" y="698">makes the decision. Routing changes</text>
+  <text class="note" x="1546" y="720">only when a person in the approvers</text>
+  <text class="note" x="1546" y="742">group approves the exact proposal</text>
+  <text class="note" x="1546" y="764">in the app.</text>
+
+  <!-- THE FOUR BEATS -->
+  <text class="tlh" x="60" y="872">THE FOUR BEATS</text>
+  <line x1="60" y1="884" x2="1860" y2="884" stroke="#D5DCDF" stroke-width="1.5"/>
+
+  <circle cx="72" cy="912" r="12" fill="#FF3621"/>
+  <text class="bdgs" x="72" y="912" text-anchor="middle" dominant-baseline="central">1</text>
+  <text class="tl" x="94" y="917">The decline</text>
+  <text class="tls" x="94" y="939">A good long-tenure traveler is declined</text>
+  <text class="tls" x="94" y="957">in the live feed.</text>
+
+  <circle cx="527" cy="912" r="12" fill="#FF3621"/>
+  <text class="bdgs" x="527" y="912" text-anchor="middle" dominant-baseline="central">2</text>
+  <text class="tl" x="549" y="917">The compare</text>
+  <text class="tls" x="549" y="939">Four sources by segment, each source at 80%</text>
+  <text class="tls" x="549" y="957">fraud catch on validation.</text>
+
+  <circle cx="982" cy="912" r="12" fill="#FF3621"/>
+  <text class="bdgs" x="982" y="912" text-anchor="middle" dominant-baseline="central">3</text>
+  <text class="tl" x="1004" y="917">The agent</text>
+  <text class="tls" x="1004" y="939">The agent SP proposes a routing change for three</text>
+  <text class="tls" x="1004" y="957">segments, replayed against today's routing.</text>
+
+  <circle cx="1437" cy="912" r="12" fill="#FF3621"/>
+  <text class="bdgs" x="1437" y="912" text-anchor="middle" dominant-baseline="central">4</text>
+  <text class="tl" x="1459" y="917">The approval</text>
+  <text class="tls" x="1459" y="939">A person approves; version N+1 lands. The next</text>
+  <text class="tls" x="1459" y="957">authorization shows version N next to N+1.</text>
+
+  <!-- GOVERNANCE: the three-layer sentence, verbatim (parent notes 2026-10-22) -->
+  <rect x="40" y="984" width="1840" height="76" rx="11" fill="#FFF6F4" stroke="#FF3621"/>
+  <text class="noteh" x="62" y="1008">GOVERNANCE</text>
+  <text class="gov" x="62" y="1030">Three layers: the approval broker (exact digest, approver distinct from proposer), the UC grant (MODIFY on fraud.rule_version to fraud-demo-approvers, which has no service principals),</text>
+  <text class="gov" x="62" y="1050">and the Lakebase role (only the approver's OBO role may upsert the active row). T5 tries the agent SP and the app SP against all three.</text>
+</svg>

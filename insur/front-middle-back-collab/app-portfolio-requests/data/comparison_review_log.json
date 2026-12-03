@@ -1,0 +1,124 @@
+[
+  {
+    "date": "2024-02-24 12:21:51",
+    "user_name": "Dr. Sarah Johnson",
+    "applicant": "John Smith",
+    "policy_number": "LI-2024-001",
+    "application_id": "CL001",
+    "policy_type": "Term Life",
+    "action": "Approved",
+    "comments": "Medical records confirm excellent health. Lab results within normal ranges. Approved for preferred rates."
+  },
+  {
+    "date": "2024-02-22 09:18:43",
+    "user_name": "Michael Rodriguez",
+    "case_number": "LI-2024-002",
+    "policy_number": "LI-2024-002",
+    "application_id": "CL002",
+    "policy_type": "Whole Life",
+    "action": "Further Medical Review",
+    "comments": "Smoking history requires additional pulmonary function tests. Asthma appears controlled but needs specialist review."
+  },
+  {
+    "date": "2024-02-20 10:37:28",
+    "user_name": "Alex Tsourmas",
+    "case_number": "LI-2024-003",
+    "policy_number": "LI-2024-003",
+    "application_id": "CL003",
+    "policy_type": "Term Life",
+    "action": "Medical Exam Required",
+    "comments": "Multiple health conditions require comprehensive medical examination. High BMI and medication list indicate increased risk."
+  },
+  {
+    "date": "2024-02-23 14:52:16",
+    "user_name": "Jennifer Chang",
+    "case_number": "LI-2024-004",
+    "policy_number": "LI-2024-004",
+    "application_id": "CL004",
+    "policy_type": "Term Life",
+    "action": "Fast Track Approved",
+    "comments": "Young applicant with clean health history. No risk factors identified. Eligible for preferred plus rates."
+  },
+  {
+    "date": "2024-02-21 11:05:37",
+    "user_name": "David Wilson",
+    "case_number": "LI-2024-005",
+    "policy_number": "LI-2024-005",
+    "application_id": "CL005",
+    "policy_type": "Whole Life",
+    "action": "Approved with Conditions",
+    "comments": "Diabetes and hypertension well-controlled. Approved with quarterly health monitoring requirement for first year."
+  },
+  {
+    "date": "2024-02-19 08:45:12",
+    "user_name": "Sarah Chen",
+    "applicant": "Lisa Anderson",
+    "policy_number": "LI-2024-006",
+    "application_id": "CL006",
+    "action": "Mental Health Review",
+    "comments": "Depression appears stable with treatment. Requesting treating physician statement for final approval."
+  },
+  {
+    "date": "2024-02-18 16:30:55",
+    "user_name": "Tom Baker",
+    "applicant": "David Martinez",
+    "policy_number": "LI-2024-007",
+    "application_id": "CL007",
+    "action": "Approved",
+    "comments": "Clean health profile, stable occupation. Standard approval for preferred class rates."
+  },
+  {
+    "date": "2025-04-22 09:18:43",
+    "user_name": "Michael Rodriguez",
+    "company": "Green Earth Landscaping",
+    "policy_number": "102129232",
+    "car_model": "green_earth",
+    "action": "Further Investigation",
+    "comments": "Roof damage assessment shows potential hail damage patterns. Need meteorological report for the claimed date to verify storm activity in the area."
+  },
+  {
+    "date": "2025-04-20 10:37:28",
+    "user_name": "Alex Tsourmas",
+    "company": "Deluxe Hotel",
+    "policy_number": "102129544",
+    "car_model": "deluxe_hotel",
+    "action": "Further Investigation",
+    "comments": "Hotel roof shows extensive storm damage. Requesting detailed contractor estimate and verification of proper building permits for any recent roof work."
+  },
+  {
+    "date": "2025-04-23 14:52:16",
+    "user_name": "Jennifer Chang",
+    "company": "Deluxe Hotel",
+    "policy_number": "102129544",
+    "car_model": "deluxe_hotel",
+    "action": "Rejected",
+    "comments": "Hotel roof damage appears to be from normal wear and tear rather than storm damage. No evidence of acute weather event. Claim denied due to pre-existing condition."
+  },
+  {
+    "date": "2025-04-21 11:05:37",
+    "user_name": "David Wilson",
+    "company": "MedTech Inc",
+    "policy_number": "102129788",
+    "car_model": "medtech",
+    "action": "Approved",
+    "comments": "Laboratory facility storm damage confirmed with weather service data. Roof repairs approved for wind and hail damage. Approved contractor estimate within policy limits."
+  },
+  {
+    "date": "2025-04-19 08:45:12",
+    "user_name": "Sarah Chen",
+    "company": "Green Earth Landscaping",
+    "policy_number": "102129232",
+    "car_model": "green_earth",
+    "action": "Approved",
+    "comments": "Landscaping facility hail damage confirmed. Weather reports support claim timeline. Approved for full roof replacement under policy terms."
+  },
+  {
+    "date": "2025-04-18 16:30:55",
+    "user_name": "Tom Baker",
+    "company": "MedTech Inc",
+    "policy_number": "102129788",
+    "car_model": "medtech",
+    "action": "Further Investigation",
+    "comments": "Laboratory roof damage requires additional assessment. Requesting structural engineer evaluation before proceeding with repairs."
+  }
+]

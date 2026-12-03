@@ -1,0 +1,94 @@
+resources:
+  jobs:
+    demo_setup:
+      name: VA_Valuation_setup_${bundle.target}
+      description: Creates the demo schema/volumes, loads source data, runs VA_Valuation and Load_LTC_data to build all tables, then creates the Genie spaces, Knowledge Assistants and multi-agent supervisors. Safe to re-run.
+      tasks:
+        - task_key: setup
+          spark_python_task:
+            python_file: ../setup/setup.py
+            parameters:
+              - "--catalog={{job.parameters.catalog}}"
+              - "--schema={{job.parameters.schema}}"
+              - "--source_data_path={{job.parameters.source_data_path}}"
+              - "--app_service_principal={{job.parameters.app_service_principal}}"
+          environment_key: setup_env
+        - task_key: run_va_valuation
+          depends_on:
+            - task_key: setup
+          run_job_task:
+            job_id: ${resources.jobs.VA_Valuation.id}
+            job_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              source_data_path: "{{job.parameters.source_data_path}}"
+        - task_key: load_ltc_data
+          depends_on:
+            - task_key: setup
+          notebook_task:
+            notebook_path: ../src/Load_LTC_data.py
+            source: WORKSPACE
+        - task_key: agents
+          depends_on:
+            - task_key: run_va_valuation
+            - task_key: load_ltc_data
+          spark_python_task:
+            python_file: ../setup/agents.py
+            parameters:
+              - "--catalog={{job.parameters.catalog}}"
+              - "--schema={{job.parameters.schema}}"
+              - "--source_data_path={{job.parameters.source_data_path}}"
+              - "--name_prefix={{job.parameters.name_prefix}}"
+              - "--warehouse_id={{job.parameters.warehouse_id}}"
+              - "--app_service_principal={{job.parameters.app_service_principal}}"
+              - "--setup_dir=${workspace.file_path}/setup"
+          environment_key: setup_env
+      environments:
+        - environment_key: setup_env
+          spec:
+            client: "2"
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: source_data_path
+          default: ${var.source_data_path}
+        - name: app_service_principal
+          default: ${resources.apps.actuarial_app.service_principal_client_id}
+        - name: name_prefix
+          default: ${var.name_prefix}
+        - name: warehouse_id
+          default: ${var.warehouse_id}
+
+    demo_teardown:
+      name: VA_Valuation_teardown_${bundle.target}
+      description: Deletes the supervisors, Knowledge Assistants and Genie spaces, and drops all tables and volumes created by demo_setup / VA_Valuation, revokes the app grants, and drops the schema/catalog only if setup created them. Safe to re-run.
+      tasks:
+        - task_key: teardown
+          spark_python_task:
+            python_file: ../setup/teardown.py
+            parameters:
+              - "--catalog={{job.parameters.catalog}}"
+              - "--schema={{job.parameters.schema}}"
+              - "--name_prefix={{job.parameters.name_prefix}}"
+              - "--app_service_principal={{job.parameters.app_service_principal}}"
+              - "--setup_dir=${workspace.file_path}/setup"
+          environment_key: setup_env
+      environments:
+        - environment_key: setup_env
+          spec:
+            client: "2"
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: name_prefix
+          default: ${var.name_prefix}
+        - name: app_service_principal
+          default: ${resources.apps.actuarial_app.service_principal_client_id}

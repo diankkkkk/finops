@@ -1,0 +1,153 @@
+# Data contract — Screening domain. Lists are effective-dated: past clearances must be
+# defensible ("cleared against which list version?").
+domain: screening
+schema: gold
+version: 0.1.0
+owner: screening
+tables:
+  sanctions_list_versions:
+    schema: silver
+    kind: reference_effective
+    writer: integration
+    readers: [screening]
+    description: Sanctions-list publications as first-class rows (header/lines split, same pattern as risk_factor_versions) — a list version is published and activated AS A WHOLE. published_at→activated_at computes the targeted-financial-sanctions (TFS) implementation-speed metric in hours.
+    columns:
+      - {name: list_version, type: STRING, pk: true, comment: "Globally unique, source-prefixed — e.g. eu-2026-07-15"}
+      - {name: list_source, type: STRING, not_null: true, enum: [eu, un, ofac]}
+      - {name: published_at, type: TIMESTAMP, not_null: true, comment: "When the authority published this version"}
+      - {name: activated_at, type: TIMESTAMP, comment: "When screening went live on it — TFS-speed = activated_at - published_at"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version of this source's list"}
+
+  sanctions_lists:
+    schema: silver
+    kind: reference
+    writer: integration
+    readers: [screening]
+    description: Consolidated sanctions entries (EU, UN, OFAC) — one row per designated party PER LIST VERSION; publication metadata lives on the version header. Dedup key (list_version, designated_name).
+    columns:
+      - {name: entry_id, type: STRING, pk: true, comment: ULID}
+      - {name: list_version, type: STRING, fk: sanctions_list_versions.list_version, not_null: true, comment: "The publication this entry belongs to"}
+      - {name: entity_type, type: STRING, not_null: true, enum: [person, organisation], comment: "Whether the designated party is a natural person or an organisation — disambiguates name matching (a person-vs-org name collision is not a hit) and selects which identity fields apply (SCR-003)"}
+      - {name: designated_name, type: STRING, not_null: true, pii: true, comment: "Name of the sanctioned person or organisation as designated on the list"}
+      - {name: aliases, type: "ARRAY<STRING>", pii: true, comment: "Known aliases as designated on the list"}
+      - {name: date_of_birth, type: DATE, pii: true, comment: "Date of birth for person entries (NULL for organisations) — a secondary matching key that separates a true hit from a common-name false positive (SCR-003/004)"}
+      - {name: nationalities, type: "ARRAY<STRING>", pii: true, comment: "ISO 3166-1 alpha-2 codes designated on the list — secondary matching key; plural because a designated party may hold several"}
+      - {name: sanctions_program, type: STRING, comment: "The sanctions regime/programme the designation falls under (e.g. the EU regulation number, UN resolution, OFAC programme code) — the structured provenance behind designation_reason"}
+      - {name: designation_date, type: DATE, comment: "When the authority designated the party (not when we ingested it)"}
+      - {name: designation_reason, type: STRING, comment: "Authority's stated ground for the designation"}
+
+  pep_lists:
+    schema: silver
+    kind: reference_effective
+    writer: integration
+    readers: [screening]
+    description: PEP entries incl. family members and close associates (AMLR Art. 46). pep_entry_id is the stable business key for a person across versions (a PEP going current→former is a new version of the SAME entry); relative linkage uses the business key so it survives re-versioning of either side.
+    columns:
+      - {name: pep_entry_version_id, type: STRING, pk: true, comment: "Unique version-row key (prefixed UUID, e.g. PEPV-OS-<hex> for OpenSanctions entries, PEPV-<hex> for seed/commercial feeds)"}
+      - {name: pep_entry_id, type: STRING, not_null: true, comment: "Stable business key for the person; unique among effective_to IS NULL rows"}
+      - {name: entry_name, type: STRING, not_null: true, pii: true, comment: "Name of the PEP, family member, or close associate"}
+      - {name: aliases, type: "ARRAY<STRING>", pii: true, comment: "Known aliases / alternative spellings — alias matching parity with sanctions_lists (SCR-003)"}
+      - {name: date_of_birth, type: DATE, pii: true, comment: "Date of birth where available — secondary matching key to separate a true PEP hit from a common-name false positive (SCR-003/004)"}
+      - {name: public_function, type: STRING, comment: "Prominent public function held (AMLR Art. 2(1)(34)) — e.g. head of state, minister, MP, supreme-court judge, central-bank board member"}
+      - {name: jurisdiction, type: STRING, comment: "Country of the public function held"}
+      - {name: public_function_start_date, type: DATE, comment: "When the person took the public office"}
+      - {name: public_function_end_date, type: DATE, comment: "Former-PEP decay period runs from here (AMLR Art. 45, min 12 months)"}
+      - {name: pep_status, type: STRING, not_null: true, enum: [current, former], comment: "Whether the public function is currently held or former"}
+      - {name: entry_type, type: STRING, not_null: true, enum: [pep, family_member, close_associate], comment: "family_member and close_associate must be screened like the PEP themselves (AMLR Art. 46)"}
+      - {name: linked_pep_entry_id, type: STRING, fk: pep_lists.pep_entry_id, comment: "For family/associates: business key of the PEP they relate to"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}
+
+  watchlists:
+    schema: silver
+    kind: reference_effective
+    writer: integration
+    readers: [screening]
+    description: Watchlist entries — internal and external — supplied by the bank as a list feed, same as sanctions_lists and pep_lists; the internal/external flag records provenance within the supplied feed, not a second writer. Effective-dated — additions and removals are audit-relevant facts (an entry removed from the watchlist is history, not a deleted row).
+    columns:
+      - {name: watchlist_entry_version_id, type: STRING, pk: true, comment: "ULID. Version row key"}
+      - {name: watchlist_entry_id, type: STRING, not_null: true, comment: "Stable business key for the watched party; unique among effective_to IS NULL rows"}
+      - {name: entry_name, type: STRING, not_null: true, pii: true, comment: "Name of the watched person or organisation"}
+      - {name: aliases, type: "ARRAY<STRING>", pii: true, comment: "Known aliases / alternative spellings — alias matching parity with sanctions_lists (SCR-003)"}
+      - {name: entry_type, type: STRING, enum: [internal, external]}
+      - {name: watch_reason, type: STRING, not_null: true, comment: "Why the party is watched (or why the entry changed)"}
+      - {name: added_by, type: STRING, comment: "Opaque identity string"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = currently watched (a removal closes the version without a successor)"}
+
+  adverse_media:
+    schema: silver
+    kind: event
+    writer: integration
+    readers: [screening]
+    description: Adverse-media articles about persons and organisations — the negative-news screening source. Dedup key (subject_name, url).
+    columns:
+      - {name: article_id, type: STRING, pk: true, comment: ULID}
+      - {name: subject_name, type: STRING, not_null: true, pii: true, comment: "The person or organisation the article is about — the screening match target"}
+      - {name: headline, type: STRING, not_null: true, pii: true}
+      - {name: publisher, type: STRING, comment: "Publisher/outlet"}
+      - {name: published_date, type: DATE}
+      - {name: risk_category, type: STRING, enum: [fraud, money_laundering, corruption, sanctions_evasion, terrorism_financing, other]}
+      - {name: url, type: STRING}
+
+  travel_rule_validations:
+    kind: event
+    writer: screening
+    readers: [investigations, reporting]
+    description: >-
+      Transfer of Funds Regulation (TFR, Reg (EU) 2023/1113) Travel Rule data-completeness checks per
+      transfer (SCR-030 fund transfers >= EUR 1,000; SCR-031 all crypto transfers, no de-minimis).
+      This is a VALIDATION event, not a list match — it records whether the accompanying
+      originator/beneficiary information was present and structured, not whether a name hit a list — so
+      it is a separate table from screening_checks (which pins a matched_entry_id). Append-only: a
+      re-validation after missing data is supplied is a NEW row, never an UPDATE, so the as-received
+      completeness state stays on record. The recommended handling (hold/reject/request per SCR-032)
+      is the suite's recommendation; execution and returns are the bank's own systems. Dedup key
+      (transaction_id, validated_at).
+    cluster_by: [validated_at, transaction_id]
+    columns:
+      - {name: travel_rule_validation_id, type: STRING, pk: true, comment: ULID}
+      - {name: transaction_id, type: STRING, fk: transactions.transaction_id, not_null: true, comment: "The transfer validated — the transfer, not a customer, is the TFR subject"}
+      - {name: transfer_regime, type: STRING, not_null: true, enum: [fund_transfer, crypto_transfer], comment: "fund_transfer = TFR Arts. 4-5 (>= EUR 1,000 threshold applies); crypto_transfer = TFR Arts. 14-16 (no de-minimis threshold, SCR-031)"}
+      - {name: threshold_applicable, type: BOOLEAN, not_null: true, comment: "Whether the EUR 1,000 fund-transfer threshold gated this validation (always FALSE for crypto — no de-minimis); records WHY a low-value fund transfer was or was not validated"}
+      - {name: originator_data_complete, type: BOOLEAN, not_null: true, comment: "Required originator (Dbtr) information was present and structured per TFR Arts. 4/14"}
+      - {name: beneficiary_data_complete, type: BOOLEAN, not_null: true, comment: "Required beneficiary (Cdtr) information was present and structured per TFR Arts. 5/16"}
+      - {name: missing_fields, type: "ARRAY<STRING>", comment: "The specific required fields found absent or unstructured (e.g. originator_account, beneficiary_name) — empty array when both sides are complete; drives the SCR-032 request-missing-data handling"}
+      - {name: validation_outcome, type: STRING, not_null: true, enum: [complete, incomplete], comment: "complete = all required accompanying information present; incomplete = at least one required field missing (data quality of the transfer, distinct from a sanctions/PEP hit)"}
+      - {name: recommended_handling, type: STRING, enum: [pass, request_data, hold, reject], comment: "The suite's SCR-032 recommendation for an incomplete incoming transfer (request missing data / hold-suspend / reject-return); pass when complete. NULL leaves handling to the bank. Execution and returns are the bank's own systems of record"}
+      - {name: tfr_ruleset_version, type: STRING, comment: "Version of the TFR validation ruleset that produced this outcome — pins the required-field definition so a past validation stays reproducible after the ruleset is re-tuned (rules 6+8)"}
+      - {name: validated_at, type: TIMESTAMP, not_null: true}
+
+  screening_checks:
+    kind: event
+    writer: [screening, kyc]
+    readers: [investigations, risk_engine, reporting]
+    description: Every screen, pass or hit — append-only; reviewer dispositions of hits are separate events in screening_dispositions. Dedup key (transaction_id|customer_id, list_type, screened_against_version, screened_at).
+    cluster_by: [screened_at, customer_id]
+    checks:
+      - {name: subject_present, expr: "customer_id IS NOT NULL OR transaction_id IS NOT NULL"}
+    columns:
+      - {name: screening_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, comment: "NULL only on transaction screens where the party is not a customer"}
+      - {name: transaction_id, type: STRING, fk: transactions.transaction_id, comment: "NULL on onboarding/batch customer screens"}
+      - {name: list_type, type: STRING, not_null: true, enum: [sanctions, pep, watchlist, adverse_media, country, shell_institution, fraud], comment: "Which screening check produced this result"}
+      - {name: screened_against_version, type: STRING, comment: "What produced the verdict, per list_type: sanctions = sanctions_list_versions.list_version; fraud = fraud-model version; NULL for pep/watchlist/adverse_media/country/shell_institution where matched_entry_id pins the exact version row"}
+      - {name: matched_entry_id, type: STRING, comment: "The exact entry the hit matched, per list_type: sanctions_lists.entry_id / pep_lists.pep_entry_version_id / watchlists.watchlist_entry_version_id / adverse_media.article_id / country = country_risk.country_risk_id / shell_institution = financial_institutions.financial_institution_id (the correspondent institution that matched); NULL for no_match and for fraud checks"}
+      - {name: match_score, type: "DECIMAL(5,4)", comment: "0-1 fuzzy-match confidence"}
+      - {name: match_status, type: STRING, not_null: true, enum: [no_match, hit], comment: "A reviewer's disposition of a hit (cleared/whitelisted) is a later event in screening_dispositions"}
+      - {name: screening_verdict, type: STRING, enum: [pass, hold], comment: "The suite's recommendation to the bank for transaction screens: pass = execute, hold = do not execute pending review (AMLR Art. 71); NULL on customer screens. Execution and holds are the bank's own systems of record"}
+      - {name: screened_at, type: TIMESTAMP, not_null: true}
+
+  screening_dispositions:
+    kind: event
+    writer: screening
+    readers: [investigations]
+    description: Reviewer dispositions of screening hits — a human's judgement of a machine hit; append-only events, the latest disposition per screening check is its current outcome. Dedup key (screening_id, reviewed_at).
+    columns:
+      - {name: screening_disposition_id, type: STRING, pk: true, comment: ULID}
+      - {name: screening_id, type: STRING, fk: screening_checks.screening_id, not_null: true}
+      - {name: disposition_outcome, type: STRING, not_null: true, enum: [cleared, whitelisted], comment: "cleared = reviewed as false positive; whitelisted = additionally suppressed for future screens"}
+      - {name: rationale, type: STRING, not_null: true, pii: true, comment: "Mandatory — a hit is never dismissed without a recorded reason"}
+      - {name: reviewed_by, type: STRING, not_null: true, comment: "Opaque identity string"}
+      - {name: reviewed_at, type: TIMESTAMP, not_null: true}

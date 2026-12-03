@@ -1,0 +1,38 @@
+resources:
+  # ── Databricks App ─────────────────────────────────────────────────────────────
+  # Env vars for the app live in App/app.yaml. After `bundle deploy`, start it
+  # with `databricks bundle run ironshore_portfolio_monitor`.
+  apps:
+    ironshore_portfolio_monitor:
+      name: ironshore-portfolio-monitor
+      description: "Ironshore Portfolio Monitor Hub — React + FastAPI portfolio dashboard"
+      source_code_path: ../App
+      # App service principal access is granted via these bundle-managed
+      # resources; App/app.yaml consumes them with `valueFrom`. UC data access
+      # (catalog/schema grants) for the SP is applied in setup/setup.sh.
+      resources:
+        - name: sql-warehouse
+          description: "Warehouse for gold-layer analytics queries"
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: credit-risk-endpoint
+          description: "Credit risk scorer invocations"
+          serving_endpoint:
+            name: ironshore-credit-risk-scorer
+            permission: CAN_QUERY
+        - name: supervisor-endpoint
+          description: "Portfolio supervisor agent invocations"
+          serving_endpoint:
+            name: ironshore-portfolio-supervisor
+            permission: CAN_QUERY
+        - name: batch-scoring-job
+          description: "Trigger batch credit risk scoring"
+          job:
+            id: ${resources.jobs.ironshore_batch_scoring.id}
+            permission: CAN_MANAGE_RUN
+        - name: quant-analytics-job
+          description: "Trigger quant analytics runs"
+          job:
+            id: ${resources.jobs.ironshore_quant_analytics.id}
+            permission: CAN_MANAGE_RUN

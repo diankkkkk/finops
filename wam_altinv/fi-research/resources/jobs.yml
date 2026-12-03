@@ -1,0 +1,65 @@
+# Jobs for the fi-research demo data + ML layer.
+#
+# fi_research_data_build  — fetches external data to the UC volumes, then builds
+#   the layered SQL pipeline (D1->D10) via build_spark.py and runs the
+#   story-check assertion gate. (Local human-verified equivalent: setup.sh.)
+# fi_research_mlflow      — trains + registers the AltSig factor model (Champion)
+#   and evaluates it. Both notebooks run on serverless and %pip install mlflow.
+resources:
+  jobs:
+    fi_research_data_build:
+      name: "[fi-research] Data build — fetch + SQL layers (D1-D10) + story-check gate"
+      tasks:
+        - task_key: fetch_fred
+          spark_python_task:
+            python_file: ../data/fetch_fred.py
+          environment_key: default
+        - task_key: fetch_fomc
+          spark_python_task:
+            python_file: ../data/fetch_fomc.py
+          environment_key: default
+        - task_key: fetch_edgar
+          spark_python_task:
+            python_file: ../data/fetch_edgar.py
+          environment_key: default
+        - task_key: gen_synthetic_ba_docs
+          spark_python_task:
+            python_file: ../data/gen_synthetic_ba_docs.py
+          environment_key: default
+        - task_key: build_sql_layers
+          depends_on:
+            - task_key: fetch_fred
+            - task_key: fetch_fomc
+            - task_key: fetch_edgar
+            - task_key: gen_synthetic_ba_docs
+          spark_python_task:
+            python_file: ../data/build_spark.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--demo_as_of"
+              - "${var.demo_as_of}"
+              - "--start_date"
+              - "${var.start_date}"
+          environment_key: default
+      # The fetcher + build scripts use only the Python stdlib plus system tools
+      # (the Databricks CLI and curl); pyspark is provided by serverless. No
+      # third-party pip dependencies are required for this job's tasks.
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+
+    fi_research_mlflow:
+      name: "[fi-research] MLflow — AltSig factor sweep (train + register) + eval"
+      tasks:
+        - task_key: train_and_register
+          notebook_task:
+            notebook_path: ../notebooks/s3_mlflow_altsig.py
+        - task_key: evaluate_champion
+          depends_on:
+            - task_key: train_and_register
+          notebook_task:
+            notebook_path: ../notebooks/s3_mlflow_altsig_test.py

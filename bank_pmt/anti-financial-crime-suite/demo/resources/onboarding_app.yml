@@ -1,0 +1,79 @@
+resources:
+  sql_warehouses:
+    demo_onboarding_warehouse:
+      name: "AFC Demo onboarding warehouse"
+      warehouse_type: PRO
+      cluster_size: "Large"
+      enable_serverless_compute: true
+      auto_stop_mins: 15
+      tags:
+        custom_tags:
+          - {key: project, value: afc_demo}
+
+  apps:
+    afc_demo_onboarding:
+      name: ${var.app_name}
+      description: "AFC Demo — three sequentially triggered KYC journeys with customer and operations views side by side."
+      source_code_path: ${workspace.file_path}/demo
+      config:
+        command: [python, boot.py]
+        env:
+          - {name: CATALOG, value: "${var.catalog}"}
+          - {name: DEMO_CATALOG, value: "${var.catalog}"}
+          - {name: SCHEMA_MODE, value: "${var.schema_mode}"}
+          - {name: DEMO_SCHEMA, value: "${var.demo_schema}"}
+          - {name: DEMO_WAREHOUSE_NAME, value: "AFC Demo onboarding warehouse"}
+          - {name: DEMO_MODEL_ENDPOINT, value: databricks-claude-sonnet-4-5}
+          - {name: DEMO_RISK_ENDPOINT, value: afc-demo-risk-engine}
+          - {name: DEMO_RISK_CHALLENGER_ENDPOINT, value: afc-demo-risk-engine-challenger}
+          - {name: DEMO_MONITORING_POLICY_ID, value: POL-MONITORING-DISPOSITION-2026-08}
+          - {name: DEMO_MONITORING_ANALYST, value: monitoring.m_schaefer}
+          - {name: DEMO_MONITORING_ENDPOINT, value: afc-demo-monitoring}
+          - {name: DEMO_INVESTIGATION_URL, value: "/investigations"}
+          - {name: DEMO_TRANSCRIPTION_ENDPOINT, value: "${var.transcription_endpoint_name}"}
+          - {name: DEMO_PAYMENT_NETWORK_APP_NAME, value: "${var.payment_network_app_name}"}
+          # The bundle cannot interpolate a ${resources.dashboards...} reference inside app env, and a
+          # hardcoded id is not portable — so pass the dashboard's display name and resolve its id at
+          # runtime (payment app resolves it via the Lakeview API). See onboarding/api.py.
+          - {name: DEMO_INSIGHTS_DASHBOARD_NAME, value: "${var.insights_dashboard_name}"}
+          - {name: INV_SCHEMA, value: investigations_demo}
+          - {name: INV_MLFLOW_EXPERIMENT, value: "/Shared/afc-demo-investigation-traces-${var.catalog}-uc"}
+          - {name: INV_TRACE_SCHEMA, value: investigations_demo}
+          - {name: INV_TRACE_TABLE_PREFIX, value: demo_inv}
+          - {name: INV_GENIE_SPACE_ID, value: "${var.investigation_genie_space_id}"}
+          - {name: DEMO_SCREENING_GENIE_SPACE_ID, value: "${var.screening_genie_space_id}"}
+          - {name: REP_SCHEMA, value: reporting_demo}
+          - {name: REP_SHARE_DEMO_MODE, value: "true"}
+          - {name: DEMO_MLFLOW_EXPERIMENT, value: "/Shared/afc-demo-onboarding-traces-${var.catalog}"}
+          - {name: KYC_MLFLOW_EXPERIMENT, value: "/Shared/afc-demo-onboarding-traces-${var.catalog}"}
+          - {name: KYC_TRACE_SCHEMA, value: audit}
+          - {name: KYC_TRACE_TABLE_PREFIX, value: demo_kyc}
+          - {name: DEMO_FIXTURE_ROOT, value: fixtures}
+          - {name: DEMO_LEDGER_EXTRACT_JOB_NAME, value: "[${bundle.target}] AFC Demo — Agent Ledger extract"}
+          - {name: AGENT_LEDGER_CATALOG, value: "${var.catalog}"}
+          - {name: AGENT_LEDGER_LAKEBASE_INSTANCE_NAME, value: afc-demo-agent-ledger-db}
+          - {name: AGENT_LEDGER_WAREHOUSE_ID, value: "${resources.sql_warehouses.demo_agent_ledger_warehouse.id}"}
+          # Screening scene: the in-process payment_network.api reads payments_live from the
+          # afc-screening-rt Lakebase as this app's service principal (per-connection OAuth).
+          # PGHOST and PGUSER are resolved at runtime (database_instances exposes no host output, and
+          # an app cannot reference its own SP client id) — see payment_network/db.py.
+          - {name: PGDATABASE, value: afc_demo}
+          - {name: ENDPOINT_NAME, value: "projects/afc-screening-rt/branches/production/endpoints/primary"}
+      resources:
+        - name: demo-llm
+          serving_endpoint:
+            name: databricks-claude-sonnet-4-5
+            permission: CAN_QUERY
+        - name: demo-transcription-llm
+          serving_endpoint:
+            name: ${resources.model_serving_endpoints.demo_transcription.name}
+            permission: CAN_QUERY
+        - name: demo-ledger-lakebase
+          database:
+            instance_name: ${resources.database_instances.demo_agent_ledger_db.name}
+            database_name: databricks_postgres
+            permission: CAN_CONNECT_AND_CREATE
+        - name: demo-warehouse
+          sql_warehouse:
+            id: ${resources.sql_warehouses.demo_onboarding_warehouse.id}
+            permission: CAN_USE

@@ -1,0 +1,41 @@
+command:
+  - "python"
+  - "app.py"
+
+# CFO Treasury Command Center — live deploy on governed Unity Catalog data.
+# The warehouse and Genie space are attached as real app resources and read via
+# `valueFrom`, so the app cannot silently fall back to mock data when an id drifts.
+env:
+  - name: FLASK_RUN_HOST
+    value: "0.0.0.0"
+  - name: PORT
+    value: "8080"
+  - name: USE_MOCK_BACKEND
+    value: "false"
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: DATABRICKS_CATALOG
+    value: "bank_pmt"
+  - name: DATABRICKS_SCHEMA_BRONZE
+    value: "cfo_banking_treasury"
+  - name: DATABRICKS_SCHEMA_SILVER
+    value: "cfo_banking_treasury"
+  - name: DATABRICKS_SCHEMA_CC
+    value: "cfo_banking_treasury"
+  - name: DATABRICKS_SCHEMA_GOLD
+    value: "cfo_banking_treasury"
+  # CFO Treasury Command Center Genie space (over cfo_banking_treasury — matches the tab numbers)
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+
+resources:
+  - name: sql-warehouse
+    description: Serverless SQL warehouse for bank_pmt.treasury_* reads
+    sql_warehouse:
+      id: d5080ca821238922
+      permission: CAN_USE
+  - name: genie-space
+    description: CFO Treasury Command Center Genie space over bank_pmt.cfo_banking_treasury
+    genie_space:
+      space_id: 01f190f52f7c1942a4902e2730275336
+      permission: CAN_RUN

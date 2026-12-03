@@ -1,0 +1,9 @@
+# Declarative Unity Catalog schema owned by the bundle.
+# The catalog (${var.catalog}) is a pre-existing shared catalog and is NOT
+# created here. `bundle destroy` drops this schema and everything in it.
+resources:
+  schemas:
+    ai_tokenomics:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "AI Spend Intelligence — AI tokenomics for Financial Services."

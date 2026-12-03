@@ -1,0 +1,30 @@
+command: [
+  "streamlit", 
+  "run",
+  "app.py"
+]
+
+# User authorization: the forwarded user token backs the direct SQL queries
+# (segment + upsell tabs). The Genie Data Assistant authenticates as the app
+# service principal (see genie_embedding.py), granted CAN RUN on the Genie
+# space, so Genie no longer depends on per-user OAuth scopes. The old
+# `api_scopes` block was a no-op (the correct key is `user_api_scopes`) and the
+# SP route makes it unnecessary.
+authorization: user
+
+# Set these to your workspace's values when deploying the app.
+# DATABRICKS_HOST and DATABRICKS_WORKSPACE_ID are injected by Databricks Apps at runtime;
+# override here only if you need explicit values.
+env:
+  - name: "ENV"
+    value: "prod"
+  - name: "DATABRICKS_WAREHOUSE_ID"
+    value: ""          # SQL Warehouse ID for this workspace
+  - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+    value: "false"
+  - name: "DATABRICKS_GENIE_SPACE_ID"
+    value: ""          # Genie space ID backing the embedded assistant
+  - name: "DATABRICKS_DASHBOARD_ID"
+    value: ""          # AI/BI dashboard ID to embed
+  - name: "DATABRICKS_WORKSPACE_ID"
+    value: ""          # numeric workspace ID (o=) for dashboard embed

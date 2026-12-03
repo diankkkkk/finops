@@ -1,0 +1,6 @@
+fastapi==0.140.13
+uvicorn[standard]==0.53.0
+databricks-sdk==0.139.0
+pydantic==2.13.5
+requests==2.32.5
+dbdemos-tracker==0.1.11

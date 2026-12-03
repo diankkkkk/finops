@@ -1,0 +1,56 @@
+name: actuarial-valuation-exp-study
+title: Actuarial Valuation & Experience Study
+tagline: Actuarial valuation and experience study
+description: End-to-end insurance demo that automates variable annuity (VA) reserve
+  calculation across billions of stochastic projection cells and supports LTC incidence
+  experience studies. Actuaries can interrogate results in natural language via AI-powered
+  assistants, and reviewers can approve or adjust modeled payoffs and actuarial assumptions
+  through a governed workflow app with a full audit trail.
+sub_industry: insurance
+use_cases:
+- Actuarial Valuation Automation
+- Experience Study & Assumption Setting
+- Reserve Reporting
+- AI-Assisted Actuarial Analysis
+- Assumption Approval Workflow
+databricks_features:
+- Data Engineering (Lakeflow)
+- Data Warehousing (Databricks SQL)
+- AI/BI Dashboards
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Unity Catalog (Governance)
+- Databricks Apps
+personas:
+- Chief Actuary
+- Valuation Actuary
+- Financial Reporting Actuary
+- Actuarial Modernization Lead
+business_value: Insurance carriers running principle-based stochastic VA reserves
+  face slow manual month-end closes, ad-hoc spreadsheet aggregation, and assumption
+  changes tracked only in email. This demo replaces that with an automated pipeline
+  triggered on file arrival, natural-language querying of governed reserve tables,
+  and a structured approval workflow with change logs—cutting close time and eliminating
+  off-system audit gaps.
+data: Synthetic VA in-force contracts with fund values across multiple asset classes,
+  1,000 real-world economic scenarios with monthly return paths, per-policy per-scenario
+  rider payoff files, discount factors, and LTC incidence and claim termination experience
+  tables stored as Parquet. All source data is loaded from flat CSV and Parquet files
+  into Delta Lake tables via automated pipelines.
+architecture: Raw CSV and Parquet files land in a Unity Catalog volume and trigger
+  a serverless Lakeflow job that loads in-force, fund mapping, scenario, and payoff
+  data into Delta Lake tables, computes present values, and produces monthly or annual
+  reserve exhibits. Genie spaces over the governed tables enable natural-language
+  data exploration. Multi-agent supervisors combine Genie spaces with Knowledge Assistants
+  indexed on actuarial guideline PDFs to power an Augmented Actuary chat experience.
+  A Flask Databricks App embeds AI/BI dashboards, hosts the Genie and multi-agent
+  interfaces, and provides approval pages for VA payoff adjustments and LTC assumption
+  changes with full change logs.
+builders:
+- name: Shirly Wang
+  handle: shirly.wang@databricks.com
+owner: shirly.wang@databricks.com
+repo_url: https://github.com/databricks-field-eng/actuarial-demo-val-exp-study
+app_url: ''
+dbdemos_tracker_id: fins-actuarial-valuation-exp-study

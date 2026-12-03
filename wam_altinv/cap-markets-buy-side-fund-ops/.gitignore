@@ -1,0 +1,39 @@
+# Dependencies
+app/frontend/node_modules/
+node_modules/
+
+# Build output
+app/frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+app/.venv/
+app/server/__pycache__/
+
+# Environment & deployment config (contains workspace-specific values)
+.env
+.env.local
+*.env
+deploy.config.sh
+app/app.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Databricks
+.databricks/
+*.whl
+
+# Temp
+/tmp/
+
+# TS build info
+app/frontend/tsconfig.tsbuildinfo
+**/tsconfig.tsbuildinfo

@@ -1,0 +1,85 @@
+# Databricks Asset Bundle for the Claims Call Centre demo.
+#
+# Everything workspace-specific is a variable with no hardcoded workspace paths or
+# resource IDs. Deploy into any workspace with:
+#
+#   databricks bundle deploy -t dev \
+#     --var="catalog=<catalog>,warehouse_id=<id>"
+#
+# This bundle deploys and configures the Databricks App. The data/RAG/analytics
+# layer is built and removed by the idempotent entrypoints in scripts/:
+#
+#   Build:    python3 scripts/setup.py       (safe to re-run; CREATE OR REPLACE / IF NOT EXISTS)
+#   Teardown: python3 scripts/teardown.py    (removes schemas, Vector Search, dashboard, Genie)
+#   App:      databricks bundle deploy  -t dev   /   databricks bundle destroy -t dev
+#
+# setup -> teardown -> setup returns a clean, working state with no orphans.
+bundle:
+  name: claims-call-centre
+
+variables:
+  catalog:
+    description: Unity Catalog to serve from (schemas use the prefix below).
+    default: main
+  schema_prefix:
+    description: Schema prefix; schemas become <prefix>bronze/silver/gold/rag.
+    default: cc_
+  warehouse_id:
+    description: SQL warehouse id the app queries.
+    default: ""
+  vs_endpoint:
+    description: Vector Search endpoint name.
+    default: callcentre-vs
+  fast_model:
+    description: Foundation Model serving endpoint for the fast per-utterance agents.
+    default: databricks-claude-haiku-4-5
+  smart_model:
+    description: Foundation Model serving endpoint for coverage + Q&A.
+    default: databricks-claude-sonnet-5
+  dash_id:
+    description: Lakeview dashboard id for the console's dashboard link (optional).
+    default: ""
+  genie_id:
+    description: Genie space id for the architecture deep-link (optional).
+    default: ""
+  app_name:
+    description: Databricks App name.
+    default: claims-call-centre
+  lakebase_host:
+    description: Lakebase (Postgres) host for the optional OLTP serving layer.
+    default: ""
+  lakebase_db:
+    default: databricks_postgres
+  lakebase_schema:
+    default: callcentre
+
+resources:
+  apps:
+    console:
+      name: ${var.app_name}
+      description: Real-time agentic claims call-centre operator console.
+      source_code_path: ./app
+      # The app's runtime command + env live in app/app.yaml (copy from
+      # app/app.yaml.example and set your catalog/warehouse/dashboard). The app
+      # is granted governed access to the SQL warehouse below.
+      resources:
+        - name: sql_warehouse
+          description: Warehouse the console queries.
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+sync:
+  exclude:
+    - app/app.yaml
+    - .env
+    - "**/__pycache__/**"
+
+targets:
+  dev:
+    mode: development
+    default: true
+  fins:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

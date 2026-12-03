@@ -1,0 +1,181 @@
+# =============================================================================
+# Submitted-repo fetcher — reads private personal EMU repos for the check pipeline.
+# =============================================================================
+# Lives here for source control; COPY INTO A WORKFLOW REPO at .github/workflows/read.yml to run.
+# (Use the gold repo, or a small dedicated ops repo — anywhere GitHub Actions runs.)
+#
+# Why: Databricks serverless can't reach private personal EMU repos (IP allow-list). GitHub
+# Actions runners are inside GitHub (not IP-gated) and can mint a token from the read-across
+# Reader App. This workflow polls the gateway for repos to fetch, clones each, and ships its file
+# tree to the gateway; the check engine then reads that snapshot (read_source='snapshot').
+# See GITHUB_AND_DISCOVERY.md §8.
+#
+# ------------------------------------------------------------------------------
+# ONE-TIME SETUP — Actions secrets in the workflow repo:
+#   GATEWAY_URL, DATABRICKS_HOST, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET, MIGRATION_TOKEN
+#     (same five as the migrator — reuse the fins-demo-gold-migrator SP + migration_token)
+#   READER_APP_ID            the Reader GitHub App's App ID          <-- add when the App is attached
+#   READER_APP_PRIVATE_KEY   the Reader App's RSA private key (PEM)   <-- add when the App is attached
+# ------------------------------------------------------------------------------
+name: Fetch submitted repos
+
+on:
+  schedule:
+    # TEMPORARY latency bump: staggered offset schedules ≈ every ~1.5–2 min. GitHub's per-cron
+    # floor is 5 min, so we stack 3 offset entries. This is a stopgap until the gateway can
+    # trigger the read on submit (needs its serverless egress IP on the org allow-list); remove
+    # the extra entries then. Note: GitHub honors schedules best-effort, so timing is approximate.
+    - cron: '*/5 * * * *'    # :00 :05 :10 …
+    - cron: '2-59/5 * * * *' # :02 :07 :12 …
+    - cron: '4-59/5 * * * *' # :04 :09 :14 …
+  workflow_dispatch: {}
+
+concurrency:
+  group: gold-repo-read
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # OIDC to authenticate pip to JFrog db-pypi (H2). No repo write — repo reads use the Reader App token.
+
+jobs:
+  fetch:
+    # Hardened runner group (H1): GitHub-hosted, so still exempt from the EMU allow-list and can
+    # reach github.com; vanilla ubuntu-latest gets no runner in this org.
+    runs-on:
+      group: databricks-field-eng-protected-runner-group
+      labels: [linux-ubuntu-latest]
+    steps:
+      # H2: public PyPI is blocked on the hardened runner. Authenticate to the JFrog db-pypi mirror
+      # via GitHub OIDC (no stored secret) and point pip at it.
+      - name: Authenticate to JFrog db-pypi (OIDC)
+        run: |
+          set -euo pipefail
+          ID_TOKEN=$(curl -sLS -H "User-Agent: actions/oidc-client" \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=jfrog-github" | jq -r .value)
+          echo "::add-mask::${ID_TOKEN}"
+          ACCESS_TOKEN=$(curl -sLS -XPOST -H "Content-Type: application/json" \
+            "https://databricks.jfrog.io/access/api/v1/oidc/token" \
+            -d "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"subject_token_type\":\"urn:ietf:params:oauth:token-type:id_token\",\"subject_token\":\"${ID_TOKEN}\",\"provider_name\":\"github-actions\"}" \
+            | jq -r .access_token)
+          echo "::add-mask::${ACCESS_TOKEN}"
+          [ -n "$ACCESS_TOKEN" ] && [ "$ACCESS_TOKEN" != "null" ] || { echo "JFrog OIDC auth failed"; exit 1; }
+          echo "PIP_INDEX_URL=https://gha-service-account:${ACCESS_TOKEN}@databricks.jfrog.io/artifactory/api/pypi/db-pypi/simple" >> "$GITHUB_ENV"
+
+      - name: Install deps (pinned, from db-pypi)
+        run: pip install --quiet PyJWT==2.9.0 cryptography==43.0.3 requests==2.32.3
+
+      - name: Fetch pending repos and ship snapshots
+        env:
+          GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          MIGRATION_TOKEN: ${{ secrets.MIGRATION_TOKEN }}
+          READER_APP_ID: ${{ secrets.READER_APP_ID }}
+          READER_APP_PRIVATE_KEY: ${{ secrets.READER_APP_PRIVATE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, subprocess, sys, time, urllib.parse
+          import jwt, requests
+
+          GATEWAY = os.environ["GATEWAY_URL"].rstrip("/")
+          HOST = os.environ["DATABRICKS_HOST"].rstrip("/")
+          CID, CSEC, MTOK = os.environ["DATABRICKS_CLIENT_ID"], os.environ["DATABRICKS_CLIENT_SECRET"], os.environ["MIGRATION_TOKEN"]
+          APP_ID, APP_KEY = os.environ["READER_APP_ID"], os.environ["READER_APP_PRIVATE_KEY"]
+
+          # Mirror the check engine's crawl filters so the snapshot == what a GitHub crawl would yield.
+          SKIP_EXT = {".png",".jpg",".jpeg",".gif",".svg",".ico",".pdf",".zip",".gz",".tar",".mp4",
+                      ".mov",".webm",".woff",".woff2",".ttf",".eot",".parquet",".pyc",".whl",".jar",
+                      ".so",".dylib",".bin",".lock"}
+          SKIP_DIRS = {"node_modules","dist","build","out",".next",".turbo","coverage","__pycache__",
+                       ".git",".venv","venv","site-packages"}
+          MAX_FILE_BYTES = 512 * 1024
+          BATCH_BYTES = 80 * 1024  # keep each POST under Express's body limit
+
+          gh = "https://api.github.com"
+
+          def parse_repo(url):
+              m = re.search(r"github\.com[/:]([^/]+)/([^/#?]+)", url.strip().replace(".git", ""))
+              return (m.group(1), m.group(2)) if m else (None, None)
+
+          # 1. Databricks OAuth (the gateway is behind the Apps auth proxy).
+          tok = requests.post(f"{HOST}/oidc/v1/token", auth=(CID, CSEC),
+                              data={"grant_type": "client_credentials", "scope": "all-apis"}, timeout=60)
+          tok.raise_for_status()
+          AUTH = {"Authorization": f"Bearer {tok.json()['access_token']}", "X-Migration-Token": MTOK}
+
+          # 2. Pending reads.
+          pend = requests.get(f"{GATEWAY}/api/reads/pending", headers=AUTH, timeout=60)
+          pend.raise_for_status()
+          pending = pend.json().get("pending", [])
+          print(f"{len(pending)} repo(s) to fetch")
+          if not pending:
+              sys.exit(0)
+
+          # 3. App JWT (RS256), used to resolve installations + mint per-repo tokens.
+          now = int(time.time())
+          app_jwt = jwt.encode({"iat": now - 60, "exp": now + 540, "iss": APP_ID}, APP_KEY, algorithm="RS256")
+          JWT_H = {"Authorization": f"Bearer {app_jwt}", "Accept": "application/vnd.github+json"}
+
+          def install_token(owner, repo):
+              inst = requests.get(f"{gh}/repos/{owner}/{repo}/installation", headers=JWT_H, timeout=30)
+              inst.raise_for_status()
+              iid = inst.json()["id"]
+              t = requests.post(f"{gh}/app/installations/{iid}/access_tokens", headers=JWT_H,
+                                json={"repositories": [repo], "permissions": {"contents": "read", "metadata": "read"}}, timeout=30)
+              t.raise_for_status()
+              return t.json()["token"]
+
+          def complete(sub_id, **kw):
+              requests.post(f"{GATEWAY}/api/reads/{sub_id}/contents", headers={**AUTH, "Content-Type": "application/json"},
+                            data=json.dumps(kw), timeout=60)
+
+          failures = 0
+          for d in pending:
+              sub_id, url = d["submissionId"], d["repoUrl"]
+              owner, repo = parse_repo(url)
+              print(f"== {owner}/{repo}")
+              try:
+                  token = install_token(owner, repo)
+                  clone_url = f"https://x-access-token:{token}@github.com/{owner}/{repo}.git"
+                  dest = f"/tmp/{sub_id}"
+                  subprocess.run(["git", "clone", "--depth", "1", clone_url, dest], check=True, capture_output=True, text=True)
+                  head = subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+                  branch = subprocess.run(["git", "-C", dest, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+                  batch, batch_bytes, first = [], 0, True
+                  def flush(done):
+                      global batch, batch_bytes, first
+                      complete(sub_id, files=batch, reset=first, done=done, commit=head, branch=branch)
+                      first = False; batch = []; batch_bytes = 0
+
+                  for root, dirs, fnames in os.walk(dest):
+                      dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+                      for fn in fnames:
+                          full = os.path.join(root, fn)
+                          rel = os.path.relpath(full, dest)
+                          if os.path.splitext(fn)[1].lower() in SKIP_EXT:
+                              continue
+                          try:
+                              raw = open(full, "rb").read()
+                          except Exception:
+                              continue
+                          if len(raw) > MAX_FILE_BYTES or b"\x00" in raw[:8192]:
+                              continue
+                          content = raw.decode("utf-8", "replace")
+                          if batch_bytes + len(content) > BATCH_BYTES and batch:
+                              flush(done=False)
+                          batch.append({"path": rel, "content": content, "size": len(raw)})
+                          batch_bytes += len(content)
+                  flush(done=True)  # final batch marks the snapshot fetched (handles empty repos too)
+                  print(f"  shipped snapshot @ {head[:8]}")
+              except Exception as e:
+                  failures += 1
+                  msg = getattr(e, "stderr", None) or str(e)
+                  print(f"::error::fetch failed for {owner}/{repo}: {msg}")
+                  complete(sub_id, status="failed", error=str(msg)[:1000])
+
+          if failures:
+              sys.exit(1)
+          PY

@@ -1,0 +1,88 @@
+{
+  "solution_name": "cap-markets-lp-reporting",
+  "title": "LP / Investor Reporting \u2014 Buyside Office of the CFO",
+  "description": "Demonstrates how a private-markets manager can assemble per-LP quarterly investor reports (ILPA Reporting Template v2.0) at scale on Databricks. Side-letter terms are extracted to structured data via Vector Search, capital-account metrics (IRR, DPI, TVPI, RVPI) are computed by governed Unity Catalog functions, and a four-agent supervisor assembles each LP's letter in parallel with a full chain of custody. The demo includes a planted $1.56M MFN fee anomaly caught before distribution, an honest agent refusal on ambiguous terms, four-eyes CFO approval, and a versioned restatement trail.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "LP investor reporting",
+    "Side-letter term extraction and fee reconciliation",
+    "Multi-agent report assembly",
+    "Four-eyes approval and audit trail",
+    "MFN compliance monitoring"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "cap_markets_lp_reporting",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Unity Catalog (Governance)",
+    "Vector Search",
+    "Mosaic AI / GenAI",
+    "Databricks Apps",
+    "Lakebase",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Delta Lake"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# cap-markets-lp-reporting\n\nLP / Investor Reporting for the buy-side Office of the CFO \u2014 one app of three in\nthe CFO Demo Hub (PRD 2; Fund Operations is PRD 1, FP&A is PRD 3).\n\nMeridian Wealth Partners reports to institutional LPs on Meridian Buyout\nPartners V for Q1 2026 under the ILPA Reporting Template v2.0: side-letter terms\nhonoured automatically, per-LP metrics computed from that LP's own dated cash\nflows, multi-agent report assembly, four-eyes CFO approval, and a chain of\ncustody for every number.\n\n## Quick start\n```bash\npython scripts/setup.py        # create the UC schema (idempotent)\npython scripts/validate.py     # run the whole validation suite (39 checks)\npython scripts/benchmark.py    # grade the 20 discovery benchmarks (20/20)\npython scripts/deploy_app.py   # stage the app tree + deploy (--build to npm build)\npython scripts/teardown.py     # dry run: what would be destroyed\n```\n\nFull build-from-zero, deploy, and teardown instructions are in\n`.demo-guild/SETUP.md`.\n\n## Configuration\nEverything resolves through `config/demo_config.py` (env var \u2192 default). No\ncatalog/schema/resource name is hard-coded anywhere else \u2014 `validate.py\n--config-lint` enforces it, which is what makes the Demo Guild re-point a\none-value change.\n\nPrerequisites (shared, not provisioned by this demo): a Lakebase instance, a\nVector Search endpoint, a SQL warehouse. See `.demo-guild/SETUP.md`.\n\n## Planning artifacts\nPlans, validation strategy, and the data contract live in `../../plans/`.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "vector_search": [
+      {
+        "name": "Vector Search index (DELTA_SYNC, HYBRID, databricks-gte-large-en)",
+        "id": null,
+        "kind": "vector_search_index",
+        "note": "Created by scripts/build_vector_index.py from the side-letter source table; endpoint is a shared prerequisite and not provisioned here."
+      }
+    ],
+    "genie_spaces": [
+      {
+        "name": "Genie space",
+        "id": null,
+        "kind": "genie_space",
+        "note": "Created manually in the workspace and pointed at governed views/functions; instructions in ../../plans/GENIE_CONTEXT.md."
+      }
+    ],
+    "mas_supervisors": [
+      {
+        "name": "AgentBricks multi-agent supervisor (mas-* endpoint)",
+        "id": null,
+        "kind": "mosaic_ai_serving_endpoint",
+        "note": "Manual Agent Bricks step; supervisor + four specialists in agents/; model_version recorded as \"agent-bricks/mas-v1\"."
+      }
+    ],
+    "apps": [
+      {
+        "name": "Databricks App",
+        "id": null,
+        "kind": "databricks_app",
+        "note": "Declared in databricks.yml (resources.apps) but deployed via scripts/deploy_app.py which stages app/ + config/ + lib/ + agents/ into a flat tree and injects .env resource names into staged app.yml."
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

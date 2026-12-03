@@ -1,0 +1,39 @@
+# Scoring endpoint (F5, FR-9, D11, D12). Serverless, route-optimized; serves
+# fraud_ml.fraud_scoring_service at the champion version (an alias repoint also needs a deploy with
+# scoring_service_version, since endpoints pin a version). It reads Lakebase as the scoring
+# service principal: client id and secret are secret references only (R3, NFR-6).
+# FRAUD_DEMO_PLANT is never set here; gate plants use a scratch endpoint.
+resources:
+  model_serving_endpoints:
+    scoring:
+      name: ${var.scoring_endpoint_name}
+      route_optimized: true
+      # Declared to match the endpoint (2026-10-22): with no block, CLI 1.21 sent an empty AI Gateway update
+      # (400 'AI Gateway configuration must be provided') and the app, which depends on the endpoint, did not deploy.
+      ai_gateway:
+        usage_tracking_config:
+          enabled: false
+      config:
+        served_entities:
+          - name: fraud-scoring-service
+            entity_name: ${var.catalog}.fraud_ml.fraud_scoring_service
+            entity_version: ${var.scoring_service_version}
+            workload_size: ${var.scoring_workload_size}
+            scale_to_zero_enabled: ${var.scoring_scale_to_zero}
+            environment_vars:
+              # One OpenMP thread per process: each request is one row, and concurrent requests would
+              # otherwise oversubscribe the cores (the scorer also pins XGBoost nthread=1).
+              OMP_NUM_THREADS: "1"
+              # App-owned names: Model Serving drops DATABRICKS_HOST from endpoint env vars.
+              FRAUD_DEMO_HOST: ${var.workspace_host}
+              FRAUD_DEMO_SP_CLIENT_ID: "{{secrets/fraud-demo/scoring-sp-client-id}}"
+              FRAUD_DEMO_SP_CLIENT_SECRET: "{{secrets/fraud-demo/scoring-sp-client-secret}}"
+              LAKEBASE_ENDPOINT: projects/${var.lakebase_project_id}/branches/production/endpoints/primary
+              LAKEBASE_HOST: ${var.lakebase_host}
+              LAKEBASE_DATABASE: fraud_online
+              LAKEBASE_POOL_MIN: ${var.lakebase_pool_min}
+              LAKEBASE_POOL_MAX: ${var.lakebase_pool_max}
+              LAKEBASE_USER: ${var.scoring_sp_application_id}
+      tags:
+        - key: project
+          value: fraud-false-decline-demo

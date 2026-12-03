@@ -1,0 +1,28 @@
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- Background rounded square -->
+  <rect width="32" height="32" rx="7" fill="#0B2545"/>
+
+  <!-- Globe circle -->
+  <circle cx="16" cy="15" r="9.5" stroke="#1E4D8C" stroke-width="1" fill="none"/>
+
+  <!-- Latitude lines -->
+  <ellipse cx="16" cy="15" rx="9.5" ry="3.8" stroke="#1E4D8C" stroke-width="0.8" fill="none"/>
+  <line x1="6.5" y1="15" x2="25.5" y2="15" stroke="#1E4D8C" stroke-width="0.8"/>
+
+  <!-- Longitude ovals -->
+  <ellipse cx="16" cy="15" rx="4.5" ry="9.5" stroke="#1E4D8C" stroke-width="0.7" fill="none"/>
+
+  <!-- Rising trend line — bright accent -->
+  <polyline
+    points="7,21 10.5,17.5 13.5,19 17,14.5 20,13 24,9"
+    stroke="#60A5FA"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Arrowhead at peak -->
+  <circle cx="24" cy="9" r="2" fill="#60A5FA"/>
+
+  <!-- Live pulse ring -->
+  <circle cx="24" cy="9" r="3.5" stroke="#60A5FA" stroke-width="0.8" opacity="0.4"/>
+</svg>

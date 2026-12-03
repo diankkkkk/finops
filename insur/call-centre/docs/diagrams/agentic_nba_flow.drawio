@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram name="Agentic NBA Flow" id="nba-1">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="2000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Agentic Next-Best-Action — Insurance Claims Call Centre on Databricks" style="text;html=1;fontSize=20;fontStyle=1;align=center;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="120" y="20" width="1200" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ============ CUSTOMER INTERACTION ============ -->
+        <mxCell id="interaction" value="Inbound call / chat / portal session" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E0E0;strokeColor=#666666;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="90" width="400" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============ REAL-TIME CAPTURE ============ -->
+        <mxCell id="grp_capture" value="Real-time capture" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F0E8;strokeColor=#82B366;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="160" y="190" width="1120" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="cap1" value="Call transcript&#10;Speech-to-text (streaming)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_capture">
+          <mxGeometry x="20" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cap2" value="IVR path + DTMF&#10;Menu selections, hold time" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_capture">
+          <mxGeometry x="290" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cap3" value="Agent desktop&#10;Wrap code, AHT, screen context" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_capture">
+          <mxGeometry x="560" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cap4" value="Real-time sentiment&#10;Tone, silence, escalation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_capture">
+          <mxGeometry x="830" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============ ENRICHMENT ============ -->
+        <mxCell id="grp_enrich" value="Enrichment data (batch + streaming)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6E2F0;strokeColor=#7B68A6;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="160" y="360" width="1120" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="enr1" value="Policy admin / CRM&#10;Segment, lifetime value, NPS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D0C7E8;strokeColor=#7B68A6;fontSize=10;" vertex="1" parent="grp_enrich">
+          <mxGeometry x="20" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="enr2" value="Policy portfolio&#10;Coverage, premium, renewal, no-claims" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D0C7E8;strokeColor=#7B68A6;fontSize=10;" vertex="1" parent="grp_enrich">
+          <mxGeometry x="290" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="enr3" value="Claims &amp; payment history&#10;Frequency, severity, arrears" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D0C7E8;strokeColor=#7B68A6;fontSize=10;" vertex="1" parent="grp_enrich">
+          <mxGeometry x="560" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="enr4" value="Digital engagement&#10;Portal sessions, quotes, docs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D0C7E8;strokeColor=#7B68A6;fontSize=10;" vertex="1" parent="grp_enrich">
+          <mxGeometry x="830" y="40" width="255" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============ UNIFIED DATA LAYER ============ -->
+        <mxCell id="grp_unified" value="Unified data layer — Databricks Lakehouse (Delta) + Unity Catalog" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCE8F5;strokeColor=#4A7EBB;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="160" y="520" width="1120" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="customerlake" value="CUSTOMERLAKE (agentic CDP)&#10;Profile Agents · Agentic Identity Resolution (AIR)&#10;Golden Customer 360 profile · segments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4A7EBB;strokeColor=#2E5A8E;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="grp_unified">
+          <mxGeometry x="30" y="35" width="520" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lakehouse" value="Lakehouse + Feature Store&#10;call + policy + claims joined · features for agents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7FA9D4;strokeColor=#4A7EBB;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="grp_unified">
+          <mxGeometry x="570" y="35" width="520" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============ AGENTIC AI LAYER ============ -->
+        <mxCell id="grp_agents" value="Agentic AI layer — specialist agents (Mosaic AI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5EBD9;strokeColor=#D6B656;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="650" width="1280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="ag1" value="Intent classifier&#10;Reason for call, urgency,&#10;question detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0DCA8;strokeColor=#D6B656;fontSize=10;" vertex="1" parent="grp_agents">
+          <mxGeometry x="20" y="40" width="235" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ag2" value="CSAT / sentiment agent&#10;Predicts satisfaction,&#10;escalation risk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0DCA8;strokeColor=#D6B656;fontSize=10;" vertex="1" parent="grp_agents">
+          <mxGeometry x="270" y="40" width="235" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ag3" value="Propensity model&#10;Offer / product&#10;likelihood scores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0DCA8;strokeColor=#D6B656;fontSize=10;" vertex="1" parent="grp_agents">
+          <mxGeometry x="520" y="40" width="235" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ag4" value="Coverage &amp; entitlement&#10;RAG over policy wordings&#10;+ claims playbooks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0DCA8;strokeColor=#D6B656;fontSize=10;" vertex="1" parent="grp_agents">
+          <mxGeometry x="770" y="40" width="235" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ag5" value="Risk agent&#10;Fraud signals +&#10;vulnerability / hardship" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0DCA8;strokeColor=#D6B656;fontSize=10;" vertex="1" parent="grp_agents">
+          <mxGeometry x="1020" y="40" width="235" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============ NBA DECISION ENGINE ============ -->
+        <mxCell id="nba" value="NBA DECISION ENGINE (orchestrator)&#10;&#10;Gathers candidate actions  ·  ranks by expected value × confidence&#10;Applies guardrails:  compliance / Consumer Duty  ·  vulnerability suppression  ·  fatigue  ·  channel fit  ·  confidence threshold&#10;Selects best action  ·  emits reasoning trace (MLflow)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A63A2E;strokeColor=#7A2A20;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="830" width="880" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ============ REAL-TIME ACTIONS ============ -->
+        <mxCell id="grp_actions" value="Real-time actions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F0E8;strokeColor=#82B366;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1010" width="1000" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" value="Agent prompt&#10;On-screen nudge + script" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_actions">
+          <mxGeometry x="20" y="40" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" value="Offer delivery&#10;Product, premium, excess waiver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_actions">
+          <mxGeometry x="260" y="40" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" value="Retention / escalation flag&#10;Supervisor alert" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_actions">
+          <mxGeometry x="500" y="40" width="225" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" value="Post-call task&#10;Claim update, email draft, CRM write-back" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;" vertex="1" parent="grp_actions">
+          <mxGeometry x="740" y="40" width="235" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============ LAKEBASE + CONSOLE ============ -->
+        <mxCell id="lakebase" value="LAKEBASE (Postgres, OLTP)&#10;serving layer — millisecond reads&#10;live call state · C360 read-model (synced)&#10;recommendation queue · decision trace" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="1010" width="260" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="console" value="OPERATOR CONSOLE&#10;DATABRICKS APP (front end)&#10;&#10;NBA card pop-ups · C360 timeline&#10;sentiment · ask-the-assistant&#10;accept / dismiss" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9CCC8F;strokeColor=#5A9E4A;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="1190" width="260" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ============ OUTCOME LOOP ============ -->
+        <mxCell id="outcome" value="Outcome capture  →  model retraining / prompt tuning&#10;Did the offer convert?  ·  Was CSAT right?  ·  Did the operator accept the nudge?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BDBDBD;strokeColor=#666666;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="1330" width="700" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============ EDGES ============ -->
+        <mxCell id="e1" value="customer interaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="interaction" target="grp_capture">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="real-time signals" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="grp_capture" target="grp_enrich">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="raw customer data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="grp_enrich" target="customerlake">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3b" value="golden profile" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="customerlake" target="lakehouse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3c" value="C360 read-model sync (CDC)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B85450;strokeWidth=2;fontSize=9;fontColor=#B85450;" edge="1" parent="1" source="customerlake" target="lakebase">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="590" />
+              <mxPoint x="1450" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="features + context" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="lakehouse" target="grp_agents">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="candidate actions + scores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="grp_agents" target="nba">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="selected action(s)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="nba" target="grp_actions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="write decision + reasoning trace" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=2;fontSize=9;" edge="1" parent="1" source="nba" target="lakebase">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="reads &lt; 1–2s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=2;fontSize=9;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="lakebase" target="console">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="outcome feedback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;" edge="1" parent="1" source="grp_actions" target="outcome">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="accepted / dismissed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.4;fontSize=9;dashed=1;" edge="1" parent="1" source="console" target="outcome">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="closes the loop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;strokeWidth=1.4;fontSize=9;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="outcome" target="customerlake">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="1365" />
+              <mxPoint x="40" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

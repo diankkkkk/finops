@@ -1,0 +1,59 @@
+name: awm-advisor
+title: "Unified Wealth Intelligence Hub [STARTER]"
+tagline: "Every product, position, and client signal in one workspace for financial advisors."
+description: 'A full-stack Databricks App that gives a wealth advisor a single governed
+  workspace for their morning: structured portfolio data, unstructured SEC filings,
+  AI-generated alerts, IPS drift analysis, and client communications in one application.
+  It demonstrates how structured and unstructured data work together automatically
+  — from a live portfolio dashboard and document intelligence to a three-agent orchestration
+  cascade that drafts personalized client outreach before the advisor opens their
+  laptop.'
+sub_industry: wam_altinv
+use_cases:
+- Portfolio monitoring and IPS drift analysis
+- Document intelligence from SEC filings and earnings transcripts
+- Multi-agent client communication drafting
+- BDC covenant surveillance
+- Natural language portfolio Q&A
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Vector Search
+- Unity Catalog (Governance)
+- Lakebase
+- Machine Learning (MLflow)
+personas:
+- Wealth Advisor
+- Portfolio Manager
+- Sales Engineer
+- Solutions Architect
+business_value: 'Wealth advisors today toggle between five siloed systems — spreadsheets,
+  filing portals, CRM, analytics tools, and email — losing hours each morning before
+  the first client call. This demo shows a single governed platform where AI reads
+  overnight filings, flags credit events and IPS drift, cross-references every client
+  account, and drafts personalized outreach automatically, so the advisor''s only
+  job is the judgment call: approve and send.'
+data: Synthetic UHNW/HNW client portfolios with holdings, accounts, and IPS targets;
+  pre-computed gold tables for portfolio KPIs, asset allocation, performance timeseries,
+  and IPS drift; SEC filing chunks (10-K, 10-Q, 8-K) and earnings call transcripts
+  stored as vector search indexes; AI-generated signals and morning briefings; all
+  seeded via idempotent SQL setup scripts with no real customer PII.
+architecture: React/TypeScript frontend built with Databricks AppKit UI queries gold
+  tables in Unity Catalog via a Serverless SQL Warehouse using the Analytics plugin.
+  An Express/Node backend streams responses from a Mosaic AI Supervisor Agent (Agent
+  Bricks) serving endpoint that routes between a Genie Space (natural language SQL)
+  and a Knowledge Assistant backed by three Vector Search indexes over filings and
+  transcripts. Lakebase (Postgres) handles CRUD state. All resources are bound through
+  Databricks Asset Bundles and the Databricks Apps runtime; MLflow captures agent
+  traces end-to-end.
+builders:
+- name: Andrew Tolbert
+  handle: andrew.tolbert@databricks.com
+- name: Michael Harrington
+  handle: michael.harrington@databricks.com
+owner: andrew.tolbert@databricks.com
+repo_url: https://github.com/databricks-field-eng/awm-advisor
+app_url: ''
+dbdemos_tracker_id: fins-awm-advisor

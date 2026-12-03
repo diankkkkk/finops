@@ -1,0 +1,81 @@
+resources:
+  jobs:
+    # ── The 24/7 replay producer ──────────────────────────────────────────────
+    # Appends one ET second of the book + 8 feeds per real second. In prod it's
+    # continuous: the platform restarts a failed run, and the producer resumes from the
+    # last second it wrote for today (no duplicate rows). Its first run waits until
+    # bootstrap has loaded the seed tables.
+    producer:
+      name: ${var.resource_prefix}-producer
+      # runs while someone has the app open: the app starts it and cancels it after
+      # LIVE_IDLE_MINUTES with no open tab; bootstrap starts the first run. One run at a
+      # time and no queue, so two starts can never overlap into duplicate rows.
+      max_concurrent_runs: 1
+      queue:
+        enabled: false
+      permissions:
+        - level: CAN_MANAGE_RUN
+          service_principal_name: ${resources.apps.mo_recon_react.service_principal_client_id}
+      tasks:
+        - task_key: replay
+          notebook_task:
+            notebook_path: ../pipeline/replay_producer.py
+            base_parameters:
+              catalog: ${var.catalog}
+              stream_schema: ${var.schema}
+              rt_schema: ${var.schema}
+      # serverless: no job_clusters block → tasks run on serverless compute
+
+    # ── Nightly cleanup ───────────────────────────────────────────────────────
+    # Prunes recon_results + remediations to the last KEEP_DAYS trading days (they
+    # accumulate ~240k rows/day). Safe on the live pipeline (batch dlt.read consumers).
+    # Runs just after ET midnight, after the producer has rolled to the new day.
+    nightly_cleanup:
+      name: ${var.resource_prefix}-nightly-cleanup
+      schedule:
+        quartz_cron_expression: "0 15 0 * * ?"
+        timezone_id: America/New_York
+        pause_status: UNPAUSED
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      tasks:
+        - task_key: prune
+          notebook_task:
+            notebook_path: ../pipeline/nightly_cleanup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              rtstream_schema: ${var.schema}
+              keep_days: "1"
+
+    # ── Bootstrap ─────────────────────────────────────────────────────────────
+    # The deploy runs it once (resources/genie.yml, job_runs.bootstrap_run); rerun it any time
+    # with `databricks bundle run bootstrap`. Converges: creates what's missing (schemas,
+    # seed tables, views, grants, Lakebase role and table) and leaves a live deployment's
+    # data and running pipeline alone.
+    bootstrap:
+      name: ${var.resource_prefix}-bootstrap
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: bootstrap
+          notebook_task:
+            notebook_path: ../pipeline/bootstrap.py
+            base_parameters:
+              catalog: ${var.catalog}
+              stream_schema: ${var.schema}
+              rtstream_schema: ${var.schema}
+              rt_schema: ${var.schema}
+              recon_schema: ${var.schema}
+              eod_schema: ${var.schema}
+              seed_dir: ${workspace.file_path}/seed
+              app_name: ${var.app_name}
+              # referencing the app's service principal orders bootstrap after the app
+              app_sp: ${resources.apps.mo_recon_react.service_principal_client_id}
+              pipeline_id: ${resources.pipelines.mo_recon_streaming.id}
+              producer_job_id: ${resources.jobs.producer.id}
+              rt_warehouse_id: ${resources.sql_warehouses.realtime.id}
+              lakebase_instance: ${var.lakebase_instance}
+              lakebase_db: ${var.lakebase_db}
+              # override per run: --notebook-params reload_seed=true,refresh_pipeline=true
+              reload_seed: "false"
+              refresh_pipeline: "false"

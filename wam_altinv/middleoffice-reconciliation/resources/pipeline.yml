@@ -1,0 +1,26 @@
+# The live reconciliation pipeline: 1 book + 8 feed streams → watermarked stream-stream
+# joins → recon_results (+ remediations, trade_recon_summary MV). Continuous serverless.
+# Config is injected via `configuration` (spark conf) which the notebook reads through
+# _conf(...), so no catalog/schema is hardcoded.
+resources:
+  pipelines:
+    mo_recon_streaming:
+      name: ${var.resource_prefix}-streaming
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      continuous: true
+      serverless: true
+      # the app starts the pipeline when someone opens it and stops it after
+      # LIVE_IDLE_MINUTES with no open tab
+      permissions:
+        - level: CAN_RUN
+          service_principal_name: ${resources.apps.mo_recon_react.service_principal_client_id}
+      photon: true
+      configuration:
+        # micro-batch every second: keeps feed-to-screen lag near the feeds' own delays
+        pipelines.trigger.interval: "1 seconds"
+        mo.catalog: ${var.catalog}
+        mo.stream_schema: ${var.schema}
+      libraries:
+        - notebook:
+            path: ../pipeline/recon_streaming_pipeline.py

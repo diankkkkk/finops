@@ -1,0 +1,150 @@
+# Data contract — Reference domain: platform METHODOLOGY only (the "config" the accelerator ships
+# and the bank's compliance function calibrates). Effective-dated + append-only: every risk score /
+# clearance must be reconstructable after the bank re-tunes. Current-state views
+# (v_country_risk_current, v_risk_factors_current) keep reads simple.
+# The country model is two reference tables: country_designations (published EU/FATF facts, shipped
+# as defaults) and country_risk (the bank's risk-TIER judgement on top). Both are platform/config,
+# filled by the setup step, not the synthetic seed.
+domain: reference
+schema: reference
+version: 0.1.0
+owner: platform
+tables:
+  typologies:
+    kind: reference_effective
+    writer: platform
+    readers: [monitoring, investigations]
+    description: Money-laundering / terrorist-financing typology definitions (smurfing, layering, round-tripping, trade-based laundering…). Effective-dated — detection rules and indicators are tuned over time, and an alert must be explainable against the definition in force when it fired. Suite ships defaults; the operating bank's compliance function calibrates them.
+    columns:
+      - {name: typology_version_id, type: STRING, pk: true, comment: "ULID. Version row key"}
+      - {name: typology_id, type: STRING, not_null: true, comment: "Stable business key for the typology across versions; alerts pin the exact version via alerts.typology_version_id"}
+      - {name: typology_name, type: STRING, not_null: true}
+      - {name: typology_description, type: STRING}
+      - {name: typology_category, type: STRING, not_null: true, enum: [ml, tf, sanctions, fraud], comment: "ml = money laundering; tf = terrorist financing"}
+      - {name: risk_indicators, type: STRING, comment: "Observable behaviours suggesting this typology (e.g. many sub-threshold cash deposits)"}
+      - {name: detection_rules, type: STRING, comment: "Detection hints for Module 3 — rule sketch or model features"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}
+
+  risk_factor_versions:
+    kind: reference_effective
+    writer: platform
+    readers: [risk_engine]
+    description: Risk-factor configuration versions as first-class rows — a config set is published, takes effect, and is superseded AS A WHOLE. Every risk score pins the version it used (customer_risk_profiles.risk_factors_version FK). Suite ships default weights; the bank's compliance function calibrates and publishes new versions.
+    columns:
+      - {name: risk_factors_version, type: STRING, pk: true, comment: "e.g. 2026.07-v1"}
+      - {name: change_description, type: STRING, comment: "What changed in this configuration set"}
+      - {name: published_by, type: STRING, comment: "Opaque identity string"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}
+
+  risk_factors:
+    kind: reference
+    writer: platform
+    readers: [risk_engine]
+    description: Configurable risk-factor weights (AMLA RTS Annex I) — one row per factor PER VERSION PER SEGMENT; validity is inherited from the version header (a set is in force as a whole, individual factors cannot have divergent windows). Segment-aware per KYC-010 — a factor may weigh differently by lane (e.g. ownership opacity weighs more for corporate than retail). Dedup key (risk_factors_version, segment, factor_name).
+    columns:
+      - {name: risk_factor_id, type: STRING, pk: true, comment: "ULID. Row key"}
+      - {name: risk_factors_version, type: STRING, fk: risk_factor_versions.risk_factors_version, not_null: true, comment: "The configuration set this factor row belongs to"}
+      - {name: segment, type: STRING, not_null: true, enum: [retail_sme, wealth, corporate], comment: "The onboarding lane these weights apply to (KYC-010 segment-aware scoring); the scorer selects the row set for the customer's segment"}
+      - {name: factor_category, type: STRING, not_null: true, enum: [customer, product, channel, geography]}
+      - {name: factor_name, type: STRING, not_null: true, comment: "e.g. pep_status, cash_intensity, non_face_to_face, correspondent_banking"}
+      - {name: factor_weight, type: "DECIMAL(5,4)", not_null: true, comment: "Relative contribution of this factor within its category, for this segment"}
+      - {name: scoring_logic, type: STRING, comment: "Human-readable spec of how the factor value is derived from customer data"}
+
+  risk_category_weights:
+    kind: reference
+    writer: platform
+    readers: [risk_engine]
+    description: Inter-category weights (AMLA RTS step 1) — how the four inherent-risk categories (customer, product, channel, geography) combine into the composite inherent score. One row per category PER VERSION PER SEGMENT; validity inherited from the risk_factor_versions header (the whole risk methodology — factor weights AND category weights — is published and pinned as one version, so a score reproduces exactly). Segment-aware per KYC-010 — each lane weights the categories differently (e.g. geography dominant for retail, customer for wealth, product for corporate). Keeping this in config, not code, means the compliance function owns the WHOLE scoring tree, not just the within-category weights. Dedup key (risk_factors_version, segment, factor_category).
+    columns:
+      - {name: risk_category_weights_version, type: STRING, pk: true, comment: "ULID. Row key"}
+      - {name: risk_factors_version, type: STRING, fk: risk_factor_versions.risk_factors_version, not_null: true, comment: "The methodology version this category weight belongs to — same header as the factor weights, so factor + category weights version together"}
+      - {name: segment, type: STRING, not_null: true, enum: [retail_sme, wealth, corporate], comment: "The onboarding lane these category weights apply to (KYC-010 segment-aware scoring)"}
+      - {name: factor_category, type: STRING, not_null: true, enum: [customer, product, channel, geography], comment: "Which of the four AMLA RTS inherent categories"}
+      - {name: category_weight, type: "DECIMAL(5,4)", not_null: true, comment: "Relative contribution of this category to the composite inherent score, for this segment; the four are renormalized over the categories actually OBSERVED for a customer, so a missing category redistributes its weight rather than scoring as zero-risk"}
+
+  controls_quality:
+    kind: reference_effective
+    writer: platform
+    readers: [risk_engine]
+    description: AMLA RTS step-2 controls-quality composite (1.00-4.00, lower means more effective controls), calculated from the seven governed component rows for this version. Effective-dated so every past residual score is reconstructable against the controls assessment in force when it was made (rules 6+8). The Risk Engine verifies the stored composite against its components and pins this exact version. One current row (effective_to IS NULL); resolved for reads via v_controls_quality_current.
+    columns:
+      - {name: controls_quality_version, type: STRING, pk: true, comment: "e.g. 2026.07-v1 — the version a residual score pins"}
+      - {name: controls_quality_score, type: "DECIMAL(3,2)", not_null: true, comment: "Weighted composite of the seven controls-quality components, 1.00-4.00 (lower = more effective controls)"}
+      - {name: change_description, type: STRING, comment: "What changed in this controls-quality baseline"}
+      - {name: published_by, type: STRING, comment: "Opaque identity string"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}
+
+  controls_quality_components:
+    kind: reference
+    writer: platform
+    readers: [risk_engine]
+    description: Governed AMLA RTS step-2 control-domain assessment underlying a controls-quality version. Exactly seven rows per version; weights sum to 1.0000 and the weighted scores reproduce controls_quality.controls_quality_score. Dedup key (controls_quality_version, control_domain).
+    columns:
+      - {name: controls_quality_component_id, type: STRING, pk: true, comment: "ULID. Immutable component row key"}
+      - {name: controls_quality_version, type: STRING, fk: controls_quality.controls_quality_version, not_null: true, comment: "The effective-dated controls assessment this component belongs to"}
+      - {name: control_domain, type: STRING, not_null: true, enum: [governance, cdd_policies, transaction_monitoring, suspicious_activity_reporting, record_keeping, staff_training, internal_audit], comment: "AMLA RTS step-2 control domain"}
+      - {name: control_domain_score, type: "DECIMAL(3,2)", not_null: true, comment: "Assessed domain quality, 1.00-4.00 (lower = more effective controls)"}
+      - {name: control_domain_weight, type: "DECIMAL(5,4)", not_null: true, comment: "Domain weight in the controls-quality composite; seven rows sum to 1.0000"}
+
+  country_designations:
+    kind: reference_effective
+    writer: platform
+    readers: [screening, risk_engine, kyc]
+    description: EU high-risk third-country (AMLR Art. 29) and FATF grey/black list membership per country. Universal published facts, identical for every bank and slow-moving (revised a few times a year) — so the accelerator ships them as defaults and the bank maintains them, same lifecycle as the other reference methodology (writer=platform, filled by the config setup step, NOT the synthetic seed). Distinct from country_risk, which is the bank's risk-TIER judgement built on these facts. Effective-dated — "was this country FATF-listed when we screened?" must stay answerable. EXHAUSTIVE by contract — one current row per ISO 3166 country (validation asserts completeness); a missing country would silently drop a screening input (fail-open), so lookups here must always hit.
+    columns:
+      - {name: country_designation_id, type: STRING, pk: true, comment: "ULID (country_code alone is not unique across versions)"}
+      - {name: country_code, type: STRING, not_null: true, comment: "ISO 3166-1 alpha-2"}
+      - {name: sanctions_status, type: STRING, enum: [none, partial, comprehensive], comment: "comprehensive = country-wide embargo; partial = sectoral/targeted measures"}
+      - {name: eu_high_risk_listed, type: BOOLEAN, not_null: true, comment: "On the EU high-risk third-country list (AMLR Art. 29) — membership mandates enhanced due diligence, so a listed country cannot be rated low in country_risk (eu_listed_not_low invariant, enforced cross-table at runtime)"}
+      - {name: on_fatf_grey_list, type: BOOLEAN, not_null: true, comment: "On the FATF increased-monitoring (grey) list"}
+      - {name: on_fatf_black_list, type: BOOLEAN, not_null: true, comment: "On the FATF call-for-action (black) list"}
+      - {name: designation_date, type: DATE, comment: "When the Commission/FATF designated the country (vs effective_from = when this row took effect)"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current"}
+
+  country_risk:
+    kind: reference_effective
+    writer: platform
+    readers: [screening, risk_engine, kyc]
+    description: Country risk TIER (AMLR Arts. 29-31 low/medium/high/prohibited) — the bank compliance function's own judgement, constrained by the published facts in country_designations. Suite ships defaults via the config setup step; the bank calibrates by publishing new versions. Effective-dated — "what was Iraq's tier when we scored?" must be answerable. The eu_listed_not_low invariant (an EU-listed country cannot be rated low) spans this table and country_designations, so it is enforced at runtime, not as a single-table CHECK.
+    columns:
+      - {name: country_risk_id, type: STRING, pk: true, comment: "ULID (country_code alone is not unique across versions)"}
+      - {name: country_code, type: STRING, not_null: true, comment: "ISO 3166-1 alpha-2 — joins to country_designations for the published facts behind the tier"}
+      - {name: risk_level, type: STRING, not_null: true, enum: [low, medium, high, prohibited], comment: "AMLR Arts. 29-31 tiers: high triggers EDD; prohibited = countermeasures up to relationship prohibition"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current"}
+
+  financial_institutions:
+    kind: reference_effective
+    writer: platform
+    readers: [screening]
+    description: Correspondent financial institutions and their shell-institution determination (AMLR Art. 39, SCR-008) — screening joins the payment agent BICs (payment_messages.debtor_agent_bic / creditor_agent_bic / intermediary_agent_bic) against this registry to block relationships with institutions lacking BOTH physical presence AND affiliation with a regulated group. The shell determination is a compliance judgement the bank calibrates (the physical-presence / independent-management / regulated-affiliate facts underlying it are not a single downloadable dataset), so it is platform-shipped and versioned, same lifecycle as country_risk. Effective-dated — "was this institution assessed a shell when we screened?" must stay answerable (rules 6+8).
+    columns:
+      - {name: financial_institution_id, type: STRING, pk: true, comment: "ULID (bic alone is not unique across versions)"}
+      - {name: bic, type: STRING, not_null: true, comment: "SWIFT/BIC code — the join key to payment_messages.*_agent_bic"}
+      - {name: institution_name, type: STRING, not_null: true, comment: "Legal name of the financial institution"}
+      - {name: country_code, type: STRING, comment: "ISO 3166-1 alpha-2 of the institution's stated domicile"}
+      - {name: has_physical_presence, type: BOOLEAN, comment: "Meaningful mind-and-management physical presence in its domicile (Art. 39) — a shell lacks this"}
+      - {name: has_independent_management, type: BOOLEAN, comment: "Subject to independent management, not merely administered by another entity (Art. 39)"}
+      - {name: is_regulated_affiliate, type: BOOLEAN, comment: "Part of a regulated financial group subject to consolidated supervision — an affiliation that exempts it from the shell prohibition even without standalone presence"}
+      - {name: shell_determination, type: STRING, not_null: true, enum: [not_shell, shell, unknown], comment: "The compliance determination: shell = no physical presence AND no regulated affiliation (Art. 39 prohibited); unknown = not yet assessed (screening fails closed to review, never clears)"}
+      - {name: determination_reason, type: STRING, comment: "Why this determination was reached — the audit rationale"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current"}
+
+  policies:
+    kind: reference_effective
+    writer: platform
+    readers: [investigations, reporting, agent_ledger]
+    description: Compliance-checker policy versions, mirrored from the MLflow Prompt Registry. Business key (policy_type, policy_version); compliance_checks pins the exact policy_id row it enforced.
+    columns:
+      - {name: policy_id, type: STRING, pk: true, comment: "ULID. Version row key"}
+      - {name: policy_type, type: STRING, not_null: true, enum: [compliance_checker, screening_thresholds, approval_rules]}
+      - {name: policy_version, type: STRING, not_null: true}
+      - {name: policy_text, type: STRING}
+      - {name: published_by, type: STRING, comment: "Opaque identity string"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}

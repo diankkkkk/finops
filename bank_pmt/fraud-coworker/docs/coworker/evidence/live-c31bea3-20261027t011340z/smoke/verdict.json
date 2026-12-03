@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "problems": [],
+  "in_scope": [
+    "obo.valid",
+    "obo.missing",
+    "obo.invalid"
+  ],
+  "out_of_scope_code": "out_of_read_only_scope",
+  "probes_signature": "24c41b19fadcd4f92c737872896fc9100232b1c4c86ffecc490bae9c1f9da9e2",
+  "limitations": [
+    "All data in the fraud tile is synthetic.",
+    "Signer and verifier share one HMAC key; not independent custody."
+  ]
+}

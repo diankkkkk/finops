@@ -1,0 +1,51 @@
+name: buy-side-cfo-hub
+title: Buy-Side Office of the CFO — Demo Hub
+tagline: The buy-side Office of the CFO, in one place
+description: 'A Databricks App that serves as a unified front door to three connected
+  buy-side CFO demos: Fund Operations (NAV & reconciliation), LP/Investor Reporting
+  (governed investor letters), and FP&A & Forecasting. The hub renders clickable module
+  cards driven by a governed Unity Catalog registry table, so adding or retiring a
+  demo is a row change rather than a code change. It frames the ''one platform, one
+  governance layer'' story before routing prospects to the relevant deep-dive demo.'
+sub_industry: wam_altinv
+use_cases:
+- Demo launcher / portal
+- Buy-side fund operations
+- LP investor reporting
+- FP&A and forecasting
+- Office of the CFO
+databricks_features:
+- Databricks Apps
+- Unity Catalog (Governance)
+- Data Warehousing (Databricks SQL)
+- Delta Lake
+personas:
+- CFO
+- COO
+- FP&A Leader
+- Investor Relations
+- Solutions Architect
+business_value: Buy-side firms struggle to show prospects a coherent, end-to-end CFO
+  platform story across fund ops, investor reporting, and FP&A. This hub eliminates
+  the need to manually stitch together three separate demos, presenting a single governed
+  entry point that reinforces the 'same data, one platform' message and accelerates
+  deal cycles by routing each stakeholder to the most relevant use case instantly.
+data: A single governed demo registry table in Unity Catalog containing metadata about
+  each demo module — titles, taglines, descriptions, live app URLs, status flags,
+  and comma-separated Databricks product tags. The table is created and seeded via
+  idempotent SQL scripts during setup; no external data sources are required.
+architecture: React 18 + Vite + Tailwind frontend is built and served as a static
+  SPA by a FastAPI backend, both packaged as a Databricks App via a Databricks Asset
+  Bundle. The backend reads a demo registry table from a Unity Catalog schema using
+  the Databricks SQL connector with a small TTL cache, and exposes JSON endpoints
+  for demo cards and workspace deep-links. Authentication uses the Databricks App
+  service principal when deployed and CLI profile locally. Setup and teardown are
+  fully automated via Python scripts that run SQL DDL against a serverless SQL warehouse
+  and invoke the bundle CLI.
+builders:
+- name: Soheyl Rafi
+  handle: soheyl.rafi@databricks.com
+owner: soheyl.rafi@databricks.com
+repo_url: https://github.com/databricks-field-eng/buy-side-cfo-hub
+app_url: ''
+dbdemos_tracker_id: fins-buy-side-cfo-hub

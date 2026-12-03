@@ -1,0 +1,62 @@
+name: cro-risk-cockpit
+title: Global Risk Cockpit — Cross-Risk Executive Dashboard
+tagline: Real Time Risk Intelligence
+description: A BarraOne-style institutional portfolio risk management platform built
+  on Databricks that unifies market risk, liquidity, IRRBB, capital adequacy, operational
+  risk, and regulatory compliance into a single executive cockpit. It features real-time
+  risk analytics, Monte Carlo stress testing, AI-generated remediation recommendations,
+  and a natural-language Risk Genie chat backed by Databricks Genie AI/BI. The demo
+  spans 11 funds including equity ETFs, fixed income, and synthetic banking-book positions,
+  with a closed-loop workflow from signal detection to What-If trade simulation.
+sub_industry: wam_altinv
+use_cases:
+- Enterprise risk management and CRO reporting
+- Portfolio stress testing and Monte Carlo simulation
+- Regulatory capital and liquidity monitoring (Basel III, CCAR, FR 2052a)
+- AI-powered operational risk triage and classification
+- Natural language risk analytics and chat
+databricks_features:
+- Data Engineering (Lakeflow)
+- Lakeflow Connect
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Vector Search
+- Machine Learning (MLflow)
+personas:
+- Chief Risk Officer (CRO)
+- Portfolio Manager
+- Head of Market Risk
+- Treasurer / ALM Officer
+- CFO / Capital Planner
+business_value: Financial institutions struggle to consolidate risk signals across
+  market, liquidity, capital, and operational risk silos, forcing CROs to manually
+  reconcile reports before acting. This demo delivers a unified cross-risk cockpit
+  with AI-generated remediation recommendations and a closed-loop workflow — from
+  signal detection through natural-language investigation to pre-loaded What-If trade
+  simulation — reducing risk response time from hours to minutes.
+data: Synthetic institutional portfolio data covering 11 funds (equity ETFs, fixed
+  income, EM credit, rates books) with 252-day position and VaR history; bank-level
+  liquidity, IRRBB, capital stack, CCAR scenario projections, and operational loss
+  events. ETF holdings are fetched live from public sources via yfinance; news sentiment
+  is scored in real time using VADER. All data is seeded into Delta Lake tables in
+  Unity Catalog via parameterized Python scripts.
+architecture: React/TypeScript frontend served by a FastAPI app deployed on Databricks
+  Apps. The backend queries Delta Lake tables in Unity Catalog via the SQL Statement
+  Execution API with per-request mock fallback. A Lakeflow Declarative Pipeline ingests
+  ETF holdings through Bronze/Silver/Gold layers with Auto Loader and data quality
+  expectations. Two MLflow pyfunc models — a Monte Carlo risk engine (EWMA-calibrated)
+  and a CCAR projection model — are registered in Unity Catalog and served via Model
+  Serving endpoints. Natural-language chat is routed across five domain-specific Genie
+  spaces with Llama 3.3 70B for response formatting; conversation history is persisted
+  in Lakebase Postgres with OAuth-bound service principal authentication. A Vector
+  Search index over operational loss events powers AI-assisted incident triage using
+  Foundation Model embeddings.
+builders:
+- name: Amee Vora
+  handle: amee.vora@databricks.com
+owner: amee.vora@databricks.com
+repo_url: https://github.com/databricks-field-eng/cro-demo.git
+app_url: ''
+dbdemos_tracker_id: fins-cro-risk-cockpit

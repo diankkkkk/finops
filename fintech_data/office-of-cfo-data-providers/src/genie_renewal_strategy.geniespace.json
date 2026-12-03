@@ -1,0 +1,10 @@
+{
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "fintech_data.office_of_cfo_data_providers.genie_renewal_strategy"
+      }
+    ]
+  },
+  "version": 2
+}

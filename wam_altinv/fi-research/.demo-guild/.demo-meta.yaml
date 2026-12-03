@@ -1,0 +1,58 @@
+name: fi-research
+title: Fixed Income Research Intelligence Platform
+tagline: 4 workflows in one for fixed income buyside shops
+description: A full-stack Databricks App for fixed income quant research teams that
+  unifies credit spread analysis, SEC filing ingestion, NLP-augmented factor model
+  experimentation, portfolio construction, and continuous strategy surveillance into
+  a single governed, AI-augmented platform. The demo follows a Boeing fallen-angel
+  credit arc, showing how the NLP-enhanced factor model flags an IG-to-HY downgrade
+  roughly two quarters early—compressing per-issuer research cycles from weeks to
+  minutes.
+sub_industry: wam_altinv
+use_cases:
+- Credit research acceleration
+- Alternative signal factor modeling
+- Agentic portfolio construction
+- Credit risk and rating-migration monitoring
+- Strategy surveillance and breach detection
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- AI/BI Dashboards
+- Mosaic AI / GenAI
+- Model Serving
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+personas:
+- Quantitative Researcher
+- Fixed Income Portfolio Manager
+- Credit Analyst
+- Solutions Architect
+business_value: Quant research teams at large asset managers lose weeks per issuer
+  to manual filing review, siloed spreadsheets, and disconnected tools—and miss early
+  warning signals on credit deterioration. This demo shows how Databricks unifies
+  the entire research workflow, cutting the per-issuer cycle from roughly two weeks
+  to minutes and surfacing alpha (early IG-to-HY downgrade detection) that the legacy
+  process misses.
+data: Real macroeconomic time series from FRED (credit spreads, Treasury yields),
+  SEC EDGAR 8-K and 10-K filings for 28 issuers, Federal Reserve FOMC minutes, and
+  synthetic forward-looking Boeing documents—all ingested into a layered Delta Lake
+  schema (dimensions, bronze, silver, gold) via Python fetchers and ordered SQL generators.
+architecture: External data is fetched by Python scripts into Unity Catalog Volumes,
+  then transformed through a 10-phase SQL pipeline into 48 Delta tables. A SQL Warehouse
+  powers all app queries. MLflow tracks a 72-run factor model sweep with a registered
+  champion model served via Model Serving. An AI/BI Genie space, a Knowledge Assistant,
+  and a Multi-Agent Supervisor (MAS) provide conversational and agentic capabilities.
+  Lakebase stores OLTP state (saved experiments, escalation maker-checker). A React/TypeScript
+  Databricks App built with AppKit ties all four research screens together, deployed
+  via Databricks Asset Bundles.
+builders:
+- name: Michael Harrington
+  handle: michael.harrington@databricks.com
+- name: Paul Signorelli
+  handle: paul.signorelli@databricks.com
+owner: michael.harrington@databricks.com
+repo_url: https://github.com/databricks-field-eng/fi-research
+app_url: ''
+dbdemos_tracker_id: fins-fi-research

@@ -1,0 +1,3 @@
+# One worker on purpose: the wake status (live/warm.WAKER) and the run caches are per process, so two workers disagree
+# (tests/test_app_yml.py).
+command: ["uvicorn", "fraud_false_decline_demo.backend.app:app", "--workers", "1"]

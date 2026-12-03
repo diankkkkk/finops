@@ -1,0 +1,56 @@
+resources:
+  jobs:
+    afc_demo_setup:
+      name: "[${bundle.target}] AFC Demo — complete onboarding setup"
+      tags: {project: afc_demo, layer: setup}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+      environments:
+        - environment_key: setup_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../modules/kyc/dist/*.whl
+              - ../../libs/dist/*.whl
+              - databricks-sdk
+              - build
+      tasks:
+        - task_key: create_catalog
+          notebook_task: {notebook_path: ../notebooks/create_catalog.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+        - task_key: ddl_onboarding_tables
+          depends_on: [{task_key: create_catalog}]
+          notebook_task: {notebook_path: ../notebooks/generated/01_onboarding_tables.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}}
+        - task_key: ddl_constraints
+          depends_on: [{task_key: ddl_onboarding_tables}]
+          notebook_task: {notebook_path: ../notebooks/generated/02_onboarding_constraints.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}}
+        - task_key: ddl_views
+          depends_on: [{task_key: ddl_constraints}]
+          notebook_task: {notebook_path: ../notebooks/generated/03_onboarding_views.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}}
+        - task_key: seed_reference
+          depends_on: [{task_key: ddl_views}]
+          notebook_task: {notebook_path: ../../data_model/notebooks/seed_reference_tables.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}}
+        - task_key: register_risk
+          depends_on: [{task_key: prepare_risk_config}]
+          run_job_task:
+            job_id: "${resources.jobs.afc_demo_risk_register.id}"
+            job_parameters: {catalog: "{{job.parameters.catalog}}", model_schema: gold, endpoint_name: afc-demo-risk-engine, challenger_endpoint_name: afc-demo-risk-engine-challenger}
+        - task_key: prepare_risk_config
+          depends_on: [{task_key: seed_reference}]
+          notebook_task:
+            notebook_path: ../notebooks/prepare_risk_config.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}
+        - task_key: configure_demo
+          depends_on: [{task_key: register_risk}]
+          notebook_task:
+            notebook_path: ../notebooks/setup.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}", app_name: "${var.app_name}", risk_endpoint: afc-demo-risk-engine, risk_challenger_endpoint: afc-demo-risk-engine-challenger, bundle_files_path: "${workspace.file_path}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}
+          environment_key: setup_env
+        - task_key: bootstrap_ledger
+          depends_on: [{task_key: configure_demo}]
+          run_job_task:
+            # Registration requires the MLflow spans table, which is created by the first app run.
+            # Provision Lakebase now; register the use case after that first traced run.
+            job_id: "${resources.jobs.afc_demo_agent_ledger_setup.id}"

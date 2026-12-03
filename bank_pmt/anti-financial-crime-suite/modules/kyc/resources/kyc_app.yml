@@ -1,0 +1,142 @@
+# AFC Suite — KYC conversational intake: the Databricks App (live onboarding) + its Lakebase
+# instance and dedicated SQL warehouse.
+#
+# The app runs the FastAPI CDD agent (modules/kyc/app): a prospect chats through identity capture →
+# KYC screening/enrichment UC tools → Risk Engine tier read → onboard/escalate/reject, and the
+# verdict is persisted to the governed gold.cdd_records table. Conversational state lives in the
+# Lakebase instance (chat tables + LangGraph checkpoints); the UC tools + the live cdd_records/
+# screening_checks writes run on the SQL warehouse.
+#
+# Prereqs the app assumes are already in place in the target catalog (run first):
+#   afc_data_model_setup → afc_synthetic_seed → afc_data_model_seed_reference → afc_risk_engine_register (stands up the afc-risk-engine endpoint)
+#   → afc_kyc_batch setup task (registers KYC's UC functions the agent binds).
+# EXECUTE on the KYC UC functions is granted to the app SP by modules/kyc/notebooks/setup.py — not
+# declared as an app uc_securable here (the schema/functions don't exist until setup runs; declaring
+# them would fail the app deploy with "Schema does not exist").
+resources:
+  database_instances:
+    kyc_onboarding_db:
+      name: "kyc-onboarding-db"
+      capacity: CU_2
+      custom_tags:
+        - {key: project, value: afc_suite}
+        - {key: layer, value: kyc}
+        - {key: RemoveAfter, value: "2026-09-30"}
+
+  sql_warehouses:
+    kyc_wh:
+      name: "AFC Suite KYC warehouse"
+      warehouse_type: PRO
+      cluster_size: "2X-Small"
+      enable_serverless_compute: true
+      auto_stop_mins: 30
+
+  apps:
+    afc_kyc_intake:
+      name: afc-kyc-intake
+      description: "AFC Suite — KYC conversational intake: identity capture → screening → Risk Engine tier → onboard/escalate/reject, persisted to gold.cdd_records."
+      # The app roots at the KYC MODULE. The `kyc` package + app.yaml + requirements.txt all live
+      # there. The shared `agent_framework` package is NOT in this tree — it is pip-installed at boot
+      # from the gold.artifacts Volume (see the command below + modules/kyc/app.yaml). This is what
+      # lets app.yaml live inside the module: libs/ no longer has to be a sibling under the source root.
+      # An app source_code_path must be the WORKSPACE path where the bundle syncs the files; a
+      # bundle-relative subdir is not auto-mapped (only the bundle root is), so point at the synced
+      # module explicitly. The whole bundle syncs to ${workspace.file_path}; the module is under it.
+      source_code_path: ${workspace.file_path}/modules/kyc
+      # Bundle-level config.env resolves ${var.catalog} PER TARGET (dev = afc_suite_dev_<user>,
+      # afc = anti_financial_crime_catalog) — a static app.yaml cannot, so CATALOG is set here and
+      # overrides app.yaml. The command (authoritative; overrides app.yaml) runs the boot shim, which
+      # downloads the shared agent-framework wheel from ${CATALOG}.${KYC_SCHEMA}.artifacts (Files API,
+      # app-SP creds) and pip-installs it, then execs uvicorn on kyc.app.main (present in this source).
+      config:
+        # agent_framework is NOT in this source tree; it's fetched + installed at boot by boot.py. It
+        # can't go in requirements.txt: a requirements.txt wheel path must be LITERAL (no env/var
+        # interpolation), but the catalog name is per-target — only knowable at runtime from $CATALOG.
+        # And Databricks Apps do NOT FUSE-mount /Volumes at runtime, so the Files API (SDK) is the
+        # supported fetch, not a `pip install /Volumes/...`. boot.py handles both; see modules/kyc/boot.py.
+        command: [python, boot.py]
+        env:
+          - {name: CATALOG, value: "${var.catalog}"}
+          - {name: KYC_SCHEMA, value: gold}
+          - {name: KYC_MODEL_ENDPOINT, value: databricks-claude-sonnet-4-5}
+          - {name: KYC_COMPLIANCE_ENDPOINT, value: databricks-claude-sonnet-4-5}
+          - {name: KYC_RISK_ENDPOINT, value: afc-risk-engine}
+          # bound-resource connection details reach the app via the resource bindings below
+          # (Lakebase → PG* vars + the instance name). LAKEBASE_INSTANCE_NAME is the instance the SDK
+          # generates credentials against.
+          - {name: LAKEBASE_INSTANCE_NAME, value: kyc-onboarding-db}
+          # Resolve the warehouse BY NAME at runtime: an app's config.env does NOT interpolate
+          # ${resources...} references (they arrive as a literal string), and a bound sql_warehouse
+          # resource does not inject DATABRICKS_WAREHOUSE_ID. So pass the base name; the resolver
+          # (libs/agent_framework/warehouses.py) matches it OR its dev-mode-prefixed variant
+          # ("[dev <user>] AFC Suite KYC warehouse"), so this works unchanged on dev and afc. The
+          # sql-warehouse resource binding below grants the app SP CAN_USE so the lookup succeeds.
+          - {name: DATABRICKS_WAREHOUSE_NAME, value: "AFC Suite KYC warehouse"}
+          # MLflow 3 tracing (the Agent Ledger's basis). The experiment MUST be unique per deployment
+          # (MLflow permanently links one experiment to one UC trace location) — the per-target catalog
+          # in the path guarantees dev (afc_suite_dev_<user>) and afc never collide. Traces land in the
+          # audit schema (kyc_ prefix) the Agent Ledger extracts from.
+          - {name: KYC_MLFLOW_EXPERIMENT, value: "/Shared/afc-kyc-traces-${var.catalog}"}
+          - {name: KYC_TRACE_SCHEMA, value: audit}
+          - {name: KYC_TRACE_TABLE_PREFIX, value: kyc}
+          # The HEADLESS paths' experiment (must match the jobs' batch_mlflow_experiment). The app traces there
+          # for ONE operation: resuming a batch-reviewed case's suspended human-review step. That pause was
+          # written by the job, and the Agent Ledger groups a session within one source table — so a reviewer's
+          # decision traced to the app's own tables would leave the journey as two graphs, one ending at the
+          # escalation and one holding an orphan human decision. Unset simply skips the redirect: the review
+          # still works, the ledger just shows the two halves separately.
+          - {name: KYC_BATCH_MLFLOW_EXPERIMENT, value: "/Shared/afc-kyc-batch-traces-${var.catalog}"}
+      resources:
+        - name: lakebase
+          database:
+            instance_name: ${resources.database_instances.kyc_onboarding_db.name}
+            database_name: databricks_postgres
+            permission: CAN_CONNECT_AND_CREATE
+        - name: llm
+          serving_endpoint:
+            name: databricks-claude-sonnet-4-5
+            permission: CAN_QUERY
+        - name: risk-engine
+          serving_endpoint:
+            name: afc-risk-engine
+            permission: CAN_QUERY
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${resources.sql_warehouses.kyc_wh.id}
+            permission: CAN_USE
+        # NOTE: the agent-framework artifacts volume is NOT bound here on purpose. boot.py fetches the
+        # wheel at runtime via the Files API (app-SP creds + the READ VOLUME grant the KYC setup task
+        # applies to ${catalog}.${kyc_schema}.artifacts), so no deploy-time bind is needed. A bind would
+        # be a bootstrap deadlock: the volume is created by the setup task, which runs AFTER this app
+        # deploys — terraform can't bind a volume that doesn't exist yet on a first, clean deploy.
+
+  # One-shot provision job: grant the app's service principal the Lakebase public-schema privileges
+  # its startup needs (USAGE + CREATE, so ensure_schema() + the LangGraph checkpointer can create the
+  # chat/checkpoint tables). The DAB CAN_CONNECT_AND_CREATE binding is the Databricks-level grant; the
+  # in-database Postgres GRANT is not automatic, so this job does it (idempotent, fail-loud). Run once
+  # after the app exists — no arguments needed, it resolves the app's SP automatically from the app:
+  #   databricks bundle run afc_kyc_lakebase_grant -t <target>
+  # (app_service_principal is an optional override for edge cases; blank = auto-resolve from app_name.)
+  jobs:
+    afc_kyc_lakebase_grant:
+      name: "[${bundle.target}] AFC Suite — KYC grant app SP Lakebase access"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: lakebase_instance, default: kyc-onboarding-db}
+        - {name: app_name, default: afc-kyc-intake}
+        - {name: app_service_principal, default: ""}
+      environments:
+        - environment_key: grant_env
+          spec:
+            client: "5"
+            dependencies: [databricks-sdk, "psycopg[binary]"]
+      tasks:
+        - task_key: grant
+          notebook_task:
+            notebook_path: ../notebooks/lakebase_grant.py
+            base_parameters:
+              lakebase_instance: "{{job.parameters.lakebase_instance}}"
+              app_name: "{{job.parameters.app_name}}"
+              app_service_principal: "{{job.parameters.app_service_principal}}"
+          environment_key: grant_env

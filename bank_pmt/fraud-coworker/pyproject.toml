@@ -1,0 +1,44 @@
+[project]
+name = "fraud-false-decline-demo"
+version = "0.1.0"
+description = "Fraud false-decline demo (issuer layer): synthetic history, in-house XGBoost, scoring endpoint"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy==2.5.4",
+    "pandas==3.0.6",
+    "pyyaml==6.0.3",
+    "xgboost==3.4.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "pytest-timeout==2.4.0",
+    "databricks-sdk==0.154.0",
+    "mlflow==3.17.1",
+    "boto3==1.43.112",
+    "locust==2.46.7",
+    "psycopg[binary]==3.3.6",
+    "psycopg-pool==3.3.3",
+]
+# Gate 2 portfolio agent (FR-7, NFR-10). The same pins go in the logged model's pip_requirements.
+agent = [
+    "langgraph==1.2.15",
+    "langgraph-checkpoint-postgres==3.1.3",
+    "databricks-langchain==0.21.0",
+    "mlflow==3.17.1",
+    "psycopg[binary]==3.3.6",
+    "fins-coworker-kit==1.3.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "agent"]
+
+[tool.uv.sources]
+# The vendored kit wheel (app/vendor, sha256 pinned in app/vendor/fins-coworker-kit.lock.json); the agent graph runs on it.
+fins-coworker-kit = { path = "app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+timeout = 60

@@ -1,0 +1,107 @@
+# AFC Suite — Agent Ledger jobs (co-located with the module they own, serverless). Three jobs:
+#   afc_agent_ledger_setup    — create the agent_ledger schema + Delta tables + Vector Search index +
+#                               search_traces UC function + Genie audit space + Lakebase synced tables
+#                               + registered_use_cases control table, and grant the ledger app SP.
+#   afc_agent_ledger_register — register (or update) the KYC use case in registered_use_cases so the
+#                               extractor knows to read audit.kyc_otel_spans. Reproducible (no UI
+#                               click) + idempotent (upsert on the UNIQUE name). This is the fold-in's
+#                               one AFC-authored notebook — everything else is reused wholesale.
+#   afc_agent_ledger_extract  — run the incremental extraction over every registered use case (the
+#                               scheduled 15-min job, paused; also runnable on demand).
+#
+# Sequence (after afc_data_model_setup + at least one KYC intake conversation so audit.kyc_otel_spans has spans):
+#   databricks bundle run afc_agent_ledger_setup    -t <target>
+#   databricks bundle run afc_agent_ledger_register -t <target>
+#   databricks bundle run afc_agent_ledger_extract  -t <target>
+resources:
+  jobs:
+    afc_agent_ledger_setup:
+      name: "[${bundle.target}] AFC Suite — Agent Ledger setup (schema, VS, Genie, Lakebase sync)"
+      tags: {project: afc_suite, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_agent_ledger.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../notebooks/setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              app_name: ${resources.apps.afc_agent_ledger.name}
+              lakebase_instance_name: ${resources.database_instances.agent_ledger_db.name}
+              warehouse_id: ${resources.sql_warehouses.agent_ledger_warehouse.id}
+              # SELECT-grant the ledger SP on the KYC trace schema so the extractor can read
+              # audit.kyc_otel_spans (read-only — the exporter is the single writer).
+              source_schema: audit
+
+    afc_agent_ledger_register:
+      name: "[${bundle.target}] AFC Suite — Agent Ledger register KYC use case"
+      tags: {project: afc_suite, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_agent_ledger.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      parameters:
+        # The use case to register. Defaults describe the KYC intake app's trace output
+        # (audit.kyc_otel_spans in the target catalog). Screening / investigations register the same
+        # way later: run this job again with their own name + source_schema/table.
+        - {name: use_case_name, default: "AFC KYC Onboarding"}
+        - {name: source_catalog, default: "${var.catalog}"}
+        - {name: source_schema, default: "audit"}
+        - {name: source_table, default: "kyc_otel_spans"}
+        - {name: verbosity, default: "0.6"}
+        # Domain terms that sharpen the extraction LLM's step/summary quality for KYC traces.
+        - {name: prompt_guide, default: "This is a Customer Due Diligence (CDD) bank onboarding agent. Domain terms: CDD/EDD/SDD (standard/enhanced/simplified due diligence), PEP (politically exposed person), UBO (ultimate beneficial owner), sanctions screening, adverse media, source of funds/wealth, segment lanes (retail_sme / wealth / corporate). The final decision is onboard / escalate / reject with a risk tier (low / medium / substantial / high)."}
+        - {name: display_name, default: ""}
+        - {name: process_path, default: ""}
+        - {name: business_key_attribute, default: ""}
+        - {name: trace_tag_key, default: ""}
+        - {name: trace_tag_value, default: ""}
+      environments:
+        - environment_key: reg_env
+          spec:
+            client: "5"
+            dependencies: [databricks-sdk, "psycopg[binary]"]
+      tasks:
+        - task_key: register
+          notebook_task:
+            notebook_path: ../notebooks/register_use_case.py
+            base_parameters:
+              lakebase_instance_name: ${resources.database_instances.agent_ledger_db.name}
+              use_case_name: "{{job.parameters.use_case_name}}"
+              source_catalog: "{{job.parameters.source_catalog}}"
+              source_schema: "{{job.parameters.source_schema}}"
+              source_table: "{{job.parameters.source_table}}"
+              verbosity: "{{job.parameters.verbosity}}"
+              prompt_guide: "{{job.parameters.prompt_guide}}"
+              display_name: "{{job.parameters.display_name}}"
+              process_path: "{{job.parameters.process_path}}"
+              business_key_attribute: "{{job.parameters.business_key_attribute}}"
+              trace_tag_key: "{{job.parameters.trace_tag_key}}"
+              trace_tag_value: "{{job.parameters.trace_tag_value}}"
+          environment_key: reg_env
+
+    afc_agent_ledger_extract:
+      name: "[${bundle.target}] AFC Suite — Agent Ledger extract agentic steps"
+      tags: {project: afc_suite, layer: agent_ledger}
+      max_concurrent_runs: 1
+      permissions:
+        - service_principal_name: ${resources.apps.afc_agent_ledger.service_principal_client_id}
+          level: CAN_MANAGE_RUN
+      # Scheduled every 15 minutes, PAUSED by default (unpause in the workspace when the ledger is
+      # live). Also runnable on demand via `bundle run` or the app's per-use-case play button.
+      schedule:
+        quartz_cron_expression: "0 */15 * * * ?"
+        timezone_id: "UTC"
+        pause_status: PAUSED
+      tasks:
+        - task_key: extract
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/extract_agent_steps.py
+            base_parameters:
+              catalog: ${var.catalog}
+              lakebase_instance_name: ${resources.database_instances.agent_ledger_db.name}
+              app_name: ${resources.apps.afc_agent_ledger.name}
+              allow_partial_extraction: "true"

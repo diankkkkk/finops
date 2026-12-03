@@ -1,0 +1,11 @@
+// Archived from client/src/shared/types.ts
+
+/** Unified activity-feed event — the agent's writes land here. */
+export type ActivityEvent = {
+  kind: 'decision' | 'escalation' | 'task';
+  findingId: string;
+  at: string;
+  by: string;
+  title: string;
+  notes: string | null;
+};

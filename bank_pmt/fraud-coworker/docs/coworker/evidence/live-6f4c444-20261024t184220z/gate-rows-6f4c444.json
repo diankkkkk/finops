@@ -1,0 +1,18 @@
+[
+ {
+  "gate_id": "T5",
+  "git_sha": "6f4c444a34ed8bb03581753b2e9f32845cef988c",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-384_271_325_977_847",
+  "run_ts": "2026-10-24T18:12:25.470Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "6f4c444a34ed8bb03581753b2e9f32845cef988c",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-967_834_910_592_221",
+  "run_ts": "2026-10-24T18:14:13.582Z"
+ }
+]

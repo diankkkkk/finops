@@ -1,0 +1,310 @@
+# Data contract — Customers domain. SOURCE OF TRUTH: edit this file, then regenerate
+# DDL + ERD with generate_ddl_erd_from_contracts.py. Never hand-edit the generated files.
+domain: customers
+schema: gold
+version: 0.1.0
+owner: kyc
+tables:
+  customers:
+    schema: silver
+    kind: state
+    writer: integration
+    readers: [kyc, screening, investigations, risk_engine, reporting]
+    description: Customer SUPERTYPE — shared lifecycle only; person attributes live in customers_individuals, entity attributes in customers_legal_entities (1:1 subtype satellites, AMLR Art. 22(1)(a) vs 22(1)(b)). Integration point — the deploying institution's customer master feeds this table as current state. Decision-time attribute values are snapshotted on customer_risk_profiles, so past scores stay reproducible and perpetual-KYC change detection works without requiring versioned history from the source system.
+    cdf: true
+    columns:
+      - {name: customer_id, type: STRING, pk: true, comment: "Stable customer identifier — all FKs elsewhere reference this"}
+      - {name: customer_type, type: STRING, not_null: true, enum: [individual, legal_entity], comment: "Determines which subtype satellite holds the attributes"}
+      - {name: segment, type: STRING, not_null: true, enum: [retail_sme, wealth, corporate], comment: "Business segment lane — drives prompts, required evidence, and approval routing"}
+      - {name: customer_status, type: STRING, not_null: true, enum: [prospect, active, refused, exited], comment: "prospect = onboarding in progress; refused = CDD could not be completed (AMLR Art. 21); exited = relationship ended, starts the AMLR Art. 77 retention clock"}
+      - {name: onboarding_date, type: DATE, comment: "When the business relationship was established — identity verification must complete BEFORE this (AMLR Art. 23)"}
+      - {name: offboarding_date, type: DATE, comment: "When the business relationship ended (customer_status = exited/refused) — the AMLR Art. 77 five-year retention clock and GDPR deletion run from this date; NULL while the relationship is active"}
+      - {name: tax_id, type: STRING, pii: true, comment: "AMLR Art. 22, 'where available' — applies to both persons and entities"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When this row was first loaded into the suite by the institution's ETL"}
+      - {name: updated_at, type: TIMESTAMP, comment: "When the ETL last wrote this row — the freshness signal for a mutable master-fed state row (perpetual-KYC change detection reads it); load-time, not source-change-time. NULL = never changed since loaded"}
+
+  customers_individuals:
+    schema: silver
+    kind: state
+    writer: integration
+    readers: [kyc, screening, investigations, risk_engine, reporting]
+    description: Natural-person subtype satellite (1:1 with customers where customer_type='individual') — the AMLR Art. 22(1)(a) identification dataset. Integration point; current state fed by the source system. Exclusivity is asserted by validation — a customer has exactly one satellite, of the matching type; any wrong-type satellite row fails loud.
+    cdf: true
+    columns:
+      - {name: customer_id, type: STRING, pk: true, fk: customers.customer_id, comment: "1:1 with the customer supertype"}
+      - {name: full_name, type: STRING, not_null: true, pii: true, comment: "All names and surnames (AMLR Art. 22(1)(a)(i)); screening input"}
+      - {name: place_of_birth, type: STRING, pii: true, comment: "At minimum the country name (AMLR Art. 22(2))"}
+      - {name: date_of_birth, type: DATE, pii: true}
+      - {name: nationalities, type: "ARRAY<STRING>", pii: true, comment: "ALL nationalities, ISO 3166-1 alpha-2 (AMLR Art. 22(1)(a)(iii) — plural is deliberate)"}
+      - {name: special_status, type: STRING, enum: [stateless, refugee, subsidiary_protection], comment: "Where applicable, instead of/alongside nationality (AMLR Art. 22(1)(a))"}
+      - {name: national_id_number, type: STRING, pii: true, comment: "National identification number (AMLR Art. 22(1)(a))"}
+      - {name: residence_address, type: STRING, pii: true, comment: "Usual place of residence; display-only (country_of_residence is the risk input)"}
+      - {name: country_of_residence, type: STRING, comment: "ISO 3166-1 alpha-2 code. THE geographic risk input for persons; resolved to a risk tier via v_country_risk_current (country_risk is version-keyed, so this is a code, not a physical FK)"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When this row was first loaded into the suite by the institution's ETL"}
+      - {name: updated_at, type: TIMESTAMP, comment: "When the ETL last wrote this row — the freshness signal for a mutable master-fed state row (perpetual-KYC change detection reads it); load-time, not source-change-time. NULL = never changed since loaded"}
+
+  customers_legal_entities:
+    schema: silver
+    kind: state
+    writer: integration
+    readers: [kyc, screening, investigations, risk_engine, reporting]
+    description: Legal-entity subtype satellite (1:1 with customers where customer_type='legal_entity') — the AMLR Art. 22(1)(b) identification dataset. Integration point; current state fed by the source system. Exclusivity is asserted by validation — a customer has exactly one satellite, of the matching type; any wrong-type satellite row fails loud.
+    cdf: true
+    columns:
+      - {name: customer_id, type: STRING, pk: true, fk: customers.customer_id, comment: "1:1 with the customer supertype"}
+      - {name: legal_name, type: STRING, not_null: true, comment: "Screening input"}
+      - {name: legal_form, type: STRING, comment: "e.g. BV, NV, GmbH, Ltd (AMLR Art. 22(1)(b))"}
+      - {name: registered_office_address, type: STRING, comment: "Display-only"}
+      - {name: principal_place_of_business, type: STRING, comment: "Where different from registered office (AMLR Art. 22(1)(b))"}
+      - {name: country_of_creation, type: STRING, comment: "ISO 3166-1 alpha-2 code. THE geographic risk input for entities; resolved via v_country_risk_current (country_risk is version-keyed, so this is a code, not a physical FK)"}
+      - {name: registration_number, type: STRING, comment: "Where available (AMLR Art. 22(1)(b)) — e.g. KVK number"}
+      - {name: lei, type: STRING, comment: "Legal Entity Identifier, where available (AMLR Art. 22(1)(b))"}
+      - {name: legal_representatives, type: "ARRAY<STRING>", pii: true, comment: "Names of legal representatives (AMLR Art. 22(1)(b)); screened via screen_all_parties"}
+      - {name: nominee_shareholders, type: "ARRAY<STRING>", pii: true, comment: "Names of nominee shareholders where any — a stand-in holding shares for a hidden principal (AMLR Art. 22(1)(b)); a nominee-ownership red flag for the UBO resolver"}
+      - {name: nominee_directors, type: "ARRAY<STRING>", pii: true, comment: "Names of nominee directors where any — a stand-in sitting on the board for a hidden principal (AMLR Art. 22(1)(b))"}
+      - {name: ownership_graph, type: VARIANT, pii: true, comment: "The ownership graph the UBO resolver walks to the natural persons (AMLR Arts. 51-53) — a JSON array of edges, each edge carrying owner_name, owner_type (individual or legal_entity), owner_ref, owns_ref, pct, and control_via_other_means. owner_ref and owns_ref are source-registry ids; owns_ref of a top-level edge is this entity. Integration-supplied by the source system; NULL where the source carries no structure, and resolution then falls back to legal_representatives"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When this row was first loaded into the suite by the institution's ETL"}
+      - {name: updated_at, type: TIMESTAMP, comment: "When the ETL last wrote this row — the freshness signal for a mutable master-fed state row (perpetual-KYC change detection reads it); load-time, not source-change-time. NULL = never changed since loaded"}
+
+  customer_identity_verifications:
+    kind: event
+    writer: kyc
+    readers: [investigations, reporting]
+    description: Identity verification attempts, one row per attempt (append-only; the latest attempt per document is the current outcome — same event pattern as beneficial_owner_verifications). Collected and verified per AMLR Arts. 20/22; retained per AMLR Art. 77. A customer with no rows is unverified. Dedup key (customer_id, document_id, verified_at).
+    columns:
+      - {name: verification_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: document_id, type: STRING, fk: documents.document_id, comment: "The stored document copy this verification was performed against (AMLR Art. 77 requires retaining the copy); NULL for eIDAS electronic verification (AMLR Art. 22(6)(b)) where no document artifact exists"}
+      - {name: document_type, type: STRING, not_null: true, enum: [passport, national_id, residence_permit, corporate_registry]}
+      - {name: document_number, type: STRING, pii: true}
+      - {name: issuing_country, type: STRING, comment: "ISO 3166-1 alpha-2"}
+      - {name: expiry_date, type: DATE, comment: "Document expiry — an expired identity document is a perpetual-KYC refresh trigger"}
+      - {name: verification_outcome, type: STRING, not_null: true, enum: [verified, failed], comment: "failed blocks onboarding progression (AMLR Art. 23: no relationship before verification); an unverified customer has no row (there is no pending value)"}
+      - {name: verification_source, type: STRING, enum: [eidas, document_ai, manual], comment: "eidas = electronic identification per AMLR Art. 22(6)(b)"}
+      - {name: verification_model_version, type: STRING, comment: "Identity-verification model that produced verification_score; NULL for manual/eidas"}
+      - {name: verification_score, type: "DECIMAL(5,4)", comment: "Liveness/face-match confidence from identity verification"}
+      - {name: verified_at, type: TIMESTAMP, not_null: true}
+
+  customer_profiles:
+    kind: event
+    writer: kyc
+    readers: [monitoring, risk_engine, investigations]
+    description: Purpose-and-nature declarations (AMLR Art. 25). Append-only — re-declarations are new rows; latest declared_at wins; dedup key (customer_id, declared_at). Module 3 behavioural-deviation baseline.
+    columns:
+      - {name: profile_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: intended_purpose, type: STRING, not_null: true, comment: "Why the customer wants the relationship (AMLR Art. 25) — e.g. salary account, business payments, savings"}
+      - {name: expected_transaction_pattern, type: STRING, comment: "Free-text pattern description"}
+      - {name: expected_monthly_volume, type: "DECIMAL(18,2)", comment: "As declared by the customer, in declared_currency; EUR-normalize at comparison time (AMLR thresholds are EUR)"}
+      - {name: declared_currency, type: STRING, comment: "ISO 4217 currency of the declared volume; required when expected_monthly_volume is set"}
+      - {name: source_of_funds_declared, type: STRING, comment: "Customer-declared origin of the funds (e.g. salary, business income, inheritance) — verified separately in wealth/EDD lanes"}
+      - {name: declared_at, type: TIMESTAMP, not_null: true}
+
+  beneficial_owners:
+    kind: scd2
+    writer: kyc
+    readers: [screening, investigations, risk_engine]
+    description: Beneficial-owner records (AMLR Arts. 51-68), SCD2 — the ownership RELATIONSHIP and party attributes the accelerator determines during CDD; verification outcomes live in beneficial_owner_verifications (data-vs-verification split, same pattern as customer_identity_verifications). SCD2 because ownership attributes evolve in place (stake percentage, control type) and that history lives nowhere else. Register-discrepancy history (AMLR Art. 24) and perpetual-KYC change detection read the versions. Party attributes inline — non-customer beneficial owners are the normal case.
+    columns:
+      - {name: beneficial_owner_version_id, type: STRING, pk: true, comment: "ULID. Version row key"}
+      - {name: beneficial_owner_id, type: STRING, not_null: true, comment: "Stable business key for the beneficial-owner relationship"}
+      - {name: legal_entity_customer_id, type: STRING, fk: customers.customer_id, not_null: true, comment: "The legal-entity customer being owned"}
+      - {name: beneficial_owner_customer_id, type: STRING, fk: customers.customer_id, comment: "Set ONLY when the beneficial owner is also a customer"}
+      - {name: full_name, type: STRING, not_null: true, pii: true}
+      - {name: date_of_birth, type: DATE, pii: true}
+      - {name: nationalities, type: "ARRAY<STRING>", pii: true, comment: "ALL nationalities, ISO 3166-1 alpha-2 — beneficial owners are natural persons, same AMLR Art. 22 logic as customers_individuals"}
+      - {name: ownership_percentage, type: "DECIMAL(5,2)", comment: "0-100; 25.00 default threshold, configurable to 15.00"}
+      - {name: control_type, type: STRING, not_null: true, enum: [direct, indirect], comment: "direct = own shareholding; indirect = held through intermediate entities, computed by multiplying stakes along the ownership chain (AMLR Arts. 51-68)"}
+      - {name: control_via_other_means, type: BOOLEAN, comment: "AMLR Art. 53 control limb — this UBO qualifies by control by other means (e.g. voting/veto rights), not by a stake >= threshold. When true, ownership_percentage may be below threshold or absent"}
+      - {name: is_senior_managing_official, type: BOOLEAN, comment: "AMLR Art. 22(2) fallback — identified as the senior managing official BECAUSE no natural person met the ownership (AMLR Art. 52) or control (AMLR Art. 53) limbs. Exactly one basis is truthful per resolved row: stake >= threshold, OR control_via_other_means, OR is_senior_managing_official"}
+      - {name: relationship_source, type: STRING, enum: [customer_declaration, public_register, central_register, reliable_source], comment: "Where the ownership relationship was learned — same universe as beneficial_owner_verifications.verification_method"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current version"}
+
+  beneficial_owner_verifications:
+    kind: event
+    writer: kyc
+    readers: [investigations, reporting]
+    description: Verification attempts for beneficial owners (AMLR Art. 22(7) — reasonable measures via customer information, reliable sources, public registers, plus central-register consultation). Append-only; the current verification state of a beneficial owner is the latest event. Register mismatches recorded here feed AMLR Art. 24 discrepancy reporting. Dedup key (beneficial_owner_id, verified_at).
+    columns:
+      - {name: verification_id, type: STRING, pk: true, comment: ULID}
+      - {name: beneficial_owner_id, type: STRING, fk: beneficial_owners.beneficial_owner_id, not_null: true, comment: "Business key of the beneficial-owner relationship"}
+      - {name: verification_method, type: STRING, not_null: true, enum: [customer_declaration, public_register, central_register, reliable_source], comment: "AMLR Art. 22(7) method used"}
+      - {name: register_used, type: STRING, comment: "Which register (e.g. KVK, central beneficial-ownership register) when method is register-based"}
+      - {name: verification_outcome, type: STRING, not_null: true, enum: [verified, failed, discrepancy_found], comment: "discrepancy_found triggers AMLR Art. 24 register discrepancy reporting"}
+      - {name: discrepancy_details, type: STRING, pii: true, comment: "Required when outcome is discrepancy_found"}
+      - {name: verified_at, type: TIMESTAMP, not_null: true}
+
+  ownership_structures:
+    kind: event
+    writer: kyc
+    readers: [investigations]
+    description: Ownership-chain edges — APPEND-ONLY evidence snapshots ("what the registry said at resolution time"), party facts inlined per edge. Each ultimate-beneficial-owner (UBO) resolution run appends its full edge set under one resolution_id; the latest resolution per customer is the current chain, historical resolutions stay queryable. Party ids are source-registry identifiers, NOT foreign keys. Dedup key (resolution_id, parent_party_id, child_party_id).
+    columns:
+      - {name: structure_id, type: STRING, pk: true, comment: ULID}
+      - {name: resolution_id, type: STRING, not_null: true, comment: "Groups all edges of one ultimate-beneficial-owner resolution run"}
+      - {name: legal_entity_customer_id, type: STRING, fk: customers.customer_id, not_null: true, comment: "The customer whose ownership was being resolved — the case-file label on every edge of the run, not a participant in the edge"}
+      - {name: parent_party_id, type: STRING, not_null: true, comment: "Owning party's SOURCE-REGISTRY identifier (e.g. KVK number); stable within the source, not an FK"}
+      - {name: parent_party_name, type: STRING, not_null: true, pii: true, comment: "Owning party's name as the registry stated it at resolution time"}
+      - {name: parent_party_type, type: STRING, not_null: true, enum: [individual, legal_entity]}
+      - {name: child_party_id, type: STRING, not_null: true, comment: "Owned party's source-registry identifier; for level-1 edges this is the customer itself"}
+      - {name: child_party_name, type: STRING, not_null: true, pii: true, comment: "Owned party's name as the registry stated it at resolution time"}
+      - {name: child_party_type, type: STRING, not_null: true, enum: [individual, legal_entity], comment: "Owned side is normally a legal entity; individuals cannot own via themselves"}
+      - {name: ownership_percentage, type: "DECIMAL(5,2)", comment: "Percentage the parent party owns of the child party on this edge"}
+      - {name: control_via_other_means, type: BOOLEAN, comment: "AMLR Art. 53 — the parent party controls the child by other means (voting or veto rights, a directorship) rather than by a stake. An edge carrying control with no percentage still qualifies its party as a beneficial owner, so an edge stored without this flag resolves to nobody: the chain reads back as a nil stake and no control, and the entity is reported unresolved"}
+      - {name: is_nominee, type: BOOLEAN, comment: "AMLR Art. 22(1)(b) — the parent party is a nominee holding for an undisclosed principal. A nominee with nothing disclosed behind it makes the chain a HARD blocker (the beneficial owner is obscured), so an edge stored without this flag is indistinguishable from a genuine owner"}
+      - {name: chain_depth, type: INT, not_null: true, comment: "Depth of this edge from the resolved customer: 1 = a direct owner of the customer, 2 = an owner of a direct owner, and so on up the chain. Always set — every resolved edge has a known depth"}
+      - {name: resolved_at, type: TIMESTAMP, not_null: true}
+
+  customer_relationships:
+    kind: state
+    writer: kyc
+    readers: [screening, monitoring, investigations, risk_engine]
+    description: Inter-customer relationships (both parties are customers; non-customer PEP relatives live in pep_lists via linked_pep_entry_id) — established by the accelerator during CDD/screening (AMLR Art. 46 family/associate from screening, director/ubo from resolution, correspondent from AMLR Art. 39 EDD). The single transitioning attribute is relationship_status — so state, not versioned — an ended relationship stays as a row (a terminated correspondent relationship is still screening-relevant history), and ended_at carries the timing.
+    columns:
+      - {name: relationship_id, type: STRING, pk: true, comment: "Stable identifier for the relationship"}
+      - {name: customer_id_1, type: STRING, fk: customers.customer_id, not_null: true, comment: "Directional: customer_id_1 has relationship_type toward customer_id_2 (e.g. is director of)"}
+      - {name: customer_id_2, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: relationship_type, type: STRING, not_null: true, enum: [pep_family, close_associate, director, ubo, correspondent], comment: "pep_family/close_associate per AMLR Art. 46; ubo = the counterpart is a registered beneficial owner (full ownership detail lives in beneficial_owners); correspondent = correspondent-banking counterpart (AMLR Art. 39 EDD applies)"}
+      - {name: relationship_status, type: STRING, not_null: true, enum: [active, ended], comment: "ended rows stay queryable — a terminated correspondent relationship is still screening-relevant history"}
+      - {name: established_at, type: TIMESTAMP, not_null: true, comment: "When the relationship was recorded"}
+      - {name: ended_at, type: TIMESTAMP, comment: "When the relationship ended; NULL while active"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When this row was first written. established_at is the business event; created_at/updated_at are the row-lifecycle CDC signal"}
+      - {name: updated_at, type: TIMESTAMP, comment: "When any field of this row was last changed — the 'touched since I last read' signal; NULL = unchanged since created"}
+
+  cdd_records:
+    kind: state
+    writer: kyc
+    readers: [investigations, risk_engine, reporting]
+    description: CDD/EDD actions and outcomes (AMLR Arts. 19-26) — one row per due-diligence action; the monotonic timestamps (created_at = started, completed_at) ARE the lifecycle history ("was EDD still in progress when the account opened?" = completed_at check). next_review_date is the perpetual-KYC hook.
+    columns:
+      - {name: cdd_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: cdd_type, type: STRING, not_null: true, enum: [sdd, cdd, edd], comment: "sdd = simplified due diligence (AMLR Art. 33, proven low risk); cdd = standard (AMLR Art. 20); edd = enhanced (AMLR Arts. 34-41, high risk)"}
+      - {name: cdd_trigger_type, type: STRING, not_null: true, enum: [onboarding, periodic_review, event_driven, screening_hit, alert, manual, abandoned_intake], comment: "What prompted this due-diligence action. abandoned_intake = the applicant's conversation stopped without ever reaching a conclusion and the case was recorded so they are not lost — the row exists BECAUSE the diligence is incomplete, which is why it carries no screening and belongs to a human rather than to a completed review"}
+      - {name: trigger_screening_id, type: STRING, fk: screening_checks.screening_id, comment: "The exact screening hit, when cdd_trigger_type = screening_hit"}
+      - {name: trigger_alert_id, type: STRING, fk: alerts.alert_id, comment: "The exact alert, when cdd_trigger_type = alert"}
+      - {name: trigger_risk_profile_id, type: STRING, fk: customer_risk_profiles.risk_profile_id, comment: "The exact risk-profile row this decision was SCORED AGAINST (pins the version used) — populated on every batch/periodic/event-driven row from the id score_customer/rescore_customer return. Also the causal link when cdd_trigger_type=event_driven from a tier change. NULL only on the LIVE path until a live score is persisted"}
+      - {name: cdd_status, type: STRING, not_null: true, enum: [in_progress, complete, abandoned, superseded], comment: "Lifecycle state of the due-diligence WORK (not the verdict — that is cdd_decision): in_progress = under way / awaiting human sign-off; complete = the DD finished and a decision was recorded; abandoned = the DD could not be completed because the customer would not supply required evidence (AMLR Art. 21 inability-to-complete → block the relationship + trigger an STR assessment); superseded = the DD was overtaken by new facts before it finished and a fresh review replaced it, so it is history rather than work anybody owes (today: a confirmed designation landing on a party already under review — the reviewer must assess the designation, not the file as it stood without it). A fail verdict on completed DD is cdd_decision=fail with cdd_status=complete; abandoned is the distinct case where the DD itself never finished"}
+      - {name: cdd_decision, type: STRING, enum: [clear, review, fail], comment: "The CDD check VERDICT — lifecycle-agnostic: the same words mean the same thing at onboarding OR at a periodic/event-driven review of an existing customer. clear = checks passed, relationship acceptable; review = needs human judgement (routed to sign-off); fail = a hard block (confirmed active sanctions match). NULL while cdd_status = in_progress. The human-facing LIFECYCLE ACTION is DERIVED from (verdict x cdd_trigger_type), never stored: at onboarding clear=onboard / review=escalate / fail=reject; at review clear=retain / review=escalate / fail=exit(offboard)"}
+      - {name: decision_confidence, type: "DECIMAL(4,3)", comment: "Agent confidence in cdd_decision, 0.000-1.000; below the segment threshold forces a review verdict. NULL for a purely human decision"}
+      - {name: completed_at, type: TIMESTAMP, comment: "NULL while in progress"}
+      - {name: next_review_date, type: DATE, comment: "Risk-calibrated periodic review cycle: completed_at + REVIEW_MONTHS_BY_TIER[tier] on an onboard/complete row; NULL while in_progress. The periodic-review job selects rows whose next_review_date <= today"}
+      - {name: decision_rationale, type: STRING, pii: true, comment: "Machine decision reasoning — why the gate blocked, or the basis it passed on, plus the review's own evidence summary. The 'why' behind cdd_decision, distinct from the human rationale on cdd_dispositions; both required for an AMLR/AMLD6 audit"}
+      - {name: agent_recommendation, type: STRING, enum: [onboard, escalate, reject], comment: "What the review itself concluded, in the onboarding vocabulary — the input the gate acted on. On a straight-through case this IS the decision that stood (KYC-011 zero manual touch); elsewhere it is a recommendation to the human. NULL where the path supplied no conclusion"}
+      - {name: blocked_by_gate, type: BOOLEAN, comment: "TRUE when the gate refused what the review concluded, so cdd_decision is more conservative than agent_recommendation. Only ever marks refused optimism — a review that escalated or rejected is never pulled back to straight-through. Feeds the control-rate metric and is how prompt drift or a mis-specified rule is caught. NULL where no conclusion was supplied"}
+      - {name: reviewer, type: STRING, comment: "MACHINE routing metadata only (the gate's routed_to — which escalation queue a case was sent to); NOT the human sign-off. The human disposition of this verdict lives exclusively on cdd_dispositions.reviewed_by (rule 7 machine/human split)"}
+      - {name: segment_reviewed, type: STRING, enum: [retail_sme, wealth, corporate], comment: "The business segment lane this due diligence was CONDUCTED under — snapshot, same pattern as customer_risk_profiles.segment_scored. The lane decides required evidence and whether straight-through is permitted at all (wealth/corporate never onboard without a human), so the rule can only be audited where the lane is recorded beside the verdict. Cannot be read from customers.segment: a first onboarding decides an applicant who is not in the customer master yet, so for those rows that join finds nothing and any lane-scoped check silently passes"}
+      - {name: customer_type_reviewed, type: STRING, enum: [individual, legal_entity], comment: "Whether this due diligence treated the subject as a natural person or a legal entity — snapshot, for the same reason as segment_reviewed. Entity cases carry ownership obligations (AMLR Arts. 51-68) that person cases do not, so an ownership invariant needs the type recorded on the decision rather than joined from the customer master"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When the due-diligence action started"}
+      - {name: updated_at, type: TIMESTAMP, comment: "When any field of this row was last changed (e.g. off-stage edit — reviewer reassignment, correction); NULL = unchanged since created. The named stage timestamps (created_at=started, completed_at) remain the lifecycle history"}
+
+  cdd_evidence_plans:
+    kind: event
+    writer: kyc
+    readers: [investigations, reporting]
+    description: >-
+      What the agent's review established for each CDD verdict (AMLR Arts. 20/33/34-41 risk-based
+      diligence) — append-only, one row per case per run, FK'd to the verdict it produced. Whether the
+      review judged the file sufficient, which checks it ran and why, what remained unanswered, the
+      confidence measured from that evidence, and whether the review ran at all. Without this row a
+      reviewer sees the verdict but not the reasoning behind it, and an auditor cannot tell a thin file
+      from a deliberately deep one. A fallback row (fallback_used) records that the review could not be
+      performed — never silent. Dedup key (cdd_id).
+      DELIBERATE OVERLAP WITH THE AGENT LEDGER. The Agent Ledger (agent_steps / agent_summary) holds the
+      same review in far more detail: per-step, with span-level provenance and verbatim quotes. This
+      table exists anyway because it is DECISION-ADJACENT and must not depend on the ledger: (a) it is
+      the only join from a governed verdict to its reasoning — the ledger keys on session_id, in another
+      schema, populated by a SEPARATE job that may not have run or may have failed; (b) it records facts
+      no trace contains, because they are about the review rather than in it — the measured confidence
+      that lands on cdd_records, whether the compliance gate was evaluated, and whether the review
+      happened at all (a review that never ran leaves no trace to read). Where the two disagree on what
+      ran, the LEDGER is the finer record; this row is the one that always exists beside the verdict.
+      Read mlflow_session_id to get from here to the full trace.
+    columns:
+      - {name: plan_id, type: STRING, pk: true, comment: ULID}
+      - {name: cdd_id, type: STRING, fk: cdd_records.cdd_id, not_null: true, comment: "The CDD verdict this reasoning produced"}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: cdd_trigger_type, type: STRING, not_null: true, enum: [onboarding, periodic_review, event_driven, screening_hit, alert, manual], comment: "Which kind of review this reasoning belongs to — the agent judges a re-review against what is CURRENT, an onboarding against the original capture"}
+      - {name: iterations, type: INT, not_null: true, comment: "How many model turns the review took. Bounded by a step ceiling; 0 means the review could not run at all (see fallback_reason)"}
+      - {name: sufficiency, type: STRING, enum: [sufficient, need_more, ambiguous], comment: "The agent's final judgement of the file: sufficient = the segment's requirements are answered; need_more = a named check would fill a stated gap; ambiguous = the evidence is actively contradictory, a human decides"}
+      - {name: requested_tools, type: "ARRAY<STRING>", comment: "Every check the review invoked, in order, read back from the agent's own tool calls — the mandatory AMLR Art. 20 battery plus whatever enhancement the file called for. Records what was ATTEMPTED; a screen's result is in screening_checks. Empty means the review established nothing (see fallback_reason)"}
+      - {name: evidence_gaps, type: "ARRAY<STRING>", comment: "Requirements still unanswered after the last iteration — what a reviewer must obtain"}
+      - {name: plan_rationale, type: STRING, comment: "Why the agent judged the file as it did, referencing the specific evidence or unmet requirement"}
+      - {name: nba_recommendation, type: STRING, comment: "Next-best-action hand-off note for the human who picks the case up — guidance, never a verdict (the verdict is cdd_records.cdd_decision)"}
+      - {name: measured_confidence, type: "DECIMAL(4,3)", comment: "Confidence measured from what the evidence establishes, 0.000-1.000 — the value that lands on cdd_records.decision_confidence"}
+      - {name: gate_evaluated, type: BOOLEAN, not_null: true, comment: "Whether the compliance gate actually ran. FALSE means the case was failed CLOSED and escalated for a human rather than passed on an unevaluated gate"}
+      - {name: model_name, type: STRING, comment: "The serving endpoint that performed the review — pins the recipe for the audit"}
+      - {name: fallback_used, type: BOOLEAN, not_null: true, comment: "TRUE when the review could not be performed at all — the case escalates having established nothing, which is an operational failure rather than a diligence finding"}
+      - {name: fallback_reason, type: STRING, comment: "Why the fallback happened — never NULL when fallback_used is TRUE, so a degraded case is never silent"}
+      - {name: mlflow_session_id, type: STRING, comment: "The MLflow trace session this reasoning was traced under — the join to the full span tree in the Agent Ledger"}
+      - {name: created_at, type: TIMESTAMP, not_null: true, comment: "When the agent finished reasoning about this case"}
+
+  cdd_dispositions:
+    kind: event
+    writer: kyc
+    readers: [investigations, reporting]
+    description: >-
+      Reviewer dispositions of CDD/EDD decisions (AMLR/AMLD6) — a human's judgement of a
+      machine verdict; append-only events, the latest disposition per cdd_record is its current human
+      outcome. The machine verdict on cdd_records stays immutable (rule 7 machine/human split): the
+      verdict is one event by the agent, the disposition a separate event by a person. Mirrors
+      screening_dispositions, plus two decision-provenance columns (system_decision/human_decision).
+      Dedup key (cdd_id, reviewed_at).
+    columns:
+      - {name: disposition_id, type: STRING, pk: true, comment: ULID}
+      - {name: cdd_id, type: STRING, fk: cdd_records.cdd_id, not_null: true, comment: "The machine CDD verdict this human is disposing of"}
+      - {name: disposition_outcome, type: STRING, not_null: true, enum: [concur, override, reroute, request_info, senior_approval], comment: "concur = agree with the machine verdict; override = replace it (human_decision differs); reroute = send to another queue; request_info = send the case back to the agent for more diligence, because the evidence is not yet enough to decide on — distinct from reroute, which changes WHO decides on the evidence in hand; senior_approval = SMO sign-off (AMLR Art. 42, Item 4 PEP/EDD). Only concur/override/senior_approval conclude the review; the other two leave the case still owed a decision"}
+      - {name: system_decision, type: STRING, comment: "The machine verdict as-found at disposition time (cdd_records.cdd_decision) — provenance"}
+      - {name: human_decision, type: STRING, comment: "The human's resulting verdict — provenance; equals system_decision on a concur, differs on an override"}
+      - {name: rationale, type: STRING, not_null: true, pii: true, comment: "Mandatory human rationale — a disposition is never recorded without a reason (AMLR/AMLD6)"}
+      - {name: reviewed_by, type: STRING, not_null: true, comment: "The human sign-off — opaque identity string (no users table in the accelerator). The human disposition lives HERE, only here (rule 7)"}
+      - {name: reviewed_at, type: TIMESTAMP, not_null: true}
+
+  customer_risk_profiles:
+    kind: event
+    writer: risk_engine
+    readers: [kyc, screening, monitoring, investigations]
+    description: APPEND-ONLY score history. Sole writer is the Risk Engine — modules invoke it, never insert here. Each row pins the score recipe (scoring model + risk-factor configuration + country-risk version) AND snapshots the current-state inputs it scored (segment, nationalities, residence country, product risk, PEP status) — so the score is fully reproducible and perpetual-KYC diffs current customer state against this baseline; the accelerator never reconstructs customer or product attributes by timestamp. Dedup key (customer_id, scored_at).
+    columns:
+      - {name: risk_profile_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: risk_score, type: "DECIMAL(3,2)", not_null: true, comment: "Residual risk, 1.00-4.00"}
+      - {name: risk_classification, type: STRING, not_null: true, enum: [low, medium, substantial, high], comment: "AMLA RTS four tiers: <1.75 low, 1.75-2.49 medium, 2.50-3.24 substantial, >=3.25 high (drives SDD/CDD/EDD intensity)"}
+      - {name: inherent_risk, type: "DECIMAL(3,2)", not_null: true, comment: "Risk before controls — AMLA RTS step 1, composite over customer/product/channel/geography"}
+      - {name: controls_quality, type: "DECIMAL(3,2)", not_null: true, comment: "Effectiveness of AML/CFT controls applied at score time — AMLA RTS step 2; the value from the pinned controls_quality_version (a single calibrated baseline in v1, seven-category composite later)"}
+      - {name: residual_risk, type: "DECIMAL(3,2)", not_null: true, comment: "AMLA RTS step 3: if controls >= inherent then inherent, else (inherent + controls) / 2"}
+      - {name: scoring_model_version, type: STRING, not_null: true, comment: "ML scoring model version — part of the score recipe, like risk_factors_version"}
+      - {name: scoring_role, type: STRING, not_null: true, enum: [champion, challenger], comment: "champion = the official score consumers act on (v_customers_current reads champion only); challenger = a shadow score written for A/B comparison against the champion on the same customer, never acted on until promoted"}
+      - {name: risk_factors_version, type: STRING, fk: risk_factor_versions.risk_factors_version, not_null: true, comment: "The exact risk-factor configuration version the engine loaded — pinned fact, not derived from timestamps"}
+      - {name: risk_category_weights_version, type: STRING, fk: risk_category_weights.risk_category_weights_version, not_null: true, comment: "The exact inter-category weight set applied (how customer/product/channel/geography combine into the composite) — versioned config the compliance function owns, pinned like the factor weights"}
+      - {name: controls_quality_version, type: STRING, fk: controls_quality.controls_quality_version, not_null: true, comment: "The exact controls-quality version applied — pins step-2 so the residual stays reproducible after the baseline is re-tuned"}
+      - {name: country_risk_id, type: STRING, fk: country_risk.country_risk_id, comment: "The exact country-risk classification version applied — pins the country tier, reproducible after re-tuning"}
+      - {name: score_completeness, type: "DECIMAL(4,3)", comment: "Fraction (0-1) of the inherent-risk model's category weight that was actually OBSERVED for this customer at score time — a data-coverage signal so downstream CDD can treat a thin-file score (e.g. a prospect with only geography) differently from a fully-observed one. 1.000 = every category had at least one factor with data"}
+      - {name: segment_scored, type: STRING, enum: [retail_sme, wealth, corporate], comment: "Segment at score time — snapshot of the collapsed customers input"}
+      - {name: nationalities_scored, type: "ARRAY<STRING>", pii: true, comment: "Nationalities at score time — geography input and a perpetual-KYC change-detection baseline"}
+      - {name: country_of_residence_scored, type: STRING, comment: "Residence (persons) or creation (entities) country at score time — the geographic risk input applied"}
+      - {name: product_risk_scored, type: "DECIMAL(3,2)", comment: "Inherent product risk applied at score time, from the onboarding application (requested product); no products reference table — the value is snapshotted here, not joined"}
+      - {name: pep_status_scored, type: STRING, enum: [none, pep, family_member, close_associate], comment: "PEP exposure at score time — a top inherent-risk driver and a perpetual-KYC re-trigger"}
+      - {name: channel_scored, type: STRING, comment: "Delivery channel at score time — the AMLR Art. 10(2) channel input applied. Nullable + added after the five sibling snapshots: rows scored before this column existed carry NULL, which is why a BWRA aggregated over a pre-backfill population sets channel_decomposable=false rather than fabricating a channel distribution (see governance.bwra_assessments)"}
+      - {name: score_trigger_type, type: STRING, not_null: true, enum: [onboarding, screening_hit, alert, case_outcome, periodic_review, manual], comment: "What prompted this (re)score"}
+      - {name: trigger_screening_id, type: STRING, fk: screening_checks.screening_id, comment: "The exact screening hit, when score_trigger_type = screening_hit"}
+      - {name: trigger_alert_id, type: STRING, fk: alerts.alert_id, comment: "The exact alert, when score_trigger_type = alert"}
+      - {name: trigger_case_id, type: STRING, fk: cases.case_id, comment: "The exact case, when score_trigger_type = case_outcome"}
+      - {name: rescore_reason, type: STRING, comment: "Human-readable reason for the (re)score"}
+      - {name: previous_risk_profile_id, type: STRING, fk: customer_risk_profiles.risk_profile_id, comment: "Linkage to prior score"}
+      - {name: scored_at, type: TIMESTAMP, not_null: true}
+
+  documents:
+    kind: event
+    writer: kyc
+    readers: [investigations, reporting]
+    description: Document artifacts the KYC agent parses and review UIs display. Binaries live in the UC volume; this is the metadata. A row is inserted only after parsing completes (upload + parse land as one write, keeping the table append-only). Retention of copies is an AMLR Art. 77 obligation (5 years from relationship end, then GDPR deletion). Dedup key (customer_id, document_path).
+    columns:
+      - {name: document_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, not_null: true}
+      - {name: document_type, type: STRING, not_null: true, enum: [passport, national_id, residence_permit, utility_bill, source_of_wealth, registry_extract, corporate_registry, edd_evidence], comment: "Superset of the identity-verification document types; edd_evidence = documents gathered during enhanced due diligence"}
+      - {name: document_path, type: STRING, not_null: true, comment: "UC volume path to the binary; never exposed to clients"}
+      - {name: parsed_fields, type: VARIANT, pii: true, comment: "Extraction output — carries residual personal data (name, DOB, document number); any field a decision depends on must be promoted to a real column"}
+      - {name: extraction_quality, type: STRING, enum: [good, poor, unreadable], comment: "Document AI extraction quality — poor/unreadable prompts the agent to request re-upload"}
+      - {name: uploaded_at, type: TIMESTAMP, not_null: true}

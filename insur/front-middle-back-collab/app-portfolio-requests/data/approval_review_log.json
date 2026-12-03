@@ -1,0 +1,63 @@
+[
+  {
+    "date": "2024-02-15 14:30:00",
+    "user_name": "Dr. Sarah Johnson",
+    "applicant_id": "CL001",
+    "action": "Medical Review Completed",
+    "decision": "Approved - Preferred Class",
+    "comments": "Applicant shows excellent health metrics. No significant medical history. Family history of heart disease noted but mitigated by healthy lifestyle."
+  },
+  {
+    "date": "2024-02-14 10:15:00",
+    "user_name": "Michael Chen",
+    "applicant_id": "CL002",
+    "action": "Underwriting Review",
+    "decision": "Approved with Loading",
+    "comments": "Smoker status requires 30% premium loading. Asthma controlled with medication. Recommend annual health reviews."
+  },
+  {
+    "date": "2024-02-13 16:45:00",
+    "user_name": "Dr. Emily Williams",
+    "applicant_id": "CL003",
+    "action": "Medical Examination Required",
+    "decision": "Pending Further Review",
+    "comments": "High BMI (30.4) and multiple medications. Requesting full medical exam including stress test and blood work."
+  },
+  {
+    "date": "2024-02-12 09:20:00",
+    "user_name": "Robert Garcia",
+    "applicant_id": "CL004",
+    "action": "Fast Track Approval",
+    "decision": "Approved - Preferred Plus",
+    "comments": "Young applicant with excellent health profile. No risk factors identified. Qualifies for best rates."
+  },
+  {
+    "date": "2024-02-11 13:50:00",
+    "user_name": "Dr. Sarah Johnson",
+    "applicant_id": "CL005",
+    "action": "Senior Underwriting Review",
+    "decision": "Approved with Exclusions",
+    "comments": "Type 2 diabetes and hypertension require careful monitoring. Excluding death benefits for complications from pre-existing conditions for first 2 years."
+  },
+  {
+    "date": "2025-03-28 15:23:17",
+    "user_name": "Stephen Hsu",
+    "claim_number": "7d482e31-b4a5-4c8e-9f2b-8e4d2c1a9b3f",
+    "action": "Model results submitted",
+    "comments": ""
+  },
+  {
+    "date": "2025-04-10 09:24:30",
+    "user_name": "Suman Misra",
+    "claim_number": "9a3f5d12-e8b7-4f2d-ae6c-1b5c8d4e7a9f",
+    "action": "Rejected",
+    "comments": "Review negative payoffs in DBRU"
+  },
+  {
+    "date": "2025-04-11 11:03:43",
+    "user_name": "Shirly Wang",
+    "claim_number": "5b2e8f4a-c9d6-4e7b-91a3-2f8c5d6e9b4a",
+    "action": "Model results submitted",
+    "comments": ""
+  }
+]

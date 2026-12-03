@@ -1,0 +1,33 @@
+resources:
+  # ── Model Serving Endpoints ─────────────────────────────────────────
+  # UC models must be registered first — see setup/setup.sh (training job +
+  # agents/*/log_model.py) before deploying these endpoints.
+  model_serving_endpoints:
+    ironshore_credit_risk_scorer:
+      name: ironshore-credit-risk-scorer
+      config:
+        served_entities:
+          - entity_name: ${var.catalog}.default.credit_risk_early_warning
+            entity_version: ${var.credit_risk_model_version}
+            workload_size: Small
+            scale_to_zero_enabled: true
+
+    ironshore_portfolio_supervisor:
+      name: ironshore-portfolio-supervisor
+      config:
+        served_entities:
+          - entity_name: ${var.catalog}.default.ironshore_portfolio_supervisor_agent
+            entity_version: ${var.supervisor_model_version}
+            workload_size: Small
+            scale_to_zero_enabled: true
+
+    # Historical: superseded by the supervisor agent (see asset_registry.json),
+    # kept in the bundle so the component is DAB-deployable when needed.
+    ironshore_financial_expert:
+      name: ironshore-financial-expert
+      config:
+        served_entities:
+          - entity_name: ${var.catalog}.default.ironshore_financial_expert_agent
+            entity_version: ${var.financial_expert_model_version}
+            workload_size: Small
+            scale_to_zero_enabled: true

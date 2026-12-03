@@ -1,0 +1,12 @@
+// Archived from client/src/findings/recommendations.ts
+
+/** Split a finding's 3 ranked paths into Do now / In parallel / Defer. */
+export function cadenceBuckets(detail: FindingDetail) {
+  const byRec = (needle: string) =>
+    detail.paths.find((p) => p.recommendation.toUpperCase().includes(needle)) ?? null;
+  return {
+    doNow: byRec('DO NOW'),
+    inParallel: byRec('PARALLEL'),
+    defer: byRec('PROGRAM') ?? byRec('DEFER'),
+  };
+}

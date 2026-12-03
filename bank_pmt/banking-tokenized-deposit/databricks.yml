@@ -1,0 +1,69 @@
+# Databricks Asset Bundle — Tokenized Deposit Control Tower
+#
+# Deploys the Databricks App. The Unity Catalog data (catalog/schemas/tables/data),
+# the Lakebase instance, and the Genie space are provisioned outside the bundle —
+# see MANUAL_DEPLOY.md and setup/ (idempotent setup_all.py / teardown.py).
+#
+# Resource IDs are bundle variables (${var.*}) with env-overridable defaults, and
+# the workspace URL is resolved from the CLI profile (~/.databrickscfg) rather than
+# hardcoded here — so nothing workspace-specific lives in the repo. Override the
+# profile per environment with `-p <profile>` or DATABRICKS_CONFIG_PROFILE.
+bundle:
+  name: tokenized-deposit-control-tower
+
+variables:
+  warehouse_id:
+    description: Serverless SQL warehouse id the app queries
+    default: "19878da49c41243d"
+  catalog:
+    description: Unity Catalog holding the demo data
+    default: tokenized_deposits_demo
+  app_name:
+    description: Databricks App name (overridden per target to avoid collisions)
+    default: td-control-tower
+  lakebase_instance:
+    description: Lakebase (managed Postgres) instance for operational state
+    default: cfo-treasury-tokens-db
+  lakebase_database:
+    description: Lakebase database (Postgres db) the app connects to
+    default: atlas_control_tower
+  serving_endpoint:
+    description: Foundation Model serving endpoint (routed via the AI Gateway)
+    default: databricks-claude-sonnet-5
+
+targets:
+  # Default target: isolated dev deploy. Uses a per-target app name so it never
+  # collides with the shared demo app. Override the profile for another workspace.
+  dev:
+    default: true
+    mode: development
+    workspace:
+      profile: fe-vm-naeem-serverless-demo
+    variables:
+      app_name: td-control-tower-dev
+
+  # Shared Field Engineering demo workspace (the live Sibos app).
+  fevm:
+    workspace:
+      profile: fe-vm-naeem-serverless-demo
+
+resources:
+  apps:
+    control_tower:
+      name: ${var.app_name}
+      description: "Atlas Global Bank — Tokenized Deposit Control Tower (Sibos demo)"
+      source_code_path: ./app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: lakebase
+          database:
+            instance_name: ${var.lakebase_instance}
+            database_name: ${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: llm
+          serving_endpoint:
+            name: ${var.serving_endpoint}
+            permission: CAN_QUERY

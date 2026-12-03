@@ -1,0 +1,84 @@
+{
+  "solution_name": "ai-spend-intelligence",
+  "title": "AI Spend Intelligence",
+  "description": "A Databricks App that turns AI/LLM consumption into a CFO-grade spend cockpit for banking, combining governed spend and budget tables with live telemetry overlays and a natural-language Genie experience. It demonstrates persona-based views, interactive filtering with client-side recomputation, and action workflows like drafting internal emails to budget owners.",
+  "sub_industry": "banking_payments",
+  "use_cases": [
+    "AI spend governance",
+    "FinOps chargeback/showback",
+    "Budget monitoring and controls",
+    "Provider concentration risk reporting",
+    "Executive AI spend reporting"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "bank_pmt",
+  "schema": "ai_spend_intelligence",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Model Serving",
+    "Unity Catalog (Governance)",
+    "Delta Lake"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# AI Spend Intelligence\n\n**AI spend visibility and control for bank CFOs.**\n\nA Databricks App that turns raw AI/LLM consumption into a governed, CFO-grade\ncockpit: see AI as a real opex line, control spend against budgets, charge cost\ncentres back to lines of business, and tie spend to value and provider risk \u2014\nall backed by governed Unity Catalog tables and an embedded Genie space for\nnatural-language questions.\n\nLive (FEVM serverless): `https://ai-spend-intelligence-3036928383961086.aws.databricksapps.com`\n\n## Stack\n\n- **Backend:** Flask + `databricks-sdk` (Statement Execution API against a SQL\n  warehouse) with a Genie Conversation API service for the chat UI. A single\n  `/api/dashboard` returns all sections; a synthetic mock backend serves the\n  identical payload when Unity Catalog is unreachable.\n- **Frontend:** React 18 + Vite + TypeScript + Tailwind + Recharts + lucide-react,\n  built into Flask's `static/` + `templates/`.\n- **Data:** `finance_hub.ai_tokenomics` (Unity Catalog medallion), overlaid with\n  live provider/surface mix + telemetry from the `system.ai_gateway` /\n  `system.serving` tables.\n- **Genie:** \"AI Spend Intelligence\" space, queried as the app service principal.\n\n## Layout\n\n```\ndatabricks.yml        Asset Bundle (bundle name, variables, dev target)\nresources/            Bundle resource definitions\n  app.yml             The Databricks App\n  schema.yml          The UC schema (declarative)\n  jobs.yml            setup + teardown jobs\napp/                  Databricks App (deployable)\n  app.py              Flask entrypoint + API routes\n  backend_real.py     Unity Catalog / live-overlay backend\n  backend_mock.py     Synthetic backend (identical payload)\n  payload_model.py    Canonical data model + derived math\n  genie_service.py    Genie Conversation API + SSE streaming\n  llm.py              Claude-generated action emails\n  config.py           Env-driven config (warehouse, catalog, Genie space)\n  app.yaml            App runtime + env\n  requirements.txt\n  build_frontend.sh   npm build -> static/ + templates/\n  frontend/           React source (Vite)\n  setup/              Setup + teardown (idempotent)\n    seed_data.py      Create + populate finance_hub.ai_tokenomics\n    teardown.py       Drop everything setup created (no orphans)\n    genie_space.py    Provision the Genie space\n    common.py         Shared config + SQL/REST helpers\nBUILD_SPEC.md         Build specification\nDATA_MODEL.md         Data model reference\nINTERACTION_SPEC.md   Interaction / UX spec\nMANUAL_DEPLOY.md      Components not covered by the bundle (Genie, warehouse)\nfinance-hub-base.html Wireframe (visual source of truth)\n```\n\n## Deploy \u2014 Databricks Asset Bundle\n\nEvery deployable component ships from the bundle (`databricks.yml` +\n`resources/*.yml`): the **app**, the **UC schema**, and the **setup / teardown\njobs**. Components that can't be DAB-deployed (the Genie space, the shared SQL\nwarehouse) are in [`MANUAL_DEPLOY.md`](MANUAL_DEPLOY.md).\n\n```bash\ncd app && bash build_frontend.sh && cd ..   # build React into app/static + app/templates\ndatabricks bundle validate -t dev\ndatabricks bundle deploy   -t dev            # app + schema + jobs\ndatabricks bundle run setup -t dev           # seed synthetic + live data\npython app/setup/genie_space.py              # Genie space (see MANUAL_DEPLOY.md)\n```\n\nBundle variables (override per target / on the CLI with `--var`): `app_name`,\n`warehouse_id`, `catalog`, `schema`. The dev target's `workspace.host` is a\nliteral (DABs disallows variables on auth fields); override at runtime with the\n`DATABRICKS_HOST` env var. A `prod` target is added at promotion.\n\n### Setup / teardown (idempotent)\n\nBoth are safe to re-run and rebuild the demo from zero. Run via the bundle jobs\n(`databricks bundle run setup|teardown -t dev`) or directly:\n\n```bash\n# setup: create schema objects + seed data\npython app/setup/seed_data.py --warehouse-id=<id> --catalog=finance_hub --schema=ai_tokenomics\n\n# teardown: drop everything setup created (add --drop-schema to remove the schema too,\n# --genie-space-id=<id> to delete the Genie space)\npython app/setup/teardown.py  --warehouse-id=<id> --catalog=finance_hub --schema=ai_tokenomics --drop-schema\n```\n\nFull teardown of a bundle-managed target: `python app/setup/teardown.py --genie-space-id=<id>`\nthen `databricks bundle destroy -t dev`.\n\nApp runtime config (see `app/config.py` / `app/app.yaml`):\n`DATABRICKS_WAREHOUSE_ID`, `DATABRICKS_CATALOG`, `DATABRICKS_SCHEMA`,\n`GENIE_SPACE_ID`, `USE_MOCK_BACKEND`.\n\n## Local dev\n\n```bash\ncd app\npython -m venv venv && source venv/bin/activate && pip install -r requirements.txt\ncd frontend && npm install && npm run dev   # Vite dev server\n# or run the Flask app against the built assets:\ncd app && USE_MOCK_BACKEND=true python app.py\n```\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "AI Spend Intelligence",
+        "id": "",
+        "kind": "Genie Space",
+        "note": "Provisioned out-of-band via app/setup/genie_space.py; ID printed at runtime and stored in app/app.yaml as GENIE_SPACE_ID"
+      }
+    ],
+    "apps": [
+      {
+        "name": "ai-spend-intelligence",
+        "id": "",
+        "kind": "Databricks App",
+        "note": "Defined in resources/app.yml; originally created manually, now managed by DAB via ${var.app_name}"
+      }
+    ],
+    "jobs": [
+      {
+        "name": "setup / seed job",
+        "id": "",
+        "kind": "Databricks Job",
+        "note": "Bundle-managed setup/seed job; must run before Genie space is created"
+      },
+      {
+        "name": "teardown job",
+        "id": "",
+        "kind": "Databricks Job",
+        "note": "Bundle-managed teardown job; drops tables, views, and optionally the Genie space"
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

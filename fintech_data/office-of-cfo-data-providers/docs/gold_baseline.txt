@@ -1,0 +1,31 @@
+# Gold snapshot — captured 2026-07-29 (POST connector-fidelity refactor, run 289817673539072)
+# Workspace: fevm-classic-stable-af2etd | catalog: classic_stable_af2etd_catalog | schema: beacon_gold
+# Warehouse: 32e67e18218e335e
+# NOTE: the generator (01_generate_synthetic_data) uses rand(SEED) which is NOT reproducible across
+# Spark runs, so a full rebuild reshuffles the synthetic population and gold shifts a few % on the
+# revenue/contract side (cost side is stable). This is a property of the generator, not the conform
+# layer — conform round-trips native->canonical byte-identically. These are the current live values.
+
+AGG client_prof_net_margin         2.9046734652E8
+AGG client_prof_revenue_ttm        4.8314569573E8
+AGG fpa_actual                     4.9600746642E8
+AGG gross_margin_pct_pl            0.7319
+AGG revasr_invoiced                9.3741957023E8
+AGG support_cost                   2387891.02
+AGG total_cloud_pl                 5.804474879E7
+AGG total_content_pl               1.8959576674E8
+AGG total_personnel_pl             7.734555601E7
+AGG total_revenue_pl               9.2366439505E8
+AGG total_tco                      3.2498607154E8
+AGG uve_leakage                    2872906.54
+AGG uve_overage_calls              18897.0
+AGG vendor_cost                    1.8959576687E8
+CNT client_profitability           550
+CNT fpa_expense_monthly            150
+CNT product_cost_detail_monthly    10995
+CNT product_pl_monthly             1761
+CNT product_tco_monthly            450
+CNT revenue_assurance_monthly      24520
+CNT support_cost_client_monthly    13207
+CNT usage_vs_entitlement           24520
+CNT vendor_margin_attribution      525

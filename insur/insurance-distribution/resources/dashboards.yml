@@ -1,0 +1,29 @@
+resources:
+  dashboards:
+    captive:
+      display_name: "[${bundle.target}] Insurance Distribution - Captive"
+      file_path: ../build/dashboards/captive.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      parent_path: ${workspace.file_path}/dashboards
+      permissions: &app_can_run
+        # The app embeds dashboards using its own service principal.
+        - service_principal_name: ${resources.apps.ins_distribution.service_principal_client_id}
+          level: CAN_RUN
+    non_captive:
+      display_name: "[${bundle.target}] Insurance Distribution - Non-Captive"
+      file_path: ../build/dashboards/non_captive.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      parent_path: ${workspace.file_path}/dashboards
+      permissions: *app_can_run
+    agent:
+      display_name: "[${bundle.target}] Insurance Distribution - Agent"
+      file_path: ../build/dashboards/agent.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      parent_path: ${workspace.file_path}/dashboards
+      permissions: *app_can_run
+    nps:
+      display_name: "[${bundle.target}] Insurance Distribution - NPS"
+      file_path: ../build/dashboards/nps.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      parent_path: ${workspace.file_path}/dashboards
+      permissions: *app_can_run

@@ -1,0 +1,75 @@
+# The FastAPI + React app. `source_code_path: ..` uploads the repo (app.py, backend.py,
+# src/, package.json, requirements.txt) and the Apps platform builds the frontend. Every
+# workspace-specific value is a bundle variable, so a target repoints the whole app.
+resources:
+  apps:
+    mo_recon_react:
+      name: ${var.app_name}
+      description: "Middle-Office Trade Reconciliation — live streaming demo"
+      source_code_path: ..
+      # deploy starts the app and deploys this source, so no separate `bundle run` is needed
+      lifecycle:
+        started: true
+      # App RESOURCES: Databricks grants the app's service principal access to each of
+      # these on deploy, so we don't hand-grant warehouse/genie access per workspace.
+      resources:
+        - name: sql_warehouse
+          description: Standard warehouse for app SQL writes.
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: rt_warehouse
+          description: Lakehouse//RT (Real-Time) warehouse for every app read.
+          sql_warehouse:
+            id: ${resources.sql_warehouses.realtime.id}
+            permission: CAN_USE
+      config:
+        command:
+          - uvicorn
+          - "app:app_asgi"
+          - "--host"
+          - "0.0.0.0"
+          - "--port"
+          - "8000"
+        env:
+          - name: SERVING_MODE
+            value: live
+          - name: RECON_STREAMING
+            value: "1"
+          - name: RECON_STREAM_SCHEMA
+            value: ${var.schema}
+          - name: RECON_PIPELINE_NAME
+            value: ${var.resource_prefix}-streaming
+          - name: DATABRICKS_WAREHOUSE_ID
+            value: ${var.warehouse_id}
+          - name: LAKEHOUSE_RT_WAREHOUSE_ID
+            value: ${resources.sql_warehouses.realtime.id}
+          - name: RECON_CATALOG
+            value: ${var.catalog}
+          - name: RECON_SCHEMA
+            value: ${var.schema}
+          - name: RECON_RT_SCHEMA
+            value: ${var.schema}
+          - name: RECON_HIST_SCHEMA
+            value: ${var.schema}
+          - name: RECON_EOD_SCHEMA
+            value: ${var.schema}
+          # the end-of-day snapshot shares the schema, so its tables are eod_<name>
+          - name: RECON_EOD_TABLE_PREFIX
+            value: eod_
+          # GENIE_SPACE_ID isn't set: the app reads the id the deploy records in app_config.
+          - name: RECON_PIPELINE_ID
+            value: ${resources.pipelines.mo_recon_streaming.id}
+          # the app runs the pipeline and producer only while it's open (backend.live_heartbeat)
+          - name: RECON_PRODUCER_JOB_ID
+            value: ${resources.jobs.producer.id}
+          - name: LIVE_IDLE_MINUTES
+            value: ${var.live_idle_minutes}
+          - name: LAKEBASE_INSTANCE
+            value: ${var.lakebase_instance}
+          - name: LAKEBASE_ENDPOINT
+            value: ${var.lakebase_endpoint}
+          - name: LAKEBASE_DB
+            value: ${var.lakebase_db}
+          - name: AI_MODEL
+            value: ${var.ai_model}

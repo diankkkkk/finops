@@ -1,0 +1,76 @@
+bundle:
+  name: fi-research-intel
+
+variables:
+  sql_warehouse_id:
+    description: SQL Warehouse ID
+  files_path:
+    description: Volume path for file storage (e.g. /Volumes/catalog/schema/volume_name)
+  files_id:
+    description: Permission to write to volumes
+  genie_space_id:
+    description: Default Genie Space ID
+  genie_space_name:
+    description: Genie Space for AI-powered data queries. Space IDs configured via plugin config.
+  genie_altsig_space_id:
+    description: Alt-Signal Explorer Genie Space ID (the room embedded in the AltSig Datasets tab).
+  genie_altsig_space_name:
+    description: Display name for the Alt-Signal Explorer Genie Space.
+  postgres_branch:
+    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches projects/{project-id}`, select the desired item from the output array and use its .name value.
+  postgres_database:
+    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+
+resources:
+  apps:
+    app:
+      name: "fi-research-intel"
+      description: "FI Research Intelligence Platform - fixed income research demo"
+      source_code_path: ./
+      user_api_scopes:
+        - dashboards.genie
+        - files.files
+
+      # The resources which this app has access to.
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: files
+          uc_securable:
+            securable_full_name: ${var.files_id}
+            securable_type: VOLUME
+            permission: WRITE_VOLUME
+        - name: genie-space
+          genie_space:
+            name: ${var.genie_space_name}
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: genie-altsig
+          genie_space:
+            name: ${var.genie_altsig_space_name}
+            space_id: ${var.genie_altsig_space_id}
+            permission: CAN_RUN
+        - name: postgres
+          postgres:
+            branch: ${var.postgres_branch}
+            database: ${var.postgres_database}
+            permission: CAN_CONNECT_AND_CREATE
+
+targets:
+  default:
+    default: true
+    # No workspace.host committed here — it comes from your CLI profile
+    # (`databricks bundle deploy -p <profile>`) or BUNDLE_VAR/DATABRICKS_HOST,
+    # so this bundle carries no hardcoded workspace URL.
+    variables:
+      sql_warehouse_id: 747ac11320499d14
+      files_path: /Volumes/state_street_demo_catalog/fi_demo/filings
+      files_id: state_street_demo_catalog.fi_demo.filings
+      genie_space_id: 01f15fb7655a1699b6e2350fdb5f4f07
+      genie_space_name: FI Credit Signal Explorer (fi_demo)
+      genie_altsig_space_id: 01f16688c707157889f7fbb8bbfc83d0
+      genie_altsig_space_name: FI Alt-Signal Explorer (Boeing)
+      postgres_branch: projects/stt-demo-lakebase-prj/branches/production
+      postgres_database: projects/stt-demo-lakebase-prj/branches/production/databases/db-yyo0-8ycmced9ej

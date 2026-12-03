@@ -1,0 +1,60 @@
+[project]
+name = "fpa-bank-demo"
+dynamic = ["version"]
+description = "FP&A banking demo app (v2 staging) — corrected P&L, real Genie + FMAPI, waterfall bridge, demo/live toggle"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.119.0",
+    "pydantic-settings>=2.11.0",
+    "uvicorn>=0.37.0",
+    "databricks-sdk>=0.74.0",
+    "dbdemos-tracker==0.1.11",
+]
+
+[dependency-groups]
+dev = [
+    "ty>=0.0.12",
+]
+training = [
+    "scikit-learn>=1.8.0",
+    "mlflow>=3.12.0",
+    "numpy>=2.4.5",
+    "pandas>=2.3.3",
+]
+
+[tool.apx.metadata]
+app-name = "fpa-bank-demo-v2"
+app-slug = "fpa_bank_demo"
+app-entrypoint = "fpa_bank_demo.backend.app:app"
+api-prefix = "/api"
+metadata-path = "src/fpa_bank_demo/_metadata.py"
+
+[tool.apx.ui]
+root = "src/fpa_bank_demo/ui"
+
+[tool.apx.ui.registries]
+"@animate-ui" = "https://animate-ui.com/r/{name}.json"
+"@ai-elements" = "https://registry.ai-sdk.dev/{name}.json"
+"@svgl" = "https://svgl.app/r/{name}.json"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.hooks.version]
+path = "src/fpa_bank_demo/_version.py"
+template = '''
+version = "{version}"
+'''
+
+[tool.hatch.build]
+artifacts = ["src/fpa_bank_demo/__dist__", "src/fpa_bank_demo/_metadata.py"]
+exclude = ["src/fpa_bank_demo/ui"]

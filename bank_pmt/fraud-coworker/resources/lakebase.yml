@@ -1,0 +1,24 @@
+# Lakebase Autoscaling online store (FR-10, D14). Branch production is created with the project.
+resources:
+  postgres_projects:
+    online_store:
+      project_id: ${var.lakebase_project_id}
+      display_name: Fraud demo online store
+      pg_version: 17
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: 0.5
+        autoscaling_limit_max_cu: 4
+        # no_suspension only accepts true and excludes suspend_timeout_duration, so the default
+        # suspends; gate_t1 sets no_suspension on the endpoint per var.lakebase_no_suspension (NFR-1, R9).
+        suspend_timeout_duration: 300s
+      lifecycle:
+        prevent_destroy: ${var.protect_history}
+
+  postgres_databases:
+    fraud_online:
+      parent: projects/${var.lakebase_project_id}/branches/production
+      database_id: fraud-online
+      postgres_database: fraud_online
+      role: projects/${var.lakebase_project_id}/branches/production/roles/${var.lakebase_owner_role}
+      lifecycle:
+        prevent_destroy: ${var.protect_history}

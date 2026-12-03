@@ -1,0 +1,69 @@
+[project]
+name = "fraud-false-decline-demo"
+dynamic = ["version"]
+description = "Fraud false-decline demo app shell (gate 2): feed, detail, comparison, approval on a mock scoring contract"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi==0.143.0",
+    "pydantic-settings==2.15.0",
+    "uvicorn==0.54.0",
+    "databricks-sdk==0.154.0",
+    "fins-coworker-kit==1.3.0",
+    "psycopg[binary]==3.3.6",
+    "psycopg-pool==3.3.3",
+    "dbdemos-tracker==0.1.12",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.1.1",
+    "pytest-timeout==2.4.0",
+    "ty==0.0.86",
+]
+
+[tool.apx.metadata]
+app-name = "fraud-false-decline-demo"
+app-slug = "fraud_false_decline_demo"
+app-entrypoint = "fraud_false_decline_demo.backend.app:app"
+api-prefix = "/api"
+metadata-path = "src/fraud_false_decline_demo/_metadata.py"
+
+[tool.apx.ui]
+root = "src/fraud_false_decline_demo/ui"
+
+[tool.apx.ui.registries]
+"@animate-ui" = "https://animate-ui.com/r/{name}.json"
+"@ai-elements" = "https://registry.ai-sdk.dev/{name}.json"
+"@svgl" = "https://svgl.app/r/{name}.json"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.hooks.version]
+path = "src/fraud_false_decline_demo/_version.py"
+template = '''
+version = "{version}"
+'''
+
+[tool.hatch.build]
+artifacts = ["src/fraud_false_decline_demo/__dist__", "src/fraud_false_decline_demo/_metadata.py"]
+exclude = ["src/fraud_false_decline_demo/ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 120
+markers = ["build: AC-1 gate that runs apx build, bun run test and pytest in subprocesses"]
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]
+
+[tool.uv.sources]
+fins-coworker-kit = { path = "vendor/fins_coworker_kit-1.3.0-py3-none-any.whl" }

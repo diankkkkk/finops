@@ -1,0 +1,11 @@
+quote_id,client_id,policy_type,coverage_amount,term_years,monthly_premium,annual_premium,risk_class,mortality_rate,base_rate,health_loading,lifestyle_loading,occupation_loading,total_loading,underwriting_decision,quote_date,expiry_date
+Q001,CL001,20-Year Term Life,10000000,20,950.00,10200.00,Preferred,0.0012,35.00,0%,0%,5%,5%,Approved,2024-01-15,2024-04-15
+Q002,CL002,Whole Life,2500000,Lifetime,285.00,3420.00,Standard,0.0018,150.00,10%,15%,5%,30%,Approved,2024-01-18,2024-04-18
+Q003,CL003,15-Year Term Life,750000,15,285.00,3420.00,Substandard,0.0045,180.00,35%,10%,15%,60%,Approved with Loading,2024-01-20,2024-04-20
+Q004,CL004,30-Year Term Life,3000000,30,185.00,2220.00,Preferred Plus,0.0008,20.00,0%,0%,5%,5%,Approved,2024-01-22,2024-04-22
+Q005,CL005,Whole Life,400000,Lifetime,625.00,7500.00,Table Rating,0.0075,320.00,45%,5%,10%,60%,Approved with Exclusions,2024-01-25,2024-04-25
+Q006,CL006,Whole Life,600000,Lifetime,145.00,1740.00,Standard,0.0020,80.00,15%,0%,10%,25%,Approved,2024-01-28,2024-04-28
+Q007,CL007,10-Year Term Life,800000,20,64.00,768.00,Preferred,0.0015,50.00,0%,0%,10%,10%,Approved,2024-02-01,2024-05-01
+Q008,CL008,Whole Life,350000,Lifetime,315.00,3780.00,Substandard,0.0040,200.00,25%,20%,10%,55%,Conditional Approval,2024-02-03,2024-05-03
+Q009,CL009,25-Year Term Life,1000000,30,165.00,1980.00,Preferred,0.0013,70.00,0%,0%,20%,20%,Approved,2024-02-05,2024-05-05
+Q010,CL010,Whole Life,450000,Lifetime,155.00,1860.00,Standard,0.0025,90.00,20%,0%,10%,30%,Approved,2024-02-08,2024-05-08

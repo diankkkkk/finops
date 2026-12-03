@@ -1,0 +1,12 @@
+resources:
+  dashboards:
+    insights_2:
+      display_name: "${var.insights_dashboard_name}"
+      file_path: ../dashboards/insights_2.lvdash.json
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.dataset_schema}
+      warehouse_id: ${resources.sql_warehouses.demo_onboarding_warehouse.id}
+      embed_credentials: true
+      permissions:
+        - level: CAN_READ
+          group_name: users

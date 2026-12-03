@@ -1,0 +1,18 @@
+# Databricks App runtime config.
+#
+# Runtime environment variables (DATABRICKS_HOST, warehouse id, Genie/dashboard ids,
+# Lakebase connection, LLM + premium-forecast serving endpoints) are injected by the
+# Databricks Asset Bundle at deploy time -- see databricks.yml ->
+# resources.apps.tripwise.config.env. Nothing workspace-specific is hardcoded here, so
+# the app deploys unchanged into any workspace via `databricks bundle deploy`.
+command: [
+  "flask",
+  "--app",
+  "app.py",
+  "run",
+  "--host=0.0.0.0",
+  "--port=8000"
+]
+
+dependencies:
+  - PyYAML

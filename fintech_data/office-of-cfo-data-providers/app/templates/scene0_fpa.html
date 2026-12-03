@@ -1,0 +1,65 @@
+{% extends "_layout.html" %}
+{% block title %}FP&A · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}01{% endblock %}
+{% block scene_title %}FP&amp;A — CFO Morning View{% endblock %}
+{% block scene_sub %}Live cost base, platform TCO, and plan-vs-actual variance across functions · {{ catalog }}.{{ gold }}.fpa_expense_monthly{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3" id="fpa-kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+  <div class="panel p-5 lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Operating expense by function · 24 mo</h3>
+      <span class="text-[10px] text-db-text-muted">Stacked actual + budget (plan) &amp; revenue lines</span>
+    </div>
+    <div class="h-[300px]"><canvas id="fpa-trend-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Plan variance by function · TTM</h3>
+      <span class="text-[10px] text-db-text-muted">Green = under budget · Red = over</span>
+    </div>
+    <div class="h-[300px]"><canvas id="fpa-variance-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Functional P&amp;L · plan vs. actual vs. forecast · TTM</h3>
+    <span class="text-[10px] text-db-text-muted">Content / Cloud / R&amp;D / Support sourced from the gold layer · S&amp;M / G&amp;A from finance feed</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Function</th>
+        <th class="text-right p-2">Actual (TTM)</th>
+        <th class="text-right p-2">Budget (plan)</th>
+        <th class="text-right p-2">Forecast</th>
+        <th class="text-right p-2">Variance $</th>
+        <th class="text-right p-2">Variance %</th>
+        <th class="text-left p-2">
+          <span class="inline-flex items-center gap-1">
+            <svg class="w-3 h-3 text-beacon-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            AI insight
+          </span>
+        </th>
+      </tr></thead>
+      <tbody id="fpa-expense-body"><tr><td colspan="7"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-[11px] text-db-text-muted mt-3">
+    FP&amp;A as a live management tool: the platform consolidates finance and infrastructure spend into one
+    governed view, so forecast movement and cost drivers are visible before month-end close. The
+    <span class="text-beacon-gold-soft">AI insight</span> column is generated live by a foundation model
+    (<span class="font-mono">ai_query</span>), grounded in each function&rsquo;s actual variance and its
+    largest cost drivers from the gold layer.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/fpa.js"></script>
+{% endblock %}

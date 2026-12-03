@@ -1,0 +1,59 @@
+name: cfo-banking-fpa
+title: Modern FP&A Banking Demo — Assumption Governance & AI-Augmented Forecast Cockpit
+tagline: Banking FP&A where forecasts explain themselves
+description: A full-stack Databricks App (FastAPI + React) that demonstrates a modern
+  FP&A operating model for a credit-card banking P&L. It shows governed assumption
+  management (who submitted what, rationale, lock state, audit trail), real-time performance
+  vs. forecast with waterfall bridge analysis, and AI-generated variance explanations
+  and recommended actions — all grounded in Unity Catalog gold tables and powered
+  by Foundation Model API and Genie.
+sub_industry: banking_payments
+use_cases:
+- FP&A assumption governance
+- P&L variance analysis
+- AI-augmented financial forecasting
+- Credit card portfolio performance monitoring
+- Channel acquisition analytics
+databricks_features:
+- Databricks Apps
+- Unity Catalog (Governance)
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Machine Learning (MLflow)
+- Streaming
+personas:
+- CFO
+- Head of FP&A
+- Treasury / ALCO
+- Credit Risk Lead
+- Marketing Finance
+business_value: 'Banks spend weeks manually reconciling actuals to assumptions across
+  5–8 teams in spreadsheets, with no governed change history and a 4–10 week signal-to-action
+  lag on loss signals. This demo shows a continuous, governed, AI-augmented operating
+  model: every assumption is versioned and audited in Unity Catalog, slider-driven
+  scenario recomputes flow through registered ML models, and AI-generated variance
+  explanations and recommended actions surface in seconds — collapsing the insight-to-action
+  cycle from weeks to real time.'
+data: Synthetic credit-card banking data including GL P&L extracts, card processor
+  spend, channel acquisition funnels, and macro rate feeds — generated programmatically
+  and seeded into a medallion lakehouse (bronze/silver/gold). Five specialty forecast
+  models (NCO, NIM, Acquisition, Spend, Rewards) are trained on a 36-month synthetic
+  panel and registered in Unity Catalog.
+architecture: Synthetic data lands in Delta Lake bronze tables; Lakeflow Declarative
+  Pipelines stream bronze → silver (DQ expectations) → gold (aggregated KPIs, assumption
+  register, channel funnel, waterfall bridge). Five scikit-learn forecast models are
+  trained, registered in Unity Catalog via MLflow, and deployed to Model Serving endpoints.
+  A FastAPI backend (Databricks App) routes reads/writes between Unity Catalog gold
+  tables (via SQL warehouse Statement Execution API) and in-memory fixtures, calls
+  Foundation Model API (Claude Sonnet) for AI insights, and proxies Genie space conversations.
+  A React SPA renders the assumption workspace, Full P&L, waterfall bridge, and channel
+  performance views with a Demo/Live UC toggle.
+builders:
+- name: Naeem Rehman
+  handle: naeem.rehman@databricks.com
+owner: naeem.rehman@databricks.com
+repo_url: https://github.com/databricks-field-eng/fpa-bank-demo-v2
+app_url: ''
+dbdemos_tracker_id: fins-cfo-banking-fpa

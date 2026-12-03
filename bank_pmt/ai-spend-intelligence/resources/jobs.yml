@@ -1,0 +1,42 @@
+# Setup + teardown jobs — idempotent and safe to re-run.
+#   setup    : create the schema objects + seed synthetic/live data.
+#   teardown : drop every object setup created (no orphans).
+# Both run on serverless and take the target's catalog/schema/warehouse as
+# parameters, so they are fully driven by bundle variables.
+resources:
+  jobs:
+    setup:
+      name: "ai-spend-intelligence setup [${bundle.target}]"
+      tasks:
+        - task_key: seed_data
+          spark_python_task:
+            python_file: ../app/setup/seed_data.py
+            parameters:
+              - "--warehouse-id=${var.warehouse_id}"
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+          environment_key: setup_env
+      environments:
+        - environment_key: setup_env
+          spec:
+            client: "3"
+            dependencies:
+              - databricks-sdk
+
+    teardown:
+      name: "ai-spend-intelligence teardown [${bundle.target}]"
+      tasks:
+        - task_key: teardown
+          spark_python_task:
+            python_file: ../app/setup/teardown.py
+            parameters:
+              - "--warehouse-id=${var.warehouse_id}"
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+          environment_key: teardown_env
+      environments:
+        - environment_key: teardown_env
+          spec:
+            client: "3"
+            dependencies:
+              - databricks-sdk

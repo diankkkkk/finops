@@ -1,0 +1,17 @@
+.databrickscfg
+.env
+.env.*
+*.pem
+*.token
+.databricks/
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+build/
+.DS_Store
+
+# Local-only working notes (AI-DLC process docs); kept on disk, not in the repo
+aidlc-docs/

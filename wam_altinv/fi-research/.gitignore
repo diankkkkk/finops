@@ -1,0 +1,5 @@
+# Generated / downloaded artifacts (reproducible via data/fetch_*.py)
+data/out/
+__pycache__/
+*.pyc
+.DS_Store

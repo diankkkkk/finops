@@ -1,0 +1,70 @@
+bundle:
+  name: fins-insurance-distribution
+
+include:
+  - resources/*.yml
+
+# No workspace hosts, user paths, or resource IDs are stored here: the workspace comes from
+# the CLI profile (`-p <profile>`), and the warehouse is looked up by name. Any variable can
+# be overridden at deploy time with BUNDLE_VAR_<name> (e.g. BUNDLE_VAR_warehouse_id).
+variables:
+  warehouse_name:
+    description: Name of the SQL warehouse used by the app, dashboards, and Genie spaces
+    default: "Serverless Starter Warehouse"
+  warehouse_id:
+    description: Resolved from warehouse_name; override with BUNDLE_VAR_warehouse_id
+    lookup:
+      warehouse: ${var.warehouse_name}
+  catalog_name:
+    description: Unity Catalog catalog holding the demo tables (set per target)
+  schema_name:
+    description: Schema holding the demo tables (created by the seed job if missing)
+    default: "insurance_distribution"
+  table_suffix:
+    description: Appended to every table name for target isolation ("" for a dedicated schema, "_dev" when sharing one)
+    default: ""
+  model_endpoint:
+    description: Databricks-hosted chat model endpoint used for email generation
+    default: "databricks-gpt-5-4-mini"
+  app_name:
+    description: Databricks App name (lowercase letters, digits, hyphens)
+    default: "fins-ins-distribution-${bundle.target}"
+  teardown_drop_schema:
+    description: Whether setup/teardown.sh drops the schema ("false" when the schema is shared or provisioned for you)
+    default: "true"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      warehouse_name: "Shared Endpoint"
+      catalog_name: "financial_services"
+      schema_name: "insurance_distribution"
+      table_suffix: "_dev"
+      teardown_drop_schema: "false"   # dev shares the original schema; only *_dev tables are dropped
+    resources:
+      apps:
+        ins_distribution:
+          config:
+            env:
+              # Only set when non-empty: the Apps API rejects env vars with an empty value.
+              - name: TABLE_SUFFIX
+                value: ${var.table_suffix}
+
+  # Clean-workspace rehearsal for the FINS Demo Gateway reproducibility gate.
+  test:
+    mode: development
+    variables:
+      catalog_name: "insurance_demo_catalog"
+      schema_name: "insurance_distribution"
+      table_suffix: ""
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog_name: insur_prod
+      schema_name: insurance_distribution
+      table_suffix: ""

@@ -1,0 +1,58 @@
+name: insurance-genie-ontology
+title: Insurance P&C Genie Ontology Demo
+tagline: 'Genie Ontology for Insurance Customers: Why & How?'
+description: An interactive, branded demo proving that Databricks' Genie Ontology
+  (governed semantic layer in Unity Catalog) transforms natural-language analytics
+  from a party trick into something a regulated P&C insurer can trust. The centerpiece
+  is a nine-rung Maturity Ladder showing one loss-ratio question answered at escalating
+  ontology maturity levels, climbing from a confidently wrong ~10% to the correct
+  ~52% ultimate basis. A side-by-side Genie A/B comparison shows a governed agent
+  citing a Page definition versus an ungoverned agent guessing from cryptic column
+  names.
+sub_industry: insurance
+use_cases:
+- Governed AI analytics
+- Insurance loss ratio analysis
+- Semantic layer governance
+- Natural language data access
+- AI trustworthiness demonstration
+databricks_features:
+- AI/BI Genie
+- AI/BI Dashboards
+- Unity Catalog (Governance)
+- Machine Learning (MLflow)
+- Data Warehousing (Databricks SQL)
+- Delta Lake
+- Databricks Apps
+- Vector Search
+personas:
+- Data Architect
+- Actuarial Leader
+- Underwriting Leader
+- Data Platform Engineer
+- Databricks Field Engineer
+business_value: 'Insurers face a critical problem: the same loss-ratio question has
+  six defensible answers (a 5x spread) depending on unstated actuarial choices, and
+  AI agents pick one confidently without disclosing which. This demo proves that the
+  Genie Ontology—metric views, domains, Pages, and certification in Unity Catalog—resolves
+  that ambiguity, delivering a correct, cited, auditable answer that satisfies both
+  actuaries and regulators.'
+data: Approximately 120K synthetic P&C policy terms across Personal Auto, Homeowners,
+  Farm & Ag, and Commercial Lines (2022–2026), generated from actuarial first principles
+  (frequency × severity × development patterns) with no real PII. Includes planted
+  stories such as a fictional catastrophe event and reserve-strengthening drift. An
+  ungoverned twin with cryptic column names serves as the control baseline.
+architecture: Databricks notebooks generate synthetic bronze data, transform to silver/gold
+  Delta tables with PK/FK constraints and business comments, then build five metric
+  views with 110 synonyms, four governed subdomains, 27 Pages via Genie Code bulk
+  import, five Genie Agents (four governed, one ungoverned control), and an AI/BI
+  dashboard—all in one Unity Catalog schema. A FastAPI backend (Databricks App) queries
+  all layers live as the signed-in viewer via forwarded OAuth token, serving a React/TypeScript
+  SPA with ten narrative tabs.
+builders:
+- name: Viral Desai
+  handle: viral.desai@databricks.com
+owner: viral.desai@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-insurance-genie-ontology
+app_url: ''
+dbdemos_tracker_id: fins-insurance-genie-ontology

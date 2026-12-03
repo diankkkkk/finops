@@ -1,0 +1,1133 @@
+<!doctype html><html><head><!-- frame-runtime --><script>window.__FRAME_PREAMBLE={"capabilities":{"artifact":"artifact.CPjnkS1k.js","assets":"assets.BkxVItX2.js","comments":"comments.GLuHR3zP.js","db":"db.CRhVHzSt.js","downloads":"downloads.C3GSvEDP.js","embed":"embed.qSh8AS5_.js","mcp":"mcp.D3B2EyQu.js","permissions":"permissions.BNySkLV5.js","room":"room.BgXZkiYR.js","sample":"sample.C7z_6W62.js","self":"artifact.CPjnkS1k.js","user":"user.BpKav-Rf.js"},"transforms":"_transforms.h3_8GSUa.js","comments":"_comments.kok9hxlq.js","translate":"_translate.5HCW4BJh.js"}</script><script>(function(){"use strict";var Y=["light","dark","system"],X=/^[A-Za-z0-9_-]{1,64}$/,x=/^[a-zA-Z_:][a-zA-Z0-9_:.-]{0,127}$/,G=new Set(["class","hidden","value","checked"]);function V(e){const t=e.toLowerCase();return t.startsWith("data-")||t.startsWith("aria-")||G.has(t)}var Z="http://www.w3.org/1999/xhtml",J="http://www.w3.org/2000/svg",Q=new Set(["script","style","iframe","noscript","noframes","noembed","xmp","plaintext","template","title","textarea","object","embed"]),ee=new Set(["script","style"]);function te(e){const t=e.localName.toLowerCase();return e.namespaceURI===Z?!Q.has(t):e.namespaceURI===J?!ee.has(t):!1}function re(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_patch;if(t===null||typeof t!="object")return!1;const{seq:n,elements:a}=t;if(typeof n!="number"||!Number.isSafeInteger(n)||!Array.isArray(a)||a.length===0||a.length>64)return!1;for(const l of a){if(l===null||typeof l!="object")return!1;const s=l;if(typeof s.target!="string"||!X.test(s.target)||s.text!==void 0&&typeof s.text!="string")return!1;if(s.attrsSet!==void 0){if(s.attrsSet===null||typeof s.attrsSet!="object")return!1;for(const[c,u]of Object.entries(s.attrsSet))if(!x.test(c)||typeof u!="string")return!1}if(s.attrsRemoved!==void 0){if(!Array.isArray(s.attrsRemoved))return!1;for(const c of s.attrsRemoved)if(typeof c!="string"||!x.test(c))return!1}}return!0}function ne(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_init;return t!==null&&typeof t=="object"}function se(e){return e!==null&&typeof e=="object"&&e.__frame_size_poke===!0}function ae(e){if(e===null||typeof e!="object")return!1;const t=e.__frame_theme;if(t===null||typeof t!="object")return!1;const n=t.theme;return typeof n=="string"&&Y.includes(n)}var j="__frame_scroll",oe=150,ie=310,le=160,ce=3e4;function ue(){let e=0,t=!1,n=!1,a=!1,l=0,s=null;const c=i=>{try{sessionStorage.setItem(j,JSON.stringify({y:i}))}catch{}},u=()=>{if(clearTimeout(e),s===null)return;const i=s;s=null,c(i)},S=()=>{if(t){t=!1;return}n=!0,s=scrollY,clearTimeout(e),e=setTimeout(u,oe)};try{addEventListener("scroll",S,{passive:!0}),addEventListener("pagehide",u)}catch{}const v=()=>{let i;try{i=sessionStorage.getItem(j)}catch{return null}if(i===null)return null;let d;try{d=JSON.parse(i)}catch{d=null}const f=d?.y;if(!(typeof f=="number"&&Number.isFinite(f)&&f>=0)){try{sessionStorage.removeItem(j)}catch{}return null}return f};let w=!1;const m=i=>{try{const d=scrollY;scrollTo({top:i,left:0,behavior:"instant"}),l=i,a=!0,clearTimeout(e),s=null,c(i);const f=scrollY;f!==d&&(t=!0),f!==i&&!w&&(w=!0,addEventListener("load",()=>{try{if(scrollY===f){const _=v();m(_!==null?_:l)}}catch{}},{once:!0}))}catch{}},y=()=>{try{return!!location.hash}catch{return!0}};let g=!1;const E=()=>{try{if(g||innerWidth>ie||innerHeight>le)return;g=!0;const i=Date.now(),d=()=>{try{removeEventListener("resize",d)}catch{}if(Date.now()-i>ce||n||y())return;const f=v();m(f!==null?f:l)};addEventListener("resize",d)}catch{}};let r=!1,p=!1;return{restore(){if(r||(r=!0,y()))return;const i=v();i!==null&&(m(i),E())},promoted(){if(p||(p=!0,y()))return;const i=v();i!==null?(m(i),E()):a&&m(l)}}}var ye="modulepreload",ge=function(e){return"/"+e},be={},fe=function(t,n,a){let l=Promise.resolve();function s(c){const u=new Event("vite:preloadError",{cancelable:!0});if(u.payload=c,window.dispatchEvent(u),!u.defaultPrevented)throw c}return l.then(c=>{for(const u of c||[])u.status==="rejected"&&s(u.reason);return t().catch(s)})};(function(){const e=Object.defineProperty,t=globalThis,n=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let a=0;for(let l=0;l<n.length;l++){const s=n[l];try{e(t,s,{value:void 0,writable:!1,configurable:!1})}catch{try{delete t[s]}catch{}try{e(t,s,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof t[s]=="function"&&a++}if(a&&window!==top)try{parent.postMessage({__frame_rtc_lockdown_failed:a},"*")}catch{}})();var pe=1e4,de=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]);function D(e){for(const t of de)if(t.endsWith(":*"))try{const n=new URL(e);if(`${n.protocol}//${n.hostname}:*`===t)return!0}catch{}else if(e===t)return!0;return!1}var M=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),O=window.__FRAME_PREAMBLE?.transforms,N=window.__FRAME_PREAMBLE?.comments,B=window.__FRAME_PREAMBLE?.translate,L=/^[\w.-]+\.js$/;function T(e){return fe(()=>import("/_runtime/"+e),void 0)}function z(e,t){return{contract:e.contract,changes:new Set(e.changes??[]),flags:new Set(e.flags??[]),capabilities:e.capabilities??{},capBudgets:e.capBudgets??{},transforms:new Map,shellOrigin:t,mount:W,pipe:()=>({wrap:(n,a)=>(...l)=>{try{return a(...l)}catch(s){return Promise.reject(s)}}})}}var P=null,b=null;function q(e,t,n){try{Object.defineProperty(e,t,{value:n,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(e,t,{value:n,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var I=!1;function me(e,t){const n=[];for(const a of e.elements){const l=document.querySelector(`[data-id="${a.target}"]`);if(!l){parent.postMessage({__frame_patch_miss:{seq:e.seq}},t);return}if([...Object.keys(a.attrsSet??{}),...a.attrsRemoved??[]].some(s=>!V(s))){parent.postMessage({__frame_patch_miss:{seq:e.seq}},t);return}if(a.text!==void 0&&!te(l)){parent.postMessage({__frame_patch_miss:{seq:e.seq}},t);return}for(const[s,c]of Object.entries(a.attrsSet??{}))if(!$(l,s)){try{l.setAttribute(s,c)}catch{}H(l,s,c)}for(const s of a.attrsRemoved??[])$(l,s)||(l.removeAttribute(s),H(l,s,null));typeof a.text=="string"&&(l.textContent=a.text),n.push(a.target)}try{document.dispatchEvent(new CustomEvent("claude:edit",{detail:{seq:e.seq,targets:n}}))}catch{}}function H(e,t,n){if(!(e instanceof HTMLInputElement))return;const a=t.toLowerCase();a==="checked"?e.checked=n!==null:a==="value"&&e.type!=="file"&&(e.value=n??"")}function $(e,t){const n=t.toLowerCase(),a=e;return n==="data-id"||(n==="value"||n==="checked")&&(a.__artifactSecret===!0||/^(password|hidden|file)$/.test(a.type??"")||/(^|\s)(cc-|one-time-code|current-password|new-password)/i.test(`${e.getAttribute("autocomplete")??""} ${a.autocomplete??""}`))}function K(e){const t=document.documentElement;e==="light"||e==="dark"?(t.dataset.theme=e,t.style.colorScheme=e,I=!0):I&&(delete t.dataset.theme,t.style.colorScheme="",I=!1)}var R=new Map;function _e(){let e;const t={u:new Promise(n=>{e=n}),r:n=>{t.done=!0,e(n)},done:!1,nulled:!1};return t}var he=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),W=(e,t)=>{const n=R.get(e);if(!n||n.done){n?.nulled&&b&&parent.postMessage({__frame_cap_telemetry:{kind:"cap-load-error",cap:e}},b);return}const a=typeof t=="function"?Object.setPrototypeOf(t,he):Object.assign(Object.create(null),t);typeof a.then=="function"&&delete a.then,n.r(Object.freeze(a))},U=Object.getOwnPropertyDescriptor(window,"claude");if(window!==top&&!(U&&U.writable===!1)){const e=O&&L.test(O)?T(O).catch(()=>{}):Promise.resolve(void 0),t=r=>{if(r.type==="auxclick"&&r.button!==1)return;const p=r.target,i=p&&p.closest?p.closest("a[href],area[href]"):null;if(!i)return;const d=i.getAttribute("href");if(!d)return;let f,_;try{f=new URL(d,document.baseURI),_=new URL(document.baseURI).origin}catch{return}if((f.protocol==="http:"||f.protocol==="https:")&&f.origin!==_){r.preventDefault();const h=(i.getAttribute("target")??"").toLowerCase(),C=r.type==="auxclick"||r.metaKey||r.ctrlKey||r.shiftKey||r.altKey||!["","_self","_top","_parent"].includes(h);parent.postMessage({__frame_nav:!0,url:f.href,newTab:C},"*")}};addEventListener("click",t,!0),addEventListener("auxclick",t,!0);const n={},a=r=>{r.isTrusted&&(n.pointer=!0)},l=r=>{r.isTrusted&&(n.click=!0)};addEventListener("pointermove",a,{capture:!0,passive:!0}),addEventListener("click",l,{capture:!0,passive:!0}),e.then(r=>{r?.wireNav&&(r.wireNav(),removeEventListener("click",t,!0),removeEventListener("auxclick",t,!0),removeEventListener("pointermove",a,!0),removeEventListener("click",l,!0),r.wireEngagement?.(n))});let s=null;try{s=ue()}catch{}const c=U?.value??{};q(window,"claude",c);for(const r of Object.keys(M)){if(c[r]!==void 0){q(c,r,c[r]);continue}R.set(r,_e())}if(c.use===void 0){const r=p=>{if(typeof p!="string"||!Object.hasOwn(M,p))return Promise.resolve(null);const i=R.get(p);return i?i.u:Promise.resolve(c[p]??null)};try{Object.defineProperty(c,"use",{value:r,writable:!0,configurable:!0,enumerable:!1})}catch{}}let u=null,S=null,v=0;const w=r=>{r.source!==parent||!D(r.origin)||ne(r.data)&&(u=r.data.__frame_init,b=r.origin,removeEventListener("message",w),clearTimeout(v),S?.())};addEventListener("message",w),parent.postMessage({__frame_connect:!0},"*");const m=new Promise(r=>{S=r,v=setTimeout(()=>{removeEventListener("message",w),r()},pe)}),y=document.readyState==="loading"?new Promise(r=>document.addEventListener("DOMContentLoaded",()=>r(),{once:!0})):Promise.resolve();y.then(()=>{try{s?.restore()}catch{}});const g={cb:null},E=r=>{if(!(r.source!==parent||!D(r.origin))&&se(r.data)){try{s?.promoted()}catch{}g.cb?.()}};addEventListener("message",E),m.then(async()=>{if(!u||!b){for(const o of R.values())o.nulled=!0,o.r(null);return}K(u.theme);const r=b;let p=!1,i=!1;addEventListener("message",o=>{if(o.source!==parent||o.origin!==r)return;ae(o.data)&&K(o.data.__frame_theme.theme),re(o.data)&&me(o.data.__frame_patch,r);const k=o.data?.__fc_mode;k&&typeof k=="object"&&!p&&N&&L.test(N)&&(p=!0,T(N).then(F=>F.install?.(r,k.on===!0)).catch(()=>{}));const A=o.data?.__ft_cmd;A&&typeof A=="object"&&!i&&B&&L.test(B)&&(i=!0,T(B).then(F=>F.install?.(r,A)).catch(()=>{}))});const d=Object.keys(u.capabilities??{}).filter(o=>Object.hasOwn(M,o)).map(o=>[o,M[o]]).filter(o=>typeof o[1]=="string"&&L.test(o[1])),f=await Promise.allSettled(d.map(([,o])=>T(o))),_=await e,h=b;if(_?.buildBoot||parent.postMessage({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},h),_?.buildBoot)try{P=_.buildBoot(u,_.TRANSFORMS??{},{shellOrigin:h,mount:W},o=>parent.postMessage({__frame_cap_telemetry:o},h))}catch{parent.postMessage({__frame_cap_telemetry:{kind:"cap-load-error",cap:"_transforms"}},h),P=z(u,h)}else P=z(u,h);const C=o=>parent.postMessage({__frame_cap_telemetry:{kind:"cap-load-error",cap:o}},h),ve=P;f.forEach((o,k)=>{const A=d[k][0];if(o.status!=="fulfilled"){C(A);return}try{o.value?.install?.(ve)}catch{C(A)}});for(const o of R.values())o.done||(o.nulled=!0,o.r(null));await y,parent.postMessage({__frame_ready:!0},b),e.then(o=>o?.installSizeReporter?.(h,g))})}})();</script><!-- /frame-runtime --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Databricks Finance Hub — AI Tokenomics (Financial Services)</title>
+<style>
+/* ---- Databricks Finance Hub — AI Tokenomics, Financial Services (unified) ----
+   Single-tab build. Chrome, palette and chart engine carried over unchanged from
+   the ProServe "Finance Hub" reference mock so both audiences read the same
+   visual language: brand red = chrome only, green/amber/red = data, amber is the
+   "AI Platform" hot thread.
+   Light-only on purpose — mirrors the real app; no dark override, so the palette
+   below always renders as authored regardless of the viewer's theme. */
+:root{
+  color-scheme: light;
+  --page:#ffffff; --card:#ffffff; --border:#e8ebee; --border-strong:#d8dde3;
+  --ink:#252b33; --muted:#6b7480; --faint:#9aa3ad;
+  --db-red:#ff3621; --db-red-soft:#fff0ed;
+  --nav-active-bg:#e8f5ee; --nav-active-ink:#279659;
+  --green-d:#2e7d32; --green-m:#4caf50; --green-l:#81c784; --green-xl:#a5d6a7; --green-line:#1b4332;
+  --teal:#1b7f79; --slate:#5b7794;
+  --exp1:#8c1d18; --exp2:#c62828; --exp3:#e05252; --exp4:#ef9a9a; --exp5:#f5c6c2;
+  --ai:#ee9b00; --red-d:#c1121f; --red-line:#7f1d1d; --orange:#ee9b00;
+  --good:#279659; --good-btn:#46b581; --warn:#e08600; --crit:#e04a3a;
+  --title:#22364a;
+  --shadow:0 1px 3px rgba(20,30,45,.07);
+  --r:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--nav-active-ink);outline-offset:2px;border-radius:6px}
+
+.app{display:grid;grid-template-columns:236px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+
+.topbar{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;position:sticky;top:0;z-index:40;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,#ff5a3c,#ff3621 60%,#e02a17);
+  display:grid;place-items:center;box-shadow:0 2px 8px rgba(255,54,33,.3);flex:none}
+.logo svg{width:24px;height:24px}
+.brand h1{font-size:21px;font-weight:700;margin:0;letter-spacing:-.2px}
+.brand .tag{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.persona{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:7px 14px 7px 9px;background:var(--card)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#57c690,#279659);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.persona .who b{font-size:14px;display:block;line-height:1.15}
+.persona .who span{font-size:12px;color:var(--muted)}
+.persona .caret{color:var(--faint);font-size:11px}
+
+.side{background:var(--card);border-right:1px solid var(--border);padding:20px 12px 16px;display:flex;flex-direction:column;
+  position:sticky;top:69px;align-self:start;max-height:calc(100vh - 69px)}
+.navlbl{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:0 14px 8px}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:9px;color:var(--muted);
+  text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;position:relative}
+.nav a .ic{width:18px;text-align:center;opacity:.9;flex:none}
+.nav a:hover{background:#f4f6f8;color:var(--ink)}
+.nav a.active{background:var(--nav-active-bg);color:var(--nav-active-ink);font-weight:600}
+.nav a.active::before{content:"";position:absolute;left:-12px;top:6px;bottom:6px;width:4px;border-radius:3px;background:var(--nav-active-ink)}
+.assistant-wrap{margin-top:auto;padding-top:16px}
+.assistant-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  border:1.5px solid var(--db-red);color:var(--db-red);background:var(--card);
+  padding:12px;border-radius:12px;font-family:var(--font);font-size:14.5px;font-weight:600;cursor:pointer}
+.assistant-btn:hover{background:var(--db-red-soft)}
+
+.main{padding:26px 32px 90px;min-width:0;max-width:1440px}
+
+.filters{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;margin:4px 0 26px}
+.filt{flex:1 1 140px;min-width:130px;max-width:220px}
+.filt label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.filt .sel{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--ink);
+  border:1px solid var(--border-strong);border-radius:9px;padding:9px 12px;background:var(--card);cursor:default}
+.filt .sel .cx{color:var(--faint);font-size:11px}
+.filters .clear{flex:0 0 auto;color:var(--muted);font-size:18px;cursor:pointer;padding:8px 4px}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:38px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 14px;box-shadow:var(--shadow);text-align:center}
+.kpi.hot{border-color:#f4cf98;background:#fffdf7}
+.kpi .t{font-size:13px;font-weight:700;color:var(--ink);min-height:36px;line-height:1.3;display:flex;align-items:center;justify-content:center}
+.kpi .v{font-size:29px;font-weight:800;letter-spacing:-.5px;margin:8px 0 5px;font-variant-numeric:tabular-nums}
+.kpi .v.good{color:var(--good)} .kpi .v.crit{color:var(--crit)} .kpi .v.ink{color:var(--title)} .kpi .v.ai{color:var(--warn)}
+.kpi .d{font-size:11.5px;color:var(--muted);display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+.kpi .d .up{color:var(--good);font-weight:700} .kpi .d .down{color:var(--crit);font-weight:700}
+
+.sec{margin-bottom:42px;scroll-margin-top:88px}
+.sec .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--faint);text-transform:uppercase;margin-bottom:3px}
+.sec h2{margin:0 0 4px;font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--ink);text-wrap:balance}
+.sec .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;max-width:84ch}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.2px;vertical-align:3px;margin-left:10px}
+.pill.opt{background:#eef0f3;color:var(--muted)}
+.pill.new{background:#fdf1dc;color:#b26e00}
+.pill.prop{background:var(--nav-active-bg);color:var(--nav-active-ink)}
+.method{font-size:11px;color:var(--faint);margin-top:10px;line-height:1.55}
+
+.lens{display:inline-flex;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.lens button{padding:9px 18px;font-family:var(--font);font-size:13.5px;font-weight:600;background:var(--card);border:none;cursor:pointer;color:var(--muted)}
+.lens button.on{background:var(--nav-active-bg);color:var(--nav-active-ink)}
+.lens button+button{border-left:1px solid var(--border-strong)}
+
+.utilrow{display:flex;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.utilrow:last-child{border-bottom:none}
+.utilrow .nm{flex:0 0 265px;min-width:0;font-size:13.5px;font-weight:700}
+.chipScope{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:.4px;margin-left:7px;vertical-align:1px}
+.chipScope.lob{background:var(--nav-active-bg);color:#1e7a46}
+.chipScope.cc{background:#eef0f3;color:#4a5560}
+.utiltrack{flex:1;min-width:120px;height:14px;background:#eef1f4;border-radius:5px;position:relative;overflow:visible}
+.utilfill{height:14px;border-radius:5px}
+.utilmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#8a94a0}
+.utilrow .amt{flex:0 0 175px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.utilrow .amt b{font-size:13.5px}
+.utilrow .act{flex:0 0 148px;text-align:right}
+
+.chart-title{text-align:center;font-size:15px;font-weight:700;color:var(--title);margin:0 0 6px}
+.chart-flex{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.chart-flex .plot{flex:1 1 420px;min-width:0;overflow-x:auto}
+.vlegend{flex:0 0 210px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink);padding-top:26px}
+.vlegend .li{display:flex;align-items:center;gap:8px}
+.vlegend .li.hot{font-weight:700;color:#a06000}
+.vlegend .sw{width:13px;height:13px;border-radius:2.5px;flex:0 0 13px}
+.vlegend .sw.line{width:18px;height:0;border-top:3px solid var(--green-line);border-radius:0;flex:0 0 18px}
+.vlegend .fnote{font-size:11px;color:var(--faint);margin-top:4px;line-height:1.5}
+.axis-title{text-align:center;font-size:12.5px;font-weight:700;color:var(--title);margin-top:2px}
+/* horizontal legend — for cards where a side legend would squeeze the plot */
+.hlegend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--ink);margin-top:12px;align-items:center}
+.hlegend .li{display:flex;align-items:center;gap:7px}
+.hlegend .li.hot{font-weight:700;color:#a06000}
+.hlegend .sw{width:12px;height:12px;border-radius:2.5px;flex:0 0 12px}
+.hlegend .sw.line{width:18px;height:0;border-top:3px solid #7f1d1d;border-radius:0;flex:0 0 18px}
+.hlegend .fnote{font-size:11px;color:var(--faint);flex-basis:100%;margin:0}
+
+.hookbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;flex-wrap:wrap;
+  background:#fffaf1;border:1px solid #f4cf98;border-radius:10px;padding:12px 16px}
+.hookbar .tx{font-size:13.5px}
+.hookbar .tx b{color:#a06000}
+
+.insights{display:flex;flex-direction:column;gap:12px}
+.insight{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--border);
+  border-left:4px solid var(--warn);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.insight.crit{border-left-color:var(--crit)} .insight.good{border-left-color:var(--good)}
+.insight .bulb{font-size:18px;line-height:1;margin-top:1px}
+.insight .tx{flex:1;font-size:13.5px}
+.insight .tx .pct{font-weight:700} .insight .tx .pct.bad{color:var(--crit)} .insight .tx .pct.warn{color:var(--warn)} .insight .tx .pct.ok{color:var(--good)}
+.insight .act{flex:0 0 auto}
+
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+table.tbl th{text-align:left;font-size:12.5px;font-weight:700;color:var(--ink);background:#f7f8fa;
+  padding:11px 13px;border-bottom:2px solid var(--border-strong);white-space:nowrap}
+table.tbl td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tr.totalrow td{background:#f7f8fa;font-weight:700;border-top:2px solid var(--border-strong)}
+.tnum{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+th.tnum{text-align:right}
+.basis{font-size:12px;color:var(--muted)}
+.gbtn{background:var(--good-btn);color:#fff;border:none;border-radius:8px;padding:9px 15px;font-size:12.5px;
+  font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap;box-shadow:0 1px 2px rgba(20,30,45,.12)}
+.gbtn:hover{background:#3da974}
+.gbtn.ghost{background:var(--card);color:var(--muted);border:1px solid var(--border-strong);box-shadow:none;cursor:default}
+
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chip{background:#f2faf5;border:1px solid #d7eede;border-radius:10px;padding:13px 15px;font-size:13px;
+  color:var(--ink);font-weight:500;cursor:pointer;line-height:1.4;text-align:left;font-family:var(--font)}
+.chip:hover{background:#e6f5ec}
+.genie-answer{display:none;margin-top:12px;border:1px solid #d7eede;background:#f2faf5;border-radius:10px;padding:13px 15px;font-size:13.5px;line-height:1.55}
+.genie-answer.show{display:block}
+.genie-answer .src{display:block;margin-top:8px;font-size:11px;color:var(--faint)}
+
+.capgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px}
+.capgrid.three{grid-template-columns:repeat(3,1fr)}
+.capstat{background:#f7f9fb;border:1px solid var(--border);border-radius:9px;padding:11px 14px}
+.capstat .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.capstat .n{font-size:18px;font-weight:800;color:var(--title);font-variant-numeric:tabular-nums}
+.capstat .n.bad{color:var(--crit)} .capstat .n.good{color:var(--good)}
+.capstat .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* value lens 2x2 — run-the-bank row over change-the-bank row */
+.grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.vcell{border:1px solid var(--border);border-radius:var(--r);padding:15px 17px;box-shadow:var(--shadow);background:var(--card)}
+.vcell.run{border-left:4px solid var(--teal)}
+.vcell.change{border-left:4px solid var(--green-d)}
+.vcell .lane{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.vcell .k{font-size:13px;font-weight:700;color:var(--ink);margin-top:3px}
+.vcell .n{font-size:27px;font-weight:800;letter-spacing:-.5px;color:var(--title);font-variant-numeric:tabular-nums;margin:5px 0 2px}
+.vcell.run .n{color:var(--teal)} .vcell.change .n{color:var(--green-d)}
+.vcell .sub{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+.note{font-size:11px;color:var(--faint);text-align:center;margin-top:30px;line-height:1.6}
+.wf-badge{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b26e00;
+  border:1px solid #f4cf98;border-radius:4px;padding:2px 6px;margin-left:2px}
+
+.tip{position:fixed;pointer-events:none;background:#22364a;color:#fff;font-size:12px;padding:8px 11px;border-radius:7px;
+  opacity:0;transition:opacity .1s;z-index:80;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.5}
+.tip .hl{color:#ffc46b;font-weight:700}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:#22364a;color:#fff;
+  font-size:13px;padding:11px 20px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:90;box-shadow:0 8px 24px rgba(15,25,40,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:1240px){ .kpis{grid-template-columns:repeat(3,1fr)} }
+@media(max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .topbar{grid-column:1}
+  .side{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--border)}
+  .nav{flex-direction:row;flex-wrap:wrap}
+  .nav a.active::before{display:none}
+  .main{padding:22px 18px 70px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .chart-flex{flex-direction:column}.vlegend{flex-direction:row;flex-wrap:wrap;padding-top:0}
+  .chips,.capgrid,.capgrid.three,.grid2x2{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  /* nothing in the chrome may set the page's scroll width — the persona
+     takes a full row and lets its contents wrap. */
+  .topbar{padding:10px 16px}
+  .persona{width:100%}
+  .brand h1{font-size:19px}
+  .main{padding:20px 14px 60px}
+  .kpis,.kpis.six{grid-template-columns:1fr}
+  .filt{max-width:none}
+  .utilrow .nm,.utilrow .amt,.utilrow .act{flex:1 1 100%;text-align:left}
+}
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z" fill="#fff" opacity=".95"/><path d="M12 7 7 9.5 12 12l5-2.5L12 7Z" fill="#ff3621"/><path d="M7 13.5 12 16l5-2.5" stroke="#ff3621" stroke-width="1.6"/></svg></div>
+      <div><h1>Databricks Finance Hub</h1><div class="tag">AI Tokenomics · Financial Services <span class="wf-badge">Wireframe</span></div></div>
+    </div>
+    <div class="persona"><div class="avatar">CF</div><div class="who"><b>Chief Financial Officer</b><span>Financial Services Group</span></div><div class="caret">▾</div></div>
+  </div>
+
+  <aside class="side">
+    <div class="navlbl">AI Tokenomics</div>
+    <nav class="nav" id="jumpNav">
+      <a data-sec="sec-exec"><span class="ic">📊</span> Executive Summary</a>
+      <a data-sec="sec-opex"><span class="ic">📈</span> AI as % of Opex</a>
+      <a data-sec="sec-mix"><span class="ic">🧩</span> Model Providers</a>
+      <a data-sec="sec-genie"><span class="ic">✨</span> Genie</a>
+      <a data-sec="sec-control"><span class="ic">🛡️</span> Spend Controls</a>
+      <a data-sec="sec-realloc"><span class="ic">🔀</span> Reallocation</a>
+      <a data-sec="sec-value"><span class="ic">🎯</span> Value Lens</a>
+      <a data-sec="sec-risk"><span class="ic">⚠️</span> Provider Risk</a>
+      <a data-sec="sec-forecast"><span class="ic">🔮</span> Forecast</a>
+    </nav>
+    <div class="assistant-wrap"><button class="assistant-btn" id="assistBtn">🤖 AI Assistant</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="filters">
+      <div class="filt"><label>Region</label><div class="sel">All <span class="cx">▾</span></div></div>
+      <div class="filt"><label>Legal Entity</label><div class="sel">All <span class="cx">▾</span></div></div>
+      <div class="filt"><label>LOB / Cost Centre</label><div class="sel">All <span class="cx">▾</span></div></div>
+      <div class="filt"><label>Workspace</label><div class="sel">All <span class="cx">▾</span></div></div>
+      <div class="filt"><label>Model Provider</label><div class="sel">All <span class="cx">▾</span></div></div>
+      <div class="clear" title="Clear filters">✕</div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <!-- ================= EXECUTIVE SUMMARY ================= -->
+    <section class="sec" id="sec-exec">
+      <div class="eyebrow">Executive summary</div>
+      <h2>Key Insights</h2>
+      <p class="sub">What changed this quarter, in the order the CFO asks about it: how big AI spend has become, whether it is inside plan, and who owns it.</p>
+      <div class="insights" id="execInsights"></div>
+    </section>
+
+    <!-- ================= AI AS % OF OPEX ================= -->
+    <section class="sec" id="sec-opex">
+      <div class="eyebrow">See it · the new expense line</div>
+      <h2>AI as % of Opex</h2>
+      <p class="sub">AI Platform has stopped being a rounding error inside Technology and now stands on its own as an expense line. Two views of the same fact: its absolute size against every other opex category, and its share of total opex over time.</p>
+      <div class="chart-flex">
+        <div class="card" style="flex:2 1 560px;min-width:0">
+          <div class="chart-title">Group Opex by Category — AI Platform Highlighted</div>
+          <div class="plot"><div id="cOpex"></div><div class="axis-title">Month</div></div>
+          <div class="hlegend" id="legOpex"></div>
+        </div>
+        <div class="card" style="flex:1 1 320px;min-width:0">
+          <div class="chart-title">AI Platform as % of Total Opex</div>
+          <div id="cOpexPct"></div>
+          <div class="capgrid three" style="margin-top:14px" id="opexStats"></div>
+        </div>
+      </div>
+      <div class="hookbar">
+        <div class="tx" id="opexHook"></div>
+        <button class="gbtn" data-jump="sec-mix">See what it is being spent on →</button>
+      </div>
+    </section>
+
+    <!-- ================= MODEL PROVIDERS / COCKPIT ================= -->
+    <section class="sec" id="sec-mix">
+      <div class="eyebrow">Module 1a · See it</div>
+      <h2>AI Spend &amp; Budget Cockpit</h2>
+      <p class="sub" id="mixSub"></p>
+      <div class="card">
+        <div class="lens" role="group" aria-label="Spend breakdown">
+          <button class="on" id="mixBtnP">By model provider</button>
+          <button id="mixBtnS">By platform surface</button>
+        </div>
+        <div class="chart-title" id="mixTitle"></div>
+        <div class="chart-flex">
+          <div class="plot"><div id="cMix"></div><div class="axis-title" id="mixAxis"></div></div>
+          <div class="vlegend" id="legMix"></div>
+        </div>
+        <div class="method" id="mixMethod"></div>
+      </div>
+    </section>
+
+    <!-- ================= GENIE ================= -->
+    <section class="sec" id="sec-genie">
+      <div class="eyebrow">Module 1b · Understand it</div>
+      <h2>Genie on the Cockpit</h2>
+      <p class="sub">Genie sits on top of the cockpit — ask the anchor questions in plain language.</p>
+      <div class="chips" id="genieChips"></div>
+      <div class="genie-answer" id="genieAnswer"></div>
+    </section>
+
+    <!-- ================= SPEND CONTROLS ================= -->
+    <section class="sec" id="sec-control">
+      <div class="eyebrow">Module 2 · Control it</div>
+      <h2>Enforce Internal Spend Controls</h2>
+      <p class="sub">Two jobs: manage the budgets already set, and catch the spend nobody put a budget on. Budgets attach at any level — group, LOB, cost centre, or project — so each control shows at its own scope.</p>
+      <div class="capgrid three" id="controlStats" style="margin-bottom:14px"></div>
+      <div class="card">
+        <div class="chart-title" style="text-align:left" id="controlTitle">Budget Performance — sorted by utilization</div>
+        <div id="utilList" style="margin-top:6px"></div>
+        <div class="method">Bar scale runs to 120% of budget; the gray tick marks 100%. Actions on breaching budgets adjust or enforce the existing control — they do not create a new one.</div>
+      </div>
+    </section>
+
+    <!-- ================= REALLOCATION ================= -->
+    <section class="sec" id="sec-realloc">
+      <div class="eyebrow">Module 3 · Charge it back</div>
+      <h2>Reallocating cost center AI spend to LOBs</h2>
+      <p class="sub" id="reallocSub"></p>
+      <div class="card" style="margin-bottom:14px">
+        <div class="chart-title">Net AI Spend per Line of Business — Direct plus Reallocated Cost-Centre Spend</div>
+        <div class="chart-flex">
+          <div class="plot"><div id="cRealloc"></div><div class="axis-title">Line of business</div></div>
+          <div class="vlegend" id="legRealloc"></div>
+        </div>
+        <div class="method">Each bar is the LOB total after chargeback: its own directly-attributed AI spend, plus its share of every cost centre. Bars sum to group AI spend, so nothing is created or lost in the reallocation.</div>
+      </div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th>Cost centre</th><th class="tnum">AI spend (booked)</th><th>Allocation basis</th><th>Largest recipient</th><th class="tnum">Share to that LOB</th><th>Action</th></tr></thead>
+          <tbody id="reallocBody"></tbody>
+        </table>
+      </div>
+      <div class="method">Allocation bases are the drivers Finance already uses for shared-service chargeback — claim volume, transaction volume, headcount, seat count, revenue share. The AI cost spine only has to supply the numerator.</div>
+    </section>
+
+    <!-- ================= VALUE LENS 2x2 ================= -->
+    <section class="sec" id="sec-value">
+      <div class="eyebrow">Value</div>
+      <h2>AI Value Lens — Run the Bank vs. Change the Bank<span class="pill prop">Proposed</span></h2>
+      <p class="sub">One cost spine, two questions. <b>Run the Bank</b> spend is an operating cost, so it is measured against <b>opex</b>. <b>Change the Bank</b> spend is an investment expected to earn its keep, so it is measured against <b>revenue</b>. Both use net LOB spend, after the reallocation above.</p>
+      <div class="grid2x2" id="valueCells"></div>
+      <div class="card">
+        <div class="chart-title">Run vs. Change Intensity by Line of Business</div>
+        <div class="chart-flex">
+          <div class="plot"><div id="cQuad"></div><div class="axis-title">Run the Bank — AI spend as % of opex</div></div>
+          <div class="vlegend" id="legQuad"></div>
+        </div>
+        <div class="method" id="quadMethod"></div>
+      </div>
+    </section>
+
+    <!-- ================= PROVIDER RISK ================= -->
+    <section class="sec" id="sec-risk">
+      <div class="eyebrow">Risk</div>
+      <h2>Provider Concentration<span class="pill prop">Proposed</span></h2>
+      <p class="sub" id="riskSub"></p>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th>LOB / cost centre</th><th>Initiative</th><th>Dominant provider</th><th class="tnum">% on one provider</th><th>Exposure if it fails</th><th>Action</th></tr></thead>
+          <tbody id="riskBody"></tbody>
+        </table>
+      </div>
+      <div class="method" id="riskMethod"></div>
+    </section>
+
+    <!-- ================= FORECAST ================= -->
+    <section class="sec" id="sec-forecast">
+      <div class="eyebrow">Module 4 · Optimize it</div>
+      <h2>Forecast &amp; Scenario Planning<span class="pill opt">Optional</span></h2>
+      <p class="sub"><code>ai_forecast()</code> projects AI spend forward; the two macro ceilings show whether the trajectory stays inside the guardrails or breaches them. Drag either ceiling to test a plan.</p>
+      <div class="card">
+        <div class="chart-flex">
+          <div class="plot">
+            <div class="chart-title">Projected AI Spend vs. Constraint Ceilings — Actual · Forecast</div>
+            <div id="cFcast"></div>
+            <div id="fcastLegend" style="display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap"></div>
+          </div>
+          <div style="flex:0 0 268px;display:flex;flex-direction:column;gap:16px;padding-top:26px">
+            <div>
+              <label for="itS" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px">AI as % of IT budget <span id="itV" style="color:var(--warn);font-weight:700">—</span> <span style="color:var(--faint);font-weight:500">ceiling</span></label>
+              <input type="range" id="itS" min="1" max="15" step="0.1" value="7" style="width:100%">
+            </div>
+            <div>
+              <label for="brS" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px">AI as % of revenue <span id="brV" style="color:var(--warn);font-weight:700">—</span> <span style="color:var(--faint);font-weight:500">ceiling</span></label>
+              <input type="range" id="brS" min="0.1" max="2" step="0.01" value="0.8" style="width:100%">
+            </div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.55;border-top:1px solid var(--border);padding-top:10px" id="fcastHow"></div>
+          </div>
+        </div>
+        <div class="capgrid three" style="margin-top:16px">
+          <div class="capstat"><div class="k">Oct projected spend</div><div class="n" id="tRun">—</div><div class="sub" id="tRunSub">—</div></div>
+          <div class="capstat"><div class="k">Tightest limit</div><div class="n" id="tCeil">—</div><div class="sub" id="tCeilSub">—</div></div>
+          <div class="capstat"><div class="k">Headroom vs. ceiling</div><div class="n" id="tHead">—</div><div class="sub" id="tHeadSub">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="note">Wireframe for stakeholder review · figures illustrative · one unified view across Financial Services — the vertical dimension now lives in the LOB / cost-centre rows rather than a tab switcher.<br>Chrome and chart conventions carried over from the ProServe reference build so both audiences see the same visual language.</div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  var tip=document.getElementById("tip");
+  function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;
+    var w=tip.offsetWidth||200;var x=e.clientX+14;if(x+w>window.innerWidth-10)x=e.clientX-w-14;
+    tip.style.left=x+"px";tip.style.top=(e.clientY-12)+"px";}
+  function hideTip(){tip.style.opacity=0;}
+  function el(tag,attrs){var n=document.createElementNS(NS,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);return n;}
+  var toastEl=document.getElementById("toast"),toastT;
+  function showToast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("show");},2200);}
+  function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+  /* money helpers — base unit is $K/month */
+  function fmtK(k){var s=k<0?"-":"",a=Math.abs(k);
+    if(a>=1000)return s+"$"+(a/1000).toFixed(2).replace(/0$/,"").replace(/\.$/,"")+"M";
+    return s+"$"+Math.round(a)+"K";}
+  function fmtM(m){return "$"+(m>=100?Math.round(m):m.toFixed(1))+"M";}
+  function pct(v,dp){return v.toFixed(dp===undefined?1:dp)+"%";}
+  function median(arr){var s=arr.slice().sort(function(a,b){return a-b;});var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+
+  /* =========================================================================
+     ONE TAXONOMY, USED BY EVERY CHART
+     5 revenue-earning lines of business, then 6 cost centres whose spend gets
+     reallocated into them. Order is fixed everywhere so the reader learns it once.
+     spend / budget are $K per month.
+     ========================================================================= */
+  var TAX=[
+    {name:"Retail Banking",                        short:"Retail Banking",   kind:"lob",spend:980,budget:880,mom:12,frontier:64,attr:"Request tags"},
+    {name:"Commercial Banking",                    short:"Commercial Bkg",   kind:"lob",spend:620,budget:690,mom:4, frontier:58,attr:"Request tags"},
+    {name:"Institutional Banking (incl. Markets)", short:"Institutional",    kind:"lob",spend:745,budget:700,mom:9, frontier:71,attr:"Request tags"},
+    {name:"Payments",                              short:"Payments",         kind:"lob",spend:560,budget:630,mom:6, frontier:49,attr:"Request tags"},
+    {name:"P&C / Life Insurance",                  short:"P&C / Life",       kind:"lob",spend:430,budget:500,mom:3, frontier:55,attr:"Budget policy"},
+    {name:"Claims",                                short:"Claims",           kind:"cc", spend:512,budget:460,mom:15,frontier:76,attr:"Request tags"},
+    {name:"Finance",                               short:"Finance",          kind:"cc", spend:188,budget:230,mom:2, frontier:52,attr:"Budget policy"},
+    {name:"Operations",                            short:"Operations",       kind:"cc", spend:396,budget:380,mom:7, frontier:45,attr:"Budget policy"},
+    {name:"Technology",                            short:"Technology",       kind:"cc", spend:604,budget:680,mom:5, frontier:68,attr:"Request tags"},
+    {name:"HR",                                    short:"HR",               kind:"cc", spend:96, budget:120,mom:-2,frontier:40,attr:"Workspace"},
+    {name:"Others",                                short:"Others",           kind:"cc", spend:142,budget:165,mom:1, frontier:44,attr:"Workspace"}
+  ];
+  var LOBS=TAX.filter(function(r){return r.kind==="lob";});
+  var CCS=TAX.filter(function(r){return r.kind==="cc";});
+  var LOB_COUNT=LOBS.length;
+  var GROUP_SPEND=sum(TAX.map(function(r){return r.spend;}));
+  var GROUP_BUDGET=sum(TAX.map(function(r){return r.budget;}));
+
+  /* cost centre -> LOB allocation. shares align to LOBS order and sum to 1. */
+  var ALLOC={
+    "Claims":     {basis:"Claim volume",              shares:[0,0,0,0,1.00]},
+    "Finance":    {basis:"Revenue share",             shares:[0.32,0.22,0.24,0.14,0.08]},
+    "Operations": {basis:"Transaction volume",        shares:[0.38,0.16,0.12,0.26,0.08]},
+    "Technology": {basis:"Application & seat count",  shares:[0.30,0.18,0.24,0.18,0.10]},
+    "HR":         {basis:"Headcount",                 shares:[0.34,0.20,0.18,0.16,0.12]},
+    "Others":     {basis:"Revenue share",             shares:[0.30,0.22,0.22,0.16,0.10]}
+  };
+  var CC_COLOR={"Claims":"#ee9b00","Finance":"#4caf50","Operations":"#1b7f79","Technology":"#5b7794","HR":"#81c784","Others":"#a5d6a7"};
+
+  /* per-LOB monthly financials ($M) and the run/change split of their net AI spend */
+  var LOBFIN={
+    "Retail Banking":                        {revenue:248,opex:158,runShare:0.72},
+    "Commercial Banking":                    {revenue:143,opex:79, runShare:0.64},
+    "Institutional Banking (incl. Markets)": {revenue:133,opex:78, runShare:0.55},
+    "Payments":                              {revenue:96, opex:48, runShare:0.61},
+    "P&C / Life Insurance":                  {revenue:81, opex:54, runShare:0.81}
+  };
+
+  /* model providers — frontier is split three ways, per the review ask */
+  var FRONTIER=[
+    {name:"Anthropic — Claude",  short:"Anthropic",  color:"#2e7d32",share:0.56},
+    {name:"OpenAI — GPT",        short:"OpenAI",     color:"#1b7f79",share:0.29},
+    {name:"Google — Gemini",     short:"Google",     color:"#5b7794",share:0.15}
+  ];
+  var NONFRONTIER=[
+    {name:"Open-weight — Llama · Mistral · DBRX", short:"Open-weight",color:"#81c784",share:0.69},
+    {name:"Fine-tuned / task models",             short:"Fine-tuned", color:"#a5d6a7",share:0.31}
+  ];
+  var SURFACES=[
+    {name:"AI Gateway (external routing)",color:"#2e7d32",share:0.4324},
+    {name:"AI Functions",                 color:"#1b7f79",share:0.2067},
+    {name:"Vector Search",                color:"#4caf50",share:0.1555},
+    {name:"Genie / AI-BI",                color:"#81c784",share:0.1176},
+    {name:"Agents & MCP",                 color:"#a5d6a7",share:0.0878}
+  ];
+
+  /* group P&L, monthly, $M — Feb..Jul */
+  var MONTHS=["Feb","Mar","Apr","May","Jun","Jul"];
+  var AI_TREND=[4180,4390,4610,4870,5080,GROUP_SPEND]; /* $K/mo */
+  var OPEX={
+    stacks:[
+      {name:"Cost of Operations",   color:"var(--exp1)",values:[218,221,224,228,231,234]},
+      {name:"Corporate Functions",  color:"var(--exp2)",values:[58,59,59,60,61,62]},
+      {name:"Marketing & Distribution",color:"var(--exp3)",values:[26,26,27,27,28,28]},
+      {name:"Technology (non-AI)",  color:"var(--exp4)",values:[62,63,64,65,66,67]},
+      {name:"AI Platform",          color:"var(--ai)",hot:true,values:AI_TREND.map(function(v){return +(v/1000).toFixed(2);})},
+      {name:"Other",                color:"var(--exp5)",values:[19,19,20,20,21,21]}
+    ],
+    budget:{name:"Budgeted Opex",color:"#7f1d1d",values:[392,396,400,405,410,414]}
+  };
+  var REVENUE=[650,661,669,681,690,701]; /* $M/mo, group total */
+  var IT_BUDGET_MO=92;                   /* $M/mo */
+
+  var opexTotals=MONTHS.map(function(m,i){return sum(OPEX.stacks.map(function(s){return s.values[i];}));});
+  var aiPctOpex=MONTHS.map(function(m,i){return AI_TREND[i]/1000/opexTotals[i]*100;});
+  var aiPctRev=MONTHS.map(function(m,i){return AI_TREND[i]/1000/REVENUE[i]*100;});
+  var LAST=MONTHS.length-1;
+
+  /* ---------- derived: provider totals ---------- */
+  var frontierDollars=sum(TAX.map(function(r){return r.spend*r.frontier/100;}));
+  var frontierPct=frontierDollars/GROUP_SPEND*100;
+  var openPct=100-frontierPct;
+
+  /* ---------- derived: reallocation ---------- */
+  var allocMatrix=CCS.map(function(cc){
+    var a=ALLOC[cc.name];
+    return {cc:cc,basis:a.basis,shares:a.shares,amounts:a.shares.map(function(s){return cc.spend*s;})};
+  });
+  var lobNet=LOBS.map(function(lob,li){
+    var allocated=sum(allocMatrix.map(function(m){return m.amounts[li];}));
+    var net=lob.spend+allocated;
+    /* Blended frontier share: the reallocated dollars carry their own cost centre's
+       model mix, not the receiving LOB's. Weighting this way keeps total frontier
+       spend identical before and after reallocation. */
+    var frontierDollars=lob.spend*lob.frontier/100+
+      sum(allocMatrix.map(function(m){return m.amounts[li]*m.cc.frontier/100;}));
+    return {lob:lob,direct:lob.spend,allocated:allocated,net:net,frontier:frontierDollars/net*100};
+  });
+  /* ---------- derived: run / change ---------- */
+  var runChange=lobNet.map(function(n){
+    var f=LOBFIN[n.lob.name];
+    var run=n.net*f.runShare,change=n.net*(1-f.runShare);
+    return {name:n.lob.name,short:n.lob.short,net:n.net,run:run,change:change,
+      runPctOpex:run/1000/f.opex*100, changePctRev:change/1000/f.revenue*100,
+      opex:f.opex,revenue:f.revenue};
+  });
+  var runTotal=sum(runChange.map(function(r){return r.run;}));
+  var changeTotal=sum(runChange.map(function(r){return r.change;}));
+  var groupOpex=opexTotals[LAST],groupRev=REVENUE[LAST];
+
+  /* =========================================================================
+     CHART ENGINE — ported from the ProServe reference build.
+     Additions: `short` axis labels (full name still shown in the tooltip) and
+     `groupSplit`, which draws the rule and captions that separate the LOB block
+     from the cost-centre block.
+     ========================================================================= */
+  function chart(mount,o){
+    var n=o.cats.length,labels=o.short||o.cats;
+    var extraB=o.groupSplit?22:0;
+    var W=Math.max(560,n*(o.colw||88)+90),H=(o.h||300)+extraB,mL=56,mR=o.mR||14,mB=(o.rot?70:38)+extraB,mT=12;
+    var pw=W-mL-mR,ph=H-mT-mB;
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img"});
+    var y=function(v){return mT+ph-(v/o.yMax)*ph;};
+    for(var i=0;i<=o.yTicks;i++){var v=o.yMax*i/o.yTicks,yy=y(v);
+      svg.appendChild(el("line",{x1:mL,y1:yy,x2:W-mR,y2:yy,stroke:"#eef1f4","stroke-width":1}));
+      var t=el("text",{x:mL-8,y:yy+4,"text-anchor":"end","font-size":11,fill:"#9aa3ad"});
+      t.textContent=o.fmtTick?o.fmtTick(v):(o.unit||"")+(v%1?v.toFixed(1):Math.round(v))+(o.tickSuffix||"");
+      svg.appendChild(t);}
+    var bw=Math.min(o.maxBw||46,pw/n*0.56);
+    var annoPt=null;
+    function tipHtml(i){
+      var h="<b>"+o.cats[i]+"</b>",st=o.stacks.slice().reverse();
+      st.forEach(function(s){
+        if(s.values[i]<=0)return;
+        h+="<br><span"+(s.hot?' class="hl"':"")+">"+s.name+": "+fmtVal(s.values[i],o)+"</span>";});
+      if(o.line)h+="<br>"+o.line.name+": "+fmtVal(o.line.values[i],o);
+      if(o.tipExtra)h+="<br><span style=\"opacity:.75\">"+o.tipExtra(i)+"</span>";
+      return h;}
+    function fmtVal(v,oo){return (oo.unit||"")+v+(oo.suffix||"");}
+    o.cats.forEach(function(c,i){
+      var cx=mL+pw*(i+.5)/n,acc=0;
+      var faded=o.fadeFrom!=null&&i>=o.fadeFrom;
+      o.stacks.forEach(function(s){
+        var val=s.values[i];if(!val)return;
+        var hgt=(val/o.yMax)*ph,yy=y(acc+val);
+        if(o.annotate&&o.annotate.stackName===s.name&&o.annotate.at===i)annoPt={x:cx+bw/2,y:yy+hgt/2,color:s.color};
+        var r=el("rect",{x:cx-bw/2,y:yy,width:bw,height:Math.max(0,hgt-1.2),fill:s.color,opacity:faded?0.42:1});
+        r.addEventListener("mousemove",function(e){showTip(e,o.tipAll?tipHtml(i):"<b>"+c+"</b><br>"+s.name+": "+fmtVal(val,o));});
+        r.addEventListener("mouseleave",hideTip);svg.appendChild(r);acc+=val;});
+      var lab=el("text",o.rot
+        ?{x:cx,y:H-mB+15,"text-anchor":"end","font-size":10.5,fill:"#6b7480",transform:"rotate(-32 "+cx+" "+(H-mB+15)+")"}
+        :{x:cx,y:H-mB+20,"text-anchor":"middle","font-size":11,fill:"#6b7480"});
+      lab.textContent=labels[i];svg.appendChild(lab);
+    });
+    if(o.fadeFrom!=null&&o.divider){
+      var dx=mL+pw*o.fadeFrom/n;
+      svg.appendChild(el("line",{x1:dx,y1:mT,x2:dx,y2:mT+ph,stroke:"#5b7794","stroke-width":1.3}));
+      var dt=el("text",{x:dx+4,y:mT+12,"font-size":10,fill:"#5b7794",transform:"rotate(90 "+(dx+4)+" "+(mT+12)+")"});
+      dt.textContent=o.divider.label;svg.appendChild(dt);
+    }
+    if(o.groupSplit){
+      var gx=mL+pw*o.groupSplit.at/n;
+      svg.appendChild(el("line",{x1:gx,y1:mT,x2:gx,y2:H-mB+4,stroke:"#c9d1d9","stroke-width":1.4,"stroke-dasharray":"4 4"}));
+      var midL=mL+(gx-mL)/2,midR=gx+(W-mR-gx)/2,gy=H-6;
+      [[o.groupSplit.left,midL],[o.groupSplit.right,midR]].forEach(function(p){
+        var g=el("text",{x:p[1],y:gy,"text-anchor":"middle","font-size":10,"font-weight":700,fill:"#9aa3ad","letter-spacing":"0.08em"});
+        g.textContent=p[0].toUpperCase();svg.appendChild(g);});
+    }
+    if(o.line){
+      var d="",pts=[];
+      o.cats.forEach(function(c,i){var cx=mL+pw*(i+.5)/n,yy=y(o.line.values[i]);d+=(i?"L":"M")+cx+" "+yy+" ";pts.push([cx,yy,o.line.values[i],c,i]);});
+      svg.appendChild(el("path",{d:d,fill:"none",stroke:o.line.color,"stroke-width":2.4}));
+      pts.forEach(function(p){var dot=el("circle",{cx:p[0],cy:p[1],r:4,fill:"#fff",stroke:o.line.color,"stroke-width":2.2});
+        dot.addEventListener("mousemove",function(e){showTip(e,o.tipAll?tipHtml(p[4]):"<b>"+p[3]+"</b><br>"+o.line.name+": "+fmtVal(p[2],o));});
+        dot.addEventListener("mouseleave",hideTip);svg.appendChild(dot);});
+    }
+    /* callout for a slice too thin to read on its own — points at it rather than inflating it */
+    if(annoPt&&o.annotate.lines){
+      var lx=W-mR+16;
+      svg.appendChild(el("line",{x1:annoPt.x+2,y1:annoPt.y,x2:lx,y2:annoPt.y,stroke:annoPt.color,"stroke-width":1.2,"stroke-dasharray":"2 2"}));
+      svg.appendChild(el("circle",{cx:annoPt.x+2,cy:annoPt.y,r:2.6,fill:annoPt.color}));
+      o.annotate.lines.forEach(function(txt,k){
+        var t=el("text",{x:lx+6,y:annoPt.y+4+k*14,"font-size":11,"font-weight":k?600:800,fill:k?"#6b7480":"#a06000"});
+        t.textContent=txt;svg.appendChild(t);});
+    }
+    mount.innerHTML="";mount.appendChild(svg);
+  }
+
+  /* small area/line chart for a single series over time */
+  function areaLine(mount,o){
+    var n=o.cats.length;
+    var W=o.w||380,H=o.h||210,mL=48,mR=44,mB=32,mT=18;
+    var pw=W-mL-mR,ph=H-mT-mB;
+    var yMax=o.yMax,yMin=o.yMin||0;
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img"});
+    var x=function(i){return mL+pw*i/(n-1);},y=function(v){return mT+ph-(v-yMin)/(yMax-yMin)*ph;};
+    for(var i=0;i<=4;i++){var v=yMin+(yMax-yMin)*i/4,yy=y(v);
+      svg.appendChild(el("line",{x1:mL,y1:yy,x2:W-mR,y2:yy,stroke:"#eef1f4"}));
+      var t=el("text",{x:mL-8,y:yy+4,"text-anchor":"end","font-size":11,fill:"#9aa3ad"});
+      t.textContent=o.fmtTick(v);svg.appendChild(t);}
+    var area="M"+x(0)+" "+y(o.values[0]);
+    o.values.forEach(function(v,i){if(i)area+=" L"+x(i)+" "+y(v);});
+    area+=" L"+x(n-1)+" "+y(yMin)+" L"+x(0)+" "+y(yMin)+" Z";
+    svg.appendChild(el("path",{d:area,fill:o.color,"fill-opacity":.15}));
+    var d="";o.values.forEach(function(v,i){d+=(i?"L":"M")+x(i)+" "+y(v)+" ";});
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:o.color,"stroke-width":2.6}));
+    o.values.forEach(function(v,i){
+      var isEnd=i===n-1;
+      var dot=el("circle",{cx:x(i),cy:y(v),r:isEnd?5:4,fill:isEnd?o.color:"#fff",stroke:o.color,"stroke-width":2.2});
+      dot.addEventListener("mousemove",function(e){showTip(e,"<b>"+o.cats[i]+"</b><br>"+o.label+": "+o.fmtVal(v));});
+      dot.addEventListener("mouseleave",hideTip);svg.appendChild(dot);});
+    var endl=el("text",{x:x(n-1)+9,y:y(o.values[n-1])+4,"font-size":12,"font-weight":800,fill:o.color});
+    endl.textContent=o.fmtVal(o.values[n-1]);svg.appendChild(endl);
+    o.cats.forEach(function(c,i){var t2=el("text",{x:x(i),y:H-mB+17,"text-anchor":"middle","font-size":11,fill:"#6b7480"});t2.textContent=c;svg.appendChild(t2);});
+    mount.innerHTML="";mount.appendChild(svg);
+  }
+
+  /* ================= KPI ROW ================= */
+  function renderKpis(){
+    var variance=(GROUP_SPEND-GROUP_BUDGET)/GROUP_BUDGET*100;
+    var atRisk=TAX.filter(function(r){return r.spend/r.budget>=1.0;}).length;
+    var opexDelta=aiPctOpex[LAST]-aiPctOpex[0];
+    var revDelta=aiPctRev[LAST]-aiPctRev[0];
+    var tiles=[
+      {t:"AI Spend<br>(Actual vs. Budget)",v:fmtK(GROUP_SPEND),vc:"ink",
+       d:'<span class="'+(variance>0?"down":"up")+'">'+(variance>0?"▲":"▼")+" "+Math.abs(variance).toFixed(1)+"%</span> vs "+fmtK(GROUP_BUDGET)+" budget"},
+      {t:"AI as % of Opex",v:pct(aiPctOpex[LAST],2),vc:"ai",hot:true,
+       d:'<span class="down">▲ '+opexDelta.toFixed(2)+"pp</span> since "+MONTHS[0]},
+      {t:"AI as % of Revenue",v:pct(aiPctRev[LAST],2),vc:"ink",
+       d:'<span class="down">▲ '+revDelta.toFixed(2)+"pp</span> since "+MONTHS[0]},
+      {t:"Frontier vs.<br>Open-weight",v:Math.round(frontierPct)+" / "+Math.round(openPct),vc:"ink",
+       d:frontierPct>=60?"frontier-heavy":"balanced"},
+      {t:"Governance Coverage",v:"68%",vc:"ai",d:"traced to a named LOB or cost centre"},
+      {t:"Budgets At Risk",v:String(atRisk),vc:"crit",d:"of "+TAX.length+" LOBs &amp; cost centres"}
+    ];
+    var grid=document.getElementById("kpis");grid.innerHTML="";
+    tiles.forEach(function(t){
+      var k=document.createElement("div");k.className="kpi"+(t.hot?" hot":"");
+      k.innerHTML='<div class="t">'+t.t+'</div><div class="v '+t.vc+'">'+t.v+'</div><div class="d">'+t.d+"</div>";
+      grid.appendChild(k);});
+  }
+
+  /* ================= EXEC SUMMARY ================= */
+  function renderExec(){
+    var box=document.getElementById("execInsights");box.innerHTML="";
+    var variance=(GROUP_SPEND-GROUP_BUDGET)/GROUP_BUDGET*100;
+    var topCc=CCS.slice().sort(function(a,b){return b.spend-a.spend;})[0];
+    var over=TAX.filter(function(r){return r.spend/r.budget>=1.0;})
+      .sort(function(a,b){return b.spend/b.budget-a.spend/a.budget;});
+    var items=[
+      {cls:"insight",bulb:"💡",
+       html:"<b>AI Platform spend is "+fmtK(GROUP_SPEND)+"/month</b> <span class=\"pct warn\">("+pct(aiPctOpex[LAST],2)+" of group opex)</span>. It has grown "+
+            Math.round((AI_TREND[LAST]/AI_TREND[0]-1)*100)+"% since "+MONTHS[0]+" while total opex grew "+
+            Math.round((opexTotals[LAST]/opexTotals[0]-1)*100)+"% — which is why it now needs its own expense line rather than sitting inside Technology.",
+       act:'<button class="gbtn" data-jump="sec-opex">See the opex view</button>'},
+      {cls:"insight crit",bulb:"💡",
+       html:"<b>"+over.length+" of "+TAX.length+" LOBs and cost centres are at or over budget</b> <span class=\"pct bad\">("+over.slice(0,3).map(function(r){return r.short+" "+Math.round(r.spend/r.budget*100)+"%";}).join(" · ")+")</span>. Group-wide AI spend is still "+
+            (variance<0?Math.abs(variance).toFixed(1)+"% under":variance.toFixed(1)+"% over")+
+            " plan, so the problem is distribution, not the total — the overruns are funded by underspend elsewhere.",
+       act:'<button class="gbtn" data-jump="sec-control">Open spend controls</button>'},
+      {cls:"insight good",bulb:"💡",
+       html:"<b>"+fmtK(sum(CCS.map(function(r){return r.spend;})))+" of AI spend sits in cost centres, not in a revenue-earning LOB</b> <span class=\"pct ok\">("+
+            Math.round(sum(CCS.map(function(r){return r.spend;}))/GROUP_SPEND*100)+"% of the total)</span>. "+topCc.name+" alone is "+fmtK(topCc.spend)+
+            ". Until it is reallocated, every LOB P&amp;L understates what AI actually costs it.",
+       act:'<button class="gbtn" data-jump="sec-realloc">See the reallocation</button>'}
+    ];
+    items.forEach(function(it){
+      var d=document.createElement("div");d.className=it.cls;
+      d.innerHTML='<div class="bulb">'+it.bulb+'</div><div class="tx">'+it.html+'</div><div class="act">'+it.act+"</div>";
+      box.appendChild(d);});
+    wireJumps(box);
+  }
+
+  /* ================= AI AS % OF OPEX ================= */
+  function renderOpex(){
+    var yMax=Math.ceil(Math.max.apply(null,opexTotals.concat(OPEX.budget.values))*1.12/50)*50;
+    chart(document.getElementById("cOpex"),{
+      cats:MONTHS,colw:92,mR:158,stacks:OPEX.stacks,line:OPEX.budget,
+      yMax:yMax,yTicks:4,unit:"$",tickSuffix:"M",suffix:"M",tipAll:true,
+      tipExtra:function(i){return "AI = "+pct(aiPctOpex[i],2)+" of opex";},
+      annotate:{stackName:"AI Platform",at:LAST,
+        lines:["AI Platform "+fmtM(AI_TREND[LAST]/1000),pct(aiPctOpex[LAST],2)+" of opex"]}
+    });
+    var leg=document.getElementById("legOpex");leg.innerHTML="";
+    OPEX.stacks.slice().reverse().forEach(function(s){
+      leg.innerHTML+='<div class="li'+(s.hot?" hot":"")+'"><span class="sw" style="background:'+s.color+'"></span>'+s.name+(s.hot?' <span class="pill new" style="margin-left:6px">NEW</span>':"")+"</div>";});
+    leg.innerHTML+='<div class="li"><span class="sw line"></span>'+OPEX.budget.name+"</div>"+
+      '<div class="fnote">AI Platform is a thin band by design — that is the point of the chart on the right. Hover any month for the full stack plus AI&rsquo;s share of opex that month.</div>';
+
+    areaLine(document.getElementById("cOpexPct"),{
+      cats:MONTHS,values:aiPctOpex.map(function(v){return +v.toFixed(3);}),
+      color:"#ee9b00",label:"AI as % of opex",yMin:0,yMax:Math.ceil(aiPctOpex[LAST]*1.3*2)/2,
+      fmtTick:function(v){return v.toFixed(1)+"%";},fmtVal:function(v){return pct(v,2);}
+    });
+
+    document.getElementById("opexStats").innerHTML=
+      '<div class="capstat"><div class="k">AI as % of opex</div><div class="n">'+pct(aiPctOpex[LAST],2)+'</div><div class="sub">was '+pct(aiPctOpex[0],2)+" in "+MONTHS[0]+'</div></div>'+
+      '<div class="capstat"><div class="k">AI as % of revenue</div><div class="n">'+pct(aiPctRev[LAST],2)+'</div><div class="sub">was '+pct(aiPctRev[0],2)+" in "+MONTHS[0]+'</div></div>'+
+      '<div class="capstat"><div class="k">MoM growth</div><div class="n bad">▲ '+Math.round((AI_TREND[LAST]/AI_TREND[LAST-1]-1)*100)+'%</div><div class="sub">vs ▲1% for total opex</div></div>';
+
+    document.getElementById("opexHook").innerHTML=
+      "💡 <b>AI Platform</b> is the fastest-growing opex category — <b>▲"+
+      Math.round((AI_TREND[LAST]/AI_TREND[0]-1)*100)+"% since "+MONTHS[0]+
+      "</b>, and every other category is growing under 8%. The next question is what it is being spent on, and with which provider.";
+  }
+
+  /* ================= COCKPIT — PROVIDER / SURFACE ================= */
+  var mixMode="provider";
+  /* Spend is always shown as booked — the 11 rows of the taxonomy. The net,
+     post-reallocation view lives in the Reallocation section, which owns that story. */
+  function activeRows(){return TAX;}
+  function activeBudgets(){return TAX.map(function(r){return r.budget;});}
+  function renderCockpit(){
+    var rows=activeRows(),budgets=activeBudgets();
+    document.getElementById("mixSub").innerHTML=
+      "AI spend vs. budget for all "+rows.length+" LOBs and cost centres, as booked"+
+      " — flip the breakdown between model provider and platform surface. Same spend, two slicings: the bars do not change, the composition does.";
+    document.getElementById("mixTitle").textContent=
+      "AI Spend vs. Budget by LOB / Cost Centre — "+(mixMode==="provider"?"by Model Provider":"by Platform Surface");
+    document.getElementById("mixAxis").textContent="Line of business / cost centre";
+
+    var stacks;
+    if(mixMode==="provider"){
+      /* bottom-up: open-weight tail first, frontier providers on top */
+      stacks=NONFRONTIER.slice().reverse().map(function(p){
+        return {name:p.name,color:p.color,values:rows.map(function(r){return +(r.spend*(100-r.frontier)/100*p.share).toFixed(1);})};
+      }).concat(FRONTIER.slice().reverse().map(function(p){
+        return {name:p.name,color:p.color,values:rows.map(function(r){return +(r.spend*r.frontier/100*p.share).toFixed(1);})};
+      }));
+    } else {
+      stacks=SURFACES.slice().reverse().map(function(s){
+        return {name:s.name,color:s.color,values:rows.map(function(r){return +(r.spend*s.share).toFixed(1);})};
+      });
+    }
+    var totals=rows.map(function(r,i){return r.spend;});
+    var yMax=Math.ceil(Math.max.apply(null,totals.concat(budgets))*1.14/250)*250;
+    chart(document.getElementById("cMix"),{
+      cats:rows.map(function(r){return r.name;}),short:rows.map(function(r){return r.short;}),
+      colw:84,maxBw:46,rot:true,stacks:stacks,
+      line:{name:"AI Budget",color:"var(--green-line)",values:budgets.map(function(v){return +v.toFixed(0);})},
+      yMax:yMax,yTicks:4,unit:"$",suffix:"K",tipAll:true,
+      groupSplit:{at:LOB_COUNT,left:"Lines of business",right:"Cost centres"}
+    });
+
+    var leg=document.getElementById("legMix");
+    if(mixMode==="provider"){
+      leg.innerHTML=FRONTIER.map(function(p){
+        return '<div class="li"><span class="sw" style="background:'+p.color+'"></span>'+p.name+"</div>";}).join("")+
+        '<div class="fnote" style="margin:2px 0 4px">Frontier subtotal '+Math.round(frontierPct)+"% of spend</div>"+
+        NONFRONTIER.map(function(p){
+          return '<div class="li"><span class="sw" style="background:'+p.color+'"></span>'+p.name+"</div>";}).join("")+
+        '<div class="li"><span class="sw line"></span>AI Budget</div>';
+    } else {
+      leg.innerHTML=SURFACES.map(function(s){
+        return '<div class="li"><span class="sw" style="background:'+s.color+'"></span>'+s.name+"</div>";}).join("")+
+        '<div class="li"><span class="sw line"></span>AI Budget</div>';
+    }
+    document.getElementById("mixMethod").innerHTML=mixMode==="provider"
+      ? "Method: provider share comes off the destination model on every gateway row — a fact, not an estimate. Frontier share is measured per LOB and cost centre (Claims is the most frontier-heavy at "+
+        TAX.filter(function(r){return r.name==="Claims";})[0].frontier+"%, HR the least at "+
+        TAX.filter(function(r){return r.name==="HR";})[0].frontier+"%), then split across the three frontier providers at the group ratio."
+      : "Method: surface is the billing meter each request lands on (gateway, AI Functions, Vector Search, Genie, Agents/MCP). Group-average surface mix is applied per row in this wireframe; the live build reads each row&rsquo;s own mix.";
+    document.getElementById("mixBtnP").classList.toggle("on",mixMode==="provider");
+    document.getElementById("mixBtnS").classList.toggle("on",mixMode==="surface");
+  }
+
+  /* ================= GENIE ================= */
+  var GENIE=[
+    {q:"Which cost centres drive the most AI spend before reallocation?",a:""},
+    {q:"Where are we spending on frontier models that open-weight could cover?",a:""},
+    {q:"Which LOBs and cost centres are about to overrun their AI budget?",a:""}
+  ];
+  function renderGenie(){
+    var topCcs=CCS.slice().sort(function(a,b){return b.spend-a.spend;}).slice(0,3);
+    GENIE[0].a="<b>"+topCcs.map(function(r){return r.name+" ("+fmtK(r.spend)+")";}).join(", ")+"</b> are the three largest cost-centre consumers — together "+
+      Math.round(sum(topCcs.map(function(r){return r.spend;}))/GROUP_SPEND*100)+
+      "% of group AI spend. After reallocation, all of Claims lands on P&amp;C / Life Insurance, and Technology spreads across all five LOBs on seat count.";
+    GENIE[1].a="Frontier providers are <b>"+Math.round(frontierPct)+"% of AI spend ("+fmtK(frontierDollars)+"/mo)</b>, led by Anthropic at "+
+      Math.round(frontierPct*FRONTIER[0].share)+"% of group spend. <b>Claims (76% frontier)</b> and <b>Institutional Banking (71%)</b> are the most frontier-weighted. Flagged by spend, not task-suitability — validate with Model Risk before substituting.";
+    var over=TAX.slice().sort(function(a,b){return b.spend/b.budget-a.spend/a.budget;}).slice(0,4);
+    GENIE[2].a="<b>"+over.map(function(r){return r.name+" ("+Math.round(r.spend/r.budget*100)+"%)";}).join(", ")+"</b>. "+
+      "The two at 111% are already over; set a cap or an alert from the Control module. Note that two of the four are cost centres, so the overrun shows up in a LOB P&amp;L only after reallocation.";
+    var box=document.getElementById("genieChips");box.innerHTML="";
+    var ans=document.getElementById("genieAnswer");
+    GENIE.forEach(function(qa){
+      var c=document.createElement("button");c.className="chip";c.type="button";c.textContent=qa.q;
+      c.addEventListener("click",function(){
+        ans.innerHTML=qa.a+'<span class="src">Source: gold_ai_cost_observability × LOB / cost-centre dimension · Modules 1–3</span>';
+        ans.classList.add("show");});
+      box.appendChild(c);});
+  }
+
+  /* ================= SPEND CONTROLS ================= */
+  function utilStatus(u){return u>=108?"critical":u>=90?"warning":"good";}
+  function renderControl(){
+    var rows=activeRows(),budgets=activeBudgets();
+    var atRisk=rows.filter(function(r,i){return r.spend/budgets[i]>=1.0;}).length;
+    document.getElementById("controlTitle").textContent=
+      "Budget Performance — "+rows.length+" LOBs and cost centres, sorted by utilization";
+    document.getElementById("controlStats").innerHTML=
+      '<div class="capstat"><div class="k">Governed coverage</div><div class="n good">68%</div><div class="sub">of AI spend sits under a budget policy</div></div>'+
+      '<div class="capstat"><div class="k">Active budgets</div><div class="n">24</div><div class="sub">5 LOB · 6 cost centre · 9 team · 4 project</div></div>'+
+      '<div class="capstat"><div class="k">At or over budget</div><div class="n bad">'+atRisk+'</div><div class="sub">of '+rows.length+" tracked budgets</div></div>";
+
+    var list=rows.map(function(r,i){
+      var u=r.spend/budgets[i]*100;
+      return {name:r.name,kind:r.kind,spend:r.spend,budget:budgets[i],util:u,status:utilStatus(u)};
+    }).sort(function(a,b){return b.util-a.util;});
+    var mount=document.getElementById("utilList");mount.innerHTML="";
+    list.forEach(function(b){
+      var color=b.status==="critical"?"var(--red-d)":(b.status==="warning"?"var(--orange)":"#4caf50");
+      var row=document.createElement("div");row.className="utilrow";
+      var action=b.status==="critical"
+        ? '<button class="gbtn" data-toast="Budget policy adjustment queued (mock)">Adjust / Enforce</button>'
+        : (b.status==="warning" ? '<span style="font-size:12px;color:var(--good);font-weight:600">Alert set ✓</span>'
+                                : '<span style="font-size:12px;color:var(--faint)">On track</span>');
+      var scope=b.kind==="lob"?'<span class="chipScope lob">LOB</span>':'<span class="chipScope cc">COST CENTRE</span>';
+      row.innerHTML='<div class="nm">'+b.name+scope+"</div>"+
+        '<div class="utiltrack"><div class="utilfill" style="width:'+Math.min(b.util/120*100,100).toFixed(1)+"%;background:"+color+'"></div><div class="utilmark" style="left:83.3%"></div></div>'+
+        '<div class="amt"><b>'+fmtK(b.spend)+"</b> of "+fmtK(b.budget)+' · <b style="color:'+color+'">'+Math.round(b.util)+"%</b></div>"+
+        '<div class="act">'+action+"</div>";
+      row.addEventListener("mousemove",function(e){showTip(e,"<b>"+b.name+"</b><br>"+fmtK(b.spend)+" of "+fmtK(b.budget)+" budget ("+Math.round(b.util)+"%)");});
+      row.addEventListener("mouseleave",hideTip);
+      mount.appendChild(row);});
+    wireToasts(mount);
+  }
+
+  /* ================= REALLOCATION ================= */
+  function renderRealloc(){
+    var ccTotal=sum(CCS.map(function(r){return r.spend;}));
+    document.getElementById("reallocSub").innerHTML=
+      "<b>"+fmtK(ccTotal)+"/month ("+Math.round(ccTotal/GROUP_SPEND*100)+"% of group AI spend)</b> is booked to cost centres that do not carry revenue — Claims, Finance, Operations, Technology, HR and Others. "+
+      "This is the chargeback step: each cost centre&rsquo;s AI spend is pushed out to the lines of business on the driver Finance already uses, so a LOB P&amp;L reflects the full cost of the AI it consumes.";
+
+    var stacks=[{name:"Direct — own attributed spend",color:"#1b5e20",values:lobNet.map(function(n){return +n.direct.toFixed(0);})}]
+      .concat(allocMatrix.map(function(m){
+        return {name:"Allocated from "+m.cc.name,color:CC_COLOR[m.cc.name],values:m.amounts.map(function(v){return +v.toFixed(0);})};
+      }));
+    var totals=lobNet.map(function(n){return n.net;});
+    var yMax=Math.ceil(Math.max.apply(null,totals)*1.14/250)*250;
+    chart(document.getElementById("cRealloc"),{
+      cats:LOBS.map(function(r){return r.name;}),short:LOBS.map(function(r){return r.short;}),
+      colw:150,maxBw:64,rot:true,stacks:stacks,yMax:yMax,yTicks:4,unit:"$",suffix:"K",tipAll:true
+    });
+    var leg=document.getElementById("legRealloc");
+    leg.innerHTML='<div class="li"><span class="sw" style="background:#1b5e20"></span>Direct — own attributed spend</div>'+
+      allocMatrix.map(function(m){
+        return '<div class="li"><span class="sw" style="background:'+CC_COLOR[m.cc.name]+'"></span>from '+m.cc.name+"</div>";}).join("")+
+      '<div class="fnote">Hover a bar for the full build-up. Claims allocates entirely to P&amp;C / Life Insurance.</div>';
+
+    var body=document.getElementById("reallocBody");body.innerHTML="";
+    allocMatrix.forEach(function(m){
+      var top=0;m.shares.forEach(function(s,i){if(s>m.shares[top])top=i;});
+      var tr=document.createElement("tr");
+      tr.innerHTML="<td><b>"+m.cc.name+"</b></td>"+
+        '<td class="tnum">'+fmtK(m.cc.spend)+"</td>"+
+        '<td class="basis">'+m.basis+"</td>"+
+        "<td>"+LOBS[top].name+"</td>"+
+        '<td class="tnum">'+Math.round(m.shares[top]*100)+"%</td>"+
+        '<td><button class="gbtn" data-toast="Chargeback posted to LOB ledgers (mock)">Post to LOBs</button></td>';
+      body.appendChild(tr);});
+    var tr2=document.createElement("tr");tr2.className="totalrow";
+    tr2.innerHTML="<td>Total reallocated</td><td class=\"tnum\">"+fmtK(ccTotal)+"</td><td class=\"basis\">6 cost centres → "+LOB_COUNT+" LOBs</td><td>P&C / Life Insurance</td><td class=\"tnum\">"+
+      Math.round(sum(allocMatrix.map(function(m){return m.amounts[4];}))/ccTotal*100)+"%</td><td></td>";
+    body.appendChild(tr2);
+    wireToasts(body);
+  }
+
+  /* ================= VALUE LENS 2x2 ================= */
+  function renderValue(){
+    var cells=[
+      {cls:"run",lane:"Run the Bank",k:"AI spend — run",n:fmtK(runTotal),
+       sub:Math.round(runTotal/GROUP_SPEND*100)+"% of group AI spend. Keeping today&rsquo;s products, channels and controls running."},
+      {cls:"run",lane:"Run the Bank",k:"AI spend as % of opex",n:pct(runTotal/1000/groupOpex*100,2),
+       sub:"Measured against "+fmtM(groupOpex)+"/mo group opex — the right denominator for an operating cost."},
+      {cls:"change",lane:"Change the Bank",k:"AI spend — change",n:fmtK(changeTotal),
+       sub:Math.round(changeTotal/GROUP_SPEND*100)+"% of group AI spend. New products, new channels, migration and build work."},
+      {cls:"change",lane:"Change the Bank",k:"AI spend as % of revenue",n:pct(changeTotal/1000/groupRev*100,2),
+       sub:"Measured against "+fmtM(groupRev)+"/mo group revenue — the right denominator for an investment."}
+    ];
+    document.getElementById("valueCells").innerHTML=cells.map(function(c){
+      return '<div class="vcell '+c.cls+'"><div class="lane">'+c.lane+'</div><div class="k">'+c.k+'</div><div class="n">'+c.n+'</div><div class="sub">'+c.sub+"</div></div>";
+    }).join("");
+
+    var palette=["#2e7d32","#1b7f79","#5b7794","#ee9b00","#8c1d18"];
+    var leg=document.getElementById("legQuad");
+    leg.innerHTML=runChange.map(function(r,i){
+      return '<div class="li"><span class="sw" style="background:'+palette[i]+'"></span>'+r.name+"</div>";}).join("")+
+      '<div class="fnote">Bubble size = net AI spend. Dashed lines = portfolio medians on each axis.</div>';
+
+    var mount=document.getElementById("cQuad");
+    var W=660,H=380,mL=58,mR=18,mB=40,mT=18;
+    var pw=W-mL-mR,ph=H-mT-mB;
+    var xs=runChange.map(function(r){return r.runPctOpex;}),ys=runChange.map(function(r){return r.changePctRev;});
+    var xMax=Math.max.apply(null,xs)*1.2,yMaxV=Math.max.apply(null,ys)*1.25;
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img"});
+    var x=function(v){return mL+pw*v/xMax;},y=function(v){return mT+ph-v/yMaxV*ph;};
+    var yStep=yMaxV/4;
+    for(var g=0;g<=yMaxV+0.0001;g+=yStep){var yy=y(g);
+      svg.appendChild(el("line",{x1:mL,y1:yy,x2:W-mR,y2:yy,stroke:"#eef1f4"}));
+      var t=el("text",{x:mL-8,y:yy+4,"text-anchor":"end","font-size":11,fill:"#9aa3ad"});t.textContent=g.toFixed(2)+"%";svg.appendChild(t);}
+    var xStep=xMax/4;
+    for(var gx=0;gx<=xMax+0.0001;gx+=xStep){var xx=x(gx);
+      var tx=el("text",{x:xx,y:H-mB+18,"text-anchor":"middle","font-size":11,fill:"#9aa3ad"});tx.textContent=gx.toFixed(2)+"%";svg.appendChild(tx);}
+    var yAxisLbl=el("text",{x:14,y:mT+ph/2,"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#22364a",transform:"rotate(-90 14 "+(mT+ph/2)+")"});
+    yAxisLbl.textContent="Change the Bank — AI spend as % of revenue";svg.appendChild(yAxisLbl);
+    var mx=x(median(xs)),my=y(median(ys));
+    svg.appendChild(el("line",{x1:mx,y1:mT,x2:mx,y2:mT+ph,stroke:"#c9d1d9","stroke-width":1.2,"stroke-dasharray":"5 5"}));
+    svg.appendChild(el("line",{x1:mL,y1:my,x2:W-mR,y2:my,stroke:"#c9d1d9","stroke-width":1.2,"stroke-dasharray":"5 5"}));
+    function q(txt,xx,yy,anchor){var t=el("text",{x:xx,y:yy,"text-anchor":anchor,"font-size":10,fill:"#b3bcc5","font-weight":700});t.textContent=txt;svg.appendChild(t);}
+    q("AI-INTENSIVE ON BOTH — SCRUTINISE",W-mR-4,mT+14,"end");
+    q("RUN-HEAVY — AUTOMATE & OPTIMISE",W-mR-4,mT+ph-8,"end");
+    q("GROWTH-WEIGHTED — PROTECT",mL+6,mT+14,"start");
+    q("UNDER-INVESTED — HEADROOM",mL+6,mT+ph-8,"start");
+    var sizeMax=Math.max.apply(null,runChange.map(function(r){return r.net;}));
+    runChange.forEach(function(r,i){
+      var rad=6+Math.sqrt(r.net/sizeMax)*20;
+      var c=el("circle",{cx:x(r.runPctOpex),cy:y(r.changePctRev),r:rad,fill:palette[i],"fill-opacity":.72,stroke:"#fff","stroke-width":1.5});
+      c.addEventListener("mousemove",function(e){showTip(e,"<b>"+r.name+"</b><br>Net AI spend: "+fmtK(r.net)+
+        "<br><span class=\"hl\">Run: "+fmtK(r.run)+" = "+pct(r.runPctOpex,2)+" of "+fmtM(r.opex)+" opex</span>"+
+        "<br>Change: "+fmtK(r.change)+" = "+pct(r.changePctRev,2)+" of "+fmtM(r.revenue)+" revenue");});
+      c.addEventListener("mouseleave",hideTip);svg.appendChild(c);});
+    mount.innerHTML="";mount.appendChild(svg);
+
+    document.getElementById("quadMethod").innerHTML=
+      "Method: net AI spend per LOB (direct + reallocated, from Module 3) is split into run and change using the project/BAU tag already on the work. "+
+      "Run is divided by that LOB&rsquo;s opex; change by its revenue. Both denominators come from the LOB P&amp;L, so nothing new has to be collected. "+
+      "<b>P&amp;C / Life Insurance</b> sits far right because it absorbs all of Claims — a genuine cost, but one to read as a claims-automation story rather than a modelling overrun.";
+  }
+
+  /* ================= PROVIDER RISK ================= */
+  var RISK=[
+    {entity:"Retail Banking",init:"Fraud Detection Copilot",prov:"Anthropic — Claude",p:91,exp:"$4.2B deposits monitored"},
+    {entity:"Claims",init:"Claims Triage &amp; Adjudication",prov:"Anthropic — Claude",p:88,exp:"$1.9B claims paid / yr"},
+    {entity:"Payments",init:"Real-time AML Screening",prov:"OpenAI — GPT",p:84,exp:"42M transactions / day"},
+    {entity:"Institutional Banking (incl. Markets)",init:"Research &amp; Desk Copilot",prov:"Anthropic — Claude",p:77,exp:"$2.4B trading revenue"},
+    {entity:"Technology",init:"Engineering Copilot",prov:"OpenAI — GPT",p:73,exp:"3,100 engineers"},
+    {entity:"P&C / Life Insurance",init:"Underwriting Assistant",prov:"Google — Gemini",p:68,exp:"$680M written premium"}
+  ];
+  function renderRisk(){
+    var byProv=FRONTIER.map(function(p){return p.short+" "+Math.round(frontierPct*p.share)+"%";}).join(" · ");
+    document.getElementById("riskSub").innerHTML=
+      "Drill-down from the provider view above: same spend, read as concentration risk. Group mix is <b>"+byProv+
+      " · open-weight "+Math.round(openPct)+"%</b> — but the risk is per initiative. These route more than half their AI calls through a single provider, so an outage, a deprecation or a price move lands straight on the business outcome in the last column.";
+    var body=document.getElementById("riskBody");body.innerHTML="";
+    RISK.forEach(function(r){
+      var tr=document.createElement("tr");
+      var sev=r.p>=85?"var(--red-d)":(r.p>=75?"var(--orange)":"var(--muted)");
+      tr.innerHTML="<td>"+r.entity+"</td><td>"+r.init+"</td><td>"+r.prov+"</td>"+
+        '<td class="tnum" style="color:'+sev+'">'+r.p+"%</td><td>"+r.exp+"</td>"+
+        '<td><button class="gbtn" data-toast="Fallback route staged in the gateway (mock)">Set Fallback</button></td>';
+      body.appendChild(tr);});
+    wireToasts(body);
+    document.getElementById("riskMethod").textContent=
+      "Method: spend share by destination provider is a fact on every gateway row. Concentration = initiatives with >50% of calls on one provider, joined to the risk register for the exposure column. Showing 6 of 9 flagged.";
+  }
+
+  /* ================= FORECAST ================= */
+  /* Defaults chosen so the wireframe opens on the teachable case: the revenue
+     ceiling is the tighter of the two, and the projection breaches it in October
+     while still sitting under the IT-budget ceiling. */
+  var scenario={itPct:7.0,revPct:0.80};
+  function trailingRate(a){
+    var n=a.length,lb=Math.min(3,n-1),r=[];
+    for(var i=n-lb;i<n;i++)r.push(a[i]/a[i-1]);
+    return Math.pow(r.reduce(function(x,y){return x*y;},1),1/r.length);
+  }
+  function renderForecast(){
+    document.getElementById("itV").textContent=scenario.itPct.toFixed(1)+"%";
+    document.getElementById("brV").textContent=scenario.revPct.toFixed(2)+"%";
+    document.getElementById("fcastHow").innerHTML=
+      "<b>How to read it:</b> the CFO gives FP&amp;A two macro limits — a share of the IT budget and a share of revenue that AI should not exceed. The lower of the two is the tightest limit, and it is the one that actually binds. "+
+      "The projected line staying under it means inside plan; crossing it is the budgeting conversation. <b>Bases:</b> IT budget "+fmtM(IT_BUDGET_MO)+"/mo · revenue "+fmtM(groupRev)+"/mo.";
+
+    var rate=trailingRate(AI_TREND);
+    var months=MONTHS.concat(["Aug","Sep","Oct"]);
+    var fc=[],last=AI_TREND[AI_TREND.length-1];
+    for(var k=0;k<3;k++){last=last*rate;fc.push(last);}
+    var ceilIT=IT_BUDGET_MO*1000*scenario.itPct/100;
+    var ceilRV=groupRev*1000*scenario.revPct/100;
+    var itBinds=ceilIT<=ceilRV,ceil=Math.min(ceilIT,ceilRV);
+    var octProj=fc[2];
+    var GOOD="#2e7d32",BAD="#c1121f";
+    var itColor=octProj<=ceilIT?GOOD:BAD,rvColor=octProj<=ceilRV?GOOD:BAD;
+
+    var mount=document.getElementById("cFcast");
+    var W=640,H=290,mL=56,mR=64,mB=36,mT=14;
+    var pw=W-mL-mR,ph=H-mT-mB;
+    var yMax=Math.max.apply(null,[ceilIT,ceilRV].concat(AI_TREND).concat(fc))*1.15;
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img"});
+    var x=function(i){return mL+pw*i/(months.length-1);},y=function(v){return mT+ph-(v/yMax)*ph;};
+    for(var i=0;i<=5;i++){var vv=yMax*i/5,yy=y(vv);
+      svg.appendChild(el("line",{x1:mL,y1:yy,x2:W-mR,y2:yy,stroke:"#eef1f4"}));
+      var t=el("text",{x:mL-8,y:yy+4,"text-anchor":"end","font-size":11,fill:"#9aa3ad"});t.textContent=fmtK(vv);svg.appendChild(t);}
+    function seg(pts,color,dash,width){var dd="";pts.forEach(function(p,j){dd+=(j?"L":"M")+p[0]+" "+p[1]+" ";});
+      svg.appendChild(el("path",{d:dd,fill:"none",stroke:color,"stroke-width":width||2.4,"stroke-dasharray":dash||""}));}
+    seg(months.map(function(m,j){return [x(j),y(ceilIT)];}),itColor,"4 4",itBinds?2.6:1.4);
+    seg(months.map(function(m,j){return [x(j),y(ceilRV)];}),rvColor,"4 4",itBinds?1.4:2.6);
+    seg(AI_TREND.map(function(v,j){return [x(j),y(v)];}),"#1b4332");
+    var li=AI_TREND.length-1;
+    seg([[x(li),y(AI_TREND[li])]].concat(fc.map(function(v,j){return [x(li+1+j),y(v)];})),"#ee9b00","2 5");
+    fc.forEach(function(v,j){
+      var breach=v>ceil;
+      var dot=el("circle",{cx:x(li+1+j),cy:y(v),r:4,fill:"#fff",stroke:breach?BAD:"#ee9b00","stroke-width":2.2});
+      dot.addEventListener("mousemove",function(e){showTip(e,"<b>"+months[li+1+j]+"</b><br><span class=\"hl\">Projected: "+fmtK(v)+"</span><br>Tightest limit: "+fmtK(ceil)+"<br>"+(breach?'<b style="color:'+BAD+'">Over the limit</b>':"Within the limit"));});
+      dot.addEventListener("mouseleave",hideTip);svg.appendChild(dot);});
+    var lbl=el("text",{x:x(months.length-1)+7,y:y(fc[2])+4,"font-size":11,"font-weight":700,fill:"#b26e00"});lbl.textContent=fmtK(fc[2]);svg.appendChild(lbl);
+    var cIT=el("text",{x:mL+4,y:y(ceilIT)+(ceilIT>=ceilRV?-6:14),"font-size":10.5,"font-weight":itBinds?700:500,fill:itColor});
+    cIT.textContent="IT-budget ceiling "+fmtK(ceilIT)+(itBinds?" ◀ tightest":"");svg.appendChild(cIT);
+    var cRV=el("text",{x:mL+4,y:y(ceilRV)+(ceilRV>ceilIT?-6:14),"font-size":10.5,"font-weight":itBinds?500:700,fill:rvColor});
+    cRV.textContent="Revenue ceiling "+fmtK(ceilRV)+(itBinds?"":" ◀ tightest");svg.appendChild(cRV);
+    months.forEach(function(m,j){var tm=el("text",{x:x(j),y:H-mB+18,"text-anchor":"middle","font-size":11,fill:"#6b7480"});tm.textContent=m;svg.appendChild(tm);});
+    mount.innerHTML="";mount.appendChild(svg);
+
+    document.getElementById("fcastLegend").innerHTML=
+      "<span>— Actual</span><span style=\"color:#ee9b00\">·· ai_forecast() projection</span>"+
+      "<span style=\"color:"+itColor+"\">– – IT-budget ceiling</span><span style=\"color:"+rvColor+"\">– – Revenue ceiling</span>"+
+      "<span style=\"color:#9aa3ad\">(green = under · red = over)</span>";
+
+    var head=ceil-octProj;
+    document.getElementById("tRun").textContent=fmtK(octProj)+"/mo";
+    document.getElementById("tRunSub").textContent="annualised ≈ "+fmtK(octProj*12);
+    document.getElementById("tCeil").textContent=fmtK(ceil)+"/mo";
+    document.getElementById("tCeilSub").textContent="tightest: % of "+(itBinds?"IT budget":"revenue");
+    var h=document.getElementById("tHead");
+    h.textContent=(head>=0?"+":"−")+fmtK(Math.abs(head))+"/mo";
+    h.className="n "+(head>=0?"good":"bad");
+    document.getElementById("tHeadSub").textContent=head>=0?"projected spend stays within plan":"projected spend breaches the ceiling";
+  }
+
+  /* ================= WIRING ================= */
+  function wireToasts(scope){
+    scope.querySelectorAll("[data-toast]").forEach(function(b){
+      b.addEventListener("click",function(){showToast(b.dataset.toast);});});
+  }
+  function wireJumps(scope){
+    scope.querySelectorAll("[data-jump]").forEach(function(b){
+      b.addEventListener("click",function(){jumpTo(b.dataset.jump);});});
+  }
+  function jumpTo(id){
+    var t=document.getElementById(id);if(!t)return;
+    t.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  }
+
+  function renderAll(){
+    renderKpis();renderExec();renderOpex();renderCockpit();renderControl();
+    renderGenie();renderRealloc();renderValue();renderRisk();renderForecast();
+  }
+
+  document.getElementById("mixBtnP").addEventListener("click",function(){mixMode="provider";renderCockpit();});
+  document.getElementById("mixBtnS").addEventListener("click",function(){mixMode="surface";renderCockpit();});
+  document.getElementById("itS").addEventListener("input",function(e){scenario.itPct=+e.target.value;renderForecast();});
+  document.getElementById("brS").addEventListener("input",function(e){scenario.revPct=+e.target.value;renderForecast();});
+  document.getElementById("assistBtn").addEventListener("click",function(){jumpTo("sec-genie");showToast("Genie assistant opened (mock)");});
+
+  /* jump nav + active-section highlight */
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll("#jumpNav a"));
+  navLinks.forEach(function(a){
+    a.setAttribute("tabindex","0");a.setAttribute("role","link");
+    a.addEventListener("click",function(){jumpTo(a.dataset.sec);});
+    a.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();jumpTo(a.dataset.sec);}});
+  });
+  var secs=navLinks.map(function(a){return document.getElementById(a.dataset.sec);});
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting)return;
+        navLinks.forEach(function(a){a.classList.toggle("active",a.dataset.sec===en.target.id);});
+      });
+    },{rootMargin:"-88px 0px -70% 0px",threshold:0});
+    secs.forEach(function(s){if(s)io.observe(s);});
+  }
+  navLinks[0].classList.add("active");
+
+  wireToasts(document);wireJumps(document);
+  renderAll();
+})();
+</script>
+
+</body></html>

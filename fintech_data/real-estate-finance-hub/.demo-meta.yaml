@@ -1,0 +1,65 @@
+name: real-estate-finance-hub
+title: Real Estate Finance Intelligence Hub
+tagline: Prescriptive finance intelligence for REIT CFOs
+description: A full-stack Databricks App for the finance office of a single-family
+  rental REIT. It moves the finance team from descriptive dashboards to predictive
+  scenario planning to prescriptive mitigation — where seven AI agents don't just
+  say what to do, they execute it. Interactive scenario planning reprojects NOI in
+  real time, an embedded Claude assistant answers arbitrary-grain questions over
+  governed data, and an investor-reporting pipeline drafts board-ready narratives,
+  all over a realistic property GL star schema. Framed around a fictional REIT
+  (Vantage Residential Trust) so it re-skins for any real-estate or asset-management
+  account by editing a single BRAND block.
+sub_industry: wam_altinv
+use_cases:
+- Expense and NOI forecasting
+- Interactive scenario / what-if planning
+- Prescriptive budget-variance mitigation
+- Agentic investor and board reporting
+- Acquisition screening against a cap-rate hurdle
+- Self-serve financial analytics (NL to SQL)
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- AI/BI Dashboards
+- Mosaic AI / GenAI
+- Model Serving (Foundation Model APIs)
+- Unity Catalog (Governance)
+- Lakeflow Jobs
+personas:
+- VP Finance / FP&A
+- CFO
+- Investor Relations
+- Solutions Architect
+business_value: Finance teams at real-estate investment firms lose days to manual
+  variance analysis, spreadsheet-driven scenario planning, and hand-assembled board
+  and investor reporting — and they catch budget breaches only after the money is
+  spent. This demo shows how Databricks unifies the finance workflow on one governed
+  platform: scenarios that reproject in seconds instead of a week of spreadsheet
+  work, budget breaches surfaced with a one-click agent that drafts the reallocation
+  memo, and investor supplementals generated with a CFO approval gate. The
+  differentiator over a BI dashboard is that every screen ends in a recommended next
+  step and an agent is one click from executing it.
+data: A synthetic but prod-modeled property general-ledger star schema (fact GL
+  detail, property/geography dimensions, account hierarchy) shipped as parquet seeds
+  in setup/seed_data/. setup/01_build_data.py creates the catalog/schema/volume,
+  loads the star schema, and derives ~19 application tables (monthly financials,
+  revenue/expense transactions, property master, acquisition pipeline, agent run
+  history, saved scenarios, audit trail) via SQL. No real customer data — modeled on
+  a 61,000+ single-family-rental portfolio across 12 US markets.
+architecture: A Plotly Dash app deployed as a Databricks App queries Unity Catalog
+  tables through a serverless SQL warehouse. All AI features call a Claude endpoint
+  on Databricks Foundation Model serving via the app's service principal (no external
+  key). AI/BI Genie provides NL-to-SQL retrieval that Claude then narrates; an
+  embedded AI/BI (Lakeview) dashboard gives the governed BI view. Seven agents run
+  in-app synchronously and as scheduled Databricks Jobs (notebooks/), logging
+  immutable run records to Delta. Deployed via Databricks Asset Bundles
+  (databricks.yml); fully portable — the seed data ships in-repo with no dependency
+  on a source workspace.
+builders:
+- name: Emily Liu
+  handle: emily.liu@databricks.com
+owner: emily.liu@databricks.com
+repo_url: https://github.com/databricks-field-eng/real-estate-finance-hub
+app_url: ''

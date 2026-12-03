@@ -1,0 +1,61 @@
+{
+  "_README": "App config for the Meridian Advisory Firm Knowledge Copilot. Read by server/server.ts at boot, exposed (minus secrets) to the client via /api/config. JSON has no comments — help text lives in `_*_help` keys (ignored at runtime).",
+  "_dataBackend_help": "The assistant queries the Genie space (genieSpaceId) with its ask_genie tool and Vector Search with search_knowledge.",
+  "genieSpaceId": "01f1d473be131496bbd518db2d9a2e84",
+  "_agentModel_help": "Foundation Model endpoint backing the OpenAI Agents loop. MUST be databricks-gpt-5-4 (only Databricks-hosted model with the Responses API enabled).",
+  "agentModel": "databricks-gpt-5-4",
+  "_mlflow_help": "agentMlflowExperimentPath auto-creates the experiment at boot; the chat 'View trace' link points at it.",
+  "mlflowExperimentId": "",
+  "agentMlflowExperimentPath": "/Users/<your-databricks-username>/firm-knowledge-copilot-agent-traces",
+  "_data_help": "Delta source for the one-shot Lakebase mirror sync at boot (server/db/sync.ts). Firm-knowledge gold tables. sanitizationTriage is optional — sync falls back to the queue's triage_route if the ML predictions table doesn't exist yet.",
+  "data": {
+    "catalog": "proserv",
+    "schema": "knowledge_intelligence_hub",
+    "tables": {
+      "sanitizationQueue": "gold_sanitization_queue",
+      "discoverableAssets": "gold_discoverable_assets",
+      "people": "bronze_people",
+      "accessRequests": "bronze_access_requests",
+      "assetLifecycle": "gold_asset_lifecycle",
+      "sanitizationTriage": "gold_sanitization_triage_predictions"
+    }
+  },
+  "_previewVolumePath_help": "UC Volume path holding the rendered preview images. The /api/preview proxy serves bytes from here. preview_uri values are relative (e.g. previews/AST-NS-DECK_before.png).",
+  "previewVolumePath": "/Volumes/proserv/knowledge_intelligence_hub/raw_data",
+  "_meridianVolumePath_help": "UC Volume holding the 'meridian' synthetic corpus (_manifest/manifest.csv + inbox/ + practice folders). The Intake tab's Connected-sources endpoints read manifest.csv from here to show per-source synced/not-synced counts and to sync inbox docs into the sanitization queue.",
+  "meridianVolumePath": "/Volumes/proserv/knowledge_intelligence_hub/meridian",
+  "_branding_help": "App name surfaces in the dock header + sidebar.",
+  "branding": {
+    "appName": "Knowledge Intelligence Hub"
+  },
+  "_discoverPeopleExperts_help": "Feature flag for the additive Discover People/Experts views. Off = Discover behaves as before (the simple contributors list).",
+  "discoverPeopleExperts": true,
+  "_scope_logic_v2_help": "Feature flag for the derived Discover scope engine (Narrow/Recommended/Broaden computed per user from profile + engagements + relationship graphs, with user customization). Off = the fixed demo scopes behave exactly as before.",
+  "scope_logic_v2": true,
+  "_scopeAdminEmails_help": "Platform-admin allowlist for the Configure mode (graph/weights editing). EMPTY = every signed-in user is an admin (demo: admin is a generic persona). Add emails here (or swap lib/admin.ts for a Databricks group check) to lock it down.",
+  "scopeAdminEmails": [],
+  "_assistantScript_help": "Scripted demo chain — the dock's 'Suggested next' chip walks this list. Step 1 always available; later steps unlock when the previous assistant message contains a triggerAfter substring. Drives the 3-phase SANITIZE chain on the Northstar deck.",
+  "assistantScript": [
+    {
+      "prompt": "How should the Northstar deck be triaged, and what will be redacted?"
+    },
+    {
+      "prompt": "Sanitize and clear it. Show me the before and after.",
+      "triggerAfter": [
+        "redact",
+        "sanitize",
+        "clear",
+        "tier"
+      ]
+    },
+    {
+      "prompt": "Yes, clear it.",
+      "triggerAfter": [
+        "approve",
+        "clear",
+        "before",
+        "after"
+      ]
+    }
+  ]
+}

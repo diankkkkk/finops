@@ -1,0 +1,145 @@
+# AFC Suite — Risk Engine BWRA (Business-Wide Risk Assessment, AMLR Art. 10 / RSK-001), three jobs for
+# the compute → agent-draft → human-ratify lifecycle (the PRD's agent-assembles / human-approves pattern):
+#
+#   afc_risk_engine_bwra_compute — aggregates the customer book's champion scores into an immutable
+#     governance.bwra_assessments snapshot. Runs AFTER afc_risk_engine_batch (needs champion scores) and
+#     afc_data_model_setup (creates the governance schema). No schedule; parameterized trigger_type.
+#   afc_risk_engine_bwra_draft   — ai_query drafts a narrative from the latest snapshot into the
+#     append-only audit.bwra_narrative_drafts trace (a MACHINE draft, not a publication). Schedulable.
+#   afc_risk_engine_bwra_ratify  — the MLRO reviews a draft and ratifies it into the effective-dated,
+#     approved-only governance.bwra_publications. Human-gated: run MANUALLY, NOT a downstream task.
+resources:
+  jobs:
+    afc_risk_engine_bwra_compute:
+      name: "[${bundle.target}] AFC Suite — Risk Engine BWRA compute"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: scope
+          default: entity
+        - name: scope_entity_id
+          default: ENTITY
+        - name: trigger_type
+          default: manual
+        - name: input_as_of
+          default: ""
+
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+
+      tasks:
+        - task_key: bwra_compute
+          notebook_task:
+            notebook_path: ../notebooks/bwra_compute.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              scope: "{{job.parameters.scope}}"
+              scope_entity_id: "{{job.parameters.scope_entity_id}}"
+              trigger_type: "{{job.parameters.trigger_type}}"
+              input_as_of: "{{job.parameters.input_as_of}}"
+          environment_key: risk_env
+
+    afc_risk_engine_bwra_draft:
+      name: "[${bundle.target}] AFC Suite — Risk Engine BWRA narrative draft (agent)"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: scope
+          default: entity
+        - name: scope_entity_id
+          default: ENTITY
+        - name: model_endpoint
+          default: databricks-claude-sonnet-4-5
+
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+
+      tasks:
+        - task_key: bwra_draft
+          notebook_task:
+            notebook_path: ../notebooks/bwra_draft.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              scope: "{{job.parameters.scope}}"
+              scope_entity_id: "{{job.parameters.scope_entity_id}}"
+              model_endpoint: "{{job.parameters.model_endpoint}}"
+          environment_key: risk_env
+
+    afc_risk_engine_bwra_ratify:
+      name: "[${bundle.target}] AFC Suite — Risk Engine BWRA ratify (MLRO sign-off)"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      # Human-gated publication — every field is an MLRO decision, so all are parameters (no defaults for
+      # the identity/version/dates: a blank fails closed in the notebook rather than publishing silently).
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: draft_id
+          default: ""
+        - name: bwra_version
+          default: ""
+        - name: published_by
+          default: ""
+        - name: assessment_date
+          default: ""
+        - name: next_review_date
+          default: ""
+        - name: narrative
+          default: ""
+        - name: union_ra_reference
+          default: ""
+        - name: union_ra_version
+          default: ""
+        - name: national_ra_reference
+          default: ""
+        - name: national_ra_version
+          default: ""
+        - name: methodology_reference
+          default: ""
+
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+
+      tasks:
+        - task_key: bwra_ratify
+          notebook_task:
+            notebook_path: ../notebooks/bwra_ratify.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              draft_id: "{{job.parameters.draft_id}}"
+              bwra_version: "{{job.parameters.bwra_version}}"
+              published_by: "{{job.parameters.published_by}}"
+              assessment_date: "{{job.parameters.assessment_date}}"
+              next_review_date: "{{job.parameters.next_review_date}}"
+              narrative: "{{job.parameters.narrative}}"
+              union_ra_reference: "{{job.parameters.union_ra_reference}}"
+              union_ra_version: "{{job.parameters.union_ra_version}}"
+              national_ra_reference: "{{job.parameters.national_ra_reference}}"
+              national_ra_version: "{{job.parameters.national_ra_version}}"
+              methodology_reference: "{{job.parameters.methodology_reference}}"
+          environment_key: risk_env

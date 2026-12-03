@@ -1,0 +1,145 @@
+{
+  "data_sources": {
+    "tables": [
+      {
+        "column_configs": [
+          {
+            "column_name": "conversion_probability",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "email",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "phone",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "policy_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "revenue",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "state",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "time_elapsed_hrs",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "time_received",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "years_in_business",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "zip_code",
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}bi_customers"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "agent",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customer_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "email",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "past_claims",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "phone",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "policy_issued_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "policy_type",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "revenue",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "state",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "years_in_business",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "zip_code",
+            "enable_format_assistance": true
+          }
+        ],
+        "identifier": "financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}bi_customers_hist"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "content": [
+          "* Appetite refers to the number of policies issued recently\n",
+          "\n",
+          "* Product type refers to policy_type\n",
+          "\n",
+          "Product types: workers comp, commercial property, general liability, commercial auto, product liability \n",
+          "\n",
+          "always show conversion_probability as a percentage \n",
+          "\n",
+          "When asked about metrics to compare between 2 different periods, assume the comparison between November 2024 and December 2024 unless specified in the query\n",
+          "\n",
+          "Databricks SQL date syntax rules: never call DATE_ADD or DATEADD with a quoted unit string (e.g. DATE_ADD('month', 1, col) is invalid). Use date_add(date_col, N) for day offsets, add_months(date_col, N) for month offsets, or date_col >= current_date() - INTERVAL N DAYS for relative windows. To bucket by month use date_trunc('MONTH', date_col)."
+        ],
+        "id": "01f08387d52310379b5776608806a8a1"
+      }
+    ]
+  },
+  "version": 2
+}

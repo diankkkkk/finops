@@ -1,0 +1,7 @@
+resources:
+  genie_spaces:
+    insurance_distribution_optimization_net_promoter_score:
+      title: "Insurance Distribution Optimization - Net Promoter Score"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../build/genie/insurance_distribution_optimization_net_promoter_score.geniespace.json
+      parent_path: ${workspace.file_path}/genie

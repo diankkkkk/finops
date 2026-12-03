@@ -1,0 +1,100 @@
+{
+  "solution_name": "office-of-cfo-data-providers",
+  "title": "Office of the CFO \u2013 Data Provider Edition (Beacon CFO Pulse)",
+  "description": "A fully live, no-mock-data Databricks demo built for the data-provider CFO archetype, where revenue is licensing and cost is content acquisition. It covers four connected scenes\u2014FP&A morning view, product P&L with TCO drill-down, usage/revenue leakage detection, vendor cost scenario modeling, and client profitability with pricing approvals\u2014all reading from Unity Catalog Delta tables, Lakebase Postgres, and three embedded Genie spaces. The demo also ships a bring-your-own-data guide mapping Salesforce, NetSuite, ServiceNow, and Workday HCM Lakeflow Connect sources to the canonical bronze schema so it can be re-run on a customer's own data.",
+  "sub_industry": "fintech_data",
+  "use_cases": [
+    "Product P&L and TCO management",
+    "Revenue leakage and overage detection",
+    "Vendor cost scenario modeling",
+    "Client profitability and churn prediction",
+    "Pricing approval workflow"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "fintech_data",
+  "schema": "office_of_cfo_data_providers",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Data Engineering (Lakeflow)",
+    "Lakeflow Connect",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "AI/BI Dashboards",
+    "Machine Learning (MLflow)",
+    "Model Serving",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Office of the CFO \u2014 Beacon Data Group Edition\n\nA Databricks-native \"art of the possible\" demo built for the Beacon Data Group CFO team, for the **data-provider / data-licensing CFO archetype** \u2014 where revenue is licensing, cost is content acquisition, and the \"balance sheet\" is the product catalog and entitlement graph.\n\n## What this demo shows\n\nFour scenes built around the data-provider CFO storyboard from the product strategy team's brief:\n\n1. **Product P&L Command Center** \u2014 real-time product-level margin across the Beacon Data Group catalog (RatingsView, EntityBase, RatingsStream, ESGView, VerifyKYC, DefaultGauge, CreditScorer, etc.). Live ingestion of API gateway logs + CLM contracts + content vendor costs + GL into a governed product economics store.\n\n2. **Usage Monitoring & Revenue Leakage Detection** \u2014 entitlement vs. observed usage with ML-flagged overage and under-utilization. Maker-checker overage credit workflow round-trips through Lakebase Postgres and federated-joins back to UC.\n\n3. **Content Vendor Cost Intelligence & Margin Modeling** \u2014 scenario modeling on content vendor re-pricing (exchange feeds, ESG providers, alt-data vendors) with margin impact attribution by product family. Time-series forecast registered in MLflow.\n\n4. **Client Profitability & Pricing Approval** \u2014 fully-loaded margin per client, churn/upsell propensity from a registered UC model, deterministic Genie-orchestrated renewal recommendations, and a pricing approval workflow over Lakebase.\n\n## Data model & bring your own data\n\nThe raw/bronze layer mirrors the real source systems a data-provider CFO org ingests via **Lakeflow\nConnect** (Salesforce, NetSuite, ServiceNow, Workday HCM) and cloud-billing file exports (AWS/Azure/GCP),\nso the demo can be re-pointed at a customer's own data by editing only the conform notebooks.\n\n![Ingestion overview: source \u2192 bronze \u2192 conform \u2192 canonical \u2192 silver](docs/byod_pipeline_overview.png)\n\n- **`docs/BRING_YOUR_OWN_DATA.md`** \u2014 the input contract: which connections to create, which tables to\n  select, what each conform notebook maps, and the required columns per canonical table.\n- **[Data Model & Bring-Your-Own-Data Guide (Google Doc)](https://docs.google.com/document/d/1GFgvFbSAXp0PYw45X3AiLXGxrzbE5ajs1BCqQYPszVs/edit)** \u2014 the same guide, published.\n- **`docs/SOURCES.md`** \u2014 exact native-field \u2192 canonical-column mapping.\n- **`docs/DATA_FLOW.md`** \u2014 full flow: silver \u2192 gold \u2192 Lakebase serving \u2192 app.\n\n## Non-vaporware rules\n\n- Every numeric metric on screen reads from UC or Lakebase via the Flask backend. No mock JSON.\n- Every ML claim ties to an MLflow run ID and a UC-registered model.\n- Every Genie sample question is pre-tested with the expected answer captured in `genie/sample_questions.md`.\n- No dead buttons. If a control is in the UI, it does what it claims.\n\n## Stack\n\n- **Data:** UC Delta (bronze/silver/gold under `classic_stable_af2etd_catalog` catalog) + Lakebase Postgres for transactional workflow\n- **Compute:** Declarative Pipeline (DLT) for transforms, SQL Warehouse for serving\n- **ML:** MLflow + UC Model Registry \u2014 overage anomaly detection, vendor cost forecast, client propensity\n- **AI:** 3 Genie spaces with metric views + deterministic Python orchestrator (replaces AgentBricks)\n- **Viz:** AI/BI Lakeview dashboard\n- **App:** Databricks App \u2014 Flask backend, vanilla HTML + Tailwind frontend, deployed as `beacon-cfo-pulse`\n\n## Deploy\n\n```bash\ndatabricks bundle deploy --profile fevm\ndatabricks bundle run beacon_data_setup --profile fevm   # generates data, trains models, seeds Lakebase\ndatabricks bundle run beacon_cfo_pulse_app --profile fevm  # deploys the app\n```\n\n## Repo layout\n\n```\n.\n\u251c\u2500\u2500 databricks.yml              # DAB bundle root\n\u251c\u2500\u2500 resources/                  # DAB resource definitions (jobs, pipelines, app, dashboard)\n\u251c\u2500\u2500 notebooks/                  # Data generation, ML training, setup notebooks\n\u251c\u2500\u2500 pipelines/                  # DLT pipeline source\n\u251c\u2500\u2500 dashboards/                 # Lakeview dashboard JSON\n\u251c\u2500\u2500 genie/                      # Genie space configs + metric views + sample questions\n\u251c\u2500\u2500 lakebase/                   # Postgres DDL + seed data\n\u251c\u2500\u2500 app/                        # Flask backend + HTML scenes\n\u2514\u2500\u2500 docs/                       # Data flow, source/data-model docs, bring-your-own-data guide, lineage\n```\n\n## Status\n\nSee `docs/STATUS.md` for build progress.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "Product P&L",
+        "id": "${var.product_pl_genie_space_id}",
+        "kind": "genie_space",
+        "note": "References variable product_pl_genie_space_id in databricks.yml; backed by beacon_gold.genie_product_pl view"
+      },
+      {
+        "name": "Usage & Revenue Leakage",
+        "id": "${var.usage_revenue_genie_space_id}",
+        "kind": "genie_space",
+        "note": "References variable usage_revenue_genie_space_id in databricks.yml; backed by beacon_gold.genie_usage_revenue view"
+      },
+      {
+        "name": "Renewal Strategy",
+        "id": "${var.renewal_strategy_genie_space_id}",
+        "kind": "genie_space",
+        "note": "References variable renewal_strategy_genie_space_id in databricks.yml; backed by beacon_gold.genie_renewal_strategy view"
+      }
+    ],
+    "dashboards": [
+      {
+        "name": "CFO Pulse Lakeview Dashboard",
+        "id": "${var.dashboard_id}",
+        "kind": "lakeview_dashboard",
+        "note": "Optional; dashboard_id variable currently empty; created manually in workspace UI"
+      }
+    ],
+    "apps": [
+      {
+        "name": "beacon_cfo_pulse_app",
+        "id": "beacon_cfo_pulse_app",
+        "kind": "databricks_app",
+        "note": "Defined in resources/app.yml; deployed via DAB; has CAN_CONNECT_AND_CREATE on beacon-cfo-pulse-db Lakebase instance"
+      }
+    ],
+    "jobs": [
+      {
+        "name": "beacon_data_setup",
+        "id": "beacon_data_setup",
+        "kind": "job",
+        "note": "16-task job covering catalog/schema setup, synthetic-data generation, connector conform, DLT pipeline, ML training, metric views, Lakebase setup and serving sync; defined in DAB resources"
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

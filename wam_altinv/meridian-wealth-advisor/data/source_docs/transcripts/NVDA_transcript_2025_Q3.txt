@@ -1,0 +1,61 @@
+NVIDIA CORPORATION (NVDA) — Q3 FISCAL YEAR 2025 EARNINGS CONFERENCE CALL
+Earnings Date: August 27, 2025
+[Synthetic transcript prepared for demonstration purposes only. No real personal information is contained herein.]
+
+Overall management tone: POSITIVE (prepared remarks approximately 70.0% positive / 22.0% neutral / 8.0% negative). Note: Supply-constrained, strong backlog.
+
+--------------------------------------------------------------------------------
+PREPARED REMARKS
+--------------------------------------------------------------------------------
+
+Operator:
+Good afternoon and welcome to NVIDIA's third-quarter fiscal 2025 earnings conference call. Joining us today are the Chief Executive Officer and the Chief Financial Officer. As a reminder, this call is being recorded. I will now turn the call over to the Chief Executive Officer.
+
+Chief Executive Officer:
+Thank you, and good afternoon everyone. This was another outstanding quarter for NVIDIA. Demand for accelerated computing and generative AI infrastructure remains extraordinary, and I could not be more pleased with the momentum across our platform.
+
+Our Data Center business continues to be the standout story. On a full-year basis heading into fiscal 2025, data center revenue is on track to grow from approximately $47 billion to $115 billion, an increase of 142% year over year. That growth is driving total company revenue from roughly $60 billion to $130 billion, up 117%. These are remarkable numbers, and they reflect a fundamental shift in how the world's enterprises and cloud providers are building computing infrastructure.
+
+I want to be direct about our supply situation: we are supply-constrained. Demand meaningfully exceeds what we can ship today, and we are carrying a strong backlog into the coming quarters. We view this as a position of strength. We are working hand in hand with our manufacturing and packaging partners to expand capacity as quickly as responsibly possible.
+
+The strength here is broad-based across cloud, enterprise, and sovereign AI initiatives. Our platform strategy — combining GPUs, networking, and a rich software stack — continues to deepen our customer relationships. We are confident in the durability of this demand.
+
+Chief Financial Officer:
+Thank you. Let me add some financial color. As the CEO noted, the fiscal 2025 trajectory shows total revenue moving from $60 billion to $130 billion, a 117% increase, with Data Center revenue rising from $47 billion to $115 billion, up 142% year over year. Data Center now represents the substantial majority of our revenue.
+
+Gross margins expanded during the period, supported by the favorable Data Center mix and disciplined operating expense management. Free cash flow generation was very strong, and our balance sheet remains robust.
+
+On the topic of risk, I will note that as a large-cap technology leader we continue to see elevated regulatory and antitrust attention across multiple jurisdictions. We are engaging constructively with authorities. We characterize this as a headline and regulatory-action risk area, and it is not a reflection of our operating fundamentals, which remain exceptional. Overall, our tone on the business is decidedly positive: supply-constrained with a strong backlog.
+
+--------------------------------------------------------------------------------
+QUESTION AND ANSWER
+--------------------------------------------------------------------------------
+
+Analyst 1:
+Thanks for taking my question. Can you help us frame the durability of Data Center growth given the 142% year-over-year increase? Is this a pull-forward or sustainable?
+
+Chief Executive Officer:
+Great question. We believe this is sustainable rather than a pull-forward. The build-out of AI infrastructure is a multi-year, arguably multi-decade transition. Going from $47 billion to $115 billion in Data Center revenue reflects genuine, broad-based adoption. Our backlog and forward commitments give us high confidence in continued strong demand.
+
+Analyst 2:
+On supply — you mentioned you are supply-constrained. When do you expect supply and demand to come into better balance?
+
+Chief Financial Officer:
+We expect to remain supply-constrained in the near term given the strength of the backlog. We are adding capacity with our partners each quarter, and we anticipate gradual improvement. But to be clear, the constraint is a demand-driven high-class problem, and we are managing allocation carefully.
+
+Analyst 3:
+Can you comment on the regulatory environment? There has been press around antitrust scrutiny of large-cap tech.
+
+Chief Executive Officer:
+Sure. We take compliance seriously and engage cooperatively with regulators wherever we operate. It is fair to say that scrutiny of large-cap technology has increased, and we treat that as a real headline risk. That said, it sits alongside — and does not diminish — what are truly exceptional operating fundamentals. Revenue more than doubled to $130 billion this year. We remain focused on execution.
+
+Analyst 4:
+Last one — how should investors think about total revenue growth of 117% against your longer-term model?
+
+Chief Financial Officer:
+The 117% total revenue growth to $130 billion is exceptional and driven primarily by Data Center. We would not model triple-digit growth as a steady-state assumption, but we do see a long runway. The combination of strong backlog, expanding capacity, and platform breadth supports continued healthy growth from here.
+
+Operator:
+That concludes today's question-and-answer session. Thank you for joining NVIDIA's third-quarter fiscal 2025 earnings call.
+
+[End of synthetic transcript — NVIDIA Corporation (NVDA), Q3 FY2025.]

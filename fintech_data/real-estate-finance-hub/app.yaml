@@ -1,0 +1,46 @@
+command: ["gunicorn", "app:server", "-b", "0.0.0.0:8000", "--workers", "1", "--threads", "8", "--timeout", "120"]
+
+# Fill these in for YOUR target workspace after deploy (see SETUP.md / DEPLOY.md).
+# Data is built by setup/01_build_data.py into the catalog/schema below.
+env:
+  - name: RFH_CATALOG
+    value: "real_estate_finance_hub"
+  - name: RFH_SCHEMA
+    value: "finance"
+  - name: RFH_WAREHOUSE_ID
+    value: ""                        # ← serverless SQL warehouse id (required)
+  - name: RFH_LLM_ENDPOINT
+    value: "databricks-claude-sonnet-4-6"
+
+  # Embedded dashboard + Genie (optional — the app degrades gracefully without them)
+  - name: RFH_WORKSPACE_HOST
+    value: ""                        # ← https://<your-workspace>.cloud.databricks.com
+  - name: RFH_WORKSPACE_ID
+    value: ""                        # ← workspace org id (the ?o= value)
+  - name: RFH_DASHBOARD_ID
+    value: ""                        # ← printed by setup/02_build_dashboard.py
+  - name: RFH_GENIE_SPACE_ID
+    value: ""                        # ← Genie space id (optional)
+
+  # ── Branding — rebrand the whole app for any customer by editing these.
+  #    Omit any of them to fall back to the generic defaults in config.py.
+  - name: BRAND_COMPANY_NAME
+    value: "Real Estate Finance"
+  - name: BRAND_COMPANY_UPPER
+    value: "REAL ESTATE FINANCE"
+  - name: BRAND_APP_NAME
+    value: "Real Estate Finance Hub"
+  - name: BRAND_APP_SHORT
+    value: "Finance Hub"
+  - name: BRAND_TAGLINE
+    value: "Portfolio expense & forecasting intelligence"
+  - name: BRAND_PERSONA_NAME
+    value: "Jordan Avery"
+  - name: BRAND_PERSONA_INITIALS
+    value: "JA"
+  - name: BRAND_PERSONA_ROLE
+    value: "VP Finance"
+  - name: BRAND_INDUSTRY
+    value: "real estate investment firm"
+  - name: BRAND_PORTFOLIO_DESC
+    value: "a diversified portfolio across multiple US markets"

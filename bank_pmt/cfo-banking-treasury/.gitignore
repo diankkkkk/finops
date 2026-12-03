@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+frontend/dist/
+.env
+.DS_Store
+.codex-tmp/
+.databricks/

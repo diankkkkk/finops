@@ -1,0 +1,45 @@
+---
+title: "Beacon CFO Pulse — Ingestion Overview: Source → Bronze → Conform → Canonical"
+---
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "primaryColor": "#1e1e2e",
+    "primaryTextColor": "#cdd6f4",
+    "primaryBorderColor": "#45475a",
+    "lineColor": "#a6adc8",
+    "fontFamily": "monospace",
+    "fontSize": "13px"
+  },
+  "flowchart": { "curve": "basis", "padding": 14, "nodeSpacing": 40, "rankSpacing": 70 }
+}}%%
+flowchart LR
+    classDef src   fill:#0d2040,stroke:#3b82f6,color:#bfdbfe
+    classDef nat   fill:#241200,stroke:#f59e0b,color:#fef3c7
+    classDef canon fill:#100b00,stroke:#fbbf24,color:#fef9c3
+    classDef vol   fill:#091330,stroke:#60a5fa,color:#bfdbfe
+
+    subgraph LC["Path A — Lakeflow Connect (managed connector → native Delta object → conform notebook)"]
+      direction TB
+      sf["Salesforce"]:::src     -->|Lakeflow Connect| sf_b["bronze_sfdc_*"]:::nat
+      ns["NetSuite"]:::src       -->|Lakeflow Connect| ns_b["bronze_netsuite_*"]:::nat
+      snow["ServiceNow"]:::src   -->|Lakeflow Connect| snow_b["bronze_servicenow_incident"]:::nat
+      wd["Workday HCM"]:::src    -->|Lakeflow Connect| wd_b["bronze_workday_get_workers"]:::nat
+
+      sf_b   -->|"conform 01e"| sf_c["client_master · product_catalog<br/>contracts_clm · entitlements"]:::canon
+      ns_b   -->|"conform 01f"| ns_c["gl_revenue · invoices<br/>finance_opex_other · vendor_content_costs"]:::canon
+      snow_b -->|"conform 01g"| snow_c["support_tickets"]:::canon
+      wd_b   -->|"conform 01h"| wd_c["bronze_workday_workers"]:::canon
+    end
+
+    subgraph FILE["Path B — File export → Auto Loader (billing exports; no managed connector)"]
+      direction TB
+      cloud["AWS · Azure · GCP<br/>billing exports"]:::src -->|file| vol[("UC Volume<br/>cost_feeds/")]:::vol
+      vol -->|"Auto Loader (01c)"| cloud_b["bronze_aws_cur · bronze_azure_cost<br/>bronze_gcp_billing<br/><i>(conformed in DLT silver)</i>"]:::canon
+      api["API Gateway"]:::src -->|log export| api_b["api_gateway_logs<br/><i>(direct)</i>"]:::canon
+    end
+
+    sf_c & ns_c & snow_c & wd_c & cloud_b & api_b --> silver["SILVER (DLT views)<br/>cleanse · join · currency → USD<br/>roll up to monthly grain"]:::src
+
+    style LC   fill:#140800,stroke:#d97706,color:#fef3c7
+    style FILE fill:#0a1628,stroke:#3b82f6,color:#bfdbfe

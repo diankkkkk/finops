@@ -1,0 +1,49 @@
+# AFC Suite — KYC provisioning (setup), a deploy-time job SEPARATE from the inference (batch) job.
+# Registers KYC's onboarding UC functions into ${catalog}.${kyc_schema}, creates the documents +
+# artifacts volumes, builds + publishes the agent-framework wheel to ${catalog}.${kyc_schema}.artifacts
+# for the intake app's boot install, and grants the intake app's service principal its UC access.
+# Idempotent (CREATE OR REPLACE / IF NOT EXISTS). Run on deploy, before afc_kyc_batch (which consumes
+# the registered functions) and before starting afc-kyc-intake (which needs the wheel + grants):
+#   databricks bundle run afc_kyc_setup -t <target>
+# This is provisioning, not inference — it does NOT belong inside afc_kyc_batch (mirrors how
+# afc_data_model_setup and afc_agent_ledger_setup are their own jobs).
+resources:
+  jobs:
+    afc_kyc_setup:
+      name: "[${bundle.target}] AFC Suite — KYC setup (register UC functions, publish wheel, grant app SP)"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: kyc_schema
+          default: gold
+
+      environments:
+        - environment_key: kyc_setup_env
+          spec:
+            client: "5"
+            dependencies:
+              # the afc-kyc + afc-agent-framework wheels (built by the DABs artifacts: section) provide
+              # the `kyc` + `agent_framework` packages setup.py imports. Paths relative to THIS yaml's
+              # dir (modules/kyc/resources/): ../dist = kyc wheel, ../../../libs/dist = framework wheel.
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              # `build` lets setup (re)build the agent-framework wheel it publishes to the artifacts Volume.
+              - build
+
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../notebooks/setup.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              kyc_schema: "{{job.parameters.kyc_schema}}"
+              # app_name lets setup auto-resolve + grant the intake app's SP (volume/table/audit
+              # privileges) with no hand-passed id; skips gracefully if the app isn't deployed yet.
+              app_name: "afc-kyc-intake"
+              # the synced bundle files root — setup builds the agent-framework wheel from
+              # <files>/libs and publishes it to the artifacts Volume for the app's boot install.
+              bundle_files_path: "${workspace.file_path}"
+          environment_key: kyc_setup_env

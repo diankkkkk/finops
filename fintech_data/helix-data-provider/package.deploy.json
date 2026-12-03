@@ -1,0 +1,9 @@
+{
+  "name": "helix",
+  "version": "0.1.0",
+  "private": true,
+  "_comment": "Minimal package.json shipped to Apps. Real deps live in app-server/standalone/node_modules (Next.js self-contained bundle). Apps' npm install runs against THIS file and has nothing to do, finishing in seconds.",
+  "scripts": {
+    "start": "node app-server/standalone/server.js"
+  }
+}

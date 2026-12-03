@@ -1,0 +1,38 @@
+# Bundle-managed setup/teardown jobs. `bundle deploy` creates them (removable via
+# `bundle destroy`, so no orphan jobs). They run setup/sql_job.py against job
+# compute, substituting the demo schema from bundle vars. The full end-to-end
+# orchestration (Genie/MAS/KA/VS/Lakebase provisioning) lives in scripts/deploy.sh.
+resources:
+  jobs:
+    meridian_wealth_demo_setup:
+      name: "[${bundle.target}] Meridian Wealth Demo — Setup (schema + tables)"
+      tasks:
+        - task_key: setup_sql
+          spark_python_task:
+            python_file: ../setup/sql_job.py
+            parameters:
+              - "--sql-file"
+              - "${workspace.file_path}/setup/setup.sql"
+              - "--schema-fqn"
+              - "${var.catalog}.${var.schema}"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"
+    meridian_wealth_demo_teardown:
+      name: "[${bundle.target}] Meridian Wealth Demo — Teardown (drop schema)"
+      tasks:
+        - task_key: teardown_sql
+          spark_python_task:
+            python_file: ../setup/sql_job.py
+            parameters:
+              - "--sql-file"
+              - "${workspace.file_path}/setup/teardown.sql"
+              - "--schema-fqn"
+              - "${var.catalog}.${var.schema}"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"

@@ -1,0 +1,59 @@
+bundle:
+  name: loan-doc-assistant
+
+variables:
+  catalog:
+    description: Unity Catalog catalog name
+    default: your_catalog
+  schema:
+    description: Unity Catalog schema name
+    default: loan_doc_assistant
+
+resources:
+  apps:
+    loan_doc_assistant:
+      name: investment-doc-assistant
+      source_code_path: .
+      description: RAG-based Knowledge Assistant for loan document analysis
+      permissions:
+        - level: CAN_USE
+          group_name: users
+
+  jobs:
+    ingestion_job:
+      name: loan-doc-ingestion
+      tags:
+        industry_vertical: wam_altinv
+        demo_name: investment_doc_assistant
+        builders: patrick.chan
+        core_products: AgentBricks
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: '2'
+            dependencies:
+              - pypdf
+      tasks:
+        - task_key: ingest_document
+          notebook_task:
+            notebook_path: ./notebooks/ingestion.py
+          environment_key: default
+
+targets:
+  # Default target. The workspace host resolves from your Databricks CLI profile
+  # (or DATABRICKS_HOST), so any SA can deploy into their own workspace with
+  # `databricks bundle deploy -t dev`.
+  dev:
+    default: true
+
+  # Host resolves from the deploying SA's CLI profile / the Gateway-provisioned
+  # app binding, so the guild's dev/prod workspace URLs are not hardcoded here.
+  fins-dev:
+    variables:
+      catalog: wam_altinv
+      schema: investment_doc_assistant
+
+  fins-prod:
+    variables:
+      catalog: fins_shared
+      schema: loan_doc_assistant

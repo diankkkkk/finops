@@ -1,0 +1,31 @@
+# Declarative Unity Catalog objects for the fi-research demo.
+# The schema + volumes are created by `bundle deploy`; the 48 Delta tables are
+# produced into this schema by the `fi_research_data_build` job, and the model
+# versions are registered by the `fi_research_mlflow` job.
+resources:
+  schemas:
+    fi_demo:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "fi-research demo — Delta tables backing the FI Research Intelligence app."
+
+  volumes:
+    filings:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.fi_demo.name}
+      name: filings
+      volume_type: MANAGED
+      comment: "EDGAR / FOMC / synthetic source documents fetched by the data-build job."
+    staging:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.fi_demo.name}
+      name: staging
+      volume_type: MANAGED
+      comment: "CSV/parquet handoff for the external-data fetchers."
+
+  registered_models:
+    fi_altsig_factor_model:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.fi_demo.name}
+      name: ${var.model_name}
+      comment: "AltSig factor model (Champion) — predicts issuer OAS from systematic + alt signals."

@@ -1,0 +1,52 @@
+APPLE INC. (AAPL) — Q3 FISCAL 2025 EARNINGS CONFERENCE CALL
+Date: July 31, 2025 | Asset Class: Public Equities | Strategy: Large Cap Core
+Tone: Positive (Prepared remarks sentiment: 64.0% positive / 26.0% neutral / 10.0% negative)
+Note: Management confident on services and pipeline.
+
+[This is a synthetic transcript prepared for demonstration purposes.]
+
+=========================
+PREPARED REMARKS
+=========================
+
+OPERATOR:
+Good afternoon, and welcome to Apple's third quarter fiscal year 2025 earnings conference call. Joining us today are Chief Executive Officer Tim Cook and Chief Financial Officer Luca Maestri. I'll now turn the call over to Mr. Cook.
+
+TIM COOK (Chief Executive Officer):
+Thank you, and good afternoon, everyone. I'm pleased to report a strong quarter that reflects the momentum across our business. Fiscal 2025 is shaping up to be an excellent year for Apple. Total net revenue is on track to reach $416 billion, up 6.4 percent from the $391 billion we delivered in fiscal 2024. I could not be more confident in the durability of our Services business and in the strength of our product pipeline, including the artificial-intelligence features we are rolling out across our platforms.
+
+Our Services segment continues to be a standout. Services revenue growth accelerated to plus 14 percent this year, up one percentage point from the plus 13 percent we saw in fiscal 2024. That acceleration speaks to the loyalty of our customers and the expanding value we deliver across the App Store, cloud, advertising, and subscriptions. We feel very good about where the pipeline is headed, and I want to be clear: we are confident on both services and our roadmap.
+
+LUCA MAESTRI (Chief Financial Officer):
+Thank you, Tim. Our financial results this year underscore the health of the business. Gross margin expanded to 46.9 percent, an improvement of 0.7 percentage points over the 46.2 percent we posted in fiscal 2024. That expansion was driven by a favorable mix shift toward higher-margin Services, supply-chain efficiencies, and disciplined pricing. Revenue of $416 billion, up 6.4 percent, combined with margin expansion, reflects the operating leverage in our model. We continue to return significant capital to shareholders while investing aggressively in R&D. Our balance sheet remains exceptionally strong.
+
+=========================
+QUESTION AND ANSWER
+=========================
+
+ANALYST 1 (Morgan Stanley):
+Thanks for taking the question. The plus 14 percent Services growth is impressive. How sustainable is that acceleration into next year?
+
+TIM COOK:
+We're very optimistic. Moving from plus 13 percent to plus 14 percent reflects broad-based strength, not a one-time event. The installed base keeps growing, engagement is up, and we have new services and features in the pipeline. We feel confident this momentum can continue.
+
+ANALYST 2 (Goldman Sachs):
+On gross margin — you expanded to 46.9 percent this year. Is that a new baseline, or should we expect give-back?
+
+LUCA MAESTRI:
+We view the 0.7-point expansion to 46.9 percent as structural rather than temporary. The Services mix is the biggest driver, and Services is a durable, high-margin business. We're comfortable with margins around this level going forward.
+
+ANALYST 3 (JP Morgan):
+A question on AI. There's investor concern that Apple is behind peers on generative AI. How do you respond?
+
+TIM COOK:
+We hear the question, and I'd point to our pipeline. We take a deliberate, privacy-first approach to on-device intelligence. I'm confident in what we're shipping and what's coming. Our approach integrates AI where it genuinely improves the customer experience, and I think you'll see the payoff over the coming quarters.
+
+ANALYST 4 (Bank of America):
+Congratulations on the quarter. Any color on the overall demand environment as you close out fiscal 2025?
+
+LUCA MAESTRI:
+Demand has been resilient across categories. With revenue reaching $416 billion, up 6.4 percent, and Services at plus 14 percent, we're closing the year from a position of strength. We remain confident heading into fiscal 2026.
+
+OPERATOR:
+That concludes today's call. Thank you for joining.

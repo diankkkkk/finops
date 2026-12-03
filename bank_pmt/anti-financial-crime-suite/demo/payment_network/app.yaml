@@ -1,0 +1,26 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "api:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  # Explicit Lakebase connection (autoscaling project — not attachable as an app DB resource,
+  # which only accepts provisioned instances). The app SP (PGUSER = its client id, which holds a
+  # Lakebase role on the project) mints a per-connection OAuth credential via ENDPOINT_NAME (db.py).
+  - name: ENDPOINT_NAME
+    value: "projects/afc-screening-rt/branches/production/endpoints/primary"
+  - name: PGHOST
+    value: "ep-spring-shape-d2zyjgwt.database.us-east-1.cloud.databricks.com"
+  - name: PGUSER
+    value: "7e05c19a-5492-4040-a62f-7b0765956fc8"
+  - name: PGDATABASE
+    value: "afc_demo"
+  - name: PGPORT
+    value: "5432"
+  - name: PGSSLMODE
+    value: "require"

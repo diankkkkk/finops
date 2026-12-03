@@ -1,0 +1,61 @@
+name: banking-tokenized-deposit
+title: Tokenized Deposit Control Tower for Banking
+tagline: One governed view across every payment rail
+description: 'A runnable Databricks demo for banking executives showing how a global
+  bank can operate across both traditional (SWIFT/FEDWIRE/ACH) and tokenized deposit
+  rails simultaneously. It demonstrates unified AML monitoring, cross-rail fraud detection,
+  intraday liquidity analytics, reconciliation, and natural-language querying—proving
+  that tokenization moves the money but Databricks handles the hard part: governance,
+  compliance, and intelligence.'
+sub_industry: banking_payments
+use_cases:
+- Cross-rail AML monitoring
+- Tokenized deposit operations
+- Intraday liquidity management
+- Payment reconciliation
+- Financial crime detection
+databricks_features:
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Unity Catalog (Governance)
+- Lakebase
+- Databricks Apps
+- Delta Lake
+personas:
+- CFO / Treasury
+- AML Officer
+- Operations Lead
+- Head of Digital Assets
+- Banking Executive
+business_value: 'Banks adopting tokenized deposits face a critical blind spot: traditional
+  AML monitors see SWIFT/FEDWIRE/ACH but miss blockchain activity, while blockchain
+  monitors see wallet addresses but not customer identity. This demo shows how Databricks
+  unifies both rails into a single governed lakehouse, enabling cross-rail fraud detection
+  (catching layering patterns invisible on either rail alone), automated reconciliation,
+  real-time liquidity visibility, and AI-powered investigation—reducing compliance
+  costs and eliminating settlement blind spots.'
+data: 'Synthetic deterministic banking data including ~100 corporate customers, ~200
+  accounts, ~120 wallets, ~3,000 blockchain transactions, ~5,000 core payments, KYC
+  events, and FX transactions over a 30-day window. Two scripted scenarios anchor
+  the demo: a legitimate $50M intragroup tokenized transfer (Acme Manufacturing) and
+  a CRITICAL cross-rail money laundering pattern (Nova Shipping Ltd). All data is
+  generated programmatically with a fixed seed and loaded directly into Unity Catalog
+  via the SQL Statement Execution API.'
+architecture: Synthetic banking events (blockchain + core payments) land in a Delta
+  Lake bronze layer, are enriched and normalized into a cross-rail silver layer (wallet-to-customer
+  resolution, unified payment schema), then aggregated into governed gold tables (transaction_360,
+  AML alerts, liquidity positions, reconciliation status, executive metrics) with
+  12 semantic metric views. Unity Catalog governs lineage and access. A Genie space
+  with a banking ontology enables natural-language querying over gold. Lakebase (managed
+  Postgres) stores operational state (AML cases, investigator notes). A Databricks
+  App (FastAPI + React) serves role-based dashboards, with Mosaic AI Foundation Models
+  powering the AML investigation copilot and Genie fallback.
+builders:
+- name: Naeem Rehman
+  handle: naeem.rehman@databricks.com
+owner: naeem.rehman@databricks.com
+repo_url: https://github.com/databricks-field-eng/tokenized-deposit-control-tower
+app_url: ''
+dbdemos_tracker_id: fins-banking-tokenized-deposit

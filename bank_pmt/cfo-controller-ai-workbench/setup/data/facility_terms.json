@@ -1,0 +1,1822 @@
+{
+"columns": [
+"asset_id",
+"contractual_maturity",
+"amortization_type",
+"extension_option",
+"last_amendment_date",
+"amendment_note",
+"source_document"
+],
+"types": [
+"STRING",
+"STRING",
+"STRING",
+"BOOLEAN",
+"STRING",
+"STRING",
+"STRING"
+],
+"rows": [
+[
+"LC-0001",
+"2031-02-02",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0001 (executed 2024-10-07)"
+],
+[
+"CB-0002",
+"2031-06-06",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0002 (executed 2025-05-15)"
+],
+[
+"RM-0003",
+"2027-03-15",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0003 (executed 2023-09-24)"
+],
+[
+"CL-0004",
+"2028-02-07",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0004 (executed 2022-06-13)"
+],
+[
+"RC-0005",
+"2027-04-24",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0005 (executed 2025-03-09)"
+],
+[
+"LC-0006",
+"2029-02-25",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0006 (executed 2023-03-17)"
+],
+[
+"SB-0007",
+"2029-07-20",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0007 (executed 2025-10-03)"
+],
+[
+"CL-0008",
+"2032-05-25",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0008 (executed 2022-11-18)"
+],
+[
+"RM-0009",
+"2030-04-05",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0009 (executed 2024-11-17)"
+],
+[
+"CL-0010",
+"2029-02-25",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0010 (executed 2022-02-24)"
+],
+[
+"TL-0011",
+"2032-12-23",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0011 (executed 2025-04-18)"
+],
+[
+"TF-0012",
+"2027-02-11",
+"Bullet",
+"true",
+"2025-09-14",
+"Maturity extended via amendment; risk system holds pre-amendment date",
+"Facility Agreement TF-0012 (executed 2025-02-08)"
+],
+[
+"CL-0013",
+"2028-11-16",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0013 (executed 2022-09-08)"
+],
+[
+"RC-0014",
+"2031-07-12",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0014 (executed 2023-02-04)"
+],
+[
+"CL-0015",
+"2031-06-26",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0015 (executed 2022-01-13)"
+],
+[
+"PF-0016",
+"2026-08-26",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0016 (executed 2025-04-28)"
+],
+[
+"CB-0017",
+"2032-07-02",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0017 (executed 2025-08-07)"
+],
+[
+"PF-0018",
+"2031-12-26",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0018 (executed 2025-05-14)"
+],
+[
+"CB-0019",
+"2026-01-19",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0019 (executed 2022-12-11)"
+],
+[
+"TL-0020",
+"2026-11-28",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0020 (executed 2023-02-20)"
+],
+[
+"LC-0021",
+"2029-11-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0021 (executed 2022-10-03)"
+],
+[
+"CB-0022",
+"2028-08-11",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0022 (executed 2023-11-21)"
+],
+[
+"LC-0023",
+"2027-09-09",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0023 (executed 2022-02-18)"
+],
+[
+"RM-0024",
+"2029-09-23",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0024 (executed 2024-05-06)"
+],
+[
+"TL-0025",
+"2031-06-07",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0025 (executed 2024-10-07)"
+],
+[
+"CL-0026",
+"2026-06-25",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0026 (executed 2025-05-02)"
+],
+[
+"RC-0027",
+"2026-02-23",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0027 (executed 2025-09-01)"
+],
+[
+"TF-0028",
+"2026-05-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0028 (executed 2023-07-05)"
+],
+[
+"CB-0029",
+"2029-10-24",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0029 (executed 2024-09-28)"
+],
+[
+"SB-0030",
+"2027-12-11",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0030 (executed 2023-07-01)"
+],
+[
+"SB-0031",
+"2026-08-08",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0031 (executed 2022-07-28)"
+],
+[
+"IL-0032",
+"2028-02-25",
+"Bullet",
+"false",
+"2025-09-14",
+"Maturity extended via amendment; risk system holds pre-amendment date",
+"Facility Agreement IL-0032 (executed 2023-07-11)"
+],
+[
+"LC-0033",
+"2030-07-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0033 (executed 2024-01-04)"
+],
+[
+"TL-0034",
+"2031-07-01",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0034 (executed 2023-05-02)"
+],
+[
+"RM-0035",
+"2026-12-10",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0035 (executed 2024-11-28)"
+],
+[
+"IL-0036",
+"2029-11-24",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0036 (executed 2023-07-22)"
+],
+[
+"TL-0037",
+"2030-10-21",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0037 (executed 2023-07-26)"
+],
+[
+"RC-0038",
+"2031-02-10",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0038 (executed 2025-12-06)"
+],
+[
+"CB-0039",
+"2026-01-08",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0039 (executed 2023-04-05)"
+],
+[
+"PF-0040",
+"2029-08-13",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0040 (executed 2023-12-23)"
+],
+[
+"CL-0041",
+"2032-08-22",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0041 (executed 2022-08-05)"
+],
+[
+"RC-0042",
+"2032-09-16",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0042 (executed 2023-11-09)"
+],
+[
+"RM-0043",
+"2028-09-03",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0043 (executed 2023-05-11)"
+],
+[
+"SB-0044",
+"2028-09-15",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0044 (executed 2022-07-14)"
+],
+[
+"PF-0045",
+"2029-01-12",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0045 (executed 2022-10-13)"
+],
+[
+"TL-0046",
+"2028-07-16",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0046 (executed 2023-08-08)"
+],
+[
+"PF-0047",
+"2030-01-13",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0047 (executed 2025-03-20)"
+],
+[
+"RC-0048",
+"2027-08-11",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0048 (executed 2024-07-11)"
+],
+[
+"PF-0049",
+"2031-09-02",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0049 (executed 2022-08-01)"
+],
+[
+"CL-0050",
+"2027-04-05",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0050 (executed 2023-01-20)"
+],
+[
+"IL-0051",
+"2031-12-04",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0051 (executed 2023-10-20)"
+],
+[
+"LC-0052",
+"2029-07-23",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0052 (executed 2024-10-22)"
+],
+[
+"CB-0053",
+"2032-02-26",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0053 (executed 2024-11-20)"
+],
+[
+"PF-0054",
+"2028-01-28",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0054 (executed 2022-09-21)"
+],
+[
+"RC-0055",
+"2030-11-09",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0055 (executed 2025-03-24)"
+],
+[
+"LC-0056",
+"2029-04-25",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0056 (executed 2023-02-09)"
+],
+[
+"IL-0057",
+"2030-04-03",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0057 (executed 2024-09-01)"
+],
+[
+"CL-0058",
+"2027-05-22",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0058 (executed 2023-07-23)"
+],
+[
+"IL-0059",
+"2031-09-25",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0059 (executed 2023-06-04)"
+],
+[
+"RC-0060",
+"2027-05-08",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0060 (executed 2024-02-27)"
+],
+[
+"CL-0061",
+"2026-09-10",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0061 (executed 2023-05-02)"
+],
+[
+"CL-0062",
+"2028-03-02",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0062 (executed 2025-08-15)"
+],
+[
+"RM-0063",
+"2031-01-05",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0063 (executed 2022-10-21)"
+],
+[
+"RM-0064",
+"2032-10-08",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0064 (executed 2025-10-20)"
+],
+[
+"LC-0065",
+"2026-10-24",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0065 (executed 2024-10-20)"
+],
+[
+"CB-0066",
+"2027-09-03",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0066 (executed 2022-03-08)"
+],
+[
+"RC-0067",
+"2028-12-10",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0067 (executed 2024-01-08)"
+],
+[
+"CB-0068",
+"2030-04-21",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0068 (executed 2023-07-04)"
+],
+[
+"SB-0069",
+"2031-10-10",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0069 (executed 2023-05-20)"
+],
+[
+"IL-0070",
+"2029-08-03",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0070 (executed 2024-09-18)"
+],
+[
+"TF-0071",
+"2031-10-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0071 (executed 2022-02-08)"
+],
+[
+"CL-0072",
+"2031-08-09",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0072 (executed 2023-08-17)"
+],
+[
+"RM-0073",
+"2029-05-22",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0073 (executed 2024-07-23)"
+],
+[
+"TF-0074",
+"2030-01-22",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0074 (executed 2022-07-28)"
+],
+[
+"CB-0075",
+"2032-01-07",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0075 (executed 2025-11-15)"
+],
+[
+"IL-0076",
+"2031-10-26",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0076 (executed 2025-02-01)"
+],
+[
+"PF-0077",
+"2031-03-16",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0077 (executed 2022-08-04)"
+],
+[
+"RC-0078",
+"2027-07-07",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0078 (executed 2023-08-18)"
+],
+[
+"PF-0079",
+"2031-05-27",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0079 (executed 2024-01-10)"
+],
+[
+"TL-0080",
+"2030-07-15",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0080 (executed 2024-09-25)"
+],
+[
+"CB-0081",
+"2028-12-16",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0081 (executed 2023-07-02)"
+],
+[
+"SB-0082",
+"2030-06-28",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0082 (executed 2022-03-17)"
+],
+[
+"TL-0083",
+"2029-11-05",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0083 (executed 2022-12-05)"
+],
+[
+"IL-0084",
+"2032-06-28",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0084 (executed 2025-11-03)"
+],
+[
+"RC-0085",
+"2027-11-22",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0085 (executed 2022-10-03)"
+],
+[
+"RM-0086",
+"2032-02-15",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0086 (executed 2022-11-23)"
+],
+[
+"TF-0087",
+"2029-03-08",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0087 (executed 2024-06-12)"
+],
+[
+"SB-0088",
+"2027-08-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0088 (executed 2025-10-22)"
+],
+[
+"CL-0089",
+"2030-03-03",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0089 (executed 2025-05-22)"
+],
+[
+"PF-0090",
+"2026-11-13",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0090 (executed 2024-12-10)"
+],
+[
+"IL-0091",
+"2028-04-21",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0091 (executed 2023-10-26)"
+],
+[
+"SB-0092",
+"2029-01-19",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0092 (executed 2022-05-26)"
+],
+[
+"IL-0093",
+"2027-09-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0093 (executed 2025-03-07)"
+],
+[
+"RC-0094",
+"2028-02-15",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0094 (executed 2024-12-28)"
+],
+[
+"CB-0095",
+"2026-07-01",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0095 (executed 2025-09-12)"
+],
+[
+"TF-0096",
+"2032-11-12",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0096 (executed 2024-10-13)"
+],
+[
+"CL-0097",
+"2031-02-21",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0097 (executed 2024-10-08)"
+],
+[
+"IL-0098",
+"2030-03-13",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0098 (executed 2022-02-08)"
+],
+[
+"TL-0099",
+"2026-08-20",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0099 (executed 2023-07-21)"
+],
+[
+"TF-0100",
+"2028-02-22",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0100 (executed 2025-04-28)"
+],
+[
+"PF-0101",
+"2031-04-21",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0101 (executed 2022-08-03)"
+],
+[
+"SB-0102",
+"2032-09-07",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0102 (executed 2023-02-27)"
+],
+[
+"SB-0103",
+"2027-03-18",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0103 (executed 2022-05-28)"
+],
+[
+"CL-0104",
+"2028-01-06",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0104 (executed 2024-04-19)"
+],
+[
+"RM-0105",
+"2028-09-19",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0105 (executed 2025-08-25)"
+],
+[
+"TL-0106",
+"2032-07-14",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0106 (executed 2022-01-16)"
+],
+[
+"RC-0107",
+"2027-02-05",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0107 (executed 2022-06-20)"
+],
+[
+"LC-0108",
+"2031-02-28",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0108 (executed 2025-02-26)"
+],
+[
+"RM-0109",
+"2031-08-03",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0109 (executed 2024-06-05)"
+],
+[
+"RM-0110",
+"2030-09-18",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0110 (executed 2023-09-02)"
+],
+[
+"CL-0111",
+"2030-09-07",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0111 (executed 2024-06-04)"
+],
+[
+"RM-0112",
+"2028-10-08",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0112 (executed 2024-02-25)"
+],
+[
+"SB-0113",
+"2026-03-28",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0113 (executed 2024-06-12)"
+],
+[
+"SB-0114",
+"2030-04-13",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0114 (executed 2022-02-24)"
+],
+[
+"SB-0115",
+"2026-01-05",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0115 (executed 2024-10-20)"
+],
+[
+"CB-0116",
+"2026-05-22",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0116 (executed 2022-06-14)"
+],
+[
+"CB-0117",
+"2028-04-25",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0117 (executed 2022-01-07)"
+],
+[
+"TF-0118",
+"2027-03-13",
+"Bullet",
+"false",
+"2025-09-14",
+"Maturity extended via amendment; risk system holds pre-amendment date",
+"Facility Agreement TF-0118 (executed 2025-12-14)"
+],
+[
+"RM-0119",
+"2031-11-14",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0119 (executed 2025-10-13)"
+],
+[
+"SB-0120",
+"2026-07-28",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0120 (executed 2025-12-12)"
+],
+[
+"LC-0121",
+"2028-04-11",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0121 (executed 2025-05-24)"
+],
+[
+"RM-0122",
+"2031-11-27",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0122 (executed 2023-06-12)"
+],
+[
+"CB-0123",
+"2027-11-16",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0123 (executed 2023-11-03)"
+],
+[
+"LC-0124",
+"2027-08-03",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0124 (executed 2024-11-11)"
+],
+[
+"IL-0125",
+"2026-05-15",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0125 (executed 2022-06-17)"
+],
+[
+"TF-0126",
+"2032-02-20",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0126 (executed 2022-11-28)"
+],
+[
+"TL-0127",
+"2030-11-07",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0127 (executed 2022-08-26)"
+],
+[
+"SB-0128",
+"2032-06-23",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0128 (executed 2025-02-26)"
+],
+[
+"CB-0129",
+"2030-03-12",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0129 (executed 2025-09-17)"
+],
+[
+"PF-0130",
+"2028-02-11",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0130 (executed 2022-11-21)"
+],
+[
+"PF-0131",
+"2029-11-26",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0131 (executed 2022-05-18)"
+],
+[
+"TF-0132",
+"2028-08-07",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0132 (executed 2024-03-07)"
+],
+[
+"RM-0133",
+"2030-12-17",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0133 (executed 2022-09-25)"
+],
+[
+"PF-0134",
+"2030-03-24",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0134 (executed 2023-12-25)"
+],
+[
+"IL-0135",
+"2027-05-26",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0135 (executed 2025-04-18)"
+],
+[
+"LC-0136",
+"2030-07-06",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0136 (executed 2024-07-17)"
+],
+[
+"IL-0137",
+"2026-12-28",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0137 (executed 2025-06-18)"
+],
+[
+"SB-0138",
+"2027-08-12",
+"Bullet",
+"false",
+"2025-09-14",
+"Maturity extended via amendment; risk system holds pre-amendment date",
+"Facility Agreement SB-0138 (executed 2023-07-03)"
+],
+[
+"CL-0139",
+"2028-03-05",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0139 (executed 2022-12-21)"
+],
+[
+"RC-0140",
+"2028-04-27",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0140 (executed 2022-02-01)"
+],
+[
+"IL-0141",
+"2029-11-26",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0141 (executed 2022-01-08)"
+],
+[
+"RC-0142",
+"2030-04-23",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0142 (executed 2022-11-17)"
+],
+[
+"CB-0143",
+"2026-09-18",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0143 (executed 2022-09-12)"
+],
+[
+"RC-0144",
+"2031-01-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0144 (executed 2025-06-09)"
+],
+[
+"TF-0145",
+"2031-08-21",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0145 (executed 2023-11-15)"
+],
+[
+"RC-0146",
+"2027-01-11",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0146 (executed 2023-01-26)"
+],
+[
+"TL-0147",
+"2028-06-28",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0147 (executed 2022-11-07)"
+],
+[
+"RM-0148",
+"2029-07-11",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0148 (executed 2025-07-24)"
+],
+[
+"TL-0149",
+"2026-07-20",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0149 (executed 2022-12-14)"
+],
+[
+"RM-0150",
+"2030-12-14",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0150 (executed 2024-05-15)"
+],
+[
+"CL-0151",
+"2028-11-26",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0151 (executed 2024-10-14)"
+],
+[
+"RC-0152",
+"2031-06-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0152 (executed 2022-04-25)"
+],
+[
+"SB-0153",
+"2032-02-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0153 (executed 2024-06-15)"
+],
+[
+"TF-0154",
+"2027-08-17",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0154 (executed 2022-01-24)"
+],
+[
+"IL-0155",
+"2031-08-07",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0155 (executed 2023-10-10)"
+],
+[
+"RM-0156",
+"2031-12-21",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0156 (executed 2024-03-23)"
+],
+[
+"CB-0157",
+"2028-09-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0157 (executed 2023-08-01)"
+],
+[
+"TL-0158",
+"2029-12-24",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0158 (executed 2022-02-10)"
+],
+[
+"PF-0159",
+"2031-02-15",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0159 (executed 2022-03-11)"
+],
+[
+"SB-0160",
+"2027-05-06",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0160 (executed 2022-02-17)"
+],
+[
+"CB-0161",
+"2027-11-18",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0161 (executed 2024-02-09)"
+],
+[
+"IL-0162",
+"2027-10-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0162 (executed 2022-09-21)"
+],
+[
+"LC-0163",
+"2032-01-03",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0163 (executed 2024-10-02)"
+],
+[
+"CB-0164",
+"2026-08-21",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0164 (executed 2025-10-21)"
+],
+[
+"CB-0165",
+"2026-12-02",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0165 (executed 2025-05-15)"
+],
+[
+"RC-0166",
+"2031-06-24",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0166 (executed 2023-06-28)"
+],
+[
+"TF-0167",
+"2029-02-09",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0167 (executed 2022-06-08)"
+],
+[
+"RM-0168",
+"2027-03-27",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0168 (executed 2025-10-14)"
+],
+[
+"SB-0169",
+"2029-01-03",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0169 (executed 2025-08-10)"
+],
+[
+"CB-0170",
+"2029-10-27",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0170 (executed 2022-01-10)"
+],
+[
+"CL-0171",
+"2031-06-25",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0171 (executed 2025-03-09)"
+],
+[
+"TL-0172",
+"2032-10-22",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0172 (executed 2025-09-09)"
+],
+[
+"PF-0173",
+"2032-03-07",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0173 (executed 2024-09-12)"
+],
+[
+"SB-0174",
+"2027-10-17",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0174 (executed 2025-09-15)"
+],
+[
+"LC-0175",
+"2032-05-19",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0175 (executed 2025-10-24)"
+],
+[
+"LC-0176",
+"2031-02-14",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0176 (executed 2022-06-11)"
+],
+[
+"RC-0177",
+"2030-08-06",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0177 (executed 2023-12-02)"
+],
+[
+"CB-0178",
+"2029-06-14",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0178 (executed 2022-04-01)"
+],
+[
+"CB-0179",
+"2026-12-05",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0179 (executed 2025-12-24)"
+],
+[
+"TL-0180",
+"2032-12-22",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0180 (executed 2024-11-25)"
+],
+[
+"CB-0181",
+"2032-05-23",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement CB-0181 (executed 2024-04-10)"
+],
+[
+"RC-0182",
+"2030-11-18",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0182 (executed 2024-05-04)"
+],
+[
+"TF-0183",
+"2028-12-03",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TF-0183 (executed 2023-05-02)"
+],
+[
+"IL-0184",
+"2030-05-18",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0184 (executed 2023-04-27)"
+],
+[
+"LC-0185",
+"2031-09-08",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0185 (executed 2023-04-02)"
+],
+[
+"PF-0186",
+"2032-03-01",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0186 (executed 2025-02-22)"
+],
+[
+"RC-0187",
+"2028-11-02",
+"Bullet",
+"false",
+"2025-09-14",
+"Maturity extended via amendment; risk system holds pre-amendment date",
+"Facility Agreement RC-0187 (executed 2023-05-11)"
+],
+[
+"RC-0188",
+"2028-10-20",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0188 (executed 2024-01-01)"
+],
+[
+"RC-0189",
+"2030-08-09",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0189 (executed 2025-03-28)"
+],
+[
+"SB-0190",
+"2026-12-11",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement SB-0190 (executed 2024-12-06)"
+],
+[
+"LC-0191",
+"2028-02-13",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0191 (executed 2025-07-17)"
+],
+[
+"RC-0192",
+"2029-04-15",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0192 (executed 2023-01-09)"
+],
+[
+"LC-0193",
+"2028-12-08",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement LC-0193 (executed 2022-05-21)"
+],
+[
+"IL-0194",
+"2031-05-12",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0194 (executed 2024-12-04)"
+],
+[
+"RC-0195",
+"2030-08-25",
+"Bullet",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RC-0195 (executed 2024-07-23)"
+],
+[
+"RM-0196",
+"2027-03-11",
+"Amortizing",
+"true",
+null,
+"Original terms; no amendment",
+"Facility Agreement RM-0196 (executed 2023-10-18)"
+],
+[
+"TL-0197",
+"2031-05-24",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement TL-0197 (executed 2022-09-15)"
+],
+[
+"CL-0198",
+"2028-12-03",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement CL-0198 (executed 2022-01-14)"
+],
+[
+"IL-0199",
+"2031-07-12",
+"Bullet",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement IL-0199 (executed 2023-11-24)"
+],
+[
+"PF-0200",
+"2028-02-06",
+"Amortizing",
+"false",
+null,
+"Original terms; no amendment",
+"Facility Agreement PF-0200 (executed 2023-11-28)"
+]
+]
+}

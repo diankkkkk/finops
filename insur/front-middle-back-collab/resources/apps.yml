@@ -1,0 +1,95 @@
+resources:
+  apps:
+    portfolio_requests:
+      name: ftb-port-request-${bundle.target}
+      description: Portfolio change requests portal with AI companion
+      source_code_path: ../app-portfolio-requests
+      user_api_scopes:
+        - sql
+      config:
+        command: ["flask", "--app", "app.py", "run"]
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: COMPANION_ENDPOINT_NAME
+            value: ${var.companion_endpoint}
+          - name: LLM_ENDPOINT_NAME
+            value: ${var.llm_endpoint}
+          - name: UC_CATALOG
+            value: ${var.catalog}
+          - name: UC_SCHEMA
+            value: ${var.schema}
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+    reconciliation:
+      name: ftb-reconciliation-${bundle.target}
+      description: Daily IBOR/ABOR break reconciliation on Lakebase
+      source_code_path: ../app-reconciliation
+      config:
+        command: ["flask", "--app", "app.py", "run"]
+        env:
+          # PGHOST / PGUSER / PGPORT / PGDATABASE / PGSSLMODE are injected by the `database` resource
+          - name: LAKEBASE_INSTANCE_NAME
+            value: ${var.lakebase_instance}
+          - name: DB_NAME
+            value: ${var.lakebase_database}
+          - name: DB_PORT
+            value: "5432"
+          - name: DB_SCHEMA
+            value: ${var.pg_schema}
+          - name: INVESTMENT_GENIE_SPACE_ID
+            value: ${resources.genie_spaces.investment_data.id}
+          - name: LLM_ENDPOINT_NAME
+            value: ${var.llm_endpoint}
+      resources:
+        - name: database
+          database:
+            instance_name: ${var.lakebase_instance}
+            database_name: ${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE
+
+    role_assignment:
+      name: ftb-role-assignment-${bundle.target}
+      description: Business-team onboarding and role assignment hub
+      source_code_path: ../app-role-assignment
+      config:
+        command: ["flask", "--app", "app.py", "run"]
+        env:
+          - name: OPERATIONS_DASHBOARD_ID
+            value: ${resources.dashboards.middle_office_operations.id}
+          - name: INVESTMENT_OFFICE_DASHBOARD_ID
+            value: ${resources.dashboards.investment_office_data_hub.id}
+          - name: LIABILITIES_GENIE_SPACE_ID
+            value: ${resources.genie_spaces.liabilities_data.id}
+          - name: INVESTMENT_GENIE_SPACE_ID
+            value: ${resources.genie_spaces.investment_data.id}
+          - name: LIABILITY_PIPELINE_URL
+            value: ${var.liability_pipeline_url}
+          # Account groups the app adds/removes users from; its service principal must be Group Manager on each
+          - name: ACTUARY_GROUP_ID
+            value: ${var.actuary_group_id}
+          - name: OPERATIONS_GROUP_ID
+            value: ${var.operations_group_id}
+          - name: CLIENT_GROUP_ID
+            value: ${var.client_group_id}
+          - name: FINANCE_GROUP_ID
+            value: ${var.finance_group_id}
+          - name: PRIVATE_GROUP_ID
+            value: ${var.private_group_id}
+          - name: RECONCILIATION_APP_NAME
+            value: ${resources.apps.reconciliation.name}
+          - name: PORTFOLIO_REQUESTS_APP_NAME
+            value: ${resources.apps.portfolio_requests.name}
+      resources:
+        - name: reconciliation-app
+          app:
+            name: ${resources.apps.reconciliation.name}
+            permission: CAN_USE
+        - name: portfolio-requests-app
+          app:
+            name: ${resources.apps.portfolio_requests.name}
+            permission: CAN_USE

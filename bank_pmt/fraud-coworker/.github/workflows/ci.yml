@@ -1,0 +1,14 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Unit tests (no workspace)
+        run: uv run --python 3.12 pytest tests/unit -q
+# Bundle validation needs workspace auth, so it runs at deploy (deploy/setup.sh), not in CI.

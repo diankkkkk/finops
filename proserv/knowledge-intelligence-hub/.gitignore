@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+npm-debug.log*
+
+# Databricks
+.databricks/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# AI-assistant working notes — kept local, never shared
+CLAUDE.md
+context/uploads/

@@ -1,0 +1,83 @@
+{
+  // App config (JSONC). Loaded by server/server.ts loadAppConfig.
+  //
+  // ${VAR} / ${VAR:default} placeholders are substituted against process.env
+  // BEFORE JSON parsing. So catalog/schema/resource-IDs live in env (one
+  // source of truth), set in `.env` (local dev + preview) or via the DAB.
+  //
+  // CUSTOMIZE per demo: branding, assistantScript, and data.tables names.
+
+  // ─ Agent backend. The in-app "Ask Genie" agent (server/agent/serviceops.ts)
+  //   coordinates the two Genie spaces below plus the finding / remediation
+  //   tools. GENIE_SPACE_ID = Delivery (client grain), GENIE_SPACE_VP_ID = Portfolio.
+  "genieSpaceId":    "${GENIE_SPACE_ID:}",
+  // Delivery VP Genie space (portfolio grain) for the query_data tool.
+  "genieSpaceVpId":  "${GENIE_SPACE_VP_ID:}",
+
+  // Agent LLM. Needs the Responses API (openai/v1/responses). databricks-gpt-5-4
+  // is the baseline; non-Responses models (Claude etc.) 400 BAD_REQUEST.
+  "agentModel": "databricks-gpt-5-4",
+
+  // MLflow trace path. Empty → chat shows "Trace pending…". Auto-created at boot.
+  "mlflowExperimentId": "",
+  "agentMlflowExperimentPath": "${AGENT_MLFLOW_EXPERIMENT_PATH:}",
+
+  // Embedded AI/BI dashboard (UUID). Empty → the /dashboard route degrades.
+  "dashboardId": "${DASHBOARD_ID:}",
+
+  // Workspace resource IDs → deep-link URLs via /api/resources.
+  "pipelineId":        "${PIPELINE_ID:}",
+  "warehouseId":       "${WAREHOUSE_ID:}",
+  "lakebaseProjectId": "${LAKEBASE_PROJECT_ID:}",
+  "appUrl":            "${APP_URL:}",
+
+  // Delta source for the boot-time Lakebase mirror (server/db/sync.ts).
+  // catalog + schema come from env; the table NAMES are the demo's gold tables.
+  "data": {
+    "catalog": "${DEMO_CATALOG}",
+    "schema":  "${DEMO_SCHEMA}",
+    "tables": {
+      "clientScorecard":  "gold_client_scorecard",
+      "findings":         "gold_findings",
+      "remediationPaths": "gold_remediation_paths"
+    }
+  },
+
+  // Surfaces in dock header + page titles.
+  "branding": {
+    "appName": "Service Delivery Intelligence"
+  },
+
+  // Dock's "Suggested next" chip walks this list. Step N unlocks once the
+  // previous assistant message contains any triggerAfter[] substring.
+  // Empty-chat starters per persona — generic, no figures (the agent computes those).
+  "assistantStarters": {
+    "dm": [
+      "Open the top finding and explain what's driving it",
+      "Which clients are closest to an SLA breach?",
+      "What should I change this week?"
+    ],
+    "vp": [
+      "What is moving blended margin this quarter?",
+      "Walk me through the VP findings",
+      "Where is ARR at renewal risk concentrated?"
+    ]
+  },
+
+  // "Suggested next" chips come from the agent's own follow-ups by default.
+  // true → the scripted demo rail below is shown first (presenter mode).
+  "assistantDemoRail": false,
+  "assistantScript": [
+    {
+      "prompt": "Why are handoffs rising on the top finding?"
+    },
+    {
+      "prompt": "Draft what I should change this week, including any client escalation.",
+      "triggerAfter": ["remediation", "change", "paths", "structural", "benchmark"]
+    },
+    {
+      "prompt": "Approve the recommended paths, raise the escalation and send the briefing.",
+      "triggerAfter": ["path", "escalation", "approve", "briefing"]
+    }
+  ]
+}

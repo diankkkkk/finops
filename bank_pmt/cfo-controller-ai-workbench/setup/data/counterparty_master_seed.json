@@ -1,0 +1,260 @@
+{
+"columns": [
+"counterparty",
+"lei",
+"sector",
+"country",
+"rating",
+"updated_by"
+],
+"types": [
+"STRING",
+"STRING",
+"STRING",
+"STRING",
+"STRING",
+"STRING"
+],
+"rows": [
+[
+"Unilever PLC",
+"549300MKFYEKVRWML278",
+"Consumer",
+"GB",
+"A+",
+"seed"
+],
+[
+"HM Treasury",
+"GB000000HMTREASURY01",
+"Sovereign",
+"GB",
+"AA",
+"seed"
+],
+[
+"Sumitomo Mitsui",
+"5493006QMFDDMYWIAM13",
+"Banking",
+"JP",
+"A",
+"seed"
+],
+[
+"Vodafone Group",
+"213800XAKLXC6V3T6Z69",
+"Telecom",
+"GB",
+"BBB+",
+"seed"
+],
+[
+"Kingdom of Spain",
+"ES00000REINODESPANA1",
+"Sovereign",
+"ES",
+"A",
+"seed"
+],
+[
+"National Grid",
+"213800YODFP1QV3ZMG78",
+"Utilities",
+"GB",
+"A-",
+"seed"
+],
+[
+"Toyota Motor Corp",
+"5493006FQXZ8Z6KP4G77",
+"Auto",
+"JP",
+"A+",
+"seed"
+],
+[
+"Rio Tinto",
+"213800YOEO5OQ72G2R82",
+"Mining",
+"AU",
+"A",
+"seed"
+],
+[
+"HSBC Holdings",
+"MP6I5ZYZBEU3UXPYFY54",
+"Banking",
+"GB",
+"AA-",
+"seed"
+],
+[
+"GlaxoSmithKline",
+"549300CGTYWE0HJYPK16",
+"Pharma",
+"GB",
+"A",
+"seed"
+],
+[
+"Sainsbury PLC",
+"213800ROHEHFHEXTOG14",
+"Retail",
+"GB",
+"BBB",
+"seed"
+],
+[
+"Samsung Electronics",
+"988400EFIWA9XZRBOC54",
+"Tech",
+"KR",
+"AA-",
+"seed"
+],
+[
+"Lloyds Banking Group",
+"549300PPXHEU2JF0AM85",
+"Banking",
+"GB",
+"A",
+"seed"
+],
+[
+"Shell PLC",
+"21380068P1DRHMJ8KU70",
+"Energy",
+"GB",
+"A+",
+"seed"
+],
+[
+"Tesco PLC",
+"549300P3X1HVFXQXKB35",
+"Retail",
+"GB",
+"BBB",
+"seed"
+],
+[
+"Reckitt Benckiser",
+"5493003JFSMOI56WRI66",
+"Consumer",
+"GB",
+"A-",
+"seed"
+],
+[
+"Rolls-Royce Holdings",
+"213800EC7997ZBLZJH37",
+"Aerospace",
+"GB",
+"BBB-",
+"seed"
+],
+[
+"Republic of Italy",
+"IT000000REPUBLICAITA",
+"Sovereign",
+"IT",
+"BBB",
+"seed"
+],
+[
+"AstraZeneca",
+"213800TLRSY1XV9X8I57",
+"Pharma",
+"GB",
+"A-",
+"seed"
+],
+[
+"BAE Systems",
+"213800XYS3CR3ZE4ED39",
+"Defence",
+"GB",
+"BBB+",
+"seed"
+],
+[
+"BHP Group",
+"WZE1WSENV6JSZFK0JC28",
+"Mining",
+"AU",
+"A",
+"seed"
+],
+[
+"BNP Paribas",
+"R0MUWSFPU8MPRO8K5P83",
+"Banking",
+"FR",
+"A+",
+"seed"
+],
+[
+"BP PLC",
+"213800LBQA1Y9L22JB70",
+"Energy",
+"GB",
+"A-",
+"seed"
+],
+[
+"Barclays Bank",
+"G5GSEF7VJP5I7OUK5573",
+"Banking",
+"GB",
+"A",
+"seed"
+],
+[
+"British Airways",
+"5493004XHHTKEKPLLY36",
+"Aviation",
+"GB",
+"BB+",
+"seed"
+],
+[
+"Centrica PLC",
+"E0L1JJBHU2WRY1MZ2C12",
+"Utilities",
+"GB",
+"BBB",
+"seed"
+],
+[
+"Deutsche Bank AG",
+"7LTWFZYICNSX8D621K86",
+"Banking",
+"DE",
+"A-",
+"seed"
+],
+[
+"Diageo PLC",
+"213800ZVIELEA0DAFB07",
+"Consumer",
+"GB",
+"A",
+"seed"
+],
+[
+"Federal Republic of Germany",
+"DE000BUNDREPUBLIK01",
+"Sovereign",
+"DE",
+"AAA",
+"seed"
+],
+[
+"French Republic",
+"FR0000000REPUBLIQUE",
+"Sovereign",
+"FR",
+"AA",
+"seed"
+]
+]
+}

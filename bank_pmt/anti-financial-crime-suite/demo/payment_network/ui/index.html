@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFC Demo · Screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="app-top">
+    <div class="bm"><span></span><span></span><span></span></div>
+    <div class="bank">Meridian National Bank, N.A. <i>· Screening</i></div>
+    <div class="env">PROD · US-EAST</div>
+    <div class="counters">
+      <div><b><span class="pulse"></span><span id="c-tps">—</span></b><span>TPS</span></div>
+      <div><b id="c-p99">187ms</b><span>p99</span></div>
+      <div><b id="c-screened">—</b><span>Screened today</span></div>
+      <div><b id="c-list">SDN v2026.34</b><span>List version</span></div>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="rail">
+      <div class="rail-h">Modules</div>
+      <a><i class="dot"></i>Overview</a><a><i class="dot"></i>Onboarding &amp; KYC</a>
+      <a class="on"><i class="dot"></i>Screening</a><a><i class="dot"></i>Monitoring</a>
+      <a><i class="dot"></i>Investigations</a><a><i class="dot"></i>Reporting</a>
+      <div class="rail-h">Always on</div>
+      <a><i class="dot"></i>Risk Engine</a><a><i class="dot"></i>Agent Ledger</a>
+    </div>
+    <div class="canvas">
+      <div class="chead">
+        <div><h3 id="view-title">Live payment flow</h3><p id="view-sub">Every payment across the book, screened in real time — <b>press&nbsp;/</b> to search an account</p></div>
+        <div class="right"><span class="pill dk"><span class="pulse"></span>STREAMING</span><span id="scope-pill" class="pill">Whole book</span></div>
+      </div>
+
+      <div class="chips" id="chips">
+        <div class="chip on" data-f="high_value"><i style="background:var(--blue)"></i>High-value <b>Fedwire · CHIPS · SWIFT</b></div>
+        <div class="chip on" data-f="low_value"><i style="background:var(--violet)"></i>Low-value <b>ACH · RTP · FedNow · Zelle</b></div>
+        <div class="chip on" data-f="aml"><i style="background:var(--amber)"></i>AML screening <b>name · news · 314(a)</b></div>
+        <div class="chip on" data-f="sanctions"><i style="background:var(--maroon)"></i>Sanctions <b>OFAC SDN · SSI · 50% rule</b></div>
+        <div class="chip" id="chip-reset" style="border-style:dashed;color:var(--muted)">Reset</div>
+      </div>
+
+      <!-- ============ NETWORK (landing) ============ -->
+      <div id="view-network">
+      <div class="grid" style="grid-template-columns:1.4fr 1fr">
+        <div class="card" style="padding:12px 14px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div><h4>Geographic corridors</h4><p class="sub" id="map-sub">Live flow · click a state to filter</p></div>
+            <span class="pill" id="map-pill">47 states</span>
+          </div>
+          <div class="mapwrap">
+            <svg id="map" viewBox="0 0 392 316" role="img" aria-label="US tile-grid payment map"></svg>
+            <canvas id="storm" width="392" height="316"></canvas>
+          </div>
+          <div id="state-detail" hidden>
+            <div class="kv"><span>Selected state</span><b id="sd-state">—</b></div>
+            <div class="kv"><span>Payments in (last 3m)</span><b id="sd-in">—</b></div>
+            <div class="kv"><span>Payments out (last 3m)</span><b id="sd-out">—</b></div>
+            <div class="kv"><span>Hits</span><b class="ok" id="sd-hits">0</b></div>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--blue)"></i>high-value</span>
+            <span><i style="background:var(--violet)"></i>low-value</span>
+            <span><i class="sw"></i>tile shading = volume</span>
+            <span><i class="ri"></i>active risk flag</span>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 14px 14px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div><h4>Transactions</h4><p class="sub" id="list-sub">Live stream</p></div>
+            <span class="pill" id="list-count">—</span>
+          </div>
+          <div class="txnlist" id="txn-list"></div>
+          <div class="backend" style="margin-top:12px">
+            <div class="bh">Prove it in Databricks</div>
+            <a id="pv-rtm" href="#" target="_blank" rel="noopener">Live payment stream (RTM job)</a>
+            <a id="pv-msgs" href="#" target="_blank" rel="noopener">payment_messages (Unity Catalog)</a>
+            <a id="pv-genie" href="#" target="_blank" rel="noopener">Ask the data (Genie)</a>
+            <a id="pv-schema" href="#" target="_blank" rel="noopener">Unity Catalog schema</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- rolling AML/sanctions flags + subject contrast -->
+      <div class="grid" style="grid-template-columns:1fr;padding-bottom:22px">
+        <div class="card flags-card">
+          <div class="flags-head">
+            <div><h4>Screening flags — held &amp; paused</h4><p class="sub">Live AML &amp; sanctions stops across the book — click a flag for the reason</p></div>
+            <span class="subj-badge">Onboarded subject · <b>Walter H. White</b><i>CLEAR · 0 hits</i></span>
+          </div>
+          <div id="flags-list" class="flags-list"></div>
+        </div>
+      </div>
+      </div><!-- /view-network -->
+
+      <!-- ============ SEARCH ============ -->
+      <div id="view-search" hidden>
+        <div class="searchbox">
+          <input id="search-input" type="text" placeholder="Search an account or entity — try “A1A”" autocomplete="off">
+          <span class="hint">Esc to close</span>
+        </div>
+        <div id="search-results" class="grid g3" style="padding-top:14px"></div>
+      </div>
+
+      <!-- ============ RELATIONSHIP ============ -->
+      <div id="view-relationship" hidden>
+        <div class="grid" style="grid-template-columns:300px 1fr">
+          <div class="card">
+            <h4>Relationship</h4><p class="sub">One customer · many accounts (1:M)</p>
+            <div id="rel-tree"></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <div><h4>Transactions</h4><p class="sub" id="rel-list-sub">All accounts</p></div>
+              <span class="pill" id="rel-list-count">—</span>
+            </div>
+            <div class="txnlist" id="rel-txn-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============ PAYMENT DETAIL DRAWER ============ -->
+<div id="drawer-overlay" style="display:none;position:fixed;inset:0;background:rgba(11,18,22,.45);z-index:100" onclick="closeDrawer()"></div>
+<div id="drawer" style="display:none;position:fixed;top:0;right:0;width:480px;max-width:96vw;height:100vh;background:#fff;box-shadow:-8px 0 32px rgba(27,49,57,.18);z-index:101;overflow-y:auto;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1">
+    <div>
+      <h3 id="drawer-title" style="margin:0;font-size:15px;letter-spacing:-.01em">Payment detail</h3>
+      <p id="drawer-sub" style="margin:3px 0 0;font-size:11px;color:var(--muted);font-family:var(--f-m)">—</p>
+    </div>
+    <button onclick="closeDrawer()" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);padding:4px 8px;line-height:1">✕</button>
+  </div>
+  <div id="drawer-body" style="padding:18px 20px 32px;display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<!-- ============ FLAG REASON POPUP ============ -->
+<div id="flag-overlay" class="flag-overlay" onclick="closeFlag()"></div>
+<div id="flag-pop" class="flag-pop" role="dialog" aria-modal="true"></div>
+<script src="app.js?v=20260916-screening-feedback"></script>
+</body>
+</html>

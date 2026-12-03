@@ -1,0 +1,84 @@
+# Data contract — Governance domain. Firm-level, human-in-the-loop, effective-dated governance
+# artifacts — distinct from `reference` (methodology config the accelerator SHIPS and the bank
+# calibrates), `audit` (append-only machine/agent traces), and `gold` (per-entity module output).
+#
+# v1 holds the Business-Wide Risk Assessment (BWRA, AMLR Art. 10 / AMLD6 Arts. 7-8, RSK-001): the
+# firm-wide "where is our whole book most exposed to financial crime?" assessment. It is split across
+# TWO tables by the rule-7 machine/human principle — an as-computed exposure snapshot and the
+# effective-dated human publication that ratifies one — because fusing them would mean UPDATE-on-
+# approve, destroying the as-computed record AMLR Art. 10 auditability requires. See
+# modules/risk_engine/docs/risk_engine_next.md §2 for the full design.
+#
+# Written by the risk_engine module (the compute + publish jobs); read by reporting / monitoring /
+# kyc / screening. v1 is a reporting/governance SINK — it reports exposure, it does NOT feed back into
+# per-customer scoring (a BWRA→country-tier loop is a later, separately-validated methodology change).
+domain: governance
+schema: governance
+version: 0.1.0
+owner: risk_engine
+tables:
+  bwra_assessments:
+    kind: event
+    writer: risk_engine
+    readers: [reporting, monitoring]
+    description: >-
+      Computed firm-wide exposure snapshot (AMLR Art. 10) — an immutable, as-computed rollup of the
+      customer book's champion risk scores by tier/geography/product/channel. Append-only: a re-compute
+      is a NEW row, never an edit (the figure a supervisor was shown must stay reconstructable). This is
+      the MACHINE half of the rule-7 split; the authored publication that ratifies it is
+      bwra_publications. Dedup key (scope, scope_entity_id, computed_at).
+    columns:
+      - {name: bwra_assessment_id, type: STRING, pk: true, comment: ULID}
+      - {name: scope, type: STRING, not_null: true, enum: [entity, group], comment: "entity = one legal entity's book; group = a consolidated multi-entity group. v1 computes entity; the group rollup bridge lands at P1"}
+      - {name: scope_entity_id, type: STRING, not_null: true, comment: "Opaque identity of the assessed entity/group (same no-users-table pattern as cdd_records.reviewer); a fixed sentinel e.g. 'GROUP' for group scope"}
+      - {name: overall_inherent_risk_score, type: "DECIMAL(3,2)", not_null: true, comment: "Firm-wide inherent risk, 1.00-4.00 (per-customer scale). AMLA RTS step 1 aggregated over the book"}
+      - {name: overall_controls_quality, type: "DECIMAL(3,2)", not_null: true, comment: "Firm-wide controls quality, 1.00-4.00. AMLA RTS step 2; the §5 seven-category composite under the pinned controls_quality_version once produced, else the book-weighted per-customer controls baseline"}
+      - {name: overall_residual, type: "DECIMAL(3,2)", not_null: true, comment: "Firm-wide residual, 1.00-4.00. v1 borrows the per-customer RTS step-3 formula (residual = inherent if controls >= inherent, else (inherent+controls)/2) applied to the aggregate — a defensible v1 methodology assumption, not RTS-prescribed for a firm aggregate"}
+      - {name: overall_classification, type: STRING, not_null: true, enum: [low, medium, substantial, high], comment: "v1 borrows the PRD §13.4 per-customer four tiers (<1.75 / 1.75-2.49 / 2.50-3.24 / >=3.25) applied to overall_residual — a v1 assumption, not settled BWRA law"}
+      - {name: classification_distribution, type: VARIANT, not_null: true, comment: "Counts + percent per residual tier across the assessed book — the tier distribution; the export-of-record grain §3 serializes for the supervisor"}
+      - {name: customers_assessed, type: BIGINT, not_null: true, comment: "Champion-scored customers folded into this assessment"}
+      - {name: current_customers_without_score, type: BIGINT, not_null: true, comment: "Current customers with no champion score — the coverage tail, surfaced not hidden"}
+      - {name: score_completeness, type: "DECIMAL(4,3)", comment: "Fraction (0-1) of the assessed book that carried a champion score (customers_assessed / (assessed+unscored))"}
+      - {name: channel_decomposable, type: BOOLEAN, not_null: true, comment: "false when the aggregated population predates customer_risk_profiles.channel_scored — then exposure_by_channel is an explicit marker, never a fabricated distribution. Flips true once the §2-a scorer backfills channel_scored going forward"}
+      - {name: methodology_homogeneous, type: BOOLEAN, not_null: true, comment: "false when the aggregated champion rows span more than one risk_factors_version or risk_category_weights_version at input_as_of — fail-loud honesty on the reproducibility of a heterogeneous aggregate (the single recipe pins below are the compute-time reference, NOT a claim the whole book used one version)"}
+      - {name: exposure_by_customer, type: VARIANT, comment: "Exposure rolled up by customer segment + PEP — a FAITHFUL book proxy for the AMLR Art. 10(2) customer category"}
+      - {name: exposure_by_geography, type: VARIANT, comment: "Exposure rolled up by residence/creation country tier — a FAITHFUL book proxy for the AMLR Art. 10(2) geography category (the firm's footprint is where its customers are)"}
+      - {name: exposure_by_product, type: VARIANT, comment: "Customer-book-derived product exposure — NOT the firm's product/service INVENTORY risk (a product no customer holds contributes zero). The inventory-level AMLR Art. 10(2) assessment is the authored bwra_publications.narrative's job"}
+      - {name: exposure_by_channel, type: VARIANT, comment: "Customer-book-derived channel exposure — NOT the firm's delivery-channel INVENTORY risk (see exposure_by_product). Only populated where channel_decomposable is true; an explicit marker otherwise"}
+      - {name: exposure_by_sanctions_and_proliferation_financing, type: VARIANT, comment: "Optional AMLR Art. 10(1) TFS-non-implementation/evasion + proliferation-financing exposure, where book-derivable. Populated where a signal exists, absent otherwise — never fabricated. The authored narrative carries the full AMLR Art. 10(1) assessment"}
+      - {name: input_as_of, type: TIMESTAMP, not_null: true, comment: "Max scored_at boundary of the champion rows aggregated (rule 6). Documents the POPULATION, not the figure — the immutable figure is this row's stored snapshot; a later as-of query against append-only customer_risk_profiles (latest champion per customer where scored_at <= input_as_of) reconstructs it"}
+      - {name: risk_factors_version, type: STRING, fk: risk_factor_versions.risk_factors_version, comment: "Compute-time reference risk-factor version (rule 6) — NOT a claim the aggregated population is homogeneous; methodology_homogeneous flags a mixed aggregate, and the per-row pins on customer_risk_profiles carry the true version mix"}
+      - {name: risk_category_weights_version, type: STRING, fk: risk_category_weights.risk_category_weights_version, comment: "Compute-time reference inter-category weight version (rule 6) — same non-homogeneity caveat as risk_factors_version"}
+      - {name: controls_quality_version, type: STRING, fk: controls_quality.controls_quality_version, comment: "A genuinely single, authoritative firm-level pin (rule 6) — controls quality is a firm-wide property set at compute time, one version for the whole aggregate; the §5 seven categories are children of this version"}
+      - {name: trigger_type, type: STRING, not_null: true, enum: [scheduled_annual, scheduled_quarterly, material_change, manual], comment: "What prompted this compute — AMLR Art. 10 expects regular review + update on material book change"}
+      - {name: computed_by, type: STRING, comment: "The job/service principal that computed it — NOT a human sign-off (that is bwra_publications.published_by)"}
+      - {name: rescore_reason, type: STRING, comment: "Human-readable reason for this (re)compute"}
+      - {name: computed_at, type: TIMESTAMP, not_null: true}
+
+  bwra_publications:
+    kind: reference_effective
+    writer: risk_engine
+    readers: [reporting, kyc, screening, monitoring]
+    description: >-
+      The authored, effective-dated firm-wide risk assessment of record (AMLR Art. 10 / AMLD6 Arts.
+      7-8) — the HUMAN half of the rule-7 split. Ratifies exactly one bwra_assessments snapshot and
+      adds the MLRO's narrative, the inventory-level + TFS/PF assessment the computed rollup cannot
+      capture, and the Union/National RA inputs. reference_effective: approved-only inserts, superseded
+      as a whole (never a persisted draft — an unapproved row can never go effective, so the gate is
+      structural). Resolved for reads via v_bwra_current.
+    columns:
+      - {name: bwra_version, type: STRING, pk: true, comment: "e.g. 2026-annual-v1"}
+      - {name: bwra_assessment_id, type: STRING, fk: bwra_assessments.bwra_assessment_id, not_null: true, comment: "Pins the exact computed snapshot this publication ratifies (rule 6; the rule-7-compliant human->machine link)"}
+      - {name: scope, type: STRING, not_null: true, enum: [entity, group], comment: "Denormalized from the pinned assessment so the effective window + 'one current per scope' invariant are self-contained here (the supersede MUST partition by scope/scope_entity_id, or an entity publication corrupts the concurrent group publication's current row)"}
+      - {name: scope_entity_id, type: STRING, not_null: true, comment: "Denormalized from the pinned assessment (see scope)"}
+      - {name: assessment_date, type: DATE, not_null: true, comment: "Date the firm-wide assessment reflects"}
+      - {name: next_review_date, type: DATE, not_null: true, comment: "AMLR Art. 10 'regularly reviewed and updated' — a supervisor sees whether the assessment is current or OVERDUE (an overdue review is itself a breach); same overdue-marker pattern as cdd_records.next_review_date"}
+      - {name: narrative, type: STRING, comment: "The authored methodology narrative. MUST record: (a) per-finding incorporation of the Union/National RA(s); (b) the inventory-level product/service + delivery-channel assessment the computed rollup cannot capture; (c) the AMLR Art. 10(1) TFS-non-implementation/evasion + PF assessment. verify.py cannot check narrative content; the obligation lives here"}
+      - {name: union_ra_reference, type: STRING, comment: "The EU-wide (Union) risk assessment taken into account (AMLD6 Art. 7) — advisory rule-6 pin; no RA table modelled in v1"}
+      - {name: union_ra_version, type: STRING, comment: "Version of the Union RA taken into account"}
+      - {name: national_ra_reference, type: STRING, comment: "The national risk assessment(s) taken into account (AMLD6 Art. 8). A single string in v1; the committed P1 fast-follow is a many-RAs-per-BWRA bridge (bwra_national_ra) — a multi-Member-State group takes multiple national RAs into account"}
+      - {name: national_ra_version, type: STRING, comment: "Version of the national RA taken into account"}
+      - {name: methodology_reference, type: STRING, comment: "Pointer to the BWRA methodology document in force"}
+      - {name: published_by, type: STRING, not_null: true, comment: "The MLRO sign-off — the human-disposition column mandating the rule-7 split (in HUMAN_DISPOSITION_COLUMNS). Opaque identity string"}
+      - {name: effective_from, type: TIMESTAMP, not_null: true}
+      - {name: effective_to, type: TIMESTAMP, comment: "NULL = current; set when superseded by a later publication for the same scope/scope_entity_id"}

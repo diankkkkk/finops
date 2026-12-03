@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AFC Demo · Onboarding</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzA3MWQyOCIvPjxnIGZpbGw9IiNmZjM2MjEiIHRyYW5zZm9ybT0ic2tld1goLTE2KSB0cmFuc2xhdGUoNCAwKSI+PHJlY3QgeD0iNiIgeT0iOCIgd2lkdGg9IjQiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIxMiIgeT0iOCIgd2lkdGg9IjQiIGhlaWdodD0iMTYiLz48cmVjdCB4PSIxOCIgeT0iOCIgd2lkdGg9IjQiIGhlaWdodD0iMTYiLz48L2c+PC9zdmc+" />
+    <link rel="stylesheet" href="/onboarding-assets/styles.css?v=20260831-onboarding-qa" />
+  </head>
+  <body>
+    <aside class="suite-nav" aria-label="AFC Suite navigation">
+      <div class="suite-nav-brand"><span>AFC</span><strong>Suite</strong></div>
+      <nav>
+        <div class="suite-nav-section">Modules</div>
+        <a id="onboarding-nav" class="active" href="/" aria-current="page"><i></i>Onboarding &amp; KYC</a>
+        <a id="payment-network-nav" href="#"><i></i>Screening</a>
+        <a id="monitoring-nav" href="#"><i></i>Monitoring</a>
+        <a id="investigations-nav" href="#"><i></i>Investigations</a>
+        <a id="reporting-nav" href="#"><i></i>Disclosure</a>
+        <div class="suite-nav-section">Always on</div>
+        <a id="risk-model-nav" href="#"><i></i>Risk Engine</a>
+        <a id="agent-ledger-nav" href="#"><i></i>Agent Ledger</a>
+        <a id="insights-nav" href="#" hidden><i></i>Insights</a>
+        <a id="insights-2-nav" href="#"><i></i>Insights</a>
+      </nav>
+    </aside>
+    <header class="topbar">
+      <div class="brandmark"><i></i><i></i><i></i></div>
+      <div><strong>Meridian National Bank, N.A.</strong></div>
+      <div id="payment-network-metrics" class="topbar-metrics hidden" aria-label="Live payment metrics">
+        <div><strong id="pn-tps">—</strong><span>TPS</span></div>
+        <div><strong id="pn-p99">—</strong><span>p99</span></div>
+        <div><strong id="pn-screened">—</strong><span>Screened today</span></div>
+        <div><strong id="pn-list-version">—</strong><span>List version</span></div>
+      </div>
+    </header>
+
+    <section id="suite-lifecycle" class="suite-lifecycle" aria-label="Customer lifecycle">
+      <div class="lifecycle-stages">
+        <div class="lifecycle-stage current" data-lifecycle-stage="onboard"><i></i><span>Onboard</span></div>
+        <div class="lifecycle-stage" data-lifecycle-stage="network"><i></i><span>Screening</span></div>
+        <div class="lifecycle-stage" data-lifecycle-stage="monitor"><i></i><span>Monitor</span></div>
+        <div class="lifecycle-stage" data-lifecycle-stage="investigate"><i></i><span>Investigate</span></div>
+        <div class="lifecycle-stage" data-lifecycle-stage="file"><i></i><span>File</span></div>
+        <div class="lifecycle-stage" data-lifecycle-stage="exit"><i></i><span>Exit</span></div>
+      </div>
+      <div class="lifecycle-actions transport" role="group" aria-label="Narrative controls">
+        <button id="nav-back" class="transport-btn" aria-label="Previous stage" title="Previous stage" disabled>⏮</button>
+        <button id="play-pause" class="transport-btn primary" aria-label="Play" title="Play">▶</button>
+        <button id="nav-forward" class="transport-btn" aria-label="Next stage" title="Next stage" disabled>⏭</button>
+        <button id="reset-run" class="transport-btn ghost hidden" aria-label="Reset run" title="Reset">⟲</button>
+      </div>
+    </section>
+
+    <main>
+      <section id="setup-screen" class="screen hidden">
+        <div class="hero">
+          <div class="eyebrow">SCENE 1 · ONBOARDING</div>
+          <h1>One customer. Three products.<br />Three levels of diligence.</h1>
+          <p>
+            Walter H. White opens a personal account, a business account for A1A
+            Car Wash LLC, and a non-profit account for Blue Sky Trust Inc. Each
+            journey uses the channel and controls appropriate to its risk.
+          </p>
+          <button id="continue" class="primary">
+            Continue to live onboarding <span>→</span>
+          </button>
+        </div>
+        <div class="setup-grid">
+          <article class="journey personal">
+            <div class="number">01</div>
+            <div class="tag">SDD · MOBILE</div>
+            <h2>Personal checking</h2>
+            <p>
+              Identity document, bureau verification, screening, liveness and
+              risk.
+            </p>
+            <dl>
+              <div>
+                <dt>Business day</dt>
+                <dd>0</dd>
+              </div>
+              <div>
+                <dt>Human touches</dt>
+                <dd>0</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="journey business">
+            <div class="number">02</div>
+            <div class="tag">CDD · WEB → EMAIL</div>
+            <h2>A1A Car Wash LLC</h2>
+            <p>
+              Three submitted documents, registry checks, ownership and officer
+              approval.
+            </p>
+            <dl>
+              <div>
+                <dt>Business day</dt>
+                <dd>34</dd>
+              </div>
+              <div>
+                <dt>Human touches</dt>
+                <dd>2</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="journey charity">
+            <div class="number">03</div>
+            <div class="tag">EDD · WEB → CALL</div>
+            <h2>Blue Sky Trust Inc.</h2>
+            <p>
+              Exempt-status evidence, source-of-funds interview and mandatory
+              EDD gate.
+            </p>
+            <dl>
+              <div>
+                <dt>Business day</dt>
+                <dd>71</dd>
+              </div>
+              <div>
+                <dt>Human touches</dt>
+                <dd>1</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="live-screen" class="screen active">
+        <div class="timeline narrative-rail" data-active-lane="personal">
+          <b>NARRATIVE TIMELINE</b>
+          <div class="timeline-track"><i class="timeline-progress"></i><i class="timeline-marker"></i></div>
+          <button type="button" data-timeline-lane="personal"><span>PERSONAL</span><strong>Personal account</strong></button>
+          <button type="button" data-timeline-lane="business"><span>BUSINESS</span><strong>A1A Car Wash</strong></button>
+          <button type="button" data-timeline-lane="charity"><span>NON-PROFIT</span><strong>Blue Sky Trust</strong></button>
+        </div>
+        <div id="run-message" class="run-message">
+          Play starts the personal onboarding. Step forward to deepen the relationship — personal → business → non-profit — while prior work continues.
+        </div>
+
+        <div id="customer-view" class="projection active">
+          <div class="view-label">Customer view</div>
+          <div class="lane-grid">
+            <article class="lane personal" data-lane="personal">
+              <header>
+                <div>
+                  <span class="lane-tag">PERSONAL · SDD</span>
+                  <h2>Personal checking</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="phone surface">
+                <div class="speaker"></div>
+                <div class="phone-content">
+                  <strong>Open an account</strong>
+                  <div class="mobile-chat">
+                    <div class="chat-msg bank">
+                      Welcome. Let’s open your personal checking account.
+                    </div>
+                  </div>
+                  <div class="placeholder">Waiting to start…</div>
+                </div>
+              </div>
+              <div class="journey-facts">
+                <div>
+                  <span>Messages</span><strong data-metric="messages">0</strong>
+                </div>
+                <div>
+                  <span>Documents</span
+                  ><strong data-metric="documents">0</strong>
+                </div>
+                <div>
+                  <span>Human reviews</span
+                  ><strong data-metric="humans">0</strong>
+                </div>
+                <div>
+                  <span>Lane time</span><strong data-metric="elapsed">—</strong>
+                </div>
+              </div>
+              <div class="customer-feed"></div>
+            </article>
+            <article class="lane business journey-hidden" data-lane="business">
+              <header>
+                <div>
+                  <span class="lane-tag">BUSINESS · CDD</span>
+                  <h2>A1A Car Wash LLC</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="channel-history">
+              <div class="browser surface">
+                <div class="chrome">
+                  <i></i><i></i><i></i
+                  ><span>meridian.example/business/apply</span>
+                </div>
+                <div class="browser-content">
+                  <strong>Business account application</strong>
+                  <small class="form-step"
+                    >ABOUT YOUR BUSINESS · STEP 1 OF 4</small
+                  >
+                  <div class="web-form">
+                    <label
+                      >Legal business name<strong
+                        data-value="A1A Car Wash LLC"
+                      ></strong
+                    ></label>
+                    <label
+                      >Doing business as<strong
+                        data-value="A1A Car Wash"
+                      ></strong
+                    ></label>
+                    <label
+                      >Business address<strong
+                        data-value="9516 Snow Heights Cir NE · Albuquerque, NM"
+                      ></strong
+                    ></label>
+                    <label
+                      >Federal tax ID (EIN)<strong
+                        data-value="••-•••2207"
+                      ></strong
+                    ></label>
+                    <label class="wide"
+                      >What does your business do?<strong
+                        data-value="Full-service car washing and vehicle detailing"
+                      ></strong
+                    ></label>
+                    <button type="button" aria-disabled="true">Continue</button>
+                  </div>
+                  <div class="placeholder"></div>
+                </div>
+              </div>
+              <div class="browser surface gmail-window hidden">
+                <div class="chrome mac-chrome"><i></i><i></i><i></i><span>mail.google.com/mail/u/0/#inbox</span></div>
+                <div class="gmail-bar"><b>Gmail</b><span>Search mail</span><small>MW</small></div>
+                <div class="gmail-mailbox"><div class="gmail-label">INBOX · A1A CAR WASH LLC</div><div class="email-preview"></div></div>
+              </div>
+              </div>
+              <div class="journey-facts">
+                <div>
+                  <span>Channel updates</span
+                  ><strong data-metric="updates">0</strong>
+                </div>
+                <div>
+                  <span>Documents</span
+                  ><strong data-metric="documents">0</strong>
+                </div>
+                <div>
+                  <span>Human reviews</span
+                  ><strong data-metric="humans">0</strong>
+                </div>
+                <div>
+                  <span>Lane time</span><strong data-metric="elapsed">—</strong>
+                </div>
+              </div>
+              <div class="customer-feed"></div>
+            </article>
+            <article class="lane charity journey-hidden" data-lane="charity">
+              <header>
+                <div>
+                  <span class="lane-tag">NON-PROFIT · EDD</span>
+                  <h2>Blue Sky Trust Inc.</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="channel-history">
+              <div class="browser surface charity-web">
+                <div class="chrome">
+                  <i></i><i></i><i></i
+                  ><span>meridian.example/nonprofit/apply</span>
+                </div>
+                <div class="browser-content">
+                  <strong>Non-profit account application</strong>
+                  <small class="form-step"
+                    >ABOUT YOUR ORGANIZATION · STEP 1 OF 4</small
+                  >
+                  <div class="web-form">
+                    <label
+                      >Organization name<strong
+                        data-value="Blue Sky Trust Inc."
+                      ></strong
+                    ></label>
+                    <label
+                      >Federal tax ID (EIN)<strong
+                        data-value="••-•••0417"
+                      ></strong
+                    ></label>
+                    <label
+                      >Organization address<strong
+                        data-value="Albuquerque, New Mexico"
+                      ></strong
+                    ></label>
+                    <label
+                      >Primary contact<strong
+                        data-value="Walter H. White"
+                      ></strong
+                    ></label>
+                    <label class="wide"
+                      >Organization website<strong
+                        data-value="http://www.savewalterwhite.com/"
+                      ></strong
+                    ></label>
+                    <label class="wide"
+                      >What does your organization do?<strong
+                        data-value="Helps New Mexico cancer patients pay treatment, medicine and essential travel costs"
+                      ></strong
+                    ></label>
+                    <button type="button" aria-disabled="true">Continue</button>
+                  </div>
+                  <div class="web-notice document-request hidden">
+                    Upload the determination letter and funding plan. We’ll then
+                    arrange a short verification call.
+                  </div>
+                  <div class="placeholder"></div>
+                </div>
+              </div>
+              <div class="call surface charity-call hidden">
+                <div class="call-head">
+                  <span class="avatar">MB</span>
+                  <div>
+                    <strong>Verification call</strong
+                    ><small>Recorded · consent required</small>
+                  </div>
+                  <div class="wave" aria-label="Live call waveform">
+                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <audio
+                  class="call-audio"
+                  preload="metadata"
+                  aria-label="Fictional charity verification call audio"
+                ></audio>
+                <div class="call-controls">
+                  <span class="start-call">Call queued</span>
+                  <button type="button" class="mute-call" aria-pressed="false">Mute</button>
+                  <span class="call-state">Ready</span>
+                </div>
+                <div class="transcript">
+                  <div class="placeholder">Waiting to start…</div>
+                </div>
+                <button type="button" class="transcript-follow hidden">Jump to latest</button>
+              </div>
+              </div>
+              <div class="journey-facts">
+                <div>
+                  <span>Call turns</span><strong data-metric="turns">0</strong>
+                </div>
+                <div>
+                  <span>Documents</span
+                  ><strong data-metric="documents">0</strong>
+                </div>
+                <div>
+                  <span>Human reviews</span
+                  ><strong data-metric="humans">0</strong>
+                </div>
+                <div>
+                  <span>Lane time</span><strong data-metric="elapsed">—</strong>
+                </div>
+              </div>
+              <div class="customer-feed"></div>
+            </article>
+          </div>
+        </div>
+
+        <div id="operations-view" class="projection active">
+          <div class="view-label">Operations view</div>
+          <div class="lane-grid">
+            <article class="lane personal" data-lane="personal">
+              <header>
+                <div>
+                  <span class="lane-tag">PERSONAL · SDD</span>
+                  <h2>Personal checking</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="risk-result">—</div>
+              <div class="steps"></div>
+            </article>
+            <article class="lane business journey-hidden" data-lane="business">
+              <header>
+                <div>
+                  <span class="lane-tag">BUSINESS · CDD</span>
+                  <h2>A1A Car Wash LLC</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="risk-result">—</div>
+              <div class="steps"></div>
+            </article>
+            <article class="lane charity journey-hidden" data-lane="charity">
+              <header>
+                <div>
+                  <span class="lane-tag">NON-PROFIT · EDD</span>
+                  <h2>Blue Sky Trust Inc.</h2>
+                </div>
+                <span class="lane-status">Waiting</span>
+              </header>
+              <div class="risk-result">—</div>
+              <div class="steps"></div>
+            </article>
+          </div>
+        </div>
+        <div class="ops-footer">
+          <div><span>Run ID</span><strong id="run-id">—</strong></div>
+          <div><span id="step-count-label">Completed controls by journey</span><strong id="step-count">Personal 0 · Business 0 · Charity 0</strong></div>
+          <div><span>Human touches</span><strong id="human-count">0</strong></div>
+          <div><span>Ledger</span><strong id="ledger-status">WAITING</strong></div>
+        </div>
+      </section>
+
+      <section id="risk-screen" class="screen">
+        <div class="risk-page-head">
+          <div>
+            <span class="eyebrow">ALWAYS ON · RISK ENGINE</span>
+            <h1>Residual risk calculation</h1>
+          </div>
+          <div class="risk-model-pins">
+            <span>UC MODEL<strong id="risk-model-version">Waiting for score</strong></span>
+            <span>METHODOLOGY<strong id="risk-method-version">—</strong></span>
+          </div>
+        </div>
+        <div class="risk-case-layout">
+          <aside class="risk-case-browser">
+            <label for="risk-case-search">Search risk cases</label>
+            <div class="risk-search-box"><span>⌕</span><input id="risk-case-search" type="search" placeholder="Walter White, A1A, or savewalterwhite.com" autocomplete="off" /></div>
+            <div class="risk-search-meta"><strong id="risk-case-count">Loading cases…</strong><span>Lakebase full-text search</span></div>
+            <div id="risk-case-list" class="risk-case-list"></div>
+          </aside>
+          <div class="risk-case-detail">
+            <div id="risk-case-empty" class="risk-case-empty"><span>RISK ENGINE CONTROL</span><h2>Select a case</h2><p>Choose a customer or organization to inspect its governed score and factor evidence.</p></div>
+        <div id="risk-detail-content" class="risk-content hidden">
+          <div id="risk-selected-case" class="risk-selected-case"></div>
+          <div class="risk-summary-bar">
+            <div><span>Run</span><strong id="risk-run-id">No run</strong></div>
+            <div><span>Highest available</span><strong id="risk-highest">—</strong></div>
+            <div><span>Completed</span><strong id="risk-completed">0 of 3</strong></div>
+          </div>
+          <div class="risk-table-wrap">
+            <table class="risk-table">
+              <thead><tr><th>Account</th><th>Customer</th><th>Product</th><th>Channel</th><th>Geography</th><th>Inherent</th><th>Controls</th><th>Residual</th><th>Band</th></tr></thead>
+              <tbody id="risk-rows"></tbody>
+            </table>
+          </div>
+          <div id="risk-explanation" class="risk-explanation">
+            <p>Select a completed row to inspect its factor evidence.</p>
+          </div>
+          <div class="risk-cards">
+            <article><span>BANDS AND TREATMENT</span><p><b>LOW</b> &lt; 1.75 · Standard CDD</p><p><b>MEDIUM</b> 1.75–2.49 · Full CDD</p><p><b>SUBSTANTIAL</b> 2.50–3.24 · EDD</p><p><b>HIGH</b> ≥ 3.25 · Full EDD</p></article>
+            <article><span>CONTROLS QUALITY</span><p id="controls-copy">No score has run.</p><div id="controls-components"></div><p class="muted">1.00 = effective · 4.00 = ineffective. Weak controls do not lower inherent risk.</p></article>
+            <article><span>RESIDUAL FORMULA</span><p><code>If controls ≥ inherent: residual = inherent</code></p><p><code>Otherwise: residual = mean(inherent, controls)</code></p></article>
+            <article><span>MODEL GOVERNANCE</span><p>Registry: <b>Unity Catalog</b></p><p>Decision model: <b id="governance-champion">Waiting</b></p><p>Lineage: <b id="governance-lineage">Waiting</b></p></article>
+          </div>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ledger-screen" class="screen">
+        <iframe id="ledger-app" title="Agent Ledger" src="/case-types" loading="lazy"></iframe>
+      </section>
+      <section id="monitoring-screen" class="screen">
+        <iframe id="monitoring-app" title="Transaction Monitoring" src="/monitoring/?embedded=1" loading="lazy" scrolling="no"></iframe>
+      </section>
+      <section id="payment-network-screen" class="screen">
+        <iframe id="payment-network-app" title="Screening" src="/payment-network/?embedded=1" loading="lazy"></iframe>
+      </section>
+      <section id="investigations-screen" class="screen">
+        <iframe id="investigations-app" title="Investigations and Reporting" src="/investigations/?embedded=1" loading="lazy"></iframe>
+      </section>
+      <section id="insights-2-screen" class="screen">
+        <iframe id="insights-2-app" title="Insights — native Databricks AI/BI dashboard" src="about:blank" loading="lazy"></iframe>
+      </section>
+    </main>
+    <script src="/onboarding-assets/app.js?v=20260901-insights-2"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+# Databricks Asset Bundle — the Buy-Side CFO Demo Hub app.
+# The target workspace comes from your CLI profile (`-p <profile>`); no workspace URL is baked in.
+#
+#   databricks bundle deploy -t dev -p <profile> \
+#     --var="catalog=<catalog>" --var="schema=<schema>" --var="warehouse_id=<id>"
+#   databricks bundle run hub_app -t dev -p <profile>
+bundle:
+  name: buy-side-cfo-hub
+
+variables:
+  catalog:
+    description: Unity Catalog catalog holding the hub schema
+    default: wam_altinv
+  schema:
+    description: Schema for the demo registry
+    default: buy_side_cfo_hub
+  warehouse_id:
+    description: Serverless SQL warehouse id (required — no default)
+    default: ""
+  app_name:
+    description: Databricks App name
+    default: buy-side-cfo-hub
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # No `host:` — taken from the CLI profile, so the bundle is portable across workspaces.
+
+resources:
+  apps:
+    hub_app:
+      name: ${var.app_name}
+      description: "Buy-Side Office of the CFO — Demo Hub (launcher for the 3 CFO demos)"
+      source_code_path: ./app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

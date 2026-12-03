@@ -1,0 +1,713 @@
+[
+  {
+    "customer_id": "CUST-100241",
+    "name": "Rachel Whitfield",
+    "address_line1": "14 Ashcombe Road",
+    "city": "Bristol",
+    "postcode": "BS6 7QT",
+    "mobile_last3": "421",
+    "tenure_years": 6.8,
+    "segment": "multi_policy_loyal",
+    "policies": [
+      {
+        "policy_number": "NBH-2291045",
+        "policy_type": "combined",
+        "cover_level": "Premier",
+        "renewal_date": "2026-06-01",
+        "annual_premium": 412.0,
+        "addons_held": [
+          "contents_accidental_damage"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [
+      {
+        "claim_reference": "HC-88214",
+        "claim_type": "escape_of_water",
+        "status": "logged_awaiting_surveyor_allocation",
+        "value_estimate": 6400,
+        "date_reported": "2026-03-03"
+      }
+    ],
+    "open_claim_count": 1,
+    "claims_last_24m": 1,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100118",
+    "name": "Alan Pritchard",
+    "address_line1": "7 Marlow Close",
+    "city": "Coventry",
+    "postcode": "CV32 8LD",
+    "mobile_last3": "907",
+    "tenure_years": 14.9,
+    "segment": "multi_policy_loyal",
+    "policies": [
+      {
+        "policy_number": "NBH-1804772",
+        "policy_type": "combined",
+        "cover_level": "Standard",
+        "renewal_date": "2026-04-15",
+        "annual_premium": 338.0,
+        "addons_held": [
+          "contents_accidental_damage"
+        ]
+      },
+      {
+        "policy_number": "NBH-2043918",
+        "policy_type": "landlord",
+        "cover_level": "Standard",
+        "renewal_date": "2026-09-01",
+        "annual_premium": 289.0,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 2,
+    "multi_policy": true,
+    "open_claims": [
+      {
+        "claim_reference": "HC-91633",
+        "claim_type": "storm_damage",
+        "status": "logged_contractor_to_be_appointed",
+        "value_estimate": 3200,
+        "date_reported": "2026-03-09"
+      }
+    ],
+    "open_claim_count": 1,
+    "claims_last_24m": 1,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100377",
+    "name": "Karen Docherty",
+    "address_line1": "Flat 2, 63 Dalry Road",
+    "city": "Edinburgh",
+    "postcode": "EH11 2RF",
+    "mobile_last3": "158",
+    "tenure_years": 4.8,
+    "segment": "at_risk",
+    "policies": [
+      {
+        "policy_number": "NBH-2610338",
+        "policy_type": "contents",
+        "cover_level": "Standard",
+        "renewal_date": "2026-05-12",
+        "annual_premium": 196.0,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [
+      {
+        "claim_reference": "HC-87401",
+        "claim_type": "theft",
+        "status": "authorised_held_in_bank_validation_queue",
+        "value_estimate": 1990,
+        "date_reported": "2026-02-12"
+      }
+    ],
+    "open_claim_count": 1,
+    "claims_last_24m": 1,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "hardship_disclosed",
+    "vulnerability_flag": true,
+    "arrears": true,
+    "preferred_contact": "mobile_mornings",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100492",
+    "name": "Vincent Marsh",
+    "address_line1": "22 Harlow Grove",
+    "city": "Manchester",
+    "postcode": "M20 4JP",
+    "mobile_last3": "776",
+    "tenure_years": 2.6,
+    "segment": "new_business",
+    "policies": [
+      {
+        "policy_number": "NBH-2455190",
+        "policy_type": "contents",
+        "cover_level": "Standard",
+        "renewal_date": "2026-08-01",
+        "annual_premium": 241.0,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [
+      {
+        "claim_reference": "HC-92087",
+        "claim_type": "theft",
+        "status": "logged_referred_to_loss_adjuster",
+        "value_estimate": 22500,
+        "date_reported": "2026-03-09"
+      }
+    ],
+    "open_claim_count": 1,
+    "claims_last_24m": 1,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100500",
+    "name": "Bernadette Crompton",
+    "address_line1": "139 Belvoir Terrace",
+    "city": "Leeds",
+    "postcode": "LS8 2DU",
+    "mobile_last3": "443",
+    "tenure_years": 10.6,
+    "segment": "at_risk",
+    "policies": [
+      {
+        "policy_number": "NBH-2699873",
+        "policy_type": "combined",
+        "cover_level": "Standard",
+        "renewal_date": "2026-08-18",
+        "annual_premium": 267.49,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "improving",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100501",
+    "name": "Bernadette Bhatti",
+    "address_line1": "179 Hazelmere Gardens",
+    "city": "Derby",
+    "postcode": "DE22 2YU",
+    "mobile_last3": "815",
+    "tenure_years": 6.4,
+    "segment": "new_business",
+    "policies": [
+      {
+        "policy_number": "NBH-2329160",
+        "policy_type": "contents",
+        "cover_level": "Standard",
+        "renewal_date": "2026-10-11",
+        "annual_premium": 367.51,
+        "addons_held": [
+          "excess_protection"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100502",
+    "name": "Priti Crompton",
+    "address_line1": "101 Sandpiper Close",
+    "city": "Reading",
+    "postcode": "RG30 4BF",
+    "mobile_last3": "914",
+    "tenure_years": 1.3,
+    "segment": "at_risk",
+    "policies": [
+      {
+        "policy_number": "NBH-2348868",
+        "policy_type": "combined",
+        "cover_level": "Premier",
+        "renewal_date": "2026-11-29",
+        "annual_premium": 247.85,
+        "addons_held": [
+          "garden_cover",
+          "contents_accidental_damage"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100503",
+    "name": "Raj Ashworth",
+    "address_line1": "155 Hazelmere Gardens",
+    "city": "Reading",
+    "postcode": "RG30 7LE",
+    "mobile_last3": "358",
+    "tenure_years": 1.8,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-1737738",
+        "policy_type": "combined",
+        "cover_level": "Standard",
+        "renewal_date": "2026-05-05",
+        "annual_premium": 443.86,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "improving",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100504",
+    "name": "Raj Sandhu",
+    "address_line1": "78 Hazelmere Gardens",
+    "city": "Leeds",
+    "postcode": "LS8 9EQ",
+    "mobile_last3": "482",
+    "tenure_years": 10.6,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-1905137",
+        "policy_type": "buildings",
+        "cover_level": "Standard",
+        "renewal_date": "2026-07-25",
+        "annual_premium": 483.26,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100505",
+    "name": "Omar Beattie",
+    "address_line1": "172 Fairfax Street",
+    "city": "Cardiff",
+    "postcode": "CF14 5GD",
+    "mobile_last3": "473",
+    "tenure_years": 10.8,
+    "segment": "multi_policy_loyal",
+    "policies": [
+      {
+        "policy_number": "NBH-2403765",
+        "policy_type": "buildings",
+        "cover_level": "Premier",
+        "renewal_date": "2026-06-03",
+        "annual_premium": 258.48,
+        "addons_held": [
+          "home_emergency",
+          "contents_accidental_damage"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100506",
+    "name": "Nadia Sandhu",
+    "address_line1": "112 Belvoir Terrace",
+    "city": "Derby",
+    "postcode": "DE22 5XA",
+    "mobile_last3": "231",
+    "tenure_years": 3.8,
+    "segment": "at_risk",
+    "policies": [
+      {
+        "policy_number": "NBH-1664005",
+        "policy_type": "combined",
+        "cover_level": "Standard",
+        "renewal_date": "2026-05-28",
+        "annual_premium": 216.7,
+        "addons_held": [
+          "excess_protection"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "improving",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100507",
+    "name": "Simon Bhatti",
+    "address_line1": "74 Belvoir Terrace",
+    "city": "Derby",
+    "postcode": "DE22 5ZN",
+    "mobile_last3": "715",
+    "tenure_years": 3.6,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-2611849",
+        "policy_type": "contents",
+        "cover_level": "Standard",
+        "renewal_date": "2026-07-25",
+        "annual_premium": 489.23,
+        "addons_held": [
+          "excess_protection"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100508",
+    "name": "Priti Kilpatrick",
+    "address_line1": "107 Beechwood Avenue",
+    "city": "Cardiff",
+    "postcode": "CF14 5WY",
+    "mobile_last3": "571",
+    "tenure_years": 1.9,
+    "segment": "multi_policy_loyal",
+    "policies": [
+      {
+        "policy_number": "NBH-2347942",
+        "policy_type": "buildings",
+        "cover_level": "Standard",
+        "renewal_date": "2026-04-09",
+        "annual_premium": 401.67,
+        "addons_held": [
+          "garden_cover",
+          "contents_accidental_damage"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "declining",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100509",
+    "name": "Aisha Okonkwo",
+    "address_line1": "106 Oakmere Drive",
+    "city": "Hull",
+    "postcode": "HU5 7DF",
+    "mobile_last3": "397",
+    "tenure_years": 5.7,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-1664669",
+        "policy_type": "combined",
+        "cover_level": "Standard",
+        "renewal_date": "2026-06-12",
+        "annual_premium": 290.79,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100510",
+    "name": "Peter Okonkwo",
+    "address_line1": "87 Hazelmere Gardens",
+    "city": "Hull",
+    "postcode": "HU5 5AJ",
+    "mobile_last3": "275",
+    "tenure_years": 11.1,
+    "segment": "new_business",
+    "policies": [
+      {
+        "policy_number": "NBH-2169034",
+        "policy_type": "buildings",
+        "cover_level": "Standard",
+        "renewal_date": "2027-01-16",
+        "annual_premium": 340.3,
+        "addons_held": [
+          "legal_expenses"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100511",
+    "name": "Gordon Rowbotham",
+    "address_line1": "85 Sandpiper Close",
+    "city": "Cardiff",
+    "postcode": "CF14 1HS",
+    "mobile_last3": "317",
+    "tenure_years": 9.3,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-2154169",
+        "policy_type": "contents",
+        "cover_level": "Premier",
+        "renewal_date": "2026-11-15",
+        "annual_premium": 496.09,
+        "addons_held": [
+          "home_emergency"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "improving",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100512",
+    "name": "Helen Farrell",
+    "address_line1": "37 Belvoir Terrace",
+    "city": "Hull",
+    "postcode": "HU5 6AS",
+    "mobile_last3": "111",
+    "tenure_years": 9.5,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-2551186",
+        "policy_type": "contents",
+        "cover_level": "Premier",
+        "renewal_date": "2026-08-25",
+        "annual_premium": 390.78,
+        "addons_held": [
+          "home_emergency",
+          "legal_expenses"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "improving",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "mobile",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100513",
+    "name": "Helen Hargreaves",
+    "address_line1": "108 Trinity Walk",
+    "city": "Glasgow",
+    "postcode": "G41 4NS",
+    "mobile_last3": "237",
+    "tenure_years": 1.5,
+    "segment": "multi_policy_loyal",
+    "policies": [
+      {
+        "policy_number": "NBH-2283666",
+        "policy_type": "combined",
+        "cover_level": "Premier",
+        "renewal_date": "2026-09-25",
+        "annual_premium": 512.54,
+        "addons_held": [
+          "home_emergency",
+          "excess_protection"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "hardship_disclosed",
+    "vulnerability_flag": true,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100514",
+    "name": "Fiona Mensah",
+    "address_line1": "5 Oakmere Drive",
+    "city": "Hull",
+    "postcode": "HU5 9NS",
+    "mobile_last3": "636",
+    "tenure_years": 11.1,
+    "segment": "at_risk",
+    "policies": [
+      {
+        "policy_number": "NBH-1862696",
+        "policy_type": "combined",
+        "cover_level": "Premier",
+        "renewal_date": "2027-01-31",
+        "annual_premium": 329.53,
+        "addons_held": [
+          "home_emergency"
+        ]
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "none",
+    "vulnerability_flag": false,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  },
+  {
+    "customer_id": "CUST-100515",
+    "name": "Fiona Kilpatrick",
+    "address_line1": "149 Beechwood Avenue",
+    "city": "Plymouth",
+    "postcode": "PL4 8SB",
+    "mobile_last3": "392",
+    "tenure_years": 1.7,
+    "segment": "standard",
+    "policies": [
+      {
+        "policy_number": "NBH-1927875",
+        "policy_type": "buildings",
+        "cover_level": "Standard",
+        "renewal_date": "2026-07-14",
+        "annual_premium": 406.93,
+        "addons_held": []
+      }
+    ],
+    "policy_count": 1,
+    "multi_policy": false,
+    "open_claims": [],
+    "open_claim_count": 0,
+    "claims_last_24m": 0,
+    "sentiment_trend": "stable",
+    "vulnerability_status": "hardship_disclosed",
+    "vulnerability_flag": true,
+    "arrears": false,
+    "preferred_contact": "email",
+    "profile_source": "phase1_delta_sync",
+    "last_synced": "2026-03-09T09:00:00Z"
+  }
+]

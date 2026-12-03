@@ -1,0 +1,724 @@
+<!-- Reconciled to Michael's Agent Ledger design (Decision Ledger list / Summary / Decision Graph), themed for CASE-2026-04417. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Ledger · CASE-2026-04417 · AFC Investigations</title>
+<style>
+:root{
+  --navy:#1B3139; --navy-2:#0E2229; --navy-3:#25454F;
+  --lava:#FF3621; --lava-soft:#FFEAE6; --lava-dim:#C4290F;
+  --oat:#F9F7F4; --sand:#EEEDE9; --line:#DEDCD6; --line-dk:#2E4A54;
+  --ink:#1B3139; --muted:#6B7B80; --green:#00A972; --green-soft:#E2F5EE;
+  --amber:#E8A33D; --amber-soft:#FBEFD9; --maroon:#8A1538; --maroon-soft:#F7E3E9;
+  --blue:#2272B4; --blue-soft:#E4EEF7;
+  --f-d:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --f-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:var(--sand)}
+body{color:var(--ink);font-family:var(--f-d);font-size:13px;-webkit-font-smoothing:antialiased}
+
+/* Dark navy sidebar */
+.sidebar{
+  position:fixed;left:0;top:0;width:220px;height:100vh;background:var(--navy);
+  padding:22px;display:flex;flex-direction:column;gap:32px;color:#fff;overflow-y:auto;z-index:100
+}
+.sidebar-logo{font-weight:700;font-size:16px;letter-spacing:-.02em}
+.sidebar-logo span{color:var(--lava)}
+.sidebar-section-label{font-family:var(--f-m);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8AA3AB;margin-bottom:11px;font-weight:600}
+.sidebar-item{padding:9px 0;font-size:13px;cursor:pointer;transition:color .2s;color:#B8C4CC}
+.sidebar-item:hover{color:#fff}
+.sidebar-item.active{color:var(--lava);border-left:3px solid var(--lava);padding-left:8px;margin-left:-11px}
+
+.main-container{margin-left:220px;display:flex;flex-direction:column;height:100vh}
+
+/* Top bar */
+.topbar{
+  background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:11px 22px;flex:0 0 auto
+}
+.topbar-logo{width:18px;height:18px;position:relative;flex:0 0 auto}
+.topbar-logo span{position:absolute;left:0;width:18px;height:3px;background:var(--lava);border-radius:1px;transform:skewX(-24deg)}
+.topbar-logo span:nth-child(1){top:1px;opacity:.55}
+.topbar-logo span:nth-child(2){top:7px;opacity:.78}
+.topbar-logo span:nth-child(3){top:13px}
+.topbar-bank{font-size:13.5px;font-weight:500}
+.topbar-bank i{font-style:normal;color:#8AA3AB;font-weight:400}
+.topbar-spacer{flex:1}
+.topbar-demo{font-family:var(--f-m);font-size:9.5px;letter-spacing:.1em;padding:3px 6px;border:1px solid var(--line-dk);border-radius:4px;color:#8AA3AB}
+
+/* Content area */
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--oat)}
+
+/* Header bar with tabs */
+.content-header{
+  padding:18px 22px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto
+}
+.content-header-left h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.content-header-left p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+.view-tabs{display:flex;gap:22px;align-items:center}
+.view-tab{
+  cursor:pointer;padding:8px 0;font-size:13px;font-weight:500;border-bottom:2px solid transparent;
+  transition:border-color .2s,color .2s;color:var(--muted)
+}
+.view-tab.active{border-bottom-color:var(--lava);color:var(--ink)}
+.view-tab:hover{color:var(--ink)}
+
+/* Main views container */
+.views-container{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr}
+
+/* View visibility */
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+
+/* VIEW 1: DECISION LEDGER */
+.ledger-view{padding:22px;overflow-y:auto}
+.ledger-header{margin-bottom:22px}
+.ledger-eyebrow{
+  font-family:var(--f-m);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--lava);margin-bottom:8px;font-weight:600
+}
+.ledger-title{font-size:24px;font-weight:700;line-height:1.2;margin:0 0 8px}
+.ledger-title em{font-style:italic;color:var(--lava)}
+.ledger-subtitle{font-size:13px;color:var(--muted);line-height:1.5;margin:0;max-width:780px}
+
+.ledger-top-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:18px}
+.ledger-counter-box{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:18px;text-align:center;min-width:140px
+}
+.ledger-counter-box .number{font-size:32px;font-weight:700;color:var(--ink);display:block;margin-bottom:6px}
+.ledger-counter-box .label{
+  font-family:var(--f-m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;border-left:3px solid var(--lava);padding-left:9px;display:inline-block
+}
+
+.ledger-filter{margin-bottom:18px}
+.filter-label{font-family:var(--f-m);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.filter-controls{display:flex;gap:12px;align-items:center}
+.filter-pill{
+  padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;
+  cursor:pointer;font-size:12px;transition:all .2s;color:var(--ink)
+}
+.filter-pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.filter-search{
+  flex:1;max-width:340px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;
+  font-size:12px;background:#fff;color:var(--ink);font-family:var(--f-d)
+}
+
+.ledger-group{margin-bottom:18px}
+.group-header{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  transition:background .2s
+}
+.group-header:hover{background:var(--sand)}
+.group-header-title{font-weight:600;font-size:13px}
+.group-header-runs{font-size:11px;color:var(--muted);margin-left:8px}
+.group-header-right{display:flex;gap:12px;align-items:center}
+.group-badge{
+  background:var(--amber-soft);border:1px solid var(--amber);border-radius:5px;padding:4px 9px;
+  font-size:10px;color:var(--amber);font-weight:600
+}
+.group-content{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;overflow-x:auto}
+
+.ledger-table{width:100%;border-collapse:collapse;font-size:12px}
+.ledger-table th{
+  background:var(--sand);border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;
+  font-weight:600;font-family:var(--f-m);letter-spacing:.08em;font-size:9.5px;color:var(--muted);
+  text-transform:uppercase
+}
+.ledger-table td{
+  padding:11px 14px;border-bottom:1px solid var(--line);font-family:var(--f-m);color:var(--ink)
+}
+.ledger-table tr:last-child td{border-bottom:0}
+.ledger-table tr:hover{background:var(--oat)}
+
+/* VIEW 2: TRACE SUMMARY */
+.summary-view{display:flex;flex-direction:column;overflow:hidden}
+.summary-header{
+  padding:18px 22px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between
+}
+.summary-back{
+  cursor:pointer;font-size:12px;color:var(--muted);text-decoration:none;margin-bottom:8px;display:flex;align-items:center;gap:6px
+}
+.summary-back:hover{color:var(--ink)}
+.summary-title{margin:0;font-size:18px;letter-spacing:-.02em}
+.summary-title em{color:var(--lava);font-style:italic}
+.summary-meta{margin:5px 0 0;font-size:11px;color:var(--muted);font-family:var(--f-m)}
+
+.summary-pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{
+  padding:6px 11px;border-radius:18px;background:var(--sand);color:var(--ink);
+  font-size:10px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px
+}
+.pill.icon-left:before{content:'';width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.5}
+
+.summary-content{flex:1;overflow-y:auto;padding:22px}
+.summary-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+
+.summary-card{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;
+  display:flex;flex-direction:column;gap:10px
+}
+.summary-card-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.summary-card-icon.context{background:var(--blue-soft);color:var(--blue)}
+.summary-card-icon.actions{background:var(--amber-soft);color:var(--amber)}
+.summary-card-icon.outcome{background:var(--green-soft);color:var(--green)}
+.summary-card h3{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+.summary-card p{margin:0;font-size:12px;line-height:1.6;color:var(--ink)}
+
+/* VIEW 3: DECISION GRAPH */
+.graph-view{display:flex;flex-direction:column;overflow:hidden}
+.graph-header{
+  padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto
+}
+.graph-main{flex:1;display:flex;overflow:hidden}
+
+.canvas-wrapper{
+  flex:1;background-image:
+    radial-gradient(circle,#D0D0D0 .8px,transparent .8px);
+  background-size:24px 24px;
+  background-position:0 0;
+  position:relative;overflow:hidden;
+}
+
+.toolbar{
+  position:absolute;top:14px;right:14px;background:#fff;border:1px solid var(--line);
+  border-radius:6px;display:flex;gap:6px;padding:8px;z-index:10;
+}
+.toolbar-btn{
+  width:28px;height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;
+  transition:background .2s;color:var(--muted)
+}
+.toolbar-btn:hover{background:var(--sand)}
+
+.nodes-canvas{position:absolute;inset:0;overflow:auto}
+
+.node{
+  position:absolute;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;padding:14px;border-radius:8px;
+  font-size:11px;font-weight:600;cursor:pointer;
+  background:#fff;border:2px solid;min-width:160px;text-align:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);transition:all .2s
+}
+.node:hover{box-shadow:0 4px 12px rgba(0,0,0,.12)}
+
+.node.trigger{border-color:var(--green);background:rgba(0,169,114,.04)}
+.node.trigger .type{color:var(--green);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node.tool{border-color:var(--amber);background:rgba(232,163,61,.04)}
+.node.tool .type{color:var(--amber);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node.reasoning{border-color:var(--blue);background:rgba(34,114,180,.04)}
+.node.reasoning .type{color:var(--blue);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node.human{border-color:var(--amber);background:rgba(232,163,61,.06)}
+.node.human .type{color:var(--amber);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node.guardrail{border-color:var(--lava);background:rgba(255,54,33,.04)}
+.node.guardrail .type{color:var(--lava);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node.decision{border-color:var(--green);background:rgba(0,169,114,.04)}
+.node.decision .type{color:var(--green);font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+
+.node .type{display:block;margin-bottom:4px;opacity:.7}
+.node .title{font-size:11px;line-height:1.3}
+
+/* SVG connectors */
+svg.connectors{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+.inspector-panel{
+  width:320px;background:#fff;border-left:1px solid var(--line);overflow-y:auto;
+  display:flex;flex-direction:column
+}
+
+.inspector-header{
+  padding:14px 16px;background:var(--sand);border-bottom:1px solid var(--line);
+  font-weight:600;font-size:12px;color:var(--ink)
+}
+
+.inspector-content{flex:1;padding:14px;display:flex;flex-direction:column;gap:14px}
+
+.inspector-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;color:var(--muted);padding:28px 14px
+}
+.inspector-empty-icon{font-size:32px}
+
+.inspector-card{
+  background:var(--sand);border:1px solid var(--line);border-radius:8px;padding:12px
+}
+.inspector-card .label{
+  font-family:var(--f-m);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:4px;font-weight:600;display:block
+}
+.inspector-card .value{
+  font-size:11px;color:var(--ink);font-family:var(--f-m);word-break:break-all;line-height:1.4
+}
+
+.immutability-info{
+  background:var(--green-soft);border:1px solid var(--green);border-radius:8px;padding:12px;
+  margin-bottom:8px
+}
+.immutability-info .label{
+  color:var(--green);margin-bottom:6px
+}
+.immutability-info .line{
+  font-size:10px;color:var(--ink);margin:4px 0;font-family:var(--f-m)
+}
+
+/* Genie button */
+.genie-button{
+  position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;
+  border:0;border-radius:28px;width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.16);transition:all .2s;
+  z-index:50;font-family:var(--f-d)
+}
+.genie-button:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+/* Responsive */
+@media(max-width:1024px){
+  .sidebar{width:180px}
+  .main-container{margin-left:180px}
+  .summary-cards{grid-template-columns:1fr}
+  .inspector-panel{width:280px}
+}
+
+@media(max-width:768px){
+  .sidebar{width:60px;padding:14px}
+  .sidebar-section-label,.sidebar-item{display:none}
+  .main-container{margin-left:60px}
+  .graph-main{flex-direction:column}
+  .inspector-panel{width:100%;border-left:0;border-top:1px solid var(--line)}
+}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo"><span>AFC</span> Suite</div>
+
+  <div>
+    <div class="sidebar-section-label">Modules</div>
+    <div class="sidebar-item">Onboarding & KYC</div>
+    <div class="sidebar-item">Payment Network</div>
+    <div class="sidebar-item">Monitoring</div>
+    <div class="sidebar-item active">Investigations</div>
+    <div class="sidebar-item">Reporting</div>
+  </div>
+
+  <div>
+    <div class="sidebar-section-label">Always On</div>
+    <div class="sidebar-item">Risk Model</div>
+    <div class="sidebar-item">Agent Ledger</div>
+  </div>
+</div>
+
+<!-- Main container -->
+<div class="main-container">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo"><span></span><span></span><span></span></div>
+    <div class="topbar-bank">Meridian National Bank, N.A. <i>· Agent Ledger</i></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-demo">DEMO · OK</div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content">
+    <div class="content-header">
+      <div class="content-header-left">
+        <h2 id="view-title">Decision Ledger</h2>
+        <p id="view-subtitle">All cases logged and traced end-to-end</p>
+      </div>
+      <div class="view-tabs">
+        <div class="view-tab active" onclick="switchView('ledger')">Decision Ledger</div>
+        <div class="view-tab" onclick="switchView('summary')">Summary</div>
+        <div class="view-tab" onclick="switchView('graph')">Decision Graph</div>
+      </div>
+    </div>
+
+    <div class="views-container">
+      <!-- VIEW 1: DECISION LEDGER -->
+      <div class="view active" id="ledger-view">
+        <div class="ledger-view">
+          <div class="ledger-header">
+            <div class="ledger-eyebrow">DECISION LEDGER · 213 RUNS LOGGED</div>
+            <h1 class="ledger-title">Every agent decision, <em>traced and shelved.</em></h1>
+            <p class="ledger-subtitle">Pull a row to see the trace. Pull a group to see the agent it came from. The ledger is the source of truth, what the agent did, what it saw, and how it decided.</p>
+          </div>
+
+          <div class="ledger-top-row">
+            <div style="flex:1">
+              <div class="ledger-filter">
+                <div class="filter-label">Filter</div>
+                <div class="filter-controls">
+                  <div class="filter-pill active">All cases</div>
+                  <div class="filter-pill">Quarantined cases</div>
+                  <input type="text" class="filter-search" placeholder="Search by run, session, or use case...">
+                </div>
+              </div>
+            </div>
+            <div class="ledger-counter-box">
+              <span class="number">213</span>
+              <span class="label">Decisions Logged</span>
+            </div>
+          </div>
+
+          <!-- Group 1: AFC Demo Onboarding -->
+          <div class="ledger-group">
+            <div class="group-header">
+              <div>
+                <span class="group-header-title">AFC Demo Onboarding</span>
+                <span class="group-header-runs">212 runs</span>
+              </div>
+              <div class="group-header-right">
+                <div class="group-badge">⚠ 12 quarantined</div>
+              </div>
+            </div>
+            <div class="group-content">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>RUN ID</th>
+                    <th>SESSION ID</th>
+                    <th>RUN STARTED</th>
+                    <th>EXTRACTED</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>RUN-onb-01a</td>
+                    <td>SESSION-onb-a7f2c</td>
+                    <td>2026-08-27 09:14:22</td>
+                    <td>Clear</td>
+                  </tr>
+                  <tr>
+                    <td>RUN-onb-02b</td>
+                    <td>SESSION-onb-b9e1d</td>
+                    <td>2026-08-27 09:22:08</td>
+                    <td>Clear</td>
+                  </tr>
+                  <tr>
+                    <td>—</td>
+                    <td>SESSION-onb-c4m2k</td>
+                    <td>2026-08-27 09:31:55</td>
+                    <td>Review required</td>
+                  </tr>
+                  <tr>
+                    <td>RUN-onb-04d</td>
+                    <td>SESSION-onb-d1p8h</td>
+                    <td>2026-08-27 09:44:30</td>
+                    <td>Clear</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Group 2: AFC Demo Investigations -->
+          <div class="ledger-group">
+            <div class="group-header">
+              <div>
+                <span class="group-header-title">AFC Demo Investigations</span>
+                <span class="group-header-runs">1 run</span>
+              </div>
+            </div>
+            <div class="group-content">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>RUN ID</th>
+                    <th>SESSION ID</th>
+                    <th>RUN STARTED</th>
+                    <th>EXTRACTED</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>RUN-04417a</td>
+                    <td>CASE-2026-04417</td>
+                    <td>2026-08-27 14:37:15</td>
+                    <td>Case filed</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: TRACE SUMMARY -->
+      <div class="view" id="summary-view">
+        <div class="summary-header">
+          <div>
+            <div class="summary-back" onclick="switchView('ledger')">← Back to Cases</div>
+            <div style="font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lava);margin-bottom:8px">CASE · AFC DEMO INVESTIGATIONS</div>
+            <h2 class="summary-title">Trace for <em>CASE-2026-04417</em></h2>
+            <p class="summary-meta">CASE-2026-04417 · Run RUN-04417a · 2026-08-27, 14:37:15 UTC</p>
+          </div>
+          <div class="summary-pills">
+            <div class="pill">databricks-claude-sonnet-4-5</div>
+            <div class="pill">47.2K / 8.1K tokens</div>
+            <div class="pill">6 tool calls</div>
+            <div class="pill">41.8s</div>
+          </div>
+        </div>
+        <div class="summary-content">
+          <div class="summary-cards">
+            <div class="summary-card">
+              <div style="display:flex;gap:10px">
+                <div class="summary-card-icon context">ℹ</div>
+                <h3 class="summary-card h3">Context</h3>
+              </div>
+              <p class="summary-card p">CASE-2026-04417 is an investigation into A1A Car Wash LLC, beneficial owner Walter H. White. A transaction-monitoring alert (structuring, TYP-042) escalated to full enhanced due diligence. The agent investigated ownership, identity, risk, and recommended action. Key finding: undisclosed 27.4 percent beneficial ownership through Wexler Holdings LLC, thence to Ocotillo Investments LLC. Identity resolution linked "Heisenberg" alias at 0.91 confidence and uncovered contradiction between stated onboarding volume (4-6k per month) and observed activity (66,600 per month).</p>
+            </div>
+
+            <div class="summary-card">
+              <div style="display:flex;gap:10px">
+                <div class="summary-card-icon actions">⚡</div>
+                <h3 class="summary-card h3">Key Actions</h3>
+              </div>
+              <p class="summary-card p">Agent ran six tools: gather_data (6 sources, 1,284 records), analyse_network (2-hop, 41 parties, ownership chain discovered), resolve_identity (alias "Heisenberg", 0.91 confidence gated to human), score_risk (2.81 to 3.64 SEVERE), determine_nba (recommended SAR plus exit citing 4 policy clauses, human gate), assemble_case (9 pages, 47 exhibits). One guardrail block occurred (assertion without evidence_id) and passed on retry with evidence citations.</p>
+            </div>
+
+            <div class="summary-card">
+              <div style="display:flex;gap:10px">
+                <div class="summary-card-icon outcome">◉</div>
+                <h3 class="summary-card h3">Outcome</h3>
+              </div>
+              <p class="summary-card p">Risk re-scored to 3.64 SEVERE. Investigator L. Brandt confirmed the alias link and overrode agent's proposed immediate exit. Sequenced exit AFTER SAR filing to preserve SAR confidentiality per 31 CFR 1020.320(e), reason code OVR-CONFID-02. Recommendation: File FinCEN SAR Form 111 for structuring and related-party risk.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DECISION GRAPH -->
+      <div class="view" id="graph-view">
+        <div class="graph-header">
+          <div style="font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lava)">CASE · AFC DEMO INVESTIGATIONS</div>
+          <h2 style="margin:8px 0 0;font-size:16px">Decision Graph for CASE-2026-04417</h2>
+        </div>
+        <div class="graph-main">
+          <div class="canvas-wrapper">
+            <svg class="connectors" id="connectors"></svg>
+            <div class="toolbar">
+              <button class="toolbar-btn">⊟</button>
+              <button class="toolbar-btn">⊞</button>
+              <button class="toolbar-btn">+</button>
+              <button class="toolbar-btn">−</button>
+              <button class="toolbar-btn">⤢</button>
+            </div>
+            <div class="nodes-canvas" id="nodes-canvas">
+              <!-- Nodes will be positioned with absolute positioning -->
+              <div class="node trigger" onclick="selectNode(this,'trigger')" style="top:40px;left:50%;transform:translateX(-50%)">
+                <span class="type">Trigger</span>
+                <span class="title">Alert escalated to EDD</span>
+              </div>
+
+              <div class="node tool" onclick="selectNode(this,'gather')" style="top:160px;left:8%">
+                <span class="type">Tool</span>
+                <span class="title">Gather Data</span>
+              </div>
+
+              <div class="node tool" onclick="selectNode(this,'network')" style="top:160px;left:28%">
+                <span class="type">Tool</span>
+                <span class="title">Ownership Network Analysis</span>
+              </div>
+
+              <div class="node tool" onclick="selectNode(this,'identity')" style="top:160px;left:48%">
+                <span class="type">Tool</span>
+                <span class="title">Alias Identity Resolution</span>
+              </div>
+
+              <div class="node tool" onclick="selectNode(this,'score')" style="top:160px;left:68%">
+                <span class="type">Tool</span>
+                <span class="title">Score Risk</span>
+              </div>
+
+              <div class="node reasoning" onclick="selectNode(this,'reasoning')" style="top:280px;left:28%">
+                <span class="type">Reasoning</span>
+                <span class="title">Comprehensive Evidence Analysis</span>
+              </div>
+
+              <div class="node human" onclick="selectNode(this,'human-gate')" style="top:280px;left:52%">
+                <span class="type">Human Gate</span>
+                <span class="title">Alias Confirmation (0.91)</span>
+              </div>
+
+              <div class="node guardrail" onclick="selectNode(this,'guardrail')" style="top:280px;left:72%">
+                <span class="type">Guardrail</span>
+                <span class="title">Block + Retry (Evidence)</span>
+              </div>
+
+              <div class="node tool" onclick="selectNode(this,'nba')" style="top:400px;left:32%">
+                <span class="type">Tool</span>
+                <span class="title">Determine NBA</span>
+              </div>
+
+              <div class="node human" onclick="selectNode(this,'override')" style="top:400px;left:62%">
+                <span class="type">Human Override</span>
+                <span class="title">OVR-CONFID-02 (L. Brandt)</span>
+              </div>
+
+              <div class="node decision" onclick="selectNode(this,'decision')" style="top:520px;left:50%;transform:translateX(-50%)">
+                <span class="type">Decision</span>
+                <span class="title">SEVERE Risk · File SAR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspector panel -->
+          <div class="inspector-panel">
+            <div class="inspector-header">Node Inspector</div>
+            <div class="inspector-content" id="inspector-content">
+              <div class="inspector-empty" id="empty-state">
+                <div class="inspector-empty-icon">📋</div>
+                <div>Select a node to review details</div>
+              </div>
+              <div id="inspector-populated" style="display:none">
+                <div class="immutability-info">
+                  <span class="label">Source Table (Immutable)</span>
+                  <div class="line">anti_financial_crime_catalog.investigations_demo</div>
+                  <div class="line" style="margin-top:8px;font-size:9px;color:var(--muted)">Append-only, UPDATE=0, DELETE=0</div>
+                  <div class="line" style="font-size:9px;color:var(--muted)">5-year retention per 31 CFR 1010.430</div>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Node Type</span>
+                  <span class="value" id="insp-type">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Tool / Actor</span>
+                  <span class="value" id="insp-name">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Latency</span>
+                  <span class="value" id="insp-latency">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Input SHA256</span>
+                  <span class="value" id="insp-in-hash">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Output SHA256</span>
+                  <span class="value" id="insp-out-hash">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Model Version</span>
+                  <span class="value" id="insp-model">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Prompt Version</span>
+                  <span class="value" id="insp-prompt">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Business Timestamp</span>
+                  <span class="value" id="insp-bts">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Wall Timestamp</span>
+                  <span class="value" id="insp-wts">—</span>
+                </div>
+
+                <div class="inspector-card">
+                  <span class="label">Detail</span>
+                  <span class="value" id="insp-detail" style="font-size:10px;line-height:1.5">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Genie button -->
+<button class="genie-button" title="Ask Genie">✦</button>
+
+<script>
+function switchView(viewName){
+  // Hide all views
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  // Show selected view
+  document.getElementById(viewName+'-view').classList.add('active');
+
+  // Update tabs
+  document.querySelectorAll('.view-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  // Update header
+  if(viewName==='ledger'){
+    document.getElementById('view-title').textContent='Decision Ledger';
+    document.getElementById('view-subtitle').textContent='All cases logged and traced end-to-end';
+  }else if(viewName==='summary'){
+    document.getElementById('view-title').textContent='Trace Summary';
+    document.getElementById('view-subtitle').textContent='CASE-2026-04417: Investigation of A1A Car Wash LLC';
+  }else if(viewName==='graph'){
+    document.getElementById('view-title').textContent='Decision Graph';
+    document.getElementById('view-subtitle').textContent='Agent decisions and human gates for CASE-2026-04417';
+  }
+}
+
+const nodeData={
+  trigger:{type:'TRIGGER',name:'Alert Escalation',latency:'—',inHash:'a1b2c3d4e5...',outHash:'f6g7h8i9j0...',model:'—',prompt:'—',bts:'2026-08-27 14:37:15',wts:'2026-08-27T14:37:15Z',detail:'Transaction-monitoring alert TYP-042 (structuring) escalated to full enhanced due diligence for CASE-2026-04417.'},
+  gather:{type:'TOOL',name:'gather_data',latency:'8.2s',inHash:'b3c4d5e6f7...',outHash:'g8h9i0j1k2...',model:'—',prompt:'—',bts:'2026-08-27 14:37:17',wts:'2026-08-27T14:37:17Z',detail:'Collected 1,284 transaction records from 6 sources: KYC file, payment history, negative news search, call transcript, entity database, and internal notes.'},
+  network:{type:'TOOL',name:'analyse_network',latency:'11.9s',inHash:'c5d6e7f8g9...',outHash:'h0i1j2k3l4...',model:'entity_match v4',prompt:'—',bts:'2026-08-27 14:37:25',wts:'2026-08-27T14:37:25Z',detail:'Expanded 3 subject accounts to 2-hop network graph revealing 41 connected parties, including beneficial ownership chain through Wexler Holdings and Ocotillo Investments.'},
+  identity:{type:'TOOL',name:'resolve_identity',latency:'4.1s',inHash:'d7e8f9g0h1...',outHash:'i2j3k4l5m6...',model:'biometric_match v2',prompt:'—',bts:'2026-08-27 14:37:37',wts:'2026-08-27T14:37:37Z',detail:'Resolved identity via document matching. Found alias "Heisenberg" at 0.91 confidence, below autonomy floor 0.95. Escalated to human gate for confirmation.'},
+  score:{type:'TOOL',name:'score_risk',latency:'2.8s',inHash:'e9f0g1h2i3...',outHash:'j4k5l6m7n8...',model:'risk_engine v14',prompt:'—',bts:'2026-08-27 14:37:39',wts:'2026-08-27T14:37:39Z',detail:'Re-scored customer risk from 2.81 (MODERATE) to 3.64 (SEVERE) based on undisclosed beneficial ownership, structuring, and stated-vs-observed discrepancies.'},
+  reasoning:{type:'REASONING',name:'Comprehensive Analysis',latency:'—',inHash:'—',outHash:'k6l7m8n9o0...',model:'claude-sonnet',prompt:'analyst_reasoning v4.2',bts:'2026-08-27 14:37:42',wts:'2026-08-27T14:37:42Z',detail:'Synthesized all evidence: ownership chain confirmed the undisclosed beneficial interest, alias heightens identity risk, transaction pattern indicates intentional structuring.'},
+  'human-gate':{type:'HUMAN GATE',name:'L. Brandt (Investigator)',latency:'—',inHash:'—',outHash:'i2j3k4l5m6...',model:'—',prompt:'—',bts:'2026-08-27 14:38:12',wts:'2026-08-27T14:38:12Z',detail:'Human investigator L. Brandt reviewed 0.91 alias confidence and confirmed the "Heisenberg" link as valid. Gate passed. Investigation proceeds to NBA determination.'},
+  guardrail:{type:'GUARDRAIL',name:'compliance_checker',latency:'0.2s retry',inHash:'f1g2h3i4j5...',outHash:'k6l7m8n9o0...',model:'—',prompt:'guardrail.compliance v3.0',bts:'2026-08-27 14:37:43',wts:'2026-08-27T14:37:43Z',detail:'Agent asserted identity match without providing evidence_id reference. Guardrail caught compliance violation. Agent retried with 3 evidence citations and passed.'},
+  nba:{type:'TOOL',name:'determine_nba',latency:'4.6s',inHash:'g3h4i5j6k7...',outHash:'l8m9n0o1p2...',model:'policy_matcher v2',prompt:'nba_recommendations v4.2',bts:'2026-08-27 14:38:14',wts:'2026-08-27T14:38:14Z',detail:'Determined necessary business actions: File SAR (structuring, beneficial interest, transaction monitoring), Exit all accounts, Retrospective review of prior transactions.'},
+  override:{type:'HUMAN OVERRIDE',name:'L. Brandt (Investigator)',latency:'—',inHash:'—',outHash:'l8m9n0o1p2...',model:'—',prompt:'—',bts:'2026-08-27 14:38:19',wts:'2026-08-27T14:38:19Z',detail:'Agent recommended immediate exit of all 3 accounts. L. Brandt overrode to sequence exit AFTER SAR filing to preserve SAR confidentiality per 31 CFR 1020.320(e).'},
+  decision:{type:'DECISION',name:'File SAR + Sequence Exit',latency:'41.8s total',inHash:'a1b2c3d4e5...',outHash:'p3q4r5s6t7...',model:'—',prompt:'—',bts:'2026-08-27 14:38:20',wts:'2026-08-27T14:38:20Z',detail:'Final decision: SEVERE risk (3.64). File FinCEN SAR Form 111 for structuring and beneficial interest non-disclosure. Sequence account exit to occur after SAR filing.'}
+};
+
+function selectNode(el,nodeId){
+  document.querySelectorAll('.node').forEach(n=>n.style.opacity='0.7');
+  el.style.opacity='1';
+
+  const data=nodeData[nodeId]||{type:'—',name:'—',latency:'—',inHash:'—',outHash:'—',model:'—',prompt:'—',bts:'—',wts:'—',detail:'—'};
+
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('inspector-populated').style.display='flex';
+
+  document.getElementById('insp-type').textContent=data.type;
+  document.getElementById('insp-name').textContent=data.name;
+  document.getElementById('insp-latency').textContent=data.latency;
+  document.getElementById('insp-in-hash').textContent=data.inHash;
+  document.getElementById('insp-out-hash').textContent=data.outHash;
+  document.getElementById('insp-model').textContent=data.model;
+  document.getElementById('insp-prompt').textContent=data.prompt;
+  document.getElementById('insp-bts').textContent=data.bts;
+  document.getElementById('insp-wts').textContent=data.wts;
+  document.getElementById('insp-detail').textContent=data.detail;
+}
+
+// Pre-select trigger node on graph load
+window.addEventListener('load',function(){
+  if(document.getElementById('graph-view').classList.contains('active')){
+    document.querySelector('.node.trigger').click();
+  }
+});
+</script>
+
+</body>
+</html>

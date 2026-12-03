@@ -1,0 +1,12 @@
+# Lakeflow Designer visual data prep (exported from the canvas), run as a job notebook_task.
+# Its source tables are written into the file as insur.front_middle_back_collab.*: for any other catalog/schema, edit the
+# four tableName references in designer/aggregate_liability_data.designer.ipynb before deploying (see .demo-guild/SETUP.md).
+resources:
+  jobs:
+    liability_data_aggregation:
+      name: ftb-liability-data-aggregation-${bundle.target}
+      description: Lakeflow Designer pipeline that aggregates inforce policies and liability cash flows by product.
+      tasks:
+        - task_key: aggregate_liability_data
+          notebook_task:
+            notebook_path: ../designer/aggregate_liability_data.designer.ipynb

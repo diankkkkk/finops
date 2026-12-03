@@ -1,0 +1,16 @@
+resources:
+  jobs:
+    afc_insights_data_setup:
+      name: "[${bundle.target}] AFC — publish Insights management snapshot"
+      max_concurrent_runs: 1
+      tags: {project: afc, layer: reporting}
+      tasks:
+        - task_key: create_reporting_contract
+          notebook_task:
+            notebook_path: ../../data_model/ddl/07_reporting.py
+            base_parameters: {catalog: "${var.catalog}", table_names: "insights_metrics,insights_detail_metrics", schema_mode: "${var.schema_mode}", demo_schema: "${var.demo_schema}"}
+        - task_key: publish_insights_snapshot
+          depends_on: [{task_key: create_reporting_contract}]
+          notebook_task:
+            notebook_path: ../notebooks/seed_insights_metrics.py
+            base_parameters: {catalog: "${var.catalog}", schema_mode: "${var.schema_mode}", demo_schema: "${var.demo_schema}"}

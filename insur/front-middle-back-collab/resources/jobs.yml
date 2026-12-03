@@ -1,0 +1,70 @@
+resources:
+  jobs:
+    setup:
+      name: ftb-setup-${bundle.target}
+      description: >-
+        Build the demo from zero (safe to re-run): UC schema, generated reference data, synthetic positions/transactions/liabilities,
+        and reconciliation breaks in Lakebase.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: lakebase_instance
+          default: ${var.lakebase_instance}
+        - name: lakebase_database
+          default: ${var.lakebase_database}
+        - name: pg_schema
+          default: ${var.pg_schema}
+      tasks:
+        - task_key: create_uc_objects
+          notebook_task:
+            notebook_path: ../setup/create_uc_objects.py
+        - task_key: generate_reference_data
+          depends_on:
+            - task_key: create_uc_objects
+          notebook_task:
+            notebook_path: ../setup/generate_reference_data.py
+        - task_key: positions_and_transactions
+          depends_on:
+            - task_key: generate_reference_data
+          notebook_task:
+            notebook_path: "../data_related/Data Simulation - Positions and Transactions.py"
+        - task_key: add_keys
+          depends_on:
+            - task_key: positions_and_transactions
+          notebook_task:
+            notebook_path: "../data_related/Add Keys.sql"
+        - task_key: liability_data
+          depends_on:
+            - task_key: create_uc_objects
+          notebook_task:
+            notebook_path: "../data_related/Data Simulation - Liability Data.py"
+        - task_key: load_reconciliation_breaks
+          depends_on:
+            - task_key: generate_reference_data
+          notebook_task:
+            notebook_path: "../data_related/Initial load to postgres table.py"
+            base_parameters:
+              reconciliation_app_name: ${resources.apps.reconciliation.name}
+
+    teardown:
+      name: ftb-teardown-${bundle.target}
+      description: >-
+        Remove everything the setup job created for this target (UC schema, Postgres schema).
+        Run setup/teardown.sh to also destroy the bundle's apps and jobs.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: lakebase_instance
+          default: ${var.lakebase_instance}
+        - name: lakebase_database
+          default: ${var.lakebase_database}
+        - name: pg_schema
+          default: ${var.pg_schema}
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ../setup/teardown.py

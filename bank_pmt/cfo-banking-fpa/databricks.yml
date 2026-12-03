@@ -1,0 +1,133 @@
+bundle:
+  name: fpa-bank-demo-v2
+
+variables:
+  warehouse_id:
+    description: >-
+      Serverless SQL warehouse id the app uses for fpa_demo catalog reads/writes.
+      Override per workspace with `--var warehouse_id=<id>` or in a target below.
+    default: 25af9f5d0284e416
+
+sync:
+  include:
+    - .build
+
+# Idempotent build / teardown of the UC catalog + ML assets, wired into the
+# bundle so they can be run by path with `databricks bundle run <name>`.
+# Warehouse resolves from FPA_BANK_DEMO_WAREHOUSE_ID (or the first available
+# warehouse); pass `-- --warehouse-id <id>` to override. Full details + the
+# bundle-deploy/destroy pairing live in setup/README.md.
+scripts:
+  setup:
+    content: uv run --group training python setup/setup.py
+  teardown:
+    content: uv run --group training python setup/teardown.py
+
+artifacts:
+  default:
+    build: apx build
+
+resources:
+  apps:
+    fpa-bank-demo-app:
+      name: "fpa-bank-demo-v2"
+      description: "FP&A demo (v2 staging) — corrected P&L math, single as-of date, real Genie + FMAPI, waterfall bridge, demo/live toggle"
+      source_code_path: ./.build
+      resources:
+        - name: sql-warehouse
+          description: Serverless SQL warehouse for fpa_demo catalog reads/writes
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+  pipelines:
+    channel-alerts-pipeline:
+      name: "fpa-bank-channel-alerts-pipeline"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/channel_alerts_pipeline.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    medallion-pipeline:
+      name: "fpa-bank-medallion-pipeline"
+      catalog: "fpa_demo_v2"
+      # Pipeline writes to multiple schemas (silver + gold) — set target to gold;
+      # silver tables are addressed explicitly inside the pipeline definition.
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/medallion_pipeline.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    # Per-model refresh pipelines — one pipeline per model so each can be owned,
+    # scheduled, and audited independently by its team (matches real-bank org structure:
+    # Risk owns NCO, Treasury owns NIM, Marketing owns Acquisition, Card Analytics owns
+    # Spend, Loyalty owns Rewards).
+
+    # Bundle key kept as `forecast-refresh-pipeline` (was created under this name) —
+    # renaming would force a destructive recreate. Functionally it is the NCO refresh.
+    forecast-refresh-pipeline:
+      name: "fpa-bank-nco-forecast-refresh"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/forecast_refresh_pipeline.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    nim-forecast-refresh:
+      name: "fpa-bank-nim-forecast-refresh"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/nim_forecast_refresh.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    acquisition-forecast-refresh:
+      name: "fpa-bank-acquisition-forecast-refresh"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/acquisition_forecast_refresh.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    spend-forecast-refresh:
+      name: "fpa-bank-spend-forecast-refresh"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/spend_forecast_refresh.py"
+      serverless: true
+      continuous: false
+      development: true
+
+    rewards-forecast-refresh:
+      name: "fpa-bank-rewards-forecast-refresh"
+      catalog: "fpa_demo_v2"
+      schema: "gold"
+      libraries:
+        - file:
+            path: "./infra/lakeflow/rewards_forecast_refresh.py"
+      serverless: true
+      continuous: false
+      development: true
+
+targets:
+  dev:
+    mode: development
+    default: true

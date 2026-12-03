@@ -1,0 +1,49 @@
+{
+  "solution_name": "credit-trader-platform",
+  "title": "Credit Trader RFQ Intelligence App",
+  "description": "Interactive trading-desk web app that analyzes synthetic credit RFQ and trade activity with low-latency queries backed by managed Postgres. It includes persona-based KPIs, charts, alerts, drilldowns, and an AI chat assistant that answers questions using a briefing plus a computed desk snapshot.",
+  "sub_industry": "banking_payments",
+  "use_cases": [
+    "Trading desk analytics",
+    "RFQ performance monitoring",
+    "Sales and coverage insights",
+    "AI assistant for desk Q&A",
+    "Operational alerts and triage"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "bank_pmt",
+  "schema": "credit_trader_platform",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Lakebase",
+    "Mosaic AI / GenAI"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Credit Trader\n\nA Databricks App demo \u2014 a credit-trading-desk RFQ intelligence agent with an AI chat assistant. Modeled after the FICC RFQ reference app, rebranded for credit (IG/HY corporate bonds + CDS) and backed by **Lakebase Postgres** for low-latency queries.\n\n## Architecture\n\n- **Frontend:** Vite + React + Tailwind (custom HTML table, no AG Grid)\n- **Backend:** FastAPI\n- **Data:** Lakebase (managed Postgres) \u2014 project `credit-trader`, branch `production`, db `credit_trader`\n- **AI:** Foundation Model API (Claude Sonnet 4.5) \u2014 briefings + chat\n- **Workspace:** `fe-vm-rbc` (FE-VM serverless, hosts the Lakebase project)\n\n## Layout\n\n```\ncredit-trader/\n\u251c\u2500\u2500 app.yaml                     # Databricks App config (env + lakebase resource)\n\u251c\u2500\u2500 app.py                       # FastAPI entry\n\u251c\u2500\u2500 requirements.txt             # psycopg, openai, fastapi, sdk\n\u251c\u2500\u2500 server/\n\u2502   \u251c\u2500\u2500 config.py                # Dual-mode auth\n\u2502   \u251c\u2500\u2500 db.py                    # psycopg pool against Lakebase\n\u2502   \u251c\u2500\u2500 llm.py                   # Foundation Model client (chat + briefing)\n\u2502   \u2514\u2500\u2500 routes/\n\u2502       \u251c\u2500\u2500 rfqs.py\n\u2502       \u251c\u2500\u2500 trades.py\n\u2502       \u251c\u2500\u2500 metrics.py\n\u2502       \u251c\u2500\u2500 briefing.py\n\u2502       \u251c\u2500\u2500 citations.py\n\u2502       \u251c\u2500\u2500 trace.py\n\u2502       \u2514\u2500\u2500 chat.py              # POST /api/chat \u2014 desk Q&A\n\u251c\u2500\u2500 frontend/\n\u2502   \u2514\u2500\u2500 src/\n\u2502       \u251c\u2500\u2500 App.tsx\n\u2502       \u2514\u2500\u2500 components/\n\u2502           \u251c\u2500\u2500 Header.tsx\n\u2502           \u251c\u2500\u2500 PersonaSelector.tsx\n\u2502           \u251c\u2500\u2500 MetricsTiles.tsx\n\u2502           \u251c\u2500\u2500 RfqGrid.tsx\n\u2502           \u251c\u2500\u2500 DetailDrawer.tsx\n\u2502           \u251c\u2500\u2500 AIInsightsPanel.tsx   # collapsible briefing + chat\n\u2502           \u251c\u2500\u2500 ChatPanel.tsx         # chat thread + input\n\u2502           \u2514\u2500\u2500 ui/{Card,Button,Badge}.tsx\n\u2514\u2500\u2500 data/\n    \u251c\u2500\u2500 builders.py              # synthetic data generators\n    \u251c\u2500\u2500 schema_pg.sql            # Postgres DDL\n    \u2514\u2500\u2500 seed_lakebase.py         # one-time seed via psycopg\n```\n\n## Lakebase resource\n\nProvisioned on `fe-vm-rbc`:\n\n- **Project:** `projects/credit-trader`\n- **Branch:** `production`\n- **Endpoint:** `primary` (READ_WRITE, autoscaling 0.5\u20132 CU)\n- **Host:** `ep-nameless-glitter-d8chqlsg.database.us-east-2.cloud.databricks.com`\n- **Database:** `credit_trader`\n\nManage with:\n\n```bash\ndatabricks postgres list-endpoints projects/credit-trader/branches/production -p fe-vm-rbc\ndatabricks postgres update-endpoint \\\n  projects/credit-trader/branches/production/endpoints/primary \\\n  spec.autoscaling_limit_min_cu,spec.autoscaling_limit_max_cu \\\n  --json '{\"spec\":{\"autoscaling_limit_min_cu\":0.5,\"autoscaling_limit_max_cu\":4.0}}' \\\n  -p fe-vm-rbc\n```\n\n## Setup & teardown (idempotent)\n\nThe demo rebuilds from zero with two commands \u2014 no manual pre-steps, safe to re-run:\n\n```bash\nmake setup     PROFILE=fe-vm-rbc   # create Lakebase (project/branch/endpoint) \u2192 deploy app + job \u2192 post-deploy \u2192 seed\nmake teardown  PROFILE=fe-vm-rbc   # destroy app + job, purge the Lakebase project (branch, endpoint, DB, tables)\n```\n\nUnder the hood (`scripts/setup.py`, `scripts/teardown.py`):\n\n- **setup** \u2014 get-or-create Lakebase `projects/credit-trader/branches/production/endpoints/primary`, `databricks bundle deploy`, `scripts/post_deploy.py`, then `bundle run seed_data`. Every step is get-or-create / `--replace-existing` / `CREATE \u2026 IF NOT EXISTS`, and the seed `TRUNCATE`s before insert \u2014 so `setup \u2192 teardown \u2192 setup` lands in a clean, working state.\n- **teardown** \u2014 `databricks bundle destroy` (app + job + synced workspace files) and `databricks postgres delete-project projects/credit-trader --purge` (cascades the branch, endpoint, and `credit_trader` database with all tables/indexes). Missing resources are treated as already-gone, so it is safe to re-run.\n\n> The Foundation Model serving endpoint (`databricks-claude-sonnet-4-5`) is a shared, pre-existing workspace resource \u2014 it is *referenced*, not created, so teardown leaves it in place.\n\nThe step-by-step commands below remain valid for manual operation.\n\n## Local dev\n\n```bash\n# Backend\nexport DATABRICKS_PROFILE=fe-vm-rbc\nuv venv && uv pip install -r requirements.txt\nuvicorn app:app --reload --port 8000\n\n# Frontend\ncd frontend && npm install && npm run dev\n# Vite proxies /api \u2192 http://localhost:8000\n```\n\nThe backend resolves the Lakebase host + OAuth token via the CLI on first query. Tokens auto-refresh at ~50 min (TTL is 1h).\n\n## One-time setup: seed Lakebase\n\n```bash\ncd data\npython seed_lakebase.py --profile fe-vm-rbc\n```\n\nThis creates the `credit_trader` database (if needed), runs `schema_pg.sql`, and loads ~4000 synthetic credit RFQs + supporting tables.\n\n## Deploy\n\n```bash\ncd frontend && npm run build && cd ..\ndatabricks apps create credit-trader --description \"Credit Trader RFQ Intelligence\" -p fe-vm-rbc\ndatabricks sync . /Workspace/Users/${DATABRICKS_USERNAME}/credit-trader \\\n  --exclude node_modules --exclude .venv --exclude __pycache__ \\\n  --exclude .git --exclude \"frontend/src\" --exclude \"frontend/public\" \\\n  -p fe-vm-rbc\ndatabricks apps deploy credit-trader \\\n  --source-code-path /Workspace/Users/${DATABRICKS_USERNAME}/credit-trader \\\n  -p fe-vm-rbc\n```\n\nThen in the Databricks UI, attach the Lakebase project endpoint as a resource named `lakebase` so the runtime can mint database credentials and inject `LAKEBASE_HOST`.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

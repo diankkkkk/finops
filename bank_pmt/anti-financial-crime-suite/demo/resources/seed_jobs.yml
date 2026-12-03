@@ -1,0 +1,107 @@
+resources:
+  jobs:
+    # Scene 4 (Investigation / EDD) data seed. The deterministic investigation world + its enrichment,
+    # previously run as local warehouse-driver scripts, run here as visible job tasks (SDK Statement
+    # Execution — no CLI dependency), so a fresh deploy reproduces the scene with one job run.
+    afc_demo_investigation_seed:
+      name: "[${bundle.target}] AFC Demo — seed investigation scene"
+      tags: {project: afc_demo, layer: investigation}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+        - {name: warehouse_id, default: "${resources.sql_warehouses.demo_onboarding_warehouse.id}"}
+      environments:
+        - environment_key: seed_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../libs/dist/*.whl
+              - databricks-sdk
+      tasks:
+        - task_key: seed_world
+          # Subject identity (one-time read from live silver), 14-week ramp, ownership chain, negative
+          # news, alert + case, and the click-to-source evidence artifacts staged to the evidence Volume.
+          spark_python_task:
+            python_file: ../investigation/seed/run_seed_via_warehouse.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+        - task_key: seed_check_findings
+          depends_on: [{task_key: seed_world}]
+          spark_python_task:
+            python_file: ../investigation/seed/seed_check_findings.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+        - task_key: seed_content_spec
+          depends_on: [{task_key: seed_check_findings}]
+          spark_python_task:
+            python_file: ../investigation/seed/seed_content_spec.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+        - task_key: seed_sibling_cases
+          depends_on: [{task_key: seed_content_spec}]
+          spark_python_task:
+            python_file: ../investigation/seed/seed_sibling_cases.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+        - task_key: seed_sibling_detail
+          depends_on: [{task_key: seed_sibling_cases}]
+          spark_python_task:
+            python_file: ../investigation/seed/seed_sibling_detail.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+
+    # Scene 5 (Reporting / SAR + OCC examiner Delta Share) data seed. Same SDK path; writes only into
+    # the reporting_demo logical schema and creates the real Delta Share.
+    afc_demo_reporting_seed:
+      name: "[${bundle.target}] AFC Demo — seed reporting scene"
+      tags: {project: afc_demo, layer: reporting}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+        - {name: warehouse_id, default: "${resources.sql_warehouses.demo_onboarding_warehouse.id}"}
+      environments:
+        - environment_key: seed_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../libs/dist/*.whl
+              - databricks-sdk
+      tasks:
+        - task_key: seed_reporting
+          spark_python_task:
+            python_file: ../reporting/seed/setup_reporting.py
+            parameters: ["--catalog", "{{job.parameters.catalog}}", "--warehouse-id", "{{job.parameters.warehouse_id}}", "--schema-mode", "{{job.parameters.schema_mode}}", "--demo-schema", "{{job.parameters.demo_schema}}"]
+          environment_key: seed_env
+
+    # Agent Ledger demo dataset: prune stale traces and seed varied + quarantined records into the
+    # ledger's Lakebase-synced tables, so the ledger scene reads a populated, varied backlog.
+    afc_demo_ledger_demo_records:
+      name: "[${bundle.target}] AFC Demo — seed Agent Ledger demo records"
+      tags: {project: afc_demo, layer: agent_ledger}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+      environments:
+        - environment_key: ledger_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../libs/dist/*.whl
+              - databricks-sdk
+              - psycopg[binary]
+      tasks:
+        - task_key: seed_ledger_records
+          notebook_task:
+            notebook_path: ../notebooks/seed_ledger_demo_records.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema_mode: "{{job.parameters.schema_mode}}"
+              demo_schema: "{{job.parameters.demo_schema}}"
+              ledger_db_instance: afc-demo-agent-ledger-db
+          environment_key: ledger_env

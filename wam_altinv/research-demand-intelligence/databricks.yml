@@ -1,0 +1,84 @@
+# Investment Research & Demand Intelligence — Databricks Asset Bundle
+#
+# One source of truth: every environment-specific value is a variable below.
+# Moving to a new workspace = add (or edit) a target and override the variables.
+#
+# Deploy (dev):   databricks bundle deploy -t dev  -p DEFAULT
+# Deploy (prod):  databricks bundle deploy -t prod -p <prod-profile>
+# Run refresh:    databricks bundle run research_demo_refresh -t dev -p DEFAULT
+# Full reset:     databricks bundle run research_demo_reset   -t dev -p DEFAULT
+#
+# To spin this up in a brand-new environment you only need four things:
+#   1. a Unity Catalog with the research_* schemas built (see build/ + jobs/)
+#   2. a serverless SQL warehouse id
+#   3. a Genie space id (see build/01_demo1/06_build_genie_space.py)
+#   4. the workspace host
+# Set them on the target and `bundle deploy`.
+#
+# Setup / teardown (idempotent, safe to re-run) live in setup/:
+#   Setup:    ./setup/setup.sh          # build data foundation, THEN bundle deploy
+#   Teardown: ./setup/teardown.sh --yes # bundle destroy (jobs+app) + drop VS/Genie/schemas
+# Full lifecycle from zero:
+#   ./setup/setup.sh  &&  databricks bundle deploy -t <target>  &&  databricks bundle run research_workspace -t <target>
+#   ./setup/teardown.sh --yes           # removes everything above, no orphans
+
+bundle:
+  name: ai-research-demo-suite
+
+variables:
+  catalog:
+    description: Unity Catalog holding the demo schema
+    default: ray_serverless_catalog
+  schema:
+    description: Single Unity Catalog schema holding all demo tables, volumes, and functions
+    default: research_demand_intelligence
+  warehouse_id:
+    description: Serverless SQL warehouse for the app + Genie
+    default: 4d3aa3611e72097d
+  genie_space_id:
+    description: Genie space for the embedded chat (Market & Demand Intelligence, over the demo schema)
+    default: 01f1a89b6b3e165f83a28e430156682c
+  analyst_id:
+    description: Default analyst persona the single-page workspace opens on
+    default: AN001
+  brand_name:
+    description: White-label brand shown in the UI (title, terminal header, PDF exports)
+    default: Acme Capital          # neutral placeholder — each deployment sets its own brand
+  notification_email:
+    description: Job failure notifications
+    default: you@example.com          # set to your on-call address per deployment
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - "**/node_modules"
+    - "**/.venv"
+    - "**/__pycache__"
+    - "**/.databricks"
+    - ".git"
+
+targets:
+  # ---- dev: your source workspace (host is taken from the CLI profile you pass with -p) ----
+  # Brand-neutral: uses the default brand_name ("Acme Capital"). No real customer
+  # name anywhere in the deployable app, so this is a clean template to rebrand per customer.
+  dev:
+    default: true
+    mode: development
+    # No host here on purpose: it comes from the CLI profile (e.g. -p DEFAULT),
+    # so this template deploys to whatever workspace your profile points at.
+
+  # ---- prod: template for any other workspace. Fill the placeholders and deploy. ----
+  # Every value here overrides the defaults above; nothing else needs to change.
+  prod:
+    mode: production
+    workspace:
+      host: https://<PROD_WORKSPACE_HOST>          # e.g. https://acme.cloud.databricks.com
+    variables:
+      catalog: <PROD_CATALOG>                       # UC catalog holding the demo schema
+      schema: <PROD_SCHEMA>                         # UC schema for all demo objects (e.g. research_demand_intelligence)
+      warehouse_id: <PROD_WAREHOUSE_ID>             # serverless SQL warehouse id
+      genie_space_id: <PROD_GENIE_SPACE_ID>         # Genie space id
+      notification_email: <PROD_ONCALL_EMAIL>
+      brand_name: <PROD_BRAND>                      # white-label name shown in the UI

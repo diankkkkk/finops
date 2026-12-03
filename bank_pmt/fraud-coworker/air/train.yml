@@ -1,0 +1,32 @@
+experiment_name: fraud-demo-airuntime-spike
+mlflow_run_name: issuer_inhouse_xgb-ray-airuntime
+
+compute:
+  num_accelerators: 1
+  accelerator_type: GPU_1xA10
+
+environment:
+  version: "5"
+  dependencies:
+    - databricks-sdk==0.154.0
+    - xgboost==3.4.1
+    - pyyaml==6.0.3
+    - ray[default]==2.56.1
+
+code_source:
+  root_path: ..
+  include_paths:
+    - src/__init__.py
+    - src/common
+    - src/data/config/generator.yml
+    - src/features/definitions.py
+    - src/model/train_xgb_air.py
+    - src/model/air_config.py
+
+command: >-
+  python "$CODE_SOURCE_PATH/src/model/train_xgb_air.py"
+  --catalog "${FRAUD_DEMO_CATALOG:-fraud_false_decline_demo_catalog}"
+  --warehouse-id "${SQL_WAREHOUSE_ID:-}"
+
+max_retries: 0
+timeout_minutes: 45

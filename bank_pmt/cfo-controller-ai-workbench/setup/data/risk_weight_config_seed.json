@@ -1,0 +1,196 @@
+{
+"columns": [
+"risk_category",
+"rating",
+"risk_weight_pct",
+"exposure_class",
+"crr_article",
+"updated_by"
+],
+"types": [
+"STRING",
+"STRING",
+"DOUBLE",
+"STRING",
+"STRING",
+"STRING"
+],
+"rows": [
+[
+"Corporate",
+"BBB-",
+"100.0",
+"Corporates",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"A+",
+"100.0",
+"Short Term Trade",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Secured Mortgage",
+"A+",
+"35.0",
+"Secured by Real Estate",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"BBB",
+"100.0",
+"Corporates",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Sovereign",
+"AA",
+"0.0",
+"Sovereign and Central Banks",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"BB+",
+"100.0",
+"Corporates",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"BBB+",
+"100.0",
+"Short Term Trade",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"A",
+"100.0",
+"Short Term Trade",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Sovereign",
+"BBB",
+"50.0",
+"Sovereign and Central Banks",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"A-",
+"50.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"A",
+"50.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Sovereign",
+"AAA",
+"0.0",
+"Sovereign and Central Banks",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"A-",
+"100.0",
+"Short Term Trade",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"A+",
+"50.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Sovereign",
+"A",
+"20.0",
+"Sovereign and Central Banks",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"BBB",
+"100.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Corporate",
+"AA-",
+"100.0",
+"Corporates",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"AA-",
+"20.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Bank",
+"BBB+",
+"100.0",
+"Institutions",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Secured Mortgage",
+"AA-",
+"35.0",
+"Secured by Real Estate",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Secured Mortgage",
+"A",
+"35.0",
+"Secured by Real Estate",
+"CRR Art 111-134",
+"seed"
+],
+[
+"Secured Mortgage",
+"BBB",
+"35.0",
+"Secured by Real Estate",
+"CRR Art 111-134",
+"seed"
+]
+]
+}

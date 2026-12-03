@@ -1,0 +1,72 @@
+digraph RealTimeVoiceAnalytics {
+    rankdir=LR;
+    labelloc="t";
+    fontname="Helvetica";
+    fontsize=20;
+    label="Real-Time Voice Analytics on Databricks — Claims Call Centre";
+
+    node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=11, color="#333333"];
+    edge [color="#333333", penwidth=1.5, fontname="Helvetica", fontsize=9];
+
+    // ---------- Source ----------
+    subgraph cluster_source {
+        label="Live Call (simulated stream)";
+        style="filled,rounded";
+        fillcolor="#F5F5F5";
+        fontname="Helvetica";
+        fontsize=12;
+        audio   [label="Synthetic call transcripts\nreplayed every 1-3s", shape=cylinder, fillcolor="#FFF2CC"];
+        ingest  [label="Streaming ingest\n(Kafka / Delta / socket)", fillcolor="#DAE8FC"];
+    }
+
+    // ---------- Real-time engine ----------
+    subgraph cluster_stream {
+        label="Spark Real-Time Mode (Structured Streaming) — sub-second";
+        style="filled,rounded";
+        fillcolor="#EAF2E3";
+        fontname="Helvetica";
+        fontsize=12;
+
+        stt     [label="1. Transcription\n(Model Serving STT)", fillcolor="#DAE8FC"];
+        senti   [label="2. Sentiment + intent\nai_query()", fillcolor="#DAE8FC"];
+        entity  [label="3. Entity extraction\nai_extract() policy# / claim#", fillcolor="#DAE8FC"];
+        fraud   [label="4. Fraud / vulnerability\nai_classify() + rules", fillcolor="#DAE8FC"];
+        rag     [label="5. Next-Best-Action\nMosaic AI Agent + Vector Search", fillcolor="#D5E8D4"];
+    }
+
+    // ---------- Serving ----------
+    lakebase [label="Lakebase (managed Postgres)\nOLTP - millisecond reads/writes\n- live_call_state\n- c360_profile (synced)\n- recommendation_queue", shape=cylinder, fillcolor="#F8CECC"];
+
+    // ---------- Historical ----------
+    subgraph cluster_lakehouse {
+        label="Unity Catalog governed Lakehouse";
+        style="filled,rounded";
+        fillcolor="#F5F5F5";
+        fontname="Helvetica";
+        fontsize=12;
+        delta   [label="Delta - Bronze -> Silver -> Gold\nraw + enriched (async)", shape=cylinder, fillcolor="#FFF2CC"];
+        genie   [label="Genie + Lakeview dashboards\nManager / Compliance / CX", fillcolor="#DAE8FC"];
+    }
+
+    // ---------- Experience ----------
+    console [label="Operator Console (Databricks App)\n- rolling live transcript\n- 'Say this next' NBA card\n- source clause + confidence\n- sentiment meter + risk alerts\n- C360 side panel", fillcolor="#D5E8D4"];
+
+    // ---------- Edges ----------
+    audio  -> ingest [label="utterances"];
+    ingest -> stt    [label="stream"];
+    stt    -> senti;
+    senti  -> entity;
+    entity -> fraud;
+    fraud  -> rag;
+
+    rag    -> lakebase [label="write live state\n<1-2s"];
+    rag    -> delta    [label="append raw+enriched\n(async)"];
+
+    lakebase -> console [label="reads/writes <1-2s", dir=both];
+    delta    -> genie   [label="query"];
+
+    // governance note
+    uc [label="Unity Catalog\naccess control - masking - lineage", shape=note, fillcolor="#FFE6CC"];
+    uc -> lakebase [style=dashed, color="#999999", arrowhead=none];
+    uc -> delta    [style=dashed, color="#999999", arrowhead=none];
+}

@@ -1,0 +1,92 @@
+# STAGED, NOT DEPLOYED (gate 3 CS-11). Move this file to resources/mcp_app.yml to deploy a sibling app named
+# mcp-fraud (AI Playground lists custom MCP apps only when the name starts with mcp-). It runs the SAME build
+# (app/.build) and the same module as the demo app, so /mcp, the tool registry and the digest are identical.
+#
+# Why it is not in resources/ yet: a new app gets its OWN service principal. The app module starts only after
+# its live probes pass AS that SP (SELECT 1 on the warehouse, the scoring endpoint READY, the Lakebase routing
+# read), and its app-SP reads need the same UC and Lakebase grants the demo app SP holds
+# (src/schema/grants/gate2_grants.sql, app SP section; gate2_lakebase_grants.sql). Granting a new principal is
+# Spencer's call. Until then, the demo app itself serves /mcp at https://<fraud app url>/mcp, which needs no
+# new principal and no new grant.
+resources: the warehouse, the scoring endpoint, three jobs and Lakebase. Its UC grants
+# are in src/schema/grants/gate2_grants.sql. FRAUD_DEMO_PLANT is never set here (NFR-4).
+resources:
+  apps:
+    mcp_fraud:
+      name: mcp-fraud
+      description: The fraud decision surface over MCP (read tools and advisory drafts; no approve, no routing write)
+      source_code_path: ../app/.build
+      user_api_scopes:
+        - sql
+        - catalog.catalogs:read
+        - catalog.schemas:read
+        - catalog.tables:read
+        - dashboards.genie
+        # The approver's own Lakebase credential: the approval transaction upserts the active routing row
+        # as the approvers group role, never as the app SP (lane gov V1, 2026-10-22).
+        - postgres
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: scoring-endpoint
+          serving_endpoint:
+            name: ${resources.model_serving_endpoints.scoring.name}
+            permission: CAN_QUERY
+        - name: feed-simulator-job
+          job:
+            id: ${resources.jobs.feed_simulator.id}
+            permission: CAN_MANAGE_RUN
+        - name: portfolio-agent-job
+          job:
+            id: ${resources.jobs.portfolio_agent.id}
+            permission: CAN_MANAGE_RUN
+        - name: gate-t5-job
+          job:
+            id: ${resources.jobs.gate_t5_press.id}  # AC-21 press only; the app never runs the full gate
+            permission: CAN_MANAGE_RUN
+        - name: lakebase
+          postgres:
+            branch: projects/${var.lakebase_project_id}/branches/production
+            database: projects/${var.lakebase_project_id}/branches/production/databases/fraud-online
+            permission: CAN_CONNECT_AND_CREATE
+      config:
+        command: ["uvicorn", "fraud_false_decline_demo.backend.app:app", "--workers", "2"]
+        env:
+          - name: FRAUD_DEMO_DATA
+            value: ${var.app_data_mode}
+          - name: FRAUD_DEMO_GENIE_SPACE
+            value: ${var.genie_space_id}  # Genie Ask panel (G1), called as the user (OBO)
+          - name: FRAUD_DEMO_CATALOG
+            value: ${var.catalog}
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: FRAUD_DEMO_SCORING_ENDPOINT
+            value_from: scoring-endpoint
+          - name: FRAUD_DEMO_FEED_JOB_ID
+            value_from: feed-simulator-job
+          - name: FRAUD_DEMO_AGENT_JOB_ID
+            value_from: portfolio-agent-job
+          - name: FRAUD_DEMO_T5_JOB_ID
+            value_from: gate-t5-job
+          - name: LAKEBASE_ENDPOINT
+            value: projects/${var.lakebase_project_id}/branches/production/endpoints/primary
+          # Direct host, as the scoring endpoint uses (the app holds one pool; PGUSER defaults to
+          # the app SP's DATABRICKS_CLIENT_ID).
+          - name: PGHOST
+            value: ${var.lakebase_host}
+          - name: PGDATABASE
+            value: fraud_online
+          - name: FRAUD_DEMO_AGENT_SP
+            value: ${var.agent_sp_application_id}
+          - name: FRAUD_DEMO_APPROVERS_GROUP
+            value: ${var.approvers_group}
+      # Who may open the app. What each user then sees is their own UC grants (OBO): approvers and
+      # readers both hold SELECT on the read set (gate2_grants.sql). var.readers_group is declared in
+      # resources/jobs_gates2.yml.
+      permissions:
+        - group_name: ${var.approvers_group}
+          level: CAN_USE
+        - group_name: ${var.readers_group}
+          level: CAN_USE

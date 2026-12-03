@@ -1,0 +1,481 @@
+import React, { useState } from 'react'
+import {
+  Building2,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  ShieldCheck,
+  DollarSign,
+  ChevronRight,
+  X,
+  MessageSquareText,
+} from 'lucide-react'
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  LineChart,
+  Line,
+} from 'recharts'
+import { useScorecard, useKpis, useKpiTrends, useFundPerformance, useCommentary } from '@/hooks/useDataQuery'
+import QuarterSelector from '@/components/shared/QuarterSelector'
+import KpiCard from '@/components/shared/KpiCard'
+import ChartTooltip from '@/components/shared/ChartTooltip'
+import { ResourceRow } from '@/components/shared/ResourceBadge'
+import { formatCurrency, formatRatio, formatPct, statusStyle } from '@/lib/utils'
+
+const STATUS_PIE_COLORS: Record<string, string> = {
+  'On Track': '#10b981',
+  'Action Required': '#ef4444',
+  Watch: '#f59e0b',
+  Other: '#6366f1',
+}
+
+const SECTOR_PIE_COLORS = ['#CE0E2D', '#366A91', '#98BCD6', '#4F4C4C', '#5a9dc3', '#10b981', '#f59e0b']
+
+const TREND_COLORS = ['#CE0E2D', '#366A91', '#98BCD6', '#10b981', '#f59e0b', '#5a9dc3', '#8b5cf6']
+
+const SENTIMENT_STYLE: Record<string, { text: string; bg: string }> = {
+  Positive: { text: 'text-emerald-400', bg: 'bg-emerald-400/10' },
+  Neutral: { text: 'text-slate-400', bg: 'bg-slate-400/10' },
+  Negative: { text: 'text-amber-400', bg: 'bg-amber-400/10' },
+  Concerning: { text: 'text-red-400', bg: 'bg-red-400/10' },
+}
+
+export default function DashboardPanel() {
+  const [selectedQuarter, setSelectedQuarter] = useState('Q1 2026')
+  const { data: scorecard, isLoading: loadingScore, error: scoreError } = useScorecard(selectedQuarter)
+  const { data: kpis, isLoading: loadingKpis } = useKpis(selectedQuarter)
+  const { data: funds } = useFundPerformance()
+  const { data: commentary } = useCommentary(selectedQuarter)
+
+  const [selectedCompany, setSelectedCompany] = useState<string | null>(null)
+  const { data: kpiTrends } = useKpiTrends(selectedCompany ?? undefined)
+
+  const isLoading = loadingScore || loadingKpis
+  if (isLoading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-400 border-t-transparent" />
+      </div>
+    )
+  }
+
+  if (scoreError instanceof Error) {
+    return (
+      <div className="glass-card border border-red-500/20 bg-red-500/5 p-4">
+        <p className="text-sm text-red-300">{scoreError.message}</p>
+      </div>
+    )
+  }
+
+  const rows = scorecard ?? []
+  const watchCount = rows.filter((r) => r.overall_status === 'Watch').length
+  const actionCount = rows.filter((r) => r.overall_status === 'Action Required').length
+  const onTrackCount = rows.filter((r) => r.overall_status === 'On Track').length
+  const otherCount = rows.length - watchCount - actionCount - onTrackCount
+  const avgRisk = rows.length > 0 ? rows.reduce((s, r) => s + (r.risk_score ?? 0), 0) / rows.length : 0
+
+  const statusPie = [
+    { name: 'On Track', value: onTrackCount },
+    { name: 'Action Required', value: actionCount },
+    { name: 'Watch', value: watchCount },
+    ...(otherCount > 0 ? [{ name: 'Other', value: otherCount }] : []),
+  ].filter((d) => d.value > 0)
+
+  // Sector allocation pie
+  const sectorCounts: Record<string, number> = {}
+  for (const r of rows) {
+    const s = r.sector || 'Other'
+    sectorCounts[s] = (sectorCounts[s] ?? 0) + 1
+  }
+  const sectorPie = Object.entries(sectorCounts)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value)
+
+  // Latest fund NAV
+  const latestFunds = (() => {
+    if (!funds?.length) return []
+    const byFund: Record<string, typeof funds[0]> = {}
+    for (const f of funds) {
+      if (!byFund[f.fund_id] || f.quarter > byFund[f.fund_id].quarter) {
+        byFund[f.fund_id] = f
+      }
+    }
+    return Object.values(byFund)
+  })()
+  const totalNav = latestFunds.reduce((s, f) => s + (f.nav ?? 0), 0)
+
+  // Leverage chart data
+  const nameMap: Record<string, string> = {}
+  for (const r of rows) nameMap[r.company_id] = r.company_name
+  const leverageData = (kpis ?? [])
+    .filter((k) => k.leverage != null)
+    .map((k) => ({
+      name: nameMap[k.company_id] ?? k.company_id,
+      leverage: Number(k.leverage),
+      fill: Number(k.leverage) > 5 ? '#ef4444' : Number(k.leverage) > 4 ? '#f59e0b' : '#10b981',
+    }))
+    .sort((a, b) => b.leverage - a.leverage)
+
+  // EBITDA trend data — build from kpiTrends if a company is selected, else show all companies current quarter
+  const ebitdaTrendData = (() => {
+    if (selectedCompany && kpiTrends?.length) {
+      return kpiTrends.map((k) => ({
+        quarter: k.quarter,
+        ebitda: Number(k.ebitda) / 1e6,
+        leverage: Number(k.leverage),
+        ebitda_margin: Number(k.ebitda_margin) * 100,
+      }))
+    }
+    return null
+  })()
+
+  // Commentary data
+  const commentaryRows = commentary ?? []
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex items-center justify-between">
+        <ResourceRow types={['sql', 'pipeline', 'dashboard']} />
+        <QuarterSelector value={selectedQuarter} onChange={setSelectedQuarter} />
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        <KpiCard
+          title="Companies"
+          value={String(rows.length)}
+          subtitle={`${selectedQuarter}`}
+          icon={<Building2 className="h-5 w-5" />}
+        />
+        <KpiCard
+          title="Watch"
+          value={String(watchCount)}
+          subtitle={watchCount > 0 ? 'Elevated risk' : 'None'}
+          trend={watchCount > 0 ? 'down' : 'up'}
+          icon={<AlertTriangle className="h-5 w-5" />}
+        />
+        <KpiCard
+          title="Action Required"
+          value={String(actionCount)}
+          trend={actionCount > 0 ? 'down' : 'up'}
+          icon={<TrendingDown className="h-5 w-5" />}
+        />
+        <KpiCard
+          title="On Track"
+          value={String(onTrackCount)}
+          icon={<ShieldCheck className="h-5 w-5" />}
+        />
+        <KpiCard
+          title="Avg Risk Score"
+          value={avgRisk.toFixed(1)}
+          subtitle={avgRisk > 50 ? 'Elevated' : 'Normal'}
+          trend={avgRisk > 50 ? 'down' : 'up'}
+          icon={<TrendingUp className="h-5 w-5" />}
+        />
+        <KpiCard
+          title="Total Fund NAV"
+          value={formatCurrency(totalNav, true)}
+          icon={<DollarSign className="h-5 w-5" />}
+        />
+      </div>
+
+      {/* Row 1: Scorecard table + Status pie + Sector pie */}
+      {/* Row 1: Portfolio Health Scorecard Table (Full Width) */}
+      <div className="glass-card overflow-hidden">
+          <div className="border-b border-white/5 px-5 py-3">
+            <h3 className="text-sm font-semibold text-white">Portfolio Health Scorecard</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-surface-1">
+                <tr className="border-b border-white/5 text-xs uppercase tracking-wider text-slate-400">
+                  <th className="w-8 px-4 py-3" />
+                  <th className="px-4 py-3 font-medium">Company</th>
+                  <th className="px-4 py-3 font-medium text-right">Risk</th>
+                  <th className="px-4 py-3 font-medium text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => {
+                  const s = statusStyle(r.overall_status)
+                  const isSelected = selectedCompany === r.company_id
+                  return (
+                    <React.Fragment key={r.company_id}>
+                    <tr
+                      onClick={() => setSelectedCompany(isSelected ? null : r.company_id)}
+                      className={`border-b border-white/[0.03] cursor-pointer transition-colors ${
+                        isSelected ? 'bg-accent-400/5' : 'hover:bg-white/[0.02]'
+                      }`}
+                    >
+                      <td className="pl-4 pr-2">
+                        <ChevronRight className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${isSelected ? 'rotate-90 text-accent-400' : ''}`} />
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="font-medium text-white text-xs">{r.company_name}</div>
+                        <div className="text-[10px] text-slate-500">{r.sector}</div>
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono text-xs text-slate-300">
+                        {r.risk_score?.toFixed(1) ?? '-'}
+                      </td>
+                      <td className="px-4 py-2.5 text-center">
+                        <span className={`status-pill text-[10px] ${s.text} ${s.bg} ${s.border}`}>
+                          {r.overall_status}
+                        </span>
+                      </td>
+                    </tr>
+                    {isSelected && ebitdaTrendData && ebitdaTrendData.length > 0 && (
+                      <tr className="bg-surface-1/50 border-b border-white/[0.03]">
+                        <td colSpan={4} className="p-0">
+                          <div className="overflow-hidden animate-in slide-in-from-top-2 duration-200">
+                            <div className="p-6 grid grid-cols-1 gap-8 lg:grid-cols-3 border-l-2 border-accent-400/50 ml-4 my-4 bg-surface-2/30 rounded-r-xl">
+                              {/* EBITDA Trend */}
+                              <div>
+                                <p className="mb-4 text-xs font-medium text-slate-400 tracking-wider uppercase">EBITDA ()</p>
+                                <ResponsiveContainer width="100%" height={180}>
+                                  <LineChart data={ebitdaTrendData} margin={{ left: -15, right: 10, top: 10 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                                    <XAxis dataKey="quarter" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} dy={10} />
+                                    <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `$${v.toFixed(0)}M`} axisLine={false} tickLine={false} />
+                                    <Tooltip 
+                                      formatter={(v) => [`$${Number(v).toFixed(1)}M`, 'EBITDA']}
+                                      contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px', fontSize: '12px' }}
+                                    />
+                                    <Line type="monotone" dataKey="ebitda" stroke="#366A91" strokeWidth={3} dot={{ r: 4, fill: '#1e293b', strokeWidth: 2 }} activeDot={{ r: 6, fill: '#366A91' }} />
+                                  </LineChart>
+                                </ResponsiveContainer>
+                              </div>
+                              {/* Leverage Trend */}
+                              <div>
+                                <p className="mb-4 text-xs font-medium text-slate-400 tracking-wider uppercase">Leverage (Debt/EBITDA)</p>
+                                <ResponsiveContainer width="100%" height={180}>
+                                  <LineChart data={ebitdaTrendData} margin={{ left: -15, right: 10, top: 10 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                                    <XAxis dataKey="quarter" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} dy={10} />
+                                    <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${v.toFixed(1)}x`} axisLine={false} tickLine={false} />
+                                    <Tooltip 
+                                      formatter={(v) => [formatRatio(Number(v)), 'Leverage']}
+                                      contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px', fontSize: '12px' }}
+                                    />
+                                    <Line type="monotone" dataKey="leverage" stroke="#CE0E2D" strokeWidth={3} dot={{ r: 4, fill: '#1e293b', strokeWidth: 2 }} activeDot={{ r: 6, fill: '#CE0E2D' }} />
+                                  </LineChart>
+                                </ResponsiveContainer>
+                              </div>
+                              {/* EBITDA Margin Trend */}
+                              <div>
+                                <p className="mb-4 text-xs font-medium text-slate-400 tracking-wider uppercase">EBITDA Margin (%)</p>
+                                <ResponsiveContainer width="100%" height={180}>
+                                  <LineChart data={ebitdaTrendData} margin={{ left: -15, right: 10, top: 10 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                                    <XAxis dataKey="quarter" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} dy={10} />
+                                    <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickFormatter={(v) => `${v.toFixed(0)}%`} axisLine={false} tickLine={false} />
+                                    <Tooltip 
+                                      formatter={(v) => [`${Number(v).toFixed(1)}%`, 'Margin']}
+                                      contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px', fontSize: '12px' }}
+                                    />
+                                    <Line type="monotone" dataKey="ebitda_margin" stroke="#10b981" strokeWidth={3} dot={{ r: 4, fill: '#1e293b', strokeWidth: 2 }} activeDot={{ r: 6, fill: '#10b981' }} />
+                                  </LineChart>
+                                </ResponsiveContainer>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    </React.Fragment>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Status Distribution Pie */}
+        <div className="glass-card p-5">
+          <h3 className="mb-4 text-sm font-semibold text-white">Status Distribution</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={statusPie}
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                dataKey="value"
+                nameKey="name"
+                label={({ name, value }) => `${name}: ${value}`}
+              >
+                {statusPie.map((d, i) => (
+                  <Cell key={i} fill={STATUS_PIE_COLORS[d.name] ?? '#366A91'} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Sector Allocation Pie */}
+        <div className="glass-card p-5">
+          <h3 className="mb-4 text-sm font-semibold text-white">Sector Allocation</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={sectorPie}
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                dataKey="value"
+                nameKey="name"
+                label={({ name, value }) => `${name}: ${value}`}
+              >
+                {sectorPie.map((_, i) => (
+                  <Cell key={i} fill={SECTOR_PIE_COLORS[i % SECTOR_PIE_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Row 2: KPI Trends (when company selected) */}
+      {selectedCompany && ebitdaTrendData && ebitdaTrendData.length > 0 && (
+        <div className="glass-card p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-white">
+              KPI Trends: {nameMap[selectedCompany] ?? selectedCompany}
+            </h3>
+            <button
+              onClick={() => setSelectedCompany(null)}
+              className="rounded-lg p-1.5 hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* EBITDA Trend */}
+            <div>
+              <p className="mb-2 text-xs font-medium text-slate-400">EBITDA ($M)</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={ebitdaTrendData} margin={{ left: 10, right: 10 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="quarter" tick={{ fontSize: 9 }} />
+                  <YAxis tick={{ fontSize: 9 }} tickFormatter={(v) => `$${v.toFixed(0)}M`} />
+                  <Tooltip formatter={(v) => [`$${Number(v).toFixed(1)}M`, 'EBITDA']} />
+                  <Line type="monotone" dataKey="ebitda" stroke="#366A91" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+            {/* Leverage Trend */}
+            <div>
+              <p className="mb-2 text-xs font-medium text-slate-400">Leverage (Debt/EBITDA)</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={ebitdaTrendData} margin={{ left: 10, right: 10 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="quarter" tick={{ fontSize: 9 }} />
+                  <YAxis tick={{ fontSize: 9 }} tickFormatter={(v) => `${v.toFixed(1)}x`} />
+                  <Tooltip formatter={(v) => [formatRatio(Number(v)), 'Leverage']} />
+                  <Line type="monotone" dataKey="leverage" stroke="#CE0E2D" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+            {/* EBITDA Margin Trend */}
+            <div>
+              <p className="mb-2 text-xs font-medium text-slate-400">EBITDA Margin (%)</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={ebitdaTrendData} margin={{ left: 10, right: 10 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="quarter" tick={{ fontSize: 9 }} />
+                  <YAxis tick={{ fontSize: 9 }} tickFormatter={(v) => `${v.toFixed(0)}%`} />
+                  <Tooltip formatter={(v) => [`${Number(v).toFixed(1)}%`, 'Margin']} />
+                  <Line type="monotone" dataKey="ebitda_margin" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Row 3: Leverage Chart */}
+      {leverageData.length > 0 && (
+        <div className="glass-card p-5">
+          <h3 className="mb-4 text-sm font-semibold text-white">Leverage by Company (Debt/EBITDA)</h3>
+          <ResponsiveContainer width="100%" height={Math.max(320, leverageData.length * 28)}>
+            <BarChart data={leverageData} layout="vertical" margin={{ left: 140, right: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis type="number" tickFormatter={(v) => formatRatio(v)} />
+              <YAxis type="category" dataKey="name" width={135} tick={{ fontSize: 10 }} />
+              <Tooltip
+                content={({ active, payload, label }) => (
+                  <ChartTooltip
+                    active={active}
+                    payload={payload as any}
+                    label={label}
+                    formatter={(v) => formatRatio(v)}
+                  />
+                )}
+              />
+              <Bar dataKey="leverage" name="Leverage" radius={[0, 4, 4, 0]}>
+                {leverageData.map((d, i) => (
+                  <Cell key={i} fill={d.fill} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        )}
+      </div>
+
+      {/* Row 4: Management Commentary */}
+      {commentaryRows.length > 0 && (
+        <div className="glass-card overflow-hidden">
+          <div className="border-b border-white/5 px-5 py-3 flex items-center gap-2">
+            <MessageSquareText className="h-4 w-4 text-accent-400" />
+            <h3 className="text-sm font-semibold text-white">Management Commentary Themes — {selectedQuarter}</h3>
+          </div>
+          <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-surface-1">
+                <tr className="border-b border-white/5 text-xs uppercase tracking-wider text-slate-400">
+                  <th className="px-5 py-3 font-medium">Company</th>
+                  <th className="px-5 py-3 font-medium">Theme</th>
+                  <th className="px-5 py-3 font-medium text-center">Sentiment</th>
+                  <th className="px-5 py-3 font-medium">Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {commentaryRows.map((c, i) => {
+                  const ss = SENTIMENT_STYLE[c.sentiment] ?? SENTIMENT_STYLE['Neutral']
+                  return (
+                    <tr key={i} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
+                      <td className="px-5 py-2.5">
+                        <div className="font-medium text-white text-xs">{c.company_name ?? c.company_id}</div>
+                      </td>
+                      <td className="px-5 py-2.5 text-xs text-slate-300">{c.theme}</td>
+                      <td className="px-5 py-2.5 text-center">
+                        <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${ss.text} ${ss.bg}`}>
+                          {c.sentiment}
+                        </span>
+                      </td>
+                      <td className="px-5 py-2.5 text-xs text-slate-400 max-w-xs truncate">{c.summary}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

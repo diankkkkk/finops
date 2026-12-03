@@ -1,0 +1,142 @@
+{
+  "solution_name": "front-middle-back-collab",
+  "title": "Front-Middle-Back Office Collaboration for Insurance",
+  "description": "Demonstrates how four insurance personas\u2014Actuary, Portfolio Manager, Operations, and Finance\u2014collaborate on a single Databricks platform to detect an asset/liability duration mismatch, submit a mandate change with AI assistance, reconcile IBOR/ABOR breaks, and approve resolutions. The demo shows role-scoped data access, AI-powered decision support with live web search via MCP, and operational write-back to a managed Postgres layer, all without copying data between teams.",
+  "sub_industry": "insurance",
+  "use_cases": [
+    "Asset-Liability Management",
+    "Portfolio Mandate Management",
+    "IBOR/ABOR Reconciliation",
+    "Cross-Team Workflow Automation",
+    "Role-Based Data Governance"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "insur",
+  "schema": "front_middle_back_collab",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "Unity Catalog (Governance)",
+    "Lakebase",
+    "AI/BI Genie",
+    "AI/BI Dashboards"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Front-Middle-Back Office Collaboration (Insurance)\n\nOne business request, four personas, one governed platform: an insurer's asset/liability duration mismatch goes from\ndetection to an approved, reconciled portfolio change without leaving Databricks.\n\n## Business context\n\n**Who:** life and annuity insurers that manage general-account assets against long-dated policy liabilities, with these teams:\n- Actuarial (ALM)\n- Portfolio management (front office)\n- Investment operations (middle office)\n- Finance (back office)\n\n**The pain:** asset/liability management decisions cross four teams that each work in their own tools.\n1. The actuary sees liability durations drift away from asset durations in one system.\n2. The request to rebalance travels by email and spreadsheet to the portfolio manager.\n3. The portfolio manager researches market outlook by hand, then edits the mandate somewhere else.\n4. Operations reconciles the Investment Book of Record (IBOR) against the Accounting Book of Record (ABOR) every day, and logs root causes in yet another tool.\n5. Finance approves adjustments it can't trace back to the original break.\n\nEvery hand-off makes a copy of the data and adds delay, and each team works from its own definition of \"duration\",\n\"exposure\" or \"break\".\n\n**What the demo shows:** the same request flowing through four Databricks-native experiences over one Unity Catalog\nschema, with role-scoped access and a shared business vocabulary:\n\n| Step | Persona | Experience | Databricks capability |\n|---|---|---|---|\n| 1 | **Actuary** | Asks \"*Do the durations of insurance liabilities match the durations of assets?*\" and gets a grounded answer flagging the mismatch, then triggers a rebalance request | Databricks One chat, Genie, Lakeflow Designer |\n| 2 | **Portfolio Manager** | Opens the request for a client (e.g. *Alpha Pension Fund*, PF001, 6% expected return), asks the AI companion \"*How should I adjust expected return if I increase target duration by 0.5 years?*\", and submits the mandate change | Databricks Apps, Agent Framework, MCP (external web search), Model Serving |\n| 3 | **Operations** | Works the latest day's in-flight IBOR/ABOR breaks, uses *Ask Genie* to investigate, records the root cause and sends it for approval | Databricks Apps on Lakebase (Postgres), Genie |\n| 4 | **Finance** | Reviews breaks pending approval, approves them, and reviews trends in *Reconciliation Insights* | Databricks Apps on Lakebase, AI/BI |\n\n**Concrete outcomes visible in the demo:**\n- **One session:** mismatch detected \u2192 mandate change submitted \u2192 breaks root-caused \u2192 adjustments approved, in about 12 minutes ([recording](https://drive.google.com/file/d/1_SekDXjCSJo8XpTVivCVGrkufpsZ1TxE/view)).\n- **No copies:** zero data exports or copies between teams. Every persona reads the same `asset_holdings`, `portfolios`, `positions` and liability tables, scoped by role.\n- **Real reconciliation volume:** 400 breaks a day across 13 portfolios and 81 securities. On the latest valuation date, 350 breaks are still in flight: 294 `Open`, 37 `PendingApproval`, 19 `Investigating`.\n- **Instant hand-off:** each root cause and status change is written to Lakebase as it happens, so Finance sees it at once with no batch hand-off.\n\n**What to measure in a customer POC:**\n- cycle time from the ALM finding to an implemented mandate change\n- breaks resolved per analyst per day\n- % of breaks closed with a categorized root cause\n- days to close\n\n## Architecture\n\n```mermaid\nflowchart LR\n  subgraph UC[\"Unity Catalog: ${catalog}.${schema}\"]\n    AH[asset_holdings]:::t\n    PF[portfolios]:::t\n    POS[\"positions / transcations\"]:::t\n    LIA[\"liability_inforce / liability_cashflow\"]:::t\n    RB[reconciliation_breaks]:::t\n    MDL[\"portfolio_changes_agent<br/>UC model\"]:::t\n  end\n  subgraph Setup[\"setup job (serverless)\"]\n    GEN[generate_reference_data] --> AH & PF & RB\n    SIM[Data Simulation notebooks] --> POS & LIA\n    AGT[agent notebook] --> MDL\n  end\n  RB -- load --> LB[(\"Lakebase Postgres<br/>${pg_schema}.reconciliation_breaks\")]\n  MDL --> EP[\"Agent endpoint<br/>${agent_endpoint_name}\"]\n  EP -- MCP --> TAV[\"Tavily web search<br/>UC connection\"]\n  EP --> FM[Foundation Model API]\n\n  RA[Role Assignment app] -. links .-> GEN1[\"Genie spaces / dashboards / Databricks One\"]\n  RA -. links .-> PR & RC\n  PR[Portfolio Requests app] -- \"SQL warehouse, on behalf of user\" --> PF & POS\n  PR -- query --> EP\n  RC[Reconciliation app] -- \"read / write\" --> LB\n  GEN1 --> UC\n  classDef t fill:#eef,stroke:#669\n```\n\n| Component | Path | Runs on |\n|---|---|---|\n| Role Assignment app: persona switcher, role-scoped data access, business ontology, links to that persona's dashboards, Genie spaces and apps | `app-role-assignment/` | Databricks Apps (Flask) |\n| Portfolio Requests app: client requests, current mandate and positions, AI companion | `app-portfolio-requests/` | Databricks Apps (Flask), SQL warehouse (on behalf of the user), agent endpoint |\n| Reconciliation app: Operations and Finance views of IBOR vs ABOR breaks, plus insights | `app-reconciliation/` | Databricks Apps (Flask), Lakebase |\n| Portfolio agent: OpenAI Responses agent with MCP tools (Tavily web search), logged to MLflow, registered to UC, deployed with `agents.deploy()` | `mcp/` | Model Serving |\n| Synthetic data: security master, mandates and reconciliation breaks (fixed seed); positions and transactions (2025-10-01 \u2192 2026-01-31); 11,429 seriatim policies with 360-month cash-flow projections | `setup/generate_reference_data.py`, `data_related/` | Serverless jobs |\n| Bundle: 3 apps, `setup` and `teardown` jobs, MLflow experiment | `databricks.yml`, `resources/` | Databricks Asset Bundles |\n\nAll data is synthetic. Client names such as *Alpha Pension Fund* are fictitious.\n\n## Prerequisites\n\n**Workspace features** (built on an AWS e2 demo workspace):\n- Unity Catalog, with `CREATE SCHEMA` on the target catalog (default `financial_services`)\n- Serverless compute for jobs and notebooks\n- Databricks Apps, with user authorization (on-behalf-of-user, `sql` scope) enabled\n- A Lakebase database instance; your user needs a Postgres role that can create schemas in the database\n- Model Serving, Mosaic AI Agent Framework, and Foundation Model APIs (`databricks-claude-3-7-sonnet` for the agent, `databricks-meta-llama-3-1-405b-instruct` for response drafting)\n- A SQL warehouse you can `CAN_USE`\n- Genie and AI/BI dashboards (optional, for the persona links)\n- A Unity Catalog HTTP connection named `front-to-back-web-search-tavily`, flagged as an MCP connection, with the Tavily API key held in a secret scope\n\n**Local tools:**\n\n| Tool | Version |\n|---|---|\n| Databricks CLI | v1.18.0 (the version the bundle was validated with). Needs bundle support for app `config` and `user_api_scopes`. |\n| bash, Python 3 | Any recent version (used by `setup/*.sh`) |\n\n**Pinned runtime libraries** (installed by the apps and notebooks themselves):\n- Flask 3.0.3\n- `databricks-sdk` 0.86.0 (reconciliation), 0.33.0 (role assignment), 0.38.0 (portfolio requests)\n- `psycopg[binary,pool]` 3.3.6\n- MLflow 3.8.1, `databricks-mcp` 0.6.0, `mcp` 1.26.0, `databricks-openai` 0.9.0, `openai` 2.16.0, `openai-agents` 0.7.0\n\n## Configuration\n\nSet these per target in `databricks.yml` (`targets.<name>.variables`), or at deploy time with `--var name=value` or\n`BUNDLE_VAR_<name>=value`.\n\n| Variable | Example (dev) | Purpose |\n|---|---|---|\n| `catalog` | `financial_services` | Existing catalog; setup creates the schema inside it |\n| `schema` | `ftb_collab_dev` (default `ftb_collab_${bundle.target}`) | Per-target schema created by setup and dropped by teardown |\n| `warehouse_id` | `<16-hex warehouse id>` | Warehouse the Portfolio Requests app queries |\n| `lakebase_instance` / `lakebase_database` | `databricks-demos-shared` / `databricks_postgres` | Lakebase instance and database |\n| `pg_schema` | `ftb_collab_dev` | Per-target Postgres schema |\n| `agent_model_name` / `agent_endpoint_name` | `portfolio_changes_agent` / `ftb-portfolio-agent-dev` | UC model and serving endpoint for the agent |\n| `llm_endpoint` | `databricks-meta-llama-3-1-405b-instruct` | Model that drafts portfolio modification responses |\n| `operations_dashboard_id`, `investment_office_dashboard_id` | `<32-hex dashboard id>` | Persona dashboard links (optional) |\n| `liabilities_genie_space_id`, `investment_genie_space_id` | `<32-hex space id>` | Persona Genie links and *Ask Genie* buttons (optional) |\n| `liability_pipeline_url` | `https://<workspace>/editor/queries/<id>` | Lakeflow Designer pipeline link (optional) |\n\nAny link left empty is hidden in the apps.\n\n## Install and deploy\n\n1. **Clone and authenticate**\n   ```bash\n   git clone https://github.com/databricks-field-eng/front-middle-back-collab.git\n   cd front-middle-back-collab\n   databricks auth login -p <profile>        # the workspace you'll deploy to\n   ```\n2. **Create the shared prerequisites.** Set up the catalog, SQL warehouse, Lakebase instance and Tavily MCP\n   connection listed above. See [MANUAL_DEPLOY.md](MANUAL_DEPLOY.md) for click paths.\n3. **Set the variables** for your target in `databricks.yml`, at least `warehouse_id`, then check the config:\n   ```bash\n   databricks bundle validate -t dev -p <profile>\n   ```\n4. **Build from zero.** This deploys the bundle, runs the `setup` job, and starts the three apps:\n   ```bash\n   setup/setup.sh dev -p <profile>\n   ```\n   The `setup` job:\n   - creates the schema\n   - generates the reference data and the reconciliation breaks\n   - simulates positions, transactions and liabilities, and adds PK/FK constraints\n   - loads the breaks into Lakebase and grants the Reconciliation app access\n   - logs, registers and deploys the agent, and grants the Portfolio Requests app `CAN_QUERY`\n\n   It's safe to re-run.\n5. **Verify.** Run `databricks bundle summary -t dev -p <profile>` to get the app URLs. Then:\n   - Open *Role Assignment*, pick **Actuarial**, and check that role-scoped tables appear.\n   - Open *Reconciliation* and check that the latest date (2025-09-01) shows open breaks.\n   - Open *Portfolio Requests*, load *Alpha Pension Fund*, and send the AI companion a question.\n6. **Optional persona links.** Create the Genie spaces and dashboards over the new schema (see\n   [MANUAL_DEPLOY.md](MANUAL_DEPLOY.md)), set their IDs, and re-run `setup/setup.sh`.\n7. **Tear down** when you're done. This deletes the agent endpoint, the UC model, both schemas, and then the apps, jobs and experiment:\n   ```bash\n   setup/teardown.sh dev -p <profile>\n   ```\n\n## Running the demo\n\nThe full click path and talk track is in [enablement/DEMO_SCRIPT.md](enablement/DEMO_SCRIPT.md).\n\n| Asset | Link |\n|---|---|\n| Demo script (in repo) | [enablement/DEMO_SCRIPT.md](enablement/DEMO_SCRIPT.md) |\n| Demo script (Google Doc) | [Front Office - Back Office Insurance Demo Script](https://docs.google.com/document/d/1nagkYusbwkYDUqwEn72q90VpUBbQcOZBKDNM3LqSUrU/edit?tab=t.0) |\n| Pitch deck | [Insurance Reference Architectures](https://docs.google.com/presentation/d/1nv5Rrrcpc-qoSl8vEk_6JvpXt9uaHkNx) (the demo setup is on slide 7) |\n| Demo video | [Demo recording (12 min)](https://drive.google.com/file/d/1_SekDXjCSJo8XpTVivCVGrkufpsZ1TxE/view) |\n| Blog | [How FSIs eliminate silos between clients, operations, and finance](https://www.databricks.com/blog/how-fsis-eliminate-silos-between-clients-operations-and-finance) |\n\n## Ownership\n\n- **Owner:** Shirly Wang (shirly.wang@databricks.com)\n- **Demo script:** Anindita Mahapatra\n- **Issues:** open a GitHub issue in this repo\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "Liabilities Data",
+        "id": "liabilities_genie_space_id",
+        "kind": "genie_space",
+        "note": "Over liability_inforce, liability_cashflow tables. ID set via variable liabilities_genie_space_id."
+      },
+      {
+        "name": "Investment Data",
+        "id": "investment_genie_space_id",
+        "kind": "genie_space",
+        "note": "Over positions, transcations, asset_holdings, portfolios tables. ID set via variable investment_genie_space_id."
+      }
+    ],
+    "knowledge_assistants": [
+      {
+        "name": "Asset Liabilities Management Q&A",
+        "id": "",
+        "kind": "knowledge_assistant",
+        "note": "Agent Bricks agent in Databricks One chat, linked as <host>/one/chat. Created over liability/investment data."
+      }
+    ],
+    "dashboards": [
+      {
+        "name": "Middle Office Operations",
+        "id": "operations_dashboard_id",
+        "kind": "lakeview_dashboard",
+        "note": "AI/BI dashboard. ID set via variable operations_dashboard_id. Definitions not yet checked in; published manually."
+      },
+      {
+        "name": "Investment Office Data Hub",
+        "id": "investment_office_dashboard_id",
+        "kind": "lakeview_dashboard",
+        "note": "AI/BI dashboard. ID set via variable investment_office_dashboard_id. Definitions not yet checked in; published manually."
+      }
+    ],
+    "apps": [
+      {
+        "name": "Portfolio Requests",
+        "id": "resources.apps.portfolio_requests",
+        "kind": "databricks_app",
+        "note": "Source in app-portfolio-requests/. Granted CAN_QUERY on the portfolio agent endpoint."
+      },
+      {
+        "name": "Reconciliation",
+        "id": "resources.apps.reconciliation",
+        "kind": "databricks_app",
+        "note": "Source in app-reconciliation/. Granted access to the per-target Postgres schema."
+      },
+      {
+        "name": "Role Assignment",
+        "id": "resources.apps.role_assignment",
+        "kind": "databricks_app",
+        "note": "Source in app-role-assignment/. Hides empty link variables."
+      }
+    ],
+    "mlflow_experiments": [
+      {
+        "name": "portfolio_agent",
+        "id": "resources.experiments.portfolio_agent",
+        "kind": "mlflow_experiment",
+        "note": "MLflow experiment for agent runs. Deployed via bundle resource resources.experiments.portfolio_agent."
+      }
+    ],
+    "uc_models": [
+      {
+        "name": "portfolio_changes_agent",
+        "id": "",
+        "kind": "uc_registered_model",
+        "note": "Registered UC model created by the setup job. Endpoint ftb-portfolio-agent-<target> deployed via agents.deploy() in setup job."
+      }
+    ],
+    "jobs": [
+      {
+        "name": "setup",
+        "id": "resources.jobs.setup",
+        "kind": "job",
+        "note": "Creates UC schema, generates synthetic data, loads Lakebase, deploys portfolio MCP agent endpoint. Sources: setup/create_uc_objects.py, setup/generate_reference_data.py, data_related/, mcp/."
+      },
+      {
+        "name": "teardown",
+        "id": "resources.jobs.teardown",
+        "kind": "job",
+        "note": "Tears down everything setup created. Source: setup/teardown.py. Refuses to drop shared front-to-back-office-collaboration UC schema or public Postgres schema."
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "solution_name": "investment-doc-assistant",
+  "title": "Investment Document Knowledge Assistant",
+  "description": "A RAG application that lets investment analysts upload deal documents (credit agreements, articles of incorporation, amendments, etc.) and query them in natural language. The system chunks and indexes documents using Vector Search, then uses Agent Bricks (Knowledge Assistant) to return answers with source citations and cross-document temporal reasoning\u2014identifying when amendments supersede original terms.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Private credit and distressed debt document analysis",
+    "Covenant compliance monitoring",
+    "Cross-document temporal reasoning for amendments",
+    "Natural language Q&A over legal and financial documents",
+    "Investment due diligence acceleration"
+  ],
+  "arch_slug": "arch_rag_agentic",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze | Raw documents + context landed as-is | raw_docs, source_tables |\n| Silver | Parsed, chunked, cleaned text + metadata | doc_chunks |\n| Gold | Vector index + retrieval-ready views; eval sets | vs_index, eval_questions |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 AI Gateway | Corpus + endpoint governance; model policy, rate limits, safety |\n| Ingest | Auto Loader \u00b7 parsing/chunking | Documents + context into Volumes/tables |\n| Index | Mosaic AI Vector Search | Embedding index over chunks |\n| Intelligence | Model Serving \u00b7 FMAPI \u00b7 Agent Bricks | Retrieval-augmented generation; agents + tools |\n| Experience | Databricks Apps | Chat / copilot / agent UI |\n| Orchestrate | Workflows | Corpus refresh + index rebuild jobs |",
+  "waf_alignment_md": "- **Governance / Security** \u2014 governed corpus + AI-Gateway-mediated model access; no direct external LLM.\n- **Reliability** \u2014 model failover and rate limits live in the gateway, not the app.\n- **Performance Efficiency** \u2014 serverless retrieval + serving scale with demand.\n- **Production gap-fill (for IGs):** real corpus + refresh, retrieval + answer evals, guardrails,\n  human feedback loop, cost/telemetry monitoring.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "investment_doc_assistant",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Agent Bricks",
+    "Vector Search",
+    "Delta Lake",
+    "Unity Catalog (Governance)",
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "Machine Learning (MLflow)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Investment Doc Knowledge Assistant\n\nA Databricks-powered RAG (Retrieval-Augmented Generation) application that helps investment analysts upload deal documents (e.g. Articles of Incorporation, Loan docs, etc) and query them using natural language. The system indexes documents using Vector Search and provides accurate answers with citations using Databricks Agent Bricks.\n\n## Architecture\n\nInvestment Doc Assistant Architecture: https://drive.google.com/drive/folders/1QCDZjePxv1HpNQRGDmhb8pgIF0hwNWTC?usp=drive_link\n\n## Project Structure\n\n```\ndbx-loan-knowledge-assistant/\n\u251c\u2500\u2500 app/                  # Streamlit web application\n\u2502   \u251c\u2500\u2500 main.py          # Application entry point\n\u2502   \u251c\u2500\u2500 components/      # UI components (chat, sidebar)\n\u2502   \u2514\u2500\u2500 utils/           # Helper modules (config, API clients)\n\u251c\u2500\u2500 notebooks/           # Databricks notebooks for data processing\n\u2502   \u2514\u2500\u2500 ingestion.py    # Document parsing, chunking, and Delta writes\n\u251c\u2500\u2500 data/               # Test documents (gitignored)\n\u2514\u2500\u2500 docs/               # Project documentation\n```\n\n**Key directories:**\n- `app/` - Streamlit interface for analysts to upload docs and ask questions\n- `notebooks/` - Databricks notebooks that process documents and write to Delta tables\n- `data/` - Synthetic demo documents\n\n## Setup\n\nFor how to install and setup the customer demo, please reference Installation_README.md.\n\n## Usage\n\nFor instructions on how to use the customer demo, please see Business_README.md. \n\n## Enablement\n\nGoogle drive with pitch deck (pitch deck includes the demo script in the slide notes) and demo video.\n\nhttps://drive.google.com/drive/folders/1QCDZjePxv1HpNQRGDmhb8pgIF0hwNWTC?usp=drive_link",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "knowledge_assistants": [
+      {
+        "name": "ka-xxxxxxxx-endpoint",
+        "id": "ka-xxxxxxxx-endpoint",
+        "kind": "Knowledge Assistant",
+        "note": "Created manually in workspace UI under Agents \u2192 Create Agent \u2192 Knowledge Assistant, pointed at loan_chunks_index Vector Search index"
+      }
+    ],
+    "apps": [
+      {
+        "name": "loan-doc-assistant",
+        "id": "loan-doc-assistant",
+        "kind": "Databricks App",
+        "note": "Defined in databricks.yml \u2192 resources.apps; deployed via DAB"
+      }
+    ],
+    "volumes": [
+      {
+        "name": "loan_documents",
+        "id": "<catalog>.<schema>.loan_documents",
+        "kind": "UC Volume",
+        "note": "Created by setup.py; used for uploaded PDFs"
+      }
+    ],
+    "vector_search": [
+      {
+        "name": "loan-doc-vs-endpoint",
+        "id": "loan-doc-vs-endpoint",
+        "kind": "Vector Search Endpoint",
+        "note": "Created by setup.py; reuses an existing endpoint if present"
+      },
+      {
+        "name": "loan_chunks_index",
+        "id": "<catalog>.<schema>.loan_chunks_index",
+        "kind": "Vector Search Index",
+        "note": "Delta Sync index over the loan_chunks table; created by setup.py"
+      }
+    ],
+    "jobs": [
+      {
+        "name": "loan-doc-ingestion",
+        "id": "loan-doc-ingestion",
+        "kind": "Databricks Job",
+        "note": "Defined in databricks.yml \u2192 resources.jobs; deployed via DAB"
+      }
+    ],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

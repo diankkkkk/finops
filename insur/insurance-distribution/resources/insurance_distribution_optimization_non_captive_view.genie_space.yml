@@ -1,0 +1,7 @@
+resources:
+  genie_spaces:
+    insurance_distribution_optimization_non_captive_view:
+      title: "Insurance Distribution Optimization - Non-Captive View"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../build/genie/insurance_distribution_optimization_non_captive_view.geniespace.json
+      parent_path: ${workspace.file_path}/genie

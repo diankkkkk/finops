@@ -1,0 +1,63 @@
+name: cap-markets-lp-reporting
+title: LP / Investor Reporting — Buyside Office of the CFO
+tagline: Governed, multi-agent LP investor letters
+description: Demonstrates how a private-markets manager can assemble per-LP quarterly
+  investor reports (ILPA Reporting Template v2.0) at scale on Databricks. Side-letter
+  terms are extracted to structured data via Vector Search, capital-account metrics
+  (IRR, DPI, TVPI, RVPI) are computed by governed Unity Catalog functions, and a four-agent
+  supervisor assembles each LP's letter in parallel with a full chain of custody.
+  The demo includes a planted $1.56M MFN fee anomaly caught before distribution, an
+  honest agent refusal on ambiguous terms, four-eyes CFO approval, and a versioned
+  restatement trail.
+sub_industry: wam_altinv
+use_cases:
+- LP investor reporting
+- Side-letter term extraction and fee reconciliation
+- Multi-agent report assembly
+- Four-eyes approval and audit trail
+- MFN compliance monitoring
+databricks_features:
+- Unity Catalog (Governance)
+- Vector Search
+- Mosaic AI / GenAI
+- Databricks Apps
+- Lakebase
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Delta Lake
+personas:
+- Investor Relations Analyst
+- Fund CFO / Controller
+- Fund Accounting / Operations
+- Compliance Officer
+business_value: 'Private-markets IR teams hand-assemble each LP''s quarterly letter
+  from side letters, fund accounting, and spreadsheets — weeks of work per LP every
+  quarter, with no defensible audit trail when an LP disputes a fee. This demo collapses
+  that to a governed workflow: the fee actually charged is reconciled against the
+  side letter''s entitled rate (catching a $1.56M MFN overcharge), four specialist
+  agents assemble the letter in parallel, and two-role four-eyes approval plus a versioned
+  restatement trail make every figure auditable from the platform alone.'
+data: Fully synthetic, seeded, and idempotent. A 12-fund, 10-investor, 57-account
+  book (~$77B AUM) for a fictional manager. Includes a dated capital-call and distribution
+  ledger that reconciles to fund-accounting totals to the cent, lawyer-plausible side-letter
+  PDFs with extracted structured terms, ILPA Section 3–10 data (capital account rolls,
+  schedule of investments, GP fees, expenses, performance metrics, regulatory obligations),
+  a planted fee anomaly, an ambiguous-terms escalation case, and a versioned restatement
+  with chain-of-custody audit trail.
+architecture: Delta tables in Unity Catalog are the source of truth, consumed by governed
+  UC SQL functions (fn_xirr, fn_dpi, fn_rvpi, fn_tvpi, fn_moic) that serve as the
+  single metric implementation for Genie, agents, and the app. A Vector Search index
+  over clause-level side-letter chunks (scoped per LP via account_id filter) backs
+  retrieval. A Python supervisor fans four specialist agents out concurrently (side
+  letter, capital account, format, regulatory), records provenance, and escalates
+  on ambiguous terms. A FastAPI + React Databricks App (Lakebase-primary, SQL Warehouse
+  fallback) presents the assemble → review → approve → distribute workflow with a
+  glass-box view deep-linking to every backend object. Genie answers ad-hoc questions
+  against the same governed semantic views.
+builders:
+- name: Paul Signorelli
+  handle: paul.signorelli@databricks.com
+owner: paul.signorelli@databricks.com
+repo_url: https://github.com/databricks-field-eng/cap-markets-lp-reporting
+app_url: ''
+dbdemos_tracker_id: fins-cap-markets-lp-reporting

@@ -1,0 +1,74 @@
+# AFC Suite — KYC perpetual-KYC periodic review (KYC-041, AMLR Art. 26 ongoing monitoring).
+# Re-runs CDD for the DUE subset (customers whose next_review_date has passed), via the shared
+# run_re_cdd spine. Daily schedule — the due set is usually small; a customer that fails re-CDD stays
+# due for the next run (fail-closed). Runs AFTER the onboarding pipeline has populated next_review_date;
+# the rescore step reads the same reference config the batch does, so afc_data_model_seed_reference must
+# have run. Glob-registered via databricks.yml (modules/*/resources/*.yml).
+resources:
+  jobs:
+    afc_kyc_periodic_review:
+      name: "[${bundle.target}] AFC Suite — KYC periodic review (perpetual KYC)"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: kyc_schema
+          default: gold
+        # The model the compliance gate judges each re-review's evidence with. The gate fails CLOSED
+        # without it: every case escalates for a human rather than passing on an unevaluated gate.
+        - name: compliance_endpoint
+          default: databricks-claude-sonnet-4-5
+        # The warehouse the agent's evidence checks execute on. Resolved BY NAME at runtime.
+        - name: warehouse_name
+          default: "AFC Suite KYC warehouse"
+        # Where the review traces land — the headless paths get their OWN experiment and
+        # table prefix (MLflow 3 links an experiment to ONE UC trace location permanently, so they cannot
+        # share the intake app's). The Agent Ledger extracts from both.
+        - name: batch_mlflow_experiment
+          default: "/Shared/afc-kyc-batch-traces-${var.catalog}"
+        - name: trace_schema
+          default: audit
+        - name: batch_trace_table_prefix
+          default: kyc_batch
+        # The Lakebase instance holding the reviewer's work list and the LangGraph checkpoints. A re-review
+        # that escalates is queued there and its human-review step suspended, so a reviewer's decision resumes
+        # the same graph. Without it the cases are still decided — they reach no reviewer until the work-list
+        # rebuild is run, which the review pass reports at ERROR rather than passing over quietly.
+        - name: lakebase_instance
+          default: kyc-onboarding-db
+
+      schedule:
+        # Daily at 04:07 UTC — off the :00/:30 marks; before business hours. Paused by default; the
+        # bank unpauses when the onboarded book is live and next_review_date values exist to act on.
+        quartz_cron_expression: "0 7 4 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      environments:
+        - environment_key: kyc_env
+          spec:
+            client: "5"
+            dependencies:
+              # afc-kyc + afc-risk-engine + afc-agent-framework wheels: run_re_cdd imports kyc,
+              # risk_engine (the shared scoring capability), and agent_framework. Paths relative to
+              # this yaml's dir (modules/kyc/resources/).
+              - ../dist/*.whl
+              - ../../risk_engine/dist/*.whl
+              - ../../../libs/dist/*.whl
+
+      tasks:
+        - task_key: periodic_review
+          notebook_task:
+            notebook_path: ../notebooks/periodic_review.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              kyc_schema: "{{job.parameters.kyc_schema}}"
+              compliance_endpoint: "{{job.parameters.compliance_endpoint}}"
+              warehouse_name: "{{job.parameters.warehouse_name}}"
+              batch_mlflow_experiment: "{{job.parameters.batch_mlflow_experiment}}"
+              trace_schema: "{{job.parameters.trace_schema}}"
+              batch_trace_table_prefix: "{{job.parameters.batch_trace_table_prefix}}"
+              lakebase_instance: "{{job.parameters.lakebase_instance}}"
+          environment_key: kyc_env

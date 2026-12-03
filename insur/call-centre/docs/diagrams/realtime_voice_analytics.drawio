@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram name="Real-Time Voice Analytics" id="rtva-1">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ================= TITLE ================= -->
+        <mxCell id="title" value="Real-Time Voice Analytics on Databricks — Claims Call Centre" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1300" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ================= SOURCE CLUSTER ================= -->
+        <mxCell id="grp_source" value="Live Call (simulated stream)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#999999;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="260" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="audio" value="Synthetic call transcripts&#10;replayed every 1–3s" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="grp_source">
+          <mxGeometry x="20" y="50" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest" value="Streaming ingest&#10;(Kafka / Delta / socket)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_source">
+          <mxGeometry x="20" y="180" width="220" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ================= STREAM ENGINE CLUSTER ================= -->
+        <mxCell id="grp_stream" value="Spark Real-Time Mode (Structured Streaming) — sub-second" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2E3;strokeColor=#82B366;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="360" y="90" width="300" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="stt" value="1. Transcription&#10;(Model Serving STT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_stream">
+          <mxGeometry x="30" y="50" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="senti" value="2. Sentiment + intent&#10;ai_query()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_stream">
+          <mxGeometry x="30" y="140" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="entity" value="3. Entity extraction&#10;ai_extract() — policy# / claim#" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_stream">
+          <mxGeometry x="30" y="230" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fraud" value="4. Fraud / vulnerability&#10;ai_classify() + rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_stream">
+          <mxGeometry x="30" y="320" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rag" value="5. Next-Best-Action&#10;Mosaic AI Agent + Vector Search" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;fontStyle=1;" vertex="1" parent="grp_stream">
+          <mxGeometry x="30" y="420" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ================= LAKEBASE ================= -->
+        <mxCell id="lakebase" value="Lakebase (managed Postgres)&#10;OLTP — millisecond reads/writes&#10;• live_call_state&#10;• c360_profile (synced)&#10;• recommendation_queue" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="140" width="280" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ================= LAKEHOUSE CLUSTER ================= -->
+        <mxCell id="grp_lakehouse" value="Unity Catalog governed Lakehouse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#999999;verticalAlign=top;fontStyle=1;fontSize=13;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="720" y="410" width="280" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="delta" value="Delta — Bronze → Silver → Gold&#10;raw + enriched (async)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="grp_lakehouse">
+          <mxGeometry x="20" y="50" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="genie" value="Genie + Lakeview dashboards&#10;Manager / Compliance / CX" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="grp_lakehouse">
+          <mxGeometry x="20" y="160" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ================= OPERATOR CONSOLE ================= -->
+        <mxCell id="console" value="Operator Console (Databricks App)&#10;&#10;• rolling live transcript&#10;• 'Say this next' NBA card&#10;• source clause + confidence&#10;• sentiment meter + risk alerts&#10;• C360 side panel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;fontStyle=1;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="140" width="280" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- ================= UNITY CATALOG NOTE ================= -->
+        <mxCell id="uc" value="Unity Catalog&#10;access control • masking • lineage" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="690" width="280" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ================= EDGES ================= -->
+        <mxCell id="e_audio_ingest" value="utterances" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;" edge="1" parent="1" source="audio" target="ingest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ingest_stt" value="stream" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;" edge="1" parent="1" source="ingest" target="stt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_stt_senti" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="stt" target="senti">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_senti_entity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="senti" target="entity">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_entity_fraud" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="entity" target="fraud">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fraud_rag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="fraud" target="rag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rag_lakebase" value="write live state &lt;1–2s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;" edge="1" parent="1" source="rag" target="lakebase">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rag_delta" value="append raw+enriched (async)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;dashed=1;" edge="1" parent="1" source="rag" target="delta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lakebase_console" value="reads/writes &lt;1–2s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;startArrow=classic;endArrow=classic;" edge="1" parent="1" source="lakebase" target="console">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_delta_genie" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#333333;strokeWidth=1.5;fontSize=9;" edge="1" parent="1" source="delta" target="genie">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_uc_lakebase" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#999999;strokeWidth=1.5;dashed=1;endArrow=none;" edge="1" parent="1" source="uc" target="lakebase">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_uc_delta" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#999999;strokeWidth=1.5;dashed=1;endArrow=none;" edge="1" parent="1" source="uc" target="delta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  background-color: #0d1a24;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 31, 53, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(206, 14, 45, 0.3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(206, 14, 45, 0.5);
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-xl border border-white/5 bg-surface-1/80 backdrop-blur-sm shadow-lg;
+  }
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300 hover:border-accent-400/20 hover:shadow-accent-400/5;
+  }
+  .nav-item {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200;
+  }
+  .status-pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border;
+  }
+}
+
+/* Agent chat markdown prose overrides */
+.agent-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.8rem;
+}
+.agent-prose thead th {
+  text-align: left;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.03);
+  white-space: nowrap;
+}
+.agent-prose tbody td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  vertical-align: top;
+}
+.agent-prose tbody tr:hover {
+  background: rgba(255,255,255,0.02);
+}
+.agent-prose h1, .agent-prose h2, .agent-prose h3, .agent-prose h4 {
+  color: #fff;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.agent-prose h1 { font-size: 1.25rem; }
+.agent-prose h2 { font-size: 1.1rem; }
+.agent-prose h3 { font-size: 1rem; }
+.agent-prose p {
+  margin: 0.5rem 0;
+  line-height: 1.65;
+}
+.agent-prose ul, .agent-prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.agent-prose li {
+  margin: 0.25rem 0;
+}
+.agent-prose li::marker {
+  color: rgba(255,255,255,0.3);
+}
+.agent-prose strong {
+  color: #fff;
+}
+.agent-prose em {
+  color: #cbd5e1;
+}
+.agent-prose hr {
+  border-color: rgba(255,255,255,0.1);
+  margin: 1rem 0;
+}
+.agent-prose code {
+  color: #60a5fa;
+  background: rgba(255,255,255,0.05);
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.8em;
+}
+.agent-prose pre {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+.agent-prose blockquote {
+  border-left: 3px solid rgba(206, 14, 45, 0.4);
+  padding-left: 0.75rem;
+  margin: 0.75rem 0;
+  color: #94a3b8;
+}
+
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.05);
+}
+.recharts-text {
+  fill: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}

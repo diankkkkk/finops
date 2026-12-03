@@ -1,0 +1,13 @@
+# Entrypoint only. The bundle owns the runtime env per target — see
+# resources/app.yml (env is injected from wired resources + bundle variables so
+# nothing environment-specific is hardcoded here). For local runs outside the
+# bundle, server/config.py provides dev fallbacks.
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"

@@ -1,0 +1,71 @@
+{
+  "case_id": "fraud-tile",
+  "contract_version": "1.0",
+  "error_code": null,
+  "evaluated_at": "2026-10-24T04:53:36Z",
+  "evaluator_id": "pytest",
+  "evaluator_version": "9.1.1",
+  "evidence_kind": "synthetic",
+  "input_digest": "sha256:f7dae7504a78af239f389c901bd4dcf0919e73e0ad74021be58e6ca26ef0df6b",
+  "limitations": [
+    "Synthetic fraud tile data and mock approval path; local conformance only, not deployed evidence.",
+    "Local pytest run of the fraud tile suites; not consumer evaluation evidence."
+  ],
+  "metrics": [
+    {
+      "comparator": "at_least",
+      "name": "app_tests_run",
+      "passed": true,
+      "threshold": 1,
+      "value": 419
+    },
+    {
+      "comparator": "at_most",
+      "name": "app_tests_failed",
+      "passed": true,
+      "threshold": 0,
+      "value": 0
+    },
+    {
+      "comparator": "at_least",
+      "name": "app_pass_ratio",
+      "passed": true,
+      "threshold": 1.0,
+      "value": 1.0
+    },
+    {
+      "comparator": "at_least",
+      "name": "unit_tests_run",
+      "passed": true,
+      "threshold": 1,
+      "value": 492
+    },
+    {
+      "comparator": "at_most",
+      "name": "unit_tests_failed",
+      "passed": true,
+      "threshold": 0,
+      "value": 0
+    },
+    {
+      "comparator": "at_least",
+      "name": "unit_pass_ratio",
+      "passed": true,
+      "threshold": 1.0,
+      "value": 1.0
+    }
+  ],
+  "model_id": "fraud-false-decline-app",
+  "model_version": "9464ba390ec0",
+  "omission_reason": null,
+  "outcome": "passed",
+  "principal_id": "local-runner",
+  "provenance": [
+    "fixture:pytest/app/tests",
+    "fixture:pytest/tests/unit"
+  ],
+  "run_id": "conformance.9464ba390ec0",
+  "source_revision": "9464ba390ec0e388261ca3c2a5418509e9d84dc9",
+  "suite_id": "fraud-tile-tests",
+  "suite_version": "g2-kit.1"
+}

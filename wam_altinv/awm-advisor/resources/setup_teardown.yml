@@ -1,0 +1,24 @@
+# Setup / teardown jobs for the AWM Advisor demo data (ahtsa.awm).
+# Each job runs a multi-statement SQL file on the configured SQL warehouse.
+# The SQL is idempotent, so both jobs are safe to re-run.
+resources:
+  jobs:
+    awm_advisor_setup:
+      name: "[${bundle.target}] AWM Advisor — Setup demo data"
+      tasks:
+        - task_key: setup
+          sql_task:
+            warehouse_id: ${var.sql_warehouse_id}
+            file:
+              path: ../setup/setup.sql
+              source: WORKSPACE
+
+    awm_advisor_teardown:
+      name: "[${bundle.target}] AWM Advisor — Teardown demo data"
+      tasks:
+        - task_key: teardown
+          sql_task:
+            warehouse_id: ${var.sql_warehouse_id}
+            file:
+              path: ../setup/teardown.sql
+              source: WORKSPACE

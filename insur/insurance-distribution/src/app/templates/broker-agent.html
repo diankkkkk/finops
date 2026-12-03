@@ -1,0 +1,484 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Broker/ Agent</h1>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-2 mb-3">
+        Hi {{ user_name }}! 👋 Welcome to your Request queue dashboard. Here, you can look at the requests that have been assigned to you and suggested next best action!
+    </div>
+
+    <!-- Request Queue Section -->
+    <div class="card shadow-sm mb-4 w-100" style="min-width: 100%;">
+        <div class="card-body">
+            <h5 class="card-title text-center">Request Queue</h5>
+            <!-- Loading Indicator -->
+            <div id="requestQueueLoading" class="text-center p-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading request queue data...</p>
+            </div>
+            
+            <!-- Request Queue Content -->
+            <div id="requestQueueContent" style="display: none;">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto; width: 100%;">
+                    <table class="table table-striped table-hover w-100" id="requestQueueTable">
+                        <thead class="table-dark sticky-top">
+                            <!-- Table headers will be dynamically added here -->
+                        </thead>
+                        <tbody>
+                            <!-- Table rows will be dynamically added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leads Engagement Section -->
+    <div class="card shadow-sm w-100" style="min-width: 100%;">
+        <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">Leads Engagement</h5>
+        </div>
+        <div class="card-body">
+            <!-- Current Lead Details -->
+            <div class="row mb-4 w-100">
+                <div class="col-md-4">
+                    <strong>Customer:</strong>
+                    <div class="text-primary" id="leadsCustomer">Select a request from the queue above</div>
+                </div>
+                <div class="col-md-4">
+                    <strong>Request Type:</strong>
+                    <div class="text-success" id="leadsProduct">-</div>
+                </div>
+                <div class="col-md-4">
+                    <strong>Location:</strong>
+                    <div class="text-info" id="leadsLocation">-</div>
+                </div>
+            </div>
+            <div class="row mb-4 w-100">
+                <div class="col-md-4">
+                    <strong>Amount:</strong>
+                    <div class="text-info" id="leadsAmount">-</div>
+                </div>
+                <div class="col-md-4">
+                    <strong>Type:</strong>
+                    <div class="text-warning" id="leadsType">-</div>
+                </div>
+                <div class="col-md-4" id="personalizationEventContainer" style="display: none;">
+                    <strong>Personalization Event:</strong>
+                    <div class="text-secondary" id="leadsEvent">-</div>
+                </div>
+            </div>
+            
+            <!-- AI Drafted Email -->
+            <div class="border rounded p-4 bg-light mb-3 w-100" style="min-width: 100%;">
+                <h6 class="text-primary mb-3">AI Drafted Email</h6>
+                <div class="bg-white p-3 rounded border w-100" style="min-width: 100%;">
+                    <p><strong>Subject:</strong> <span id="emailSubject">Select a request to generate email</span></p>
+                    <div id="emailBody" style="min-height: 100px;">
+                        <p>Please select a request from the queue above to generate a personalized email.</p>
+                    </div>
+                </div>
+                <div class="text-end mt-3">
+                    <button class="btn btn-success" id="sendEmailBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Log Section -->
+    <div class="mt-4">
+        <h5 class="text-muted">Recent Activity</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped" id="recentActivityTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2025-01-15 10:30</td>
+                        <td><span class="badge bg-success">Email Sent</span></td>
+                        <td>Auto quote sent to John Smith</td>
+                    </tr>
+                    <tr>
+                        <td>2025-01-15 09:15</td>
+                        <td><span class="badge bg-info">Lead Assigned</span></td>
+                        <td>Sarah Johnson home insurance request</td>
+                    </tr>
+                    <tr>
+                        <td>2025-01-14 16:45</td>
+                        <td><span class="badge bg-success">Email Sent</span></td>
+                        <td>Life insurance quote sent to Mike Davis</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - starting async data loading');
+            
+            // Load request queue data asynchronously
+            loadRequestQueueData();
+            
+            // Add event listener for send email button
+            document.getElementById('sendEmailBtn').addEventListener('click', handleSendEmail);
+            
+            // Load request queue data asynchronously
+            function loadRequestQueueData() {
+                console.log('Loading request queue data...');
+                fetch('/api/request_queue_data')
+                    .then(response => {
+                        console.log('Request queue data response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Request queue data received:', data);
+                        if (data.status === 'success') {
+                            console.log('Success! Hiding loading indicator...');
+                            // Hide loading indicator
+                            const loadingElement = document.getElementById('requestQueueLoading');
+                            if (loadingElement) {
+                                loadingElement.style.display = 'none';
+                                console.log('Loading indicator hidden');
+                            } else {
+                                console.error('Loading element not found!');
+                            }
+                            
+                            // Update request queue
+                            console.log('Calling updateRequestQueue...');
+                            updateRequestQueue(data.data);
+                        } else {
+                            console.error('Error loading request queue data:', data.message);
+                            document.getElementById('requestQueueLoading').innerHTML = '<p class="text-danger">Error loading request queue data: ' + data.message + '</p>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading request queue data:', error);
+                        document.getElementById('requestQueueLoading').innerHTML = '<p class="text-danger">Error loading request queue data: ' + error.message + '</p>';
+                    });
+            }
+            
+            // Update request queue with data
+            function updateRequestQueue(requestData) {
+                console.log('Updating request queue with data:', requestData);
+                const requestQueueTable = document.getElementById('requestQueueTable');
+                const requestQueueContent = document.getElementById('requestQueueContent');
+                
+                console.log('Found elements:', {
+                    requestQueueTable: requestQueueTable,
+                    requestQueueContent: requestQueueContent
+                });
+                
+                if (requestData && requestData.length > 0) {
+                    console.log('Processing', requestData.length, 'requests');
+                    
+                    // Limit to first 50 requests for performance
+                    const limitedData = requestData.slice(0, 50);
+                    
+                    // Create table headers
+                    const thead = requestQueueTable.querySelector('thead');
+                    thead.innerHTML = `
+                        <tr>
+                            <th>Request Date</th>
+                            <th>Type</th>
+                            <th>Customer</th>
+                            <th>Location</th>
+                            <th>Product Type</th>
+                            <th>Amount</th>
+                        </tr>
+                    `;
+                    
+                    // Create table rows
+                    const tbody = requestQueueTable.querySelector('tbody');
+                    tbody.innerHTML = limitedData.map(request => `
+                        <tr class="request-row" data-customer="${request.customer_name || ''}" data-product="${request.product_type || ''}" data-location="${request.location || ''}" data-amount="${request.amount || ''}" data-date="${request.request_date || ''}" data-type="${request.request_type || ''}" data-customer-id="${request.customer_id || ''}" style="cursor: pointer;">
+                            <td>${request.request_date || 'N/A'}</td>
+                            <td>${request.request_type || 'N/A'}</td>
+                            <td>${request.customer_name || 'N/A'}</td>
+                            <td>${request.location || 'N/A'}</td>
+                            <td>${request.product_type || 'N/A'}</td>
+                            <td>$${request.amount || 'N/A'}</td>
+                        </tr>
+                    `).join('');
+                    
+                    // Add click event listeners to rows
+                    const rows = tbody.querySelectorAll('.request-row');
+                    rows.forEach(row => {
+                        row.addEventListener('click', function() {
+                            // Remove active class from all rows
+                            rows.forEach(r => r.classList.remove('table-active'));
+                            // Add active class to clicked row
+                            this.classList.add('table-active');
+                            
+                            // Get data from the row
+                            const customer = this.getAttribute('data-customer');
+                            const product = this.getAttribute('data-product');
+                            const location = this.getAttribute('data-location');
+                            const amount = this.getAttribute('data-amount');
+                            const date = this.getAttribute('data-date');
+                            const type = this.getAttribute('data-type');
+                            const customerId = this.getAttribute('data-customer-id');
+                            
+                            // Update Leads Engagement section
+                            updateLeadsEngagement(customer, product, location, amount, date, type, customerId, '-');
+                        });
+                    });
+                    
+                    // Preselect the first row and populate Leads Engagement
+                    if (rows.length > 0) {
+                        const firstRow = rows[0];
+                        firstRow.classList.add('table-active');
+                        
+                        // Get data from the first row
+                        const customer = firstRow.getAttribute('data-customer');
+                        const product = firstRow.getAttribute('data-product');
+                        const location = firstRow.getAttribute('data-location');
+                        const amount = firstRow.getAttribute('data-amount');
+                        const date = firstRow.getAttribute('data-date');
+                        const type = firstRow.getAttribute('data-type');
+                        const customerId = firstRow.getAttribute('data-customer-id');
+                        
+                        // Update Leads Engagement section
+                        updateLeadsEngagement(customer, product, location, amount, date, type, customerId, '-');
+                        
+                        console.log('First row preselected and Leads Engagement populated');
+                    }
+                    
+                    // Show content
+                    requestQueueContent.style.display = 'block';
+                    console.log('Request queue table updated successfully');
+                } else {
+                    console.log('No request data available');
+                    requestQueueContent.innerHTML = '<div class="col-12 text-center text-muted">No request queue data available</div>';
+                    requestQueueContent.style.display = 'block';
+                }
+            }
+            
+            // Update Leads Engagement section with selected request data
+            function updateLeadsEngagement(customer, product, location, amount, date, type, customerId, event) {
+                console.log('Updating Leads Engagement with:', { customer, product, location, amount, date, type, customerId, event });
+                
+                // Update customer details
+                document.getElementById('leadsCustomer').textContent = customer || 'N/A';
+                document.getElementById('leadsProduct').textContent = product || 'N/A';
+                document.getElementById('leadsLocation').textContent = location || 'N/A';
+                document.getElementById('leadsAmount').textContent = amount ? `$${amount}` : 'N/A';
+                document.getElementById('leadsType').textContent = type || 'N/A';
+                
+                // Show/hide Personalization Event field based on product type
+                const personalizationContainer = document.getElementById('personalizationEventContainer');
+                const productType = (product || '').toLowerCase();
+                const isBusinessLiability = productType.includes('business liability') || productType.includes('general liability');
+                
+                if (personalizationContainer) {
+                    if (type === 'Renewal' && !isBusinessLiability) {
+                        personalizationContainer.style.display = 'block';
+                        document.getElementById('leadsEvent').textContent = event || '-';
+                    } else {
+                        personalizationContainer.style.display = 'none';
+                        document.getElementById('leadsEvent').textContent = '-';
+                    }
+                }
+                
+                // Prepare request data for GenAI
+                const requestData = {
+                    customer: customer,
+                    request_date: date,
+                    location: location,
+                    amount: amount,
+                    product_type: product,
+                    request_type: type,
+                    customer_id: customerId
+                };
+                
+                // Show loading state for email generation
+                const emailSubject = document.getElementById('emailSubject');
+                const emailBody = document.getElementById('emailBody');
+                
+                if (emailSubject && emailBody) {
+                    emailSubject.textContent = 'Generating email...';
+                    emailBody.innerHTML = '<div class="text-center" style="min-height: 100px; display: flex; align-items: center; justify-content: center;"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+                }
+                
+                // Call GenAI API to generate email
+                fetch('/api/generate_email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        request_data: requestData
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Parse the email content and extract subject and body
+                        const emailContent = data.email_content;
+                        
+                        // Extract subject line (assuming it's the first line)
+                        const lines = emailContent.split('\n');
+                        let subject = '';
+                        let body = '';
+                        
+                        if (lines.length > 0) {
+                            // Look for subject line (usually starts with "Subject:")
+                            const subjectLine = lines.find(line => line.trim().startsWith('Subject:'));
+                            if (subjectLine) {
+                                subject = subjectLine.replace('Subject:', '').trim();
+                                // Remove subject line from body
+                                body = lines.filter(line => !line.trim().startsWith('Subject:')).join('\n').trim();
+                            } else {
+                                // If no subject line found, use default
+                                subject = `${product} Insurance Quote for ${customer}`;
+                                body = emailContent;
+                            }
+                        }
+                        
+                        // Update email content
+                        if (emailSubject && emailBody) {
+                            emailSubject.textContent = subject;
+                            emailBody.innerHTML = body.replace(/\n/g, '<br>');
+                        }
+                        
+                        // Update personalization event if available and product type allows it
+                        if (data.personalization_event) {
+                            const productType = (product || '').toLowerCase();
+                            const isBusinessLiability = productType.includes('Business Liability') || productType.includes('General Liability');
+                            
+                            if (type === 'Renewal' && !isBusinessLiability) {
+                                document.getElementById('leadsEvent').textContent = data.personalization_event;
+                            } else {
+                                document.getElementById('leadsEvent').textContent = '-';
+                            }
+                        }
+                    } else {
+                        console.error('Error generating email:', data.error);
+                        // Fallback to default email template
+                        if (emailSubject && emailBody) {
+                            emailSubject.textContent = `${product} Insurance Quote for ${customer}`;
+                            emailBody.innerHTML = `
+                                <p><strong>Dear ${customer},</strong></p>
+                                <p>Thank you for your interest in ${product.toLowerCase()} insurance coverage. I've reviewed your requirements and prepared a comprehensive quote based on your profile and location information.</p>
+                                <p><strong>Your Quote Summary:</strong></p>
+                                <ul>
+                                    <li>${product} Coverage: $${amount} annually</li>
+                                    <li>Location: ${location}</li>
+                                    <li>Request Date: ${date}</li>
+                                    <li>Comprehensive Protection: Included</li>
+                                </ul>
+                                <p>This quote is valid for 30 days. Please let me know if you have any questions or would like to discuss additional coverage options.</p>
+                                <p>Best regards,<br>Your Insurance Agent</p>
+                            `;
+                        }
+                        // Still show personalization event if returned (even on LLM error)
+                        if (data.personalization_event && type === 'Renewal') {
+                            document.getElementById('leadsEvent').textContent = data.personalization_event;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error calling generate email API:', error);
+                    // Fallback to default email template
+                    if (emailSubject && emailBody) {
+                        emailSubject.textContent = `${product} Insurance Quote for ${customer}`;
+                        emailBody.innerHTML = `
+                            <p><strong>Dear ${customer},</strong></p>
+                            <p>Thank you for your interest in ${product.toLowerCase()} insurance coverage. I've reviewed your requirements and prepared a comprehensive quote based on your profile and location information.</p>
+                            <p><strong>Your Quote Summary:</strong></p>
+                            <ul>
+                                <li>${product} Coverage: $${amount} annually</li>
+                                <li>Location: ${location}</li>
+                                <li>Request Date: ${date}</li>
+                                <li>Comprehensive Protection: Included</li>
+                            </ul>
+                            <p>This quote is valid for 30 days. Please let me know if you have any questions or would like to discuss additional coverage options.</p>
+                            <p>Best regards,<br>Your Insurance Agent</p>
+                        `;
+                    }
+                    // Reset personalization event on error
+                    const productType = (product || '').toLowerCase();
+                    const isBusinessLiability = productType.includes('Business Liability') || productType.includes('General Liability');
+                    
+                    if (type === 'Renewal' && !isBusinessLiability) {
+                        document.getElementById('leadsEvent').textContent = '-';
+                    } else {
+                        document.getElementById('leadsEvent').textContent = '-';
+                    }
+                });
+                
+                // Reset send button when new row is selected
+                resetSendButton();
+            }
+            
+            // Handle send email button click
+            function handleSendEmail() {
+                const sendBtn = document.getElementById('sendEmailBtn');
+                const customer = document.getElementById('leadsCustomer').textContent;
+                
+                if (customer && customer !== 'Select a request from the queue above' && customer !== 'N/A') {
+                    // Show success message
+                    sendBtn.textContent = 'Email Sent';
+                    sendBtn.classList.remove('btn-success');
+                    sendBtn.classList.add('btn-secondary');
+                    sendBtn.disabled = true;
+                    
+                    // Add entry to Recent Activity
+                    addRecentActivity(customer);
+                    
+                    console.log('Email sent for customer:', customer);
+                } else {
+                    alert('Please select a request from the queue first.');
+                }
+            }
+            
+            // Reset send button to original state
+            function resetSendButton() {
+                const sendBtn = document.getElementById('sendEmailBtn');
+                sendBtn.textContent = 'Send';
+                sendBtn.classList.remove('btn-secondary');
+                sendBtn.classList.add('btn-success');
+                sendBtn.disabled = false;
+            }
+            
+            // Add entry to Recent Activity table
+            function addRecentActivity(customer) {
+                const activityTable = document.getElementById('recentActivityTable');
+                const tbody = activityTable.querySelector('tbody');
+                const product = document.getElementById('leadsProduct').textContent;
+                
+                const now = new Date();
+                const dateTime = now.toLocaleString();
+                
+                const newRow = `
+                    <tr>
+                        <td>${dateTime}</td>
+                        <td><span class="badge bg-success">Email Sent</span></td>
+                        <td>${product} quote email sent to ${customer}</td>
+                    </tr>
+                `;
+                
+                // Add new row at the top of the table
+                tbody.insertAdjacentHTML('afterbegin', newRow);
+                
+                console.log('Added recent activity entry:', newRow);
+            }
+
+        });
+    </script>
+</main>
+{% endblock %}
+

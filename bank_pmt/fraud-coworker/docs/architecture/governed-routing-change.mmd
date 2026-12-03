@@ -1,0 +1,28 @@
+%% Beat 3 to beat 4: the governed routing change (fins-coworker-kit exact approval). Render: docs/architecture/render.sh.
+%% Three layers: the approval broker (exact digest, approver distinct from proposer), the UC grant (MODIFY on
+%% fraud.rule_version to fraud-demo-approvers, which has no service principals), and the Lakebase role (only the
+%% approver's OBO role may upsert the active row). T5 tries the agent SP and the app SP against all three.
+%% As of 2026-10-22 layers 1 and 2 are live; the approver-OBO Lakebase writer (layer 3) is lane g2-gov V1.
+%% Databricks recommends; the issuer's authorization host decides.
+sequenceDiagram
+    autonumber
+    participant AG as Portfolio agent<br/>(agent SP)
+    participant APP as fraud-ffd-ui<br/>(kit broker)
+    participant PER as Approver<br/>(fraud-demo-approvers)
+    participant UC as Unity Catalog<br/>fraud.rule_version
+    participant LB as Lakebase<br/>active routing row
+    participant MS as Model Serving<br/>fraud-demo-scoring
+    participant HOST as Issuer auth host
+
+    AG->>APP: proposal in fraud_ops.routing_proposal: route 3 travel segments to the issuer model,<br/>replay against today's routing on the 15-day test window
+    Note over AG,APP: the agent only proposes. It has no write tool. A direct write is refused (T5)
+    APP->>PER: exact proposal, digest, replay numbers
+    PER->>APP: approve (OBO identity from the request header, never the body)
+    APP->>APP: layer 1, ExactApprovalBroker: exact digest, approver distinct from proposer, single-use claim
+    APP->>UC: layer 2: version N+1 and audit rows on the approver's OBO token
+    APP->>LB: layer 3: upsert the active row under the approver's OBO role (pending, g2-gov V1)
+    Note over APP,LB: the app SP has no write on either path
+    MS->>LB: read routing row (every 2 s, read-only SP)
+    HOST->>MS: next authorization from those segments
+    MS-->>HOST: four scores, reasons, recommended for approval
+    Note over MS,HOST: Databricks recommends. The issuer host makes the decision

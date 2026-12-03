@@ -1,0 +1,69 @@
+resources:
+  jobs:
+    life_ins_pipeline:
+      name: "[${bundle.target}] life-ins-hyper-personalization pipeline"
+      tasks:
+        - task_key: data_generation_structured
+          notebook_task:
+            notebook_path: ../2a-Data generation structured.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: data_generation_unstructured
+          depends_on:
+            - task_key: data_generation_structured
+          notebook_task:
+            notebook_path: ../2b-Data generation unstructured.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: data_generation_dashboard
+          depends_on:
+            - task_key: data_generation_structured
+          notebook_task:
+            notebook_path: ../2c-Data generation dashboard.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: etl_structured
+          depends_on:
+            - task_key: data_generation_structured
+          notebook_task:
+            notebook_path: ../3a-Data Processing and ETL structured.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: etl_unstructured
+          depends_on:
+            - task_key: data_generation_unstructured
+          notebook_task:
+            notebook_path: ../3b-Data Processing and ETL unstructured.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: model_training
+          depends_on:
+            - task_key: etl_structured
+          notebook_task:
+            notebook_path: ../4a-Model Training high propensity.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: clustering_personas
+          depends_on:
+            - task_key: etl_structured
+            - task_key: etl_unstructured
+          notebook_task:
+            notebook_path: ../4b-Clustering-with-Personas-FIXED.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: output_activation
+          depends_on:
+            - task_key: clustering_personas
+            - task_key: model_training
+          notebook_task:
+            notebook_path: ../5-Output & Activation Layer.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}

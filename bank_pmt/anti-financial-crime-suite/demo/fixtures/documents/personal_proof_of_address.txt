@@ -1,0 +1,19 @@
+ALBUQUERQUE GAS & ELECTRIC
+Residential Utility Statement
+
+Account holder: Walter Hartwell White
+Service address: 308 Negra Arroyo Lane, Albuquerque, NM 87104
+Mailing address: 308 Negra Arroyo Lane, Albuquerque, NM 87104
+Account number: AGE-308-1902
+Statement date: 2026-08-01
+Billing period: 2026-07-01 through 2026-07-31
+
+Electricity usage: 1,211 kWh
+Natural gas usage: 42 therms
+Previous balance: USD 0.00
+Current charges: USD 184.17
+Amount due: USD 184.17
+Due date: 2026-08-24
+
+Customer note: Service includes the detached utility room and pool equipment.
+This fictional statement is provided solely as synthetic onboarding evidence.

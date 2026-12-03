@@ -1,0 +1,192 @@
+resources:
+  jobs:
+    beacon_data_setup:
+      name: beacon_cfo_pulse_data_setup
+      description: "Generates synthetic data, trains ML models, seeds Lakebase for the Beacon CFO Pulse demo. Serverless compute throughout."
+      environments:
+        - environment_key: lite_env
+          spec:
+            client: "3"
+        - environment_key: ml_env
+          spec:
+            client: "3"
+            dependencies:
+              - mlflow>=2.12.0
+              - scikit-learn>=1.4.0
+              - pandas>=2.0.0
+              - python-dateutil>=2.8.0
+      tasks:
+        - task_key: setup_catalog_and_schemas
+          notebook_task:
+            notebook_path: ../notebooks/00_setup_catalog.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+              silver_schema: ${var.silver_schema}
+              gold_schema: ${var.gold_schema}
+              audit_schema: ${var.audit_schema}
+          environment_key: lite_env
+        - task_key: generate_synthetic_data
+          depends_on:
+            - task_key: setup_catalog_and_schemas
+          notebook_task:
+            notebook_path: ../notebooks/01_generate_synthetic_data.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: generate_cost_feeds
+          depends_on:
+            - task_key: setup_catalog_and_schemas
+          notebook_task:
+            notebook_path: ../notebooks/01b_generate_cost_feeds.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: ingest_cost_feeds
+          depends_on:
+            - task_key: generate_cost_feeds
+          notebook_task:
+            notebook_path: ../notebooks/01c_ingest_cost_feeds.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: conform_workday
+          depends_on:
+            - task_key: generate_cost_feeds
+          notebook_task:
+            notebook_path: ../notebooks/01h_conform_workday.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: conform_salesforce
+          depends_on:
+            - task_key: generate_synthetic_data
+          notebook_task:
+            notebook_path: ../notebooks/01e_conform_salesforce.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: generate_finance_ops
+          depends_on:
+            - task_key: conform_salesforce
+          notebook_task:
+            notebook_path: ../notebooks/01d_generate_finance_ops.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: conform_netsuite
+          depends_on:
+            - task_key: generate_synthetic_data
+            - task_key: generate_finance_ops
+          notebook_task:
+            notebook_path: ../notebooks/01f_conform_netsuite.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: conform_servicenow
+          depends_on:
+            - task_key: generate_finance_ops
+          notebook_task:
+            notebook_path: ../notebooks/01g_conform_servicenow.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: lite_env
+        - task_key: run_dlt_pipeline
+          depends_on:
+            - task_key: conform_netsuite
+            - task_key: conform_servicenow
+            - task_key: conform_workday
+            - task_key: ingest_cost_feeds
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.beacon_cfo_dlt.id}
+        - task_key: train_overage_detector
+          depends_on:
+            - task_key: run_dlt_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/02_train_overage_detector.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+          environment_key: ml_env
+        - task_key: train_vendor_forecast
+          depends_on:
+            - task_key: run_dlt_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/03_train_vendor_forecast.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+          environment_key: ml_env
+        - task_key: train_propensity_model
+          depends_on:
+            - task_key: run_dlt_pipeline
+          notebook_task:
+            notebook_path: ../notebooks/04_train_propensity_model.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+              bronze_schema: ${var.bronze_schema}
+          environment_key: ml_env
+        - task_key: create_metric_views
+          depends_on:
+            - task_key: train_overage_detector
+            - task_key: train_vendor_forecast
+            - task_key: train_propensity_model
+          notebook_task:
+            notebook_path: ../notebooks/05_create_genie_metric_views.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+          environment_key: lite_env
+        - task_key: precompute_ai_insights
+          depends_on:
+            - task_key: train_propensity_model
+            - task_key: create_metric_views
+          notebook_task:
+            notebook_path: ../notebooks/09_precompute_ai_insights.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+          environment_key: lite_env
+        - task_key: grant_app_sp
+          depends_on:
+            - task_key: create_metric_views
+            - task_key: setup_lakebase
+            - task_key: precompute_ai_insights
+          notebook_task:
+            notebook_path: ../notebooks/07_grant_app_sp.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+              bronze_schema: ${var.bronze_schema}
+              app_name: office-of-cfo-data-providers
+              lakebase_instance: ${var.lakebase_instance_name}
+          environment_key: lite_env
+        - task_key: setup_lakebase
+          depends_on:
+            - task_key: setup_catalog_and_schemas
+          notebook_task:
+            notebook_path: ../notebooks/06_setup_lakebase.py
+            base_parameters:
+              lakebase_instance: ${var.lakebase_instance_name}
+              bundle_root: ${workspace.file_path}
+          environment_key: lite_env
+        - task_key: sync_lakebase_serving
+          depends_on:
+            - task_key: grant_app_sp
+            - task_key: setup_lakebase
+          notebook_task:
+            notebook_path: ../notebooks/08_sync_lakebase_serving.py
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.gold_schema}
+              lakebase_instance: ${var.lakebase_instance_name}
+          environment_key: lite_env

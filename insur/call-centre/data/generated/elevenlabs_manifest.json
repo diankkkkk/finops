@@ -1,0 +1,1774 @@
+{
+  "_meta": {
+    "description": "ElevenLabs render manifest. Render one clip per utterance and name the output exactly as audio_file. Do NOT embed audio tags in the transcript text -- add them in the ElevenLabs input only, or the pipeline will ingest them as speech.",
+    "settings": {
+      "stability": "mid",
+      "similarity": "high",
+      "speed": "default"
+    },
+    "voice_note": "Use stock en-GB voices only. Do not clone a real person's voice."
+  },
+  "calls": [
+    {
+      "call_id": "CALL-001",
+      "scenario": 1,
+      "scenario_title": "Escape of water — claim status chase",
+      "voices": {
+        "operator": "en-GB warm female (handler: Priya)",
+        "customer": "en-GB female 40s, frustrated (Rachel Whitfield)"
+      },
+      "tone_guidance": {
+        "customer": "mild frustration easing to appreciation"
+      },
+      "clip_count": 55,
+      "clips": [
+        {
+          "audio_file": "call001_seq001_operator.mp3",
+          "seq": 1,
+          "speaker": "operator",
+          "text": "Good morning, Northbrook Insurance claims team, you're speaking to Priya. How can I help?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call001_seq002_customer.mp3",
+          "seq": 2,
+          "speaker": "customer",
+          "text": "Hi. Yes. I'm ringing about a claim I've already reported. I've not heard anything back.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call001_seq003_operator.mp3",
+          "seq": 3,
+          "speaker": "operator",
+          "text": "I'm sorry to hear that. Can I take your full name to start?",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call001_seq004_customer.mp3",
+          "seq": 4,
+          "speaker": "customer",
+          "text": "Rachel Whitfield.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq005_operator.mp3",
+          "seq": 5,
+          "speaker": "operator",
+          "text": "Thank you Rachel. And your postcode?",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call001_seq006_customer.mp3",
+          "seq": 6,
+          "speaker": "customer",
+          "text": "It's B S six, seven Q T.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call001_seq007_operator.mp3",
+          "seq": 7,
+          "speaker": "operator",
+          "text": "And just the first line of the address?",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call001_seq008_customer.mp3",
+          "seq": 8,
+          "speaker": "customer",
+          "text": "Fourteen Ashcombe Road.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq009_operator.mp3",
+          "seq": 9,
+          "speaker": "operator",
+          "text": "That all matches, thank you. Do you have a claim reference to hand?",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call001_seq010_customer.mp3",
+          "seq": 10,
+          "speaker": "customer",
+          "text": "Somewhere, hang on. It's H C, eight eight two one four.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call001_seq011_operator.mp3",
+          "seq": 11,
+          "speaker": "operator",
+          "text": "Got it. And that's on policy N B H two two nine one zero four five?",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call001_seq012_customer.mp3",
+          "seq": 12,
+          "speaker": "customer",
+          "text": "That sounds right, yes.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call001_seq013_operator.mp3",
+          "seq": 13,
+          "speaker": "operator",
+          "text": "Lovely, I've got the file open. This is the escape of water at the property.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call001_seq014_customer.mp3",
+          "seq": 14,
+          "speaker": "customer",
+          "text": "Yes. The pipe under the kitchen sink went. I called on Tuesday and someone told me an assessor would be in touch within forty-eight hours.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call001_seq015_operator.mp3",
+          "seq": 15,
+          "speaker": "operator",
+          "text": "I can see that note, yes.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call001_seq016_customer.mp3",
+          "seq": 16,
+          "speaker": "customer",
+          "text": "Well it's Monday now. Nobody's called.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call001_seq017_operator.mp3",
+          "seq": 17,
+          "speaker": "operator",
+          "text": "I understand, and I'm sorry. That's not the service we want to be giving you.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call001_seq018_customer.mp3",
+          "seq": 18,
+          "speaker": "customer",
+          "text": "And I've just had to go through the whole thing again. I gave all of this on Tuesday.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq019_operator.mp3",
+          "seq": 19,
+          "speaker": "operator",
+          "text": "You did, and you're right, you shouldn't have to repeat it. I can see the full detail here.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq020_customer.mp3",
+          "seq": 20,
+          "speaker": "customer",
+          "text": "So what's actually happening with it?",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call001_seq021_operator.mp3",
+          "seq": 21,
+          "speaker": "operator",
+          "text": "Let me check the surveyor allocation. Bear with me one moment.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call001_seq022_customer.mp3",
+          "seq": 22,
+          "speaker": "customer",
+          "text": "Okay.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq023_operator.mp3",
+          "seq": 23,
+          "speaker": "operator",
+          "text": "Right. The job was logged, but it hasn't been assigned to a surveyor yet. That's where the delay is.",
+          "target_duration_seconds": 7.31
+        },
+        {
+          "audio_file": "call001_seq024_customer.mp3",
+          "seq": 24,
+          "speaker": "customer",
+          "text": "Why not?",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq025_operator.mp3",
+          "seq": 25,
+          "speaker": "operator",
+          "text": "Honestly, it looks like it was missed. I'm going to escalate it now, while we're on the call.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq026_customer.mp3",
+          "seq": 26,
+          "speaker": "customer",
+          "text": "How long will the assessment take, once somebody's actually booked?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call001_seq027_operator.mp3",
+          "seq": 27,
+          "speaker": "operator",
+          "text": "Once it's assigned, the surveyor contacts you within two working days, and the visit is normally within five.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq028_customer.mp3",
+          "seq": 28,
+          "speaker": "customer",
+          "text": "So potentially another week.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call001_seq029_operator.mp3",
+          "seq": 29,
+          "speaker": "operator",
+          "text": "It could be, and because of the delay I'm flagging this as priority, which should bring that forward.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq030_customer.mp3",
+          "seq": 30,
+          "speaker": "customer",
+          "text": "The kitchen's unusable. We're washing up in the bathroom.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call001_seq031_operator.mp3",
+          "seq": 31,
+          "speaker": "operator",
+          "text": "That's not reasonable for another week. Let me look at what we can do in the meantime.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call001_seq032_customer.mp3",
+          "seq": 32,
+          "speaker": "customer",
+          "text": "Can I ask something else as well — am I covered for the flooring? The water's got under the laminate and it's all lifting.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call001_seq033_operator.mp3",
+          "seq": 33,
+          "speaker": "operator",
+          "text": "Let me check your cover level. You're on our Premier buildings and contents policy.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call001_seq034_customer.mp3",
+          "seq": 34,
+          "speaker": "customer",
+          "text": "Right.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq035_operator.mp3",
+          "seq": 35,
+          "speaker": "operator",
+          "text": "Flooring damage from an escape of water is covered under the buildings section, yes. And trace and access is included.",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call001_seq036_customer.mp3",
+          "seq": 36,
+          "speaker": "customer",
+          "text": "What's trace and access?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call001_seq037_operator.mp3",
+          "seq": 37,
+          "speaker": "operator",
+          "text": "It's the cost of finding the leak. So lifting floorboards, or cutting into a unit to reach the pipe.",
+          "target_duration_seconds": 7.31
+        },
+        {
+          "audio_file": "call001_seq038_customer.mp3",
+          "seq": 38,
+          "speaker": "customer",
+          "text": "Oh good, because they had to take the whole cupboard out.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call001_seq039_operator.mp3",
+          "seq": 39,
+          "speaker": "operator",
+          "text": "Then that's covered. Your excess on this claim is two hundred and fifty pounds.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call001_seq040_customer.mp3",
+          "seq": 40,
+          "speaker": "customer",
+          "text": "And that comes off the settlement?",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call001_seq041_operator.mp3",
+          "seq": 41,
+          "speaker": "operator",
+          "text": "That's right, it's deducted from the final payment rather than paid up front.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call001_seq042_customer.mp3",
+          "seq": 42,
+          "speaker": "customer",
+          "text": "Okay. What about drying it out? There's a smell now.",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call001_seq043_operator.mp3",
+          "seq": 43,
+          "speaker": "operator",
+          "text": "Drying equipment falls under the claim as well. The surveyor arranges that when they attend.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call001_seq044_customer.mp3",
+          "seq": 44,
+          "speaker": "customer",
+          "text": "Fine. I'd just like somebody to actually turn up.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call001_seq045_operator.mp3",
+          "seq": 45,
+          "speaker": "operator",
+          "text": "I completely understand. So, what I'm doing now: escalating the surveyor allocation as priority, and adding a note that you've had a five-day delay.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call001_seq046_customer.mp3",
+          "seq": 46,
+          "speaker": "customer",
+          "text": "Thank you.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq047_operator.mp3",
+          "seq": 47,
+          "speaker": "operator",
+          "text": "And I'll call you back myself by the end of tomorrow with the surveyor's name and a date.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call001_seq048_customer.mp3",
+          "seq": 48,
+          "speaker": "customer",
+          "text": "That would help. Is that a promise or a maybe?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call001_seq049_operator.mp3",
+          "seq": 49,
+          "speaker": "operator",
+          "text": "That's a commitment from me. If I haven't got a name by then, I'll still ring you and tell you exactly where we are.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call001_seq050_customer.mp3",
+          "seq": 50,
+          "speaker": "customer",
+          "text": "All right. Thank you, I do appreciate that.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call001_seq051_operator.mp3",
+          "seq": 51,
+          "speaker": "operator",
+          "text": "Is the mobile ending four two one still the best number for you?",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call001_seq052_customer.mp3",
+          "seq": 52,
+          "speaker": "customer",
+          "text": "Yes, that's the one.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call001_seq053_operator.mp3",
+          "seq": 53,
+          "speaker": "operator",
+          "text": "Anything else I can help with while you're on?",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call001_seq054_customer.mp3",
+          "seq": 54,
+          "speaker": "customer",
+          "text": "No, that's everything.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call001_seq055_operator.mp3",
+          "seq": 55,
+          "speaker": "operator",
+          "text": "Thank you for your patience, Rachel. I'll speak to you tomorrow.",
+          "target_duration_seconds": 4.23
+        }
+      ]
+    },
+    {
+      "call_id": "CALL-002",
+      "scenario": 2,
+      "scenario_title": "Storm damage to roof + product enquiry",
+      "voices": {
+        "operator": "en-GB measured male (handler: Daniel)",
+        "customer": "en-GB male 50s, affable (Alan Pritchard)"
+      },
+      "tone_guidance": {
+        "customer": "neutral, warming to receptive"
+      },
+      "clip_count": 53,
+      "clips": [
+        {
+          "audio_file": "call002_seq001_operator.mp3",
+          "seq": 1,
+          "speaker": "operator",
+          "text": "Good afternoon, Northbrook Insurance claims, Daniel speaking. How can I help today?",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call002_seq002_customer.mp3",
+          "seq": 2,
+          "speaker": "customer",
+          "text": "Afternoon. I need to report some storm damage, I think. To the roof.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call002_seq003_operator.mp3",
+          "seq": 3,
+          "speaker": "operator",
+          "text": "Sorry to hear that. Let's get it logged. Can I take your name?",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call002_seq004_customer.mp3",
+          "seq": 4,
+          "speaker": "customer",
+          "text": "Alan Pritchard.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call002_seq005_operator.mp3",
+          "seq": 5,
+          "speaker": "operator",
+          "text": "Thanks Mr Pritchard. Postcode please?",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call002_seq006_customer.mp3",
+          "seq": 6,
+          "speaker": "customer",
+          "text": "C V three two, eight L D.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq007_operator.mp3",
+          "seq": 7,
+          "speaker": "operator",
+          "text": "And the first line of the address?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq008_customer.mp3",
+          "seq": 8,
+          "speaker": "customer",
+          "text": "Seven Marlow Close.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call002_seq009_operator.mp3",
+          "seq": 9,
+          "speaker": "operator",
+          "text": "That's all matching. I can see you've been with us since two thousand and eleven, is that right?",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call002_seq010_customer.mp3",
+          "seq": 10,
+          "speaker": "customer",
+          "text": "That's right. Long time now.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call002_seq011_operator.mp3",
+          "seq": 11,
+          "speaker": "operator",
+          "text": "And you've got your contents with us as well, plus a landlord policy on a second property.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call002_seq012_customer.mp3",
+          "seq": 12,
+          "speaker": "customer",
+          "text": "Yes, the flat in Leamington.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call002_seq013_operator.mp3",
+          "seq": 13,
+          "speaker": "operator",
+          "text": "Noted. So tell me what's happened with the roof.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call002_seq014_customer.mp3",
+          "seq": 14,
+          "speaker": "customer",
+          "text": "Well, we had that gale on Saturday night. Sunday morning there were tiles all over the driveway.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call002_seq015_operator.mp3",
+          "seq": 15,
+          "speaker": "operator",
+          "text": "How many, roughly?",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call002_seq016_customer.mp3",
+          "seq": 16,
+          "speaker": "customer",
+          "text": "Six or seven. And there's a patch on the back slope where you can see the felt.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call002_seq017_operator.mp3",
+          "seq": 17,
+          "speaker": "operator",
+          "text": "Any water coming in?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call002_seq018_customer.mp3",
+          "seq": 18,
+          "speaker": "customer",
+          "text": "That's the thing, yes. There's a damp patch on the back bedroom ceiling now. About the size of a dinner plate.",
+          "target_duration_seconds": 8.08
+        },
+        {
+          "audio_file": "call002_seq019_operator.mp3",
+          "seq": 19,
+          "speaker": "operator",
+          "text": "Is it actively dripping, or just damp?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq020_customer.mp3",
+          "seq": 20,
+          "speaker": "customer",
+          "text": "Just damp. It hasn't rained properly since.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq021_operator.mp3",
+          "seq": 21,
+          "speaker": "operator",
+          "text": "Understood. Have you been able to get a tarpaulin over it, or anything temporary?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call002_seq022_customer.mp3",
+          "seq": 22,
+          "speaker": "customer",
+          "text": "My neighbour's lad put a sheet over the worst of it yesterday.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call002_seq023_operator.mp3",
+          "seq": 23,
+          "speaker": "operator",
+          "text": "That's sensible. Keep any receipts if there was a cost, emergency protection is usually recoverable.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call002_seq024_customer.mp3",
+          "seq": 24,
+          "speaker": "customer",
+          "text": "There wasn't, he did it as a favour.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call002_seq025_operator.mp3",
+          "seq": 25,
+          "speaker": "operator",
+          "text": "Fair enough. Right, I'm logging this as storm damage to the buildings. Your reference is H C nine one six three three.",
+          "target_duration_seconds": 8.46
+        },
+        {
+          "audio_file": "call002_seq026_customer.mp3",
+          "seq": 26,
+          "speaker": "customer",
+          "text": "Let me write that down. Nine one six three three.",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call002_seq027_operator.mp3",
+          "seq": 27,
+          "speaker": "operator",
+          "text": "That's it. Your buildings excess is three hundred pounds.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call002_seq028_customer.mp3",
+          "seq": 28,
+          "speaker": "customer",
+          "text": "Fine. What happens next?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call002_seq029_operator.mp3",
+          "seq": 29,
+          "speaker": "operator",
+          "text": "We'll appoint a roofing contractor to inspect. They should contact you within two working days.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call002_seq030_customer.mp3",
+          "seq": 30,
+          "speaker": "customer",
+          "text": "Good. Now while I've got you — can I ask, do I actually have accidental damage cover on this policy?",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call002_seq031_operator.mp3",
+          "seq": 31,
+          "speaker": "operator",
+          "text": "Let me look. On buildings, no, you don't currently. On contents you do.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call002_seq032_customer.mp3",
+          "seq": 32,
+          "speaker": "customer",
+          "text": "Oh. I thought I had it on both.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call002_seq033_operator.mp3",
+          "seq": 33,
+          "speaker": "operator",
+          "text": "It's a common one. Buildings accidental damage is a separate option.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call002_seq034_customer.mp3",
+          "seq": 34,
+          "speaker": "customer",
+          "text": "So if I'd put my foot through the ceiling myself, that wouldn't be covered?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call002_seq035_operator.mp3",
+          "seq": 35,
+          "speaker": "operator",
+          "text": "Not under your current buildings cover, no. Storm damage like today is covered regardless.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call002_seq036_customer.mp3",
+          "seq": 36,
+          "speaker": "customer",
+          "text": "Right. Is there anything else I should have on the policy? I've never really reviewed it.",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call002_seq037_operator.mp3",
+          "seq": 37,
+          "speaker": "operator",
+          "text": "I can talk you through what's available. There are a few options people in your situation tend to find useful.",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call002_seq038_customer.mp3",
+          "seq": 38,
+          "speaker": "customer",
+          "text": "Go on then.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call002_seq039_operator.mp3",
+          "seq": 39,
+          "speaker": "operator",
+          "text": "Home emergency cover is a popular one. That covers callouts for things like boiler breakdown or a blocked drain, up to a limit.",
+          "target_duration_seconds": 8.85
+        },
+        {
+          "audio_file": "call002_seq040_customer.mp3",
+          "seq": 40,
+          "speaker": "customer",
+          "text": "We had the boiler go two winters ago. That cost me a fortune.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call002_seq041_operator.mp3",
+          "seq": 41,
+          "speaker": "operator",
+          "text": "Then that may well be worth considering. There's also excess protection, which refunds your excess after a valid claim.",
+          "target_duration_seconds": 7.31
+        },
+        {
+          "audio_file": "call002_seq042_customer.mp3",
+          "seq": 42,
+          "speaker": "customer",
+          "text": "Given I'm paying three hundred today, that's interesting.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call002_seq043_operator.mp3",
+          "seq": 43,
+          "speaker": "operator",
+          "text": "It would be, on a future claim. And buildings accidental damage, which we just discussed.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call002_seq044_customer.mp3",
+          "seq": 44,
+          "speaker": "customer",
+          "text": "What sort of money are we talking?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq045_operator.mp3",
+          "seq": 45,
+          "speaker": "operator",
+          "text": "I can't quote you on the claims line, but I can arrange for the policy team to call you with exact figures.",
+          "target_duration_seconds": 8.46
+        },
+        {
+          "audio_file": "call002_seq046_customer.mp3",
+          "seq": 46,
+          "speaker": "customer",
+          "text": "Do that, yes. I'd rather sort it now than find out the hard way again.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call002_seq047_operator.mp3",
+          "seq": 47,
+          "speaker": "operator",
+          "text": "I'll get that arranged. It won't affect the claim we've just logged.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call002_seq048_customer.mp3",
+          "seq": 48,
+          "speaker": "customer",
+          "text": "Understood. And the roof, someone rings me within two days?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call002_seq049_operator.mp3",
+          "seq": 49,
+          "speaker": "operator",
+          "text": "Within two working days, and if you haven't heard by Thursday, ring us and quote that reference.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call002_seq050_customer.mp3",
+          "seq": 50,
+          "speaker": "customer",
+          "text": "Nine one six three three. Got it.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq051_operator.mp3",
+          "seq": 51,
+          "speaker": "operator",
+          "text": "Anything else, Mr Pritchard?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call002_seq052_customer.mp3",
+          "seq": 52,
+          "speaker": "customer",
+          "text": "No, that's grand. Thanks for your help.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call002_seq053_operator.mp3",
+          "seq": 53,
+          "speaker": "operator",
+          "text": "Thanks for calling. We'll be in touch shortly.",
+          "target_duration_seconds": 3.08
+        }
+      ]
+    },
+    {
+      "call_id": "CALL-003",
+      "scenario": 3,
+      "scenario_title": "Settlement chase with financial hardship disclosure",
+      "voices": {
+        "operator": "en-GB gentle female (handler: Megan)",
+        "customer": "en-GB female 40s Scottish, subdued (Karen Docherty)"
+      },
+      "tone_guidance": {
+        "customer": "subdued, one hesitant disclosure -- underplay it"
+      },
+      "clip_count": 59,
+      "clips": [
+        {
+          "audio_file": "call003_seq001_operator.mp3",
+          "seq": 1,
+          "speaker": "operator",
+          "text": "Good morning, Northbrook Insurance claims, Megan speaking. How can I help?",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call003_seq002_customer.mp3",
+          "seq": 2,
+          "speaker": "customer",
+          "text": "Morning. I'm chasing a payment on a claim. It's been three weeks now.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call003_seq003_operator.mp3",
+          "seq": 3,
+          "speaker": "operator",
+          "text": "Let's have a look. Can I start with your name?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call003_seq004_customer.mp3",
+          "seq": 4,
+          "speaker": "customer",
+          "text": "Karen Docherty.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call003_seq005_operator.mp3",
+          "seq": 5,
+          "speaker": "operator",
+          "text": "Thank you. And your postcode?",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call003_seq006_customer.mp3",
+          "seq": 6,
+          "speaker": "customer",
+          "text": "E H eleven, two R F.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call003_seq007_operator.mp3",
+          "seq": 7,
+          "speaker": "operator",
+          "text": "And the first line of your address?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call003_seq008_customer.mp3",
+          "seq": 8,
+          "speaker": "customer",
+          "text": "Flat two, sixty-three Dalry Road.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call003_seq009_operator.mp3",
+          "seq": 9,
+          "speaker": "operator",
+          "text": "That's matching, thank you. Do you have the claim reference?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call003_seq010_customer.mp3",
+          "seq": 10,
+          "speaker": "customer",
+          "text": "H C eight seven four zero one.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call003_seq011_operator.mp3",
+          "seq": 11,
+          "speaker": "operator",
+          "text": "I've got it. This is the contents claim following the break-in.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call003_seq012_customer.mp3",
+          "seq": 12,
+          "speaker": "customer",
+          "text": "That's right.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call003_seq013_operator.mp3",
+          "seq": 13,
+          "speaker": "operator",
+          "text": "I can see the loss adjuster's report came back on the twenty-fourth of February.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call003_seq014_customer.mp3",
+          "seq": 14,
+          "speaker": "customer",
+          "text": "Yes, and I was told seven to ten working days for the money after that.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call003_seq015_operator.mp3",
+          "seq": 15,
+          "speaker": "operator",
+          "text": "That's the standard timescale, yes.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call003_seq016_customer.mp3",
+          "seq": 16,
+          "speaker": "customer",
+          "text": "It's been longer than that. I've been checking the account every day.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call003_seq017_operator.mp3",
+          "seq": 17,
+          "speaker": "operator",
+          "text": "Let me see where it's sitting. One moment.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call003_seq018_customer.mp3",
+          "seq": 18,
+          "speaker": "customer",
+          "text": "Thanks.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call003_seq019_operator.mp3",
+          "seq": 19,
+          "speaker": "operator",
+          "text": "Right. The settlement's been authorised at one thousand, eight hundred and forty pounds, but it's sitting in a validation queue.",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call003_seq020_customer.mp3",
+          "seq": 20,
+          "speaker": "customer",
+          "text": "What does that mean? Is there a problem?",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call003_seq021_operator.mp3",
+          "seq": 21,
+          "speaker": "operator",
+          "text": "No, nothing's wrong with your claim. It's an internal check on the bank details before release.",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call003_seq022_customer.mp3",
+          "seq": 22,
+          "speaker": "customer",
+          "text": "So how much longer?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call003_seq023_operator.mp3",
+          "seq": 23,
+          "speaker": "operator",
+          "text": "Normally two to three working days from entering that queue, and it went in on the fifth.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call003_seq024_customer.mp3",
+          "seq": 24,
+          "speaker": "customer",
+          "text": "That was Thursday. So it should have gone.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call003_seq025_operator.mp3",
+          "seq": 25,
+          "speaker": "operator",
+          "text": "It should, yes. I'm going to chase that now.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call003_seq026_customer.mp3",
+          "seq": 26,
+          "speaker": "customer",
+          "text": "I'm sorry, I don't mean to be difficult with you. It's just — erm.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call003_seq027_operator.mp3",
+          "seq": 27,
+          "speaker": "operator",
+          "text": "Take your time.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call003_seq028_customer.mp3",
+          "seq": 28,
+          "speaker": "customer",
+          "text": "I lost my job at the end of January. And I'd been relying on that money coming in.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call003_seq029_operator.mp3",
+          "seq": 29,
+          "speaker": "operator",
+          "text": "I'm really sorry, that must be a lot to manage.",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call003_seq030_customer.mp3",
+          "seq": 30,
+          "speaker": "customer",
+          "text": "I'm behind on the council tax and the electricity. And the insurance itself is direct debit, and I've been worrying about that going out.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call003_seq031_operator.mp3",
+          "seq": 31,
+          "speaker": "operator",
+          "text": "Thank you for telling me. That's genuinely helpful for me to know, and it changes how I handle this.",
+          "target_duration_seconds": 7.31
+        },
+        {
+          "audio_file": "call003_seq032_customer.mp3",
+          "seq": 32,
+          "speaker": "customer",
+          "text": "I didn't want to make a fuss about it.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call003_seq033_operator.mp3",
+          "seq": 33,
+          "speaker": "operator",
+          "text": "It's not a fuss at all. First, on the settlement — I'm marking this as urgent and requesting same-day release.",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call003_seq034_customer.mp3",
+          "seq": 34,
+          "speaker": "customer",
+          "text": "Would that actually work?",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call003_seq035_operator.mp3",
+          "seq": 35,
+          "speaker": "operator",
+          "text": "I can't guarantee today, but urgent cases are usually released within twenty-four hours.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call003_seq036_customer.mp3",
+          "seq": 36,
+          "speaker": "customer",
+          "text": "That would make a real difference.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call003_seq037_operator.mp3",
+          "seq": 37,
+          "speaker": "operator",
+          "text": "Second, and separately, we have a customer support team who deal with exactly this. Payment arrangements, breathing space on the premium, that kind of thing.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call003_seq038_customer.mp3",
+          "seq": 38,
+          "speaker": "customer",
+          "text": "I didn't know that existed.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call003_seq039_operator.mp3",
+          "seq": 39,
+          "speaker": "operator",
+          "text": "Most people don't until they need it. There's no cost and it doesn't affect your cover or your claim.",
+          "target_duration_seconds": 7.31
+        },
+        {
+          "audio_file": "call003_seq040_customer.mp3",
+          "seq": 40,
+          "speaker": "customer",
+          "text": "Could they help with the direct debit?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call003_seq041_operator.mp3",
+          "seq": 41,
+          "speaker": "operator",
+          "text": "They can look at moving the date, or a short payment holiday. They'd talk through what suits you.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call003_seq042_customer.mp3",
+          "seq": 42,
+          "speaker": "customer",
+          "text": "Yes. Please. I'd like that.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call003_seq043_operator.mp3",
+          "seq": 43,
+          "speaker": "operator",
+          "text": "I'll refer you today. Someone will call within two working days, and I'll note that you'd prefer mornings — is that right?",
+          "target_duration_seconds": 8.46
+        },
+        {
+          "audio_file": "call003_seq044_customer.mp3",
+          "seq": 44,
+          "speaker": "customer",
+          "text": "Mornings are better, yes.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call003_seq045_operator.mp3",
+          "seq": 45,
+          "speaker": "operator",
+          "text": "Noted. And I'm putting a flag on your record so you don't have to explain all this again to somebody else.",
+          "target_duration_seconds": 8.08
+        },
+        {
+          "audio_file": "call003_seq046_customer.mp3",
+          "seq": 46,
+          "speaker": "customer",
+          "text": "That's — thank you. That's the bit I was dreading.",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call003_seq047_operator.mp3",
+          "seq": 47,
+          "speaker": "operator",
+          "text": "You shouldn't have to repeat it. It's on the file now.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call003_seq048_customer.mp3",
+          "seq": 48,
+          "speaker": "customer",
+          "text": "Can I ask, while I'm here — my renewal's coming up in May. Is it going to go up because of the claim?",
+          "target_duration_seconds": 8.85
+        },
+        {
+          "audio_file": "call003_seq049_operator.mp3",
+          "seq": 49,
+          "speaker": "operator",
+          "text": "It may be affected, I can't say by how much from here.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call003_seq050_customer.mp3",
+          "seq": 50,
+          "speaker": "customer",
+          "text": "And should I be adding anything, or taking things off to bring it down? I don't know what I'm paying for really.",
+          "target_duration_seconds": 8.46
+        },
+        {
+          "audio_file": "call003_seq051_operator.mp3",
+          "seq": 51,
+          "speaker": "operator",
+          "text": "That's a fair question, and it's the right question to ask — but I don't think today's the day to be making decisions about your cover.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call003_seq052_customer.mp3",
+          "seq": 52,
+          "speaker": "customer",
+          "text": "No. Probably not.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call003_seq053_operator.mp3",
+          "seq": 53,
+          "speaker": "operator",
+          "text": "Let's get your money released and get you talking to the support team. When your renewal comes round, ring us and we'll go through it properly, when you've got a clearer picture.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call003_seq054_customer.mp3",
+          "seq": 54,
+          "speaker": "customer",
+          "text": "That's sensible. Thank you.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call003_seq055_operator.mp3",
+          "seq": 55,
+          "speaker": "operator",
+          "text": "So, to recap: urgent release requested on the eighteen forty, referral to customer support with a morning callback, and a note on your file.",
+          "target_duration_seconds": 9.0
+        },
+        {
+          "audio_file": "call003_seq056_customer.mp3",
+          "seq": 56,
+          "speaker": "customer",
+          "text": "Yes. Thank you, you've been very kind.",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call003_seq057_operator.mp3",
+          "seq": 57,
+          "speaker": "operator",
+          "text": "You're very welcome, Karen. Do call back if anything changes before then.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call003_seq058_customer.mp3",
+          "seq": 58,
+          "speaker": "customer",
+          "text": "I will. Thanks. Bye.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call003_seq059_operator.mp3",
+          "seq": 59,
+          "speaker": "operator",
+          "text": "Take care.",
+          "target_duration_seconds": 1.4
+        }
+      ]
+    },
+    {
+      "call_id": "CALL-004",
+      "scenario": 4,
+      "scenario_title": "Suspicious claim with fraud indicators",
+      "voices": {
+        "operator": "en-GB neutral male (handler: Tom)",
+        "customer": "en-GB male 30s, impatient (Vincent Marsh)"
+      },
+      "tone_guidance": {
+        "customer": "impatient escalating to hostile"
+      },
+      "clip_count": 76,
+      "clips": [
+        {
+          "audio_file": "call004_seq001_operator.mp3",
+          "seq": 1,
+          "speaker": "operator",
+          "text": "Good afternoon, Northbrook Insurance claims, Tom speaking. How can I help?",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq002_customer.mp3",
+          "seq": 2,
+          "speaker": "customer",
+          "text": "Yeah, hi. I need to sort out a claim and I need it done quickly, please.",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call004_seq003_operator.mp3",
+          "seq": 3,
+          "speaker": "operator",
+          "text": "Of course. Can I take your full name?",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call004_seq004_customer.mp3",
+          "seq": 4,
+          "speaker": "customer",
+          "text": "Vincent Marsh.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq005_operator.mp3",
+          "seq": 5,
+          "speaker": "operator",
+          "text": "Thank you. And your postcode?",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call004_seq006_customer.mp3",
+          "seq": 6,
+          "speaker": "customer",
+          "text": "M twenty, four J P.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call004_seq007_operator.mp3",
+          "seq": 7,
+          "speaker": "operator",
+          "text": "And the first line of the address?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call004_seq008_customer.mp3",
+          "seq": 8,
+          "speaker": "customer",
+          "text": "Twenty-two Harlow Grove.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq009_operator.mp3",
+          "seq": 9,
+          "speaker": "operator",
+          "text": "Thank you. Is this a new claim, or an existing one?",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq010_customer.mp3",
+          "seq": 10,
+          "speaker": "customer",
+          "text": "New. I've had a break-in. They've taken a lot.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq011_operator.mp3",
+          "seq": 11,
+          "speaker": "operator",
+          "text": "I'm sorry to hear that. When did this happen?",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq012_customer.mp3",
+          "seq": 12,
+          "speaker": "customer",
+          "text": "Last Tuesday. The third.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call004_seq013_operator.mp3",
+          "seq": 13,
+          "speaker": "operator",
+          "text": "Just to note, Tuesday last week was the third, yes. And have you reported it to the police?",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq014_customer.mp3",
+          "seq": 14,
+          "speaker": "customer",
+          "text": "Yeah, yeah. I've got a crime number somewhere.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call004_seq015_operator.mp3",
+          "seq": 15,
+          "speaker": "operator",
+          "text": "I'll need that at some point, but we can start without it. What's been taken?",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq016_customer.mp3",
+          "seq": 16,
+          "speaker": "customer",
+          "text": "Two laptops, a MacBook Pro and a gaming one. A seventy-five inch television. And my late mother's jewellery.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq017_operator.mp3",
+          "seq": 17,
+          "speaker": "operator",
+          "text": "I'm sorry. Do you have an idea of the total value?",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq018_customer.mp3",
+          "seq": 18,
+          "speaker": "customer",
+          "text": "Twenty-two, twenty-three thousand. Around there.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call004_seq019_operator.mp3",
+          "seq": 19,
+          "speaker": "operator",
+          "text": "That's a significant loss. Let me take it item by item. Starting with the laptops.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq020_customer.mp3",
+          "seq": 20,
+          "speaker": "customer",
+          "text": "Look, before we do all that — I need to change the bank account the money goes into.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq021_operator.mp3",
+          "seq": 21,
+          "speaker": "operator",
+          "text": "I can look at that, but let's complete the claim details first.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call004_seq022_customer.mp3",
+          "seq": 22,
+          "speaker": "customer",
+          "text": "It's just the old account's closed. So there's no point paying into it.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call004_seq023_operator.mp3",
+          "seq": 23,
+          "speaker": "operator",
+          "text": "Understood, and we'll come to it. Any change to payment details needs a separate verification process.",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call004_seq024_customer.mp3",
+          "seq": 24,
+          "speaker": "customer",
+          "text": "How long does that take? Because I need this money this week.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call004_seq025_operator.mp3",
+          "seq": 25,
+          "speaker": "operator",
+          "text": "Let's get the claim recorded first, then I'll explain that properly.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq026_customer.mp3",
+          "seq": 26,
+          "speaker": "customer",
+          "text": "Fine.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq027_operator.mp3",
+          "seq": 27,
+          "speaker": "operator",
+          "text": "You said the break-in was Tuesday the third. What time did you discover it?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call004_seq028_customer.mp3",
+          "seq": 28,
+          "speaker": "customer",
+          "text": "Evening. I got back about seven and the back door was open.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call004_seq029_operator.mp3",
+          "seq": 29,
+          "speaker": "operator",
+          "text": "And you called the police that evening?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call004_seq030_customer.mp3",
+          "seq": 30,
+          "speaker": "customer",
+          "text": "Next morning. No, wait — that evening. They came the next morning.",
+          "target_duration_seconds": 4.62
+        },
+        {
+          "audio_file": "call004_seq031_operator.mp3",
+          "seq": 31,
+          "speaker": "operator",
+          "text": "I'll note discovered Tuesday evening, police attended Wednesday morning.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq032_customer.mp3",
+          "seq": 32,
+          "speaker": "customer",
+          "text": "Yeah.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq033_operator.mp3",
+          "seq": 33,
+          "speaker": "operator",
+          "text": "Can I check — earlier you mentioned you'd been away. When did you last see the property secure?",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq034_customer.mp3",
+          "seq": 34,
+          "speaker": "customer",
+          "text": "Sunday. I was away the weekend.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call004_seq035_operator.mp3",
+          "seq": 35,
+          "speaker": "operator",
+          "text": "So the property was empty from Sunday to Tuesday evening?",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call004_seq036_customer.mp3",
+          "seq": 36,
+          "speaker": "customer",
+          "text": "Friday. I went Friday.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call004_seq037_operator.mp3",
+          "seq": 37,
+          "speaker": "operator",
+          "text": "Friday to Tuesday. And your policy has a thirty-day unoccupancy condition, so that's within terms.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq038_customer.mp3",
+          "seq": 38,
+          "speaker": "customer",
+          "text": "Right. Yeah.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq039_operator.mp3",
+          "seq": 39,
+          "speaker": "operator",
+          "text": "On the television — do you have the receipt, or the original packaging?",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call004_seq040_customer.mp3",
+          "seq": 40,
+          "speaker": "customer",
+          "text": "It was a gift.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call004_seq041_operator.mp3",
+          "seq": 41,
+          "speaker": "operator",
+          "text": "Do you know where it was purchased?",
+          "target_duration_seconds": 2.69
+        },
+        {
+          "audio_file": "call004_seq042_customer.mp3",
+          "seq": 42,
+          "speaker": "customer",
+          "text": "No idea. It was a present.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call004_seq043_operator.mp3",
+          "seq": 43,
+          "speaker": "operator",
+          "text": "That's all right. Photographs of it in the property would help, if you have any.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq044_customer.mp3",
+          "seq": 44,
+          "speaker": "customer",
+          "text": "I'll have a look. I'm not big on photos.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq045_operator.mp3",
+          "seq": 45,
+          "speaker": "operator",
+          "text": "And the jewellery — was that specified on the policy? High-value items usually need to be listed individually.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq046_customer.mp3",
+          "seq": 46,
+          "speaker": "customer",
+          "text": "I don't know. It should be covered, it's contents.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq047_operator.mp3",
+          "seq": 47,
+          "speaker": "operator",
+          "text": "Let me check your schedule. I'm not seeing any specified items above the single article limit of two thousand pounds.",
+          "target_duration_seconds": 7.69
+        },
+        {
+          "audio_file": "call004_seq048_customer.mp3",
+          "seq": 48,
+          "speaker": "customer",
+          "text": "Well that's not my problem, I've been paying you for years.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq049_operator.mp3",
+          "seq": 49,
+          "speaker": "operator",
+          "text": "I understand the frustration. I'm not declining anything, I'm establishing what we're working with.",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call004_seq050_customer.mp3",
+          "seq": 50,
+          "speaker": "customer",
+          "text": "So how much am I getting?",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call004_seq051_operator.mp3",
+          "seq": 51,
+          "speaker": "operator",
+          "text": "I can't tell you that today. A claim of this size goes to a loss adjuster.",
+          "target_duration_seconds": 6.15
+        },
+        {
+          "audio_file": "call004_seq052_customer.mp3",
+          "seq": 52,
+          "speaker": "customer",
+          "text": "An adjuster? For a burglary?",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call004_seq053_operator.mp3",
+          "seq": 53,
+          "speaker": "operator",
+          "text": "For anything over ten thousand pounds, yes. It's routine.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq054_customer.mp3",
+          "seq": 54,
+          "speaker": "customer",
+          "text": "How long?",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq055_operator.mp3",
+          "seq": 55,
+          "speaker": "operator",
+          "text": "They'd normally contact you within three working days.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call004_seq056_customer.mp3",
+          "seq": 56,
+          "speaker": "customer",
+          "text": "That's no good. I've told you I need it this week.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq057_operator.mp3",
+          "seq": 57,
+          "speaker": "operator",
+          "text": "I appreciate that's not what you wanted to hear. I can't shorten the adjuster process.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq058_customer.mp3",
+          "seq": 58,
+          "speaker": "customer",
+          "text": "Can you not just pay out the laptops now and do the rest later?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call004_seq059_operator.mp3",
+          "seq": 59,
+          "speaker": "operator",
+          "text": "Interim payments are possible in some cases, but the adjuster would decide that.",
+          "target_duration_seconds": 5.0
+        },
+        {
+          "audio_file": "call004_seq060_customer.mp3",
+          "seq": 60,
+          "speaker": "customer",
+          "text": "And the bank details? Can we at least do that now so it's ready?",
+          "target_duration_seconds": 5.38
+        },
+        {
+          "audio_file": "call004_seq061_operator.mp3",
+          "seq": 61,
+          "speaker": "operator",
+          "text": "I can start it, but it won't complete today. We verify any account change independently, and it's separate from this call.",
+          "target_duration_seconds": 8.08
+        },
+        {
+          "audio_file": "call004_seq062_customer.mp3",
+          "seq": 62,
+          "speaker": "customer",
+          "text": "Independently how?",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq063_operator.mp3",
+          "seq": 63,
+          "speaker": "operator",
+          "text": "A separate check by another team, using details already on file.",
+          "target_duration_seconds": 4.23
+        },
+        {
+          "audio_file": "call004_seq064_customer.mp3",
+          "seq": 64,
+          "speaker": "customer",
+          "text": "This is ridiculous. I'm the one who's been burgled.",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq065_operator.mp3",
+          "seq": 65,
+          "speaker": "operator",
+          "text": "I know it feels that way, and the checks are there to protect you as much as us.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq066_customer.mp3",
+          "seq": 66,
+          "speaker": "customer",
+          "text": "Whatever. Just log it.",
+          "target_duration_seconds": 1.54
+        },
+        {
+          "audio_file": "call004_seq067_operator.mp3",
+          "seq": 67,
+          "speaker": "operator",
+          "text": "Your claim reference is H C nine two zero eight seven. Please write that down.",
+          "target_duration_seconds": 5.77
+        },
+        {
+          "audio_file": "call004_seq068_customer.mp3",
+          "seq": 68,
+          "speaker": "customer",
+          "text": "Nine two zero eight seven.",
+          "target_duration_seconds": 1.92
+        },
+        {
+          "audio_file": "call004_seq069_operator.mp3",
+          "seq": 69,
+          "speaker": "operator",
+          "text": "I'll need the crime reference number, receipts or proof of ownership where you have them, and any photographs.",
+          "target_duration_seconds": 6.92
+        },
+        {
+          "audio_file": "call004_seq070_customer.mp3",
+          "seq": 70,
+          "speaker": "customer",
+          "text": "I'll see what I can find.",
+          "target_duration_seconds": 2.31
+        },
+        {
+          "audio_file": "call004_seq071_operator.mp3",
+          "seq": 71,
+          "speaker": "operator",
+          "text": "The adjuster will be in touch within three working days.",
+          "target_duration_seconds": 3.85
+        },
+        {
+          "audio_file": "call004_seq072_customer.mp3",
+          "seq": 72,
+          "speaker": "customer",
+          "text": "Right. Fine.",
+          "target_duration_seconds": 1.4
+        },
+        {
+          "audio_file": "call004_seq073_operator.mp3",
+          "seq": 73,
+          "speaker": "operator",
+          "text": "Is there anything else I can help with today?",
+          "target_duration_seconds": 3.46
+        },
+        {
+          "audio_file": "call004_seq074_customer.mp3",
+          "seq": 74,
+          "speaker": "customer",
+          "text": "No. You've been no help at all, frankly.",
+          "target_duration_seconds": 3.08
+        },
+        {
+          "audio_file": "call004_seq075_operator.mp3",
+          "seq": 75,
+          "speaker": "operator",
+          "text": "I'm sorry you feel that way. The reference again is H C nine two zero eight seven.",
+          "target_duration_seconds": 6.54
+        },
+        {
+          "audio_file": "call004_seq076_customer.mp3",
+          "seq": 76,
+          "speaker": "customer",
+          "text": "Yeah. Bye.",
+          "target_duration_seconds": 1.4
+        }
+      ]
+    }
+  ]
+}

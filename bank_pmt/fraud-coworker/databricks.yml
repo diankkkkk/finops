@@ -1,0 +1,428 @@
+# Fraud false-decline demo, issuer layer. Targets: `disputes` (home from 2026-10-21) and `demo` (the old
+# workspace, retiring 11/18). SAs change variables only. Deploy: databricks bundle deploy -t disputes -p disputes-demo
+bundle:
+  name: fraud-false-decline-demo
+
+include:
+  - resources/*.yml
+
+# The app (resources/app.yml) deploys app/.build, the apx build output plus the staged kit wheel.
+# .build is not in git, so it is synced explicitly.
+artifacts:
+  app:
+    path: ./app
+    build: apx build && uv run python scripts/stage_vendor.py
+  air_training_code:
+    type: tgz
+    path: .
+    include:
+      - src/__init__.py
+      - src/common
+      - src/data/config/generator.yml
+      - src/features/definitions.py
+      - src/features/labels.py
+      - src/model/train_xgb_air.py
+      - src/model/air_config.py
+    files:
+      - source: ./dist/air_training_code.tgz
+
+sync:
+  include:
+    - app/.build/**
+    # apx generates these two (gitignored); the gate jobs import the app package from the synced source, so they must
+    # be synced too. Without them a deploy from a fresh checkout leaves the jobs failing on import (11/06).
+    - app/src/fraud_false_decline_demo/_metadata.py
+    - app/src/fraud_false_decline_demo/_version.py
+
+variables:
+  protect_history:
+    description: Keeps the history schemas and the Lakebase project from being destroyed. Only deploy/teardown.sh sets it to false.
+    default: true
+  workspace_host:
+    description: >-
+      Workspace URL, passed to the scoring endpoint as FRAUD_DEMO_HOST (Model Serving drops
+      DATABRICKS_HOST, and ${workspace.host} is empty when the host comes from the CLI profile).
+      No default: set it in .databricks/bundle/demo/variable-overrides.json (gitignored) or as
+      BUNDLE_VAR_workspace_host at deploy. See README "Install".
+  lakebase_pool_min:
+    description: Lakebase connections per serving worker, minimum (2 normally; 16 for the T1 run, R2).
+    default: "2"
+  lakebase_pool_max:
+    description: Lakebase connections per serving worker, maximum (8 normally; 16 for the T1 run, R2).
+    default: "8"
+  catalog:
+    description: UC catalog that holds every demo table. The only catalog this bundle touches.
+    default: fraud_false_decline_demo_catalog
+  t7_legacy_cutover:
+    description: >-
+      UTC time (YYYY-MM-DD HH:MM:SS) of the deploy that shipped the T7-safe writers (src/common/t7safe.py). T7 gives
+      rows written before it the narrow legacy rules in src/gates/t7_pan_scan.py; empty means none (T7 then fails on
+      the pre-fix rows). Set once in the target's variable overrides, never moved later.
+    default: ""
+  catalog_guard:
+    description: Expected catalog. Jobs refuse to run when catalog differs (R8, shared metastore) unless --allow-catalog-override.
+    default: fraud_false_decline_demo_catalog
+  dbr_spark_version:
+    description: Classic runtime for Spark jobs (gate 0, DBR 19.9).
+    default: 19.x-scala2.13
+  dbr_ml_version:
+    description: ML runtime for Ray training (gate 0, DBR 19.9 ML, Ray 2.37.0).
+    default: 19.x-cpu-ml-scala2.13
+  node_type_id:
+    description: Worker and driver node type.
+    default: c5d.xlarge
+  ml_node_type_id:
+    description: Node type for the Ray training cluster (Ray worker nodes OOM on c5d.xlarge's 8 GB).
+    default: r5d.xlarge
+  lakebase_project_id:
+    description: Lakebase Autoscaling project for the online store.
+    default: fraud-demo-online
+  lakebase_owner_role:
+    description: >-
+      Lakebase role (on branch production) that owns database fraud_online; the project creator's role.
+      Workspace-specific, so each target sets it (demo and disputes below; dev takes a placeholder).
+  lakebase_no_suspension:
+    description: true keeps the Lakebase endpoint warm (applied by gate_t1 for T1 runs only, R9).
+    default: "false"
+  t1_lakebase_cu:
+    description: Lakebase compute (CU floor and ceiling) gate_t1 holds for its run, then restores (R2).
+    default: "4"
+  scoring_endpoint_name:
+    description: Serverless scoring endpoint (F5).
+    default: fraud-demo-scoring
+  scoring_scale_to_zero:
+    description: false for T1 runs; back to true afterwards (R9).
+    default: "true"
+  scoring_service_version:
+    description: fraud_ml.fraud_scoring_service version served (the champion; set after log_scoring_model).
+    default: "5"
+  scoring_workload_size:
+    description: Served entity size. Large (up to 64 concurrent) for the 50-client T1 burst, Small otherwise (R9).
+    default: Small
+  scoring_sp_application_id:
+    description: Application id of fraud-demo-scoring-sp, the Lakebase read-only principal (R3). Not a secret. Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  lakebase_host:
+    description: Read-write host of the Lakebase production endpoint (direct, not the pooler; the scorer prepares statements). Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  confluent_secret_scope:
+    description: Secret scope holding the Confluent key for F4/T6. Declared, unused at gate 1.
+    default: fraud-demo-confluent
+  sql_warehouse_id:
+    description: SQL warehouse the app reads through (OBO) and gate 2 jobs use. Serverless, auto-stop 10 minutes or less (NFR-6). Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  per_presenter_runs:
+    description: Dark-launch switch for per-presenter runs (docs/PER-PRESENTER-RUNS-PLAN.md). "false" keeps the certified single-run tile exactly as it is; flip to "true", then scripts/certify.sh.
+    default: "false"
+  usage_tracking:
+    description: Usage reporting for the app with dbdemos-tracker (demo id fins-fraud-coworker). "on" reports the screen views (workspace id, demo id, page path, and a SHA-256 hash of an @databricks.com viewer's email only). "off" sends nothing and does not start the tracker. An app env value cannot be empty, so the default is "on".
+    default: "on"
+  coworker_eligibility_group:
+    description: >-
+      ADR 0023 item 6: the kit-wide group a person must be in to join someone's run in a hat (working name
+      coworker-presenter). join_run reads it from SCIM at the time of the join. Empty: any single active workspace user (by userName) may join; the approvers group, the app SP and the agent SP never can.
+    default: ""
+  app_data_mode:
+    description: live or mock for the app (FRAUD_DEMO_DATA). Live startup needs the feed_simulator job (resources/jobs_live.yml).
+    default: live
+  app_name:
+    description: Databricks App name (F6).
+    default: fraud-false-decline-demo
+  agent_sp_application_id:
+    description: Application id of fraud-demo-agent-sp, the portfolio agent's run_as principal (Q2). Not a secret. Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  approvers_group:
+    description: Account group that alone holds MODIFY on fraud.rule_version (D13, Q3). Approvers write under their own OBO identity; the app SP is not a member (parent note 7).
+    default: fraud-demo-approvers
+  chat_gateway_model:
+    description: Demo PRD Rev 3 F8. The fraud-chat AI Gateway model service (catalog.fraud_ops.fraud-chat) for the dock chat and ghost; "off" keeps the serving endpoint (an app env var cannot be empty). Set it once the service exists.
+    default: "off"
+  llm_heavy_endpoint:
+    description: Heavy model tier (investigate node), behind AI Gateway (FR-9, D6).
+    default: databricks-claude-sonnet-5-5
+  llm_fast_endpoint:
+    description: Fast model tier (triage node), behind AI Gateway (FR-9, D6).
+    default: databricks-claude-haiku-5-5
+  genie_space_id:
+    description: >-
+      Genie space the app's Ask panel and analyst chat call as the signed-in user ("Fraud Chargebacks and Score
+      Source Analysis"). Workspace-specific, so each target sets it. Never the other fraud space in the metastore.
+  agent_schedule_pause_status:
+    description: portfolio_agent 15-minute schedule; UNPAUSED through 10/30, then PAUSED (Q8).
+    default: UNPAUSED
+  feed_tps:
+    description: feed_simulator requests per second (FR-4).
+    default: "1.0"
+  feed_hero_every:
+    description: Every n-th feed_simulator request is a hero-cohort good authorization (FR-4).
+    default: "15"
+  feed_decline_every:
+    description: Every n-th other feed_simulator request is a non-hero authorization the network declined (the feed oversamples declines; FR-4).
+    default: "5"
+  single_node_cluster:
+    description: Fixed single-node on-demand dedicated cluster for DDL, seeding and gate jobs (NFR-6).
+    type: complex
+    default:
+      spark_version: ${var.dbr_spark_version}
+      node_type_id: ${var.node_type_id}
+      num_workers: 0
+      data_security_mode: SINGLE_USER
+      single_user_name: ${workspace.current_user.userName}
+      runtime_engine: STANDARD
+      spark_conf:
+        spark.databricks.cluster.profile: singleNode
+        spark.master: local[*]
+      custom_tags:
+        ResourceClass: SingleNode
+        project: fraud-false-decline-demo
+      aws_attributes:
+        availability: ON_DEMAND
+        first_on_demand: 1
+
+targets:
+  # Fresh deployments (a new workspace, or a fork) use `dev`: mode development, no UC schemas, every
+  # workspace-specific variable is a REPLACE placeholder that fails loudly at deploy. Set the real values with
+  # BUNDLE_VAR_<name> or in .databricks/bundle/dev/variable-overrides.json (gitignored). Validate needs no workspace
+  # values beyond the profile: databricks bundle validate -t dev -p <profile>.
+  dev:
+    mode: development
+    variables:
+      workspace_host: REPLACE-WITH-WORKSPACE-URL
+      lakebase_host: REPLACE-WITH-LAKEBASE-PRODUCTION-HOST
+      sql_warehouse_id: REPLACE-WITH-SQL-WAREHOUSE-ID
+      scoring_sp_application_id: REPLACE-WITH-SCORING-SP-APPLICATION-ID
+      agent_sp_application_id: REPLACE-WITH-AGENT-SP-APPLICATION-ID
+      genie_space_id: REPLACE-WITH-GENIE-SPACE-ID
+      lakebase_owner_role: REPLACE-WITH-LAKEBASE-OWNER-ROLE
+  demo:
+    default: true
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    # The values the demo target used before they moved out of the root defaults (same resolved values).
+    variables:
+      genie_space_id: 01f1cda1d9b116bc9f483f7a48edf25b
+      lakebase_owner_role: spencer-cook
+    # Ray-on-Spark training needs classic ML clusters, which fevm-disputes-demo does not allow; there it moves
+    # to AI Runtime (resources/jobs_airuntime.yml). The UC schemas moved to the disputes target on 2026-10-21.
+    resources:
+      jobs:
+        build_features_and_train:
+          name: fraud-demo build_features_and_train
+          max_concurrent_runs: 1
+          timeout_seconds: 7200
+          job_clusters:
+            - job_cluster_key: spark
+              new_cluster:
+                spark_version: ${var.dbr_spark_version}
+                node_type_id: ${var.node_type_id}
+                num_workers: 4
+                data_security_mode: SINGLE_USER
+                single_user_name: ${workspace.current_user.userName}
+                runtime_engine: STANDARD
+                spark_conf:
+                  spark.sql.shuffle.partitions: "64"
+                custom_tags:
+                  project: fraud-false-decline-demo
+                aws_attributes:
+                  availability: ON_DEMAND
+                  first_on_demand: 1
+            - job_cluster_key: ray
+              new_cluster:
+                spark_version: ${var.dbr_ml_version}
+                node_type_id: ${var.ml_node_type_id}
+                num_workers: 2
+                data_security_mode: SINGLE_USER
+                single_user_name: ${workspace.current_user.userName}
+                runtime_engine: STANDARD
+                custom_tags:
+                  project: fraud-false-decline-demo
+                aws_attributes:
+                  availability: ON_DEMAND
+                  first_on_demand: 1
+          tasks:
+            - task_key: build_training_features
+              job_cluster_key: spark
+              spark_python_task:
+                python_file: src/features/build_training_features.py
+                parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+              libraries:
+                - pypi: {package: "pyyaml==6.0.3"}
+            - task_key: train_xgb_ray
+              depends_on: [{task_key: build_training_features}]
+              job_cluster_key: ray
+              spark_python_task:
+                python_file: src/model/train_xgb_ray.py
+                parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                             --git-sha, "${bundle.git.commit}", --dbr-ml-version, "${var.dbr_ml_version}"]
+            - task_key: batch_score
+              depends_on: [{task_key: train_xgb_ray}]
+              job_cluster_key: ray
+              spark_python_task:
+                python_file: src/model/batch_score.py
+                parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+            - task_key: log_scoring_model
+              depends_on: [{task_key: batch_score}]
+              job_cluster_key: ray
+              spark_python_task:
+                python_file: src/serving/log_scoring_model.py
+                parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                             --lakebase-project, "${var.lakebase_project_id}", --git-sha, "${bundle.git.commit}"]
+              libraries:
+                - pypi: {package: "psycopg[binary]==3.3.6"}
+                - pypi: {package: "psycopg-pool==3.3.3"}
+                - pypi: {package: "uv==0.9.18"}
+          tags:
+            project: fraud-false-decline-demo
+  # The fraud demo's home from 2026-10-21 (Spencer): fevm-disputes-demo, same metastore, the fraud catalog bound
+  # read-write to it, so the data model is shared with disputes. Host and IDs come from
+  # .databricks/bundle/disputes/variable-overrides.json; deploy with -p disputes-demo.
+  disputes:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      # The app already deployed here (its SP is the app SP in the grants): bind it before the first deploy,
+      # `databricks bundle deployment bind demo_app fraud-ffd-ui -t disputes`.
+      app_name: fraud-ffd-ui
+      # The values the disputes target used before they moved out of the root defaults (same resolved values).
+      genie_space_id: 01f1cda1d9b116bc9f483f7a48edf25b
+      lakebase_owner_role: spencer-cook
+      # Demo PRD Rev 3 F8 (2026-10-27): the fraud-owned AI Gateway model services, created by CLI in the catalog's ops schema.
+      chat_gateway_model: ${var.catalog}.fraud_false_decline_desk.fraud-chat
+      llm_gateway_model: ${var.catalog}.fraud_false_decline_desk.fraud-agent
+    # One owner per UC object: the disputes state owns every schema and the scratch volume (moved from the demo
+    # state 2026-10-21 by unbind there, bind here). Schemas holding history are protected from destroy.
+    resources:
+      schemas:
+        transaction:
+          catalog_name: ${var.catalog}
+          name: transaction
+          comment: Industry data model (payments_fintech v1 mvm) transaction domain. Synthetic data.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        cardholder:
+          catalog_name: ${var.catalog}
+          name: cardholder
+          comment: Industry data model cardholder domain. Synthetic, non-PAN data.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        fraud:
+          catalog_name: ${var.catalog}
+          name: fraud
+          comment: Industry data model fraud domain. Vendor scores are SIMULATED, not vendor output.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        idm_ext:
+          catalog_name: ${var.catalog}
+          name: idm_ext
+          comment: Model-native extensions E1-E3 for industry data model gaps, routed upstream.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        ml:
+          catalog_name: ${var.catalog}
+          name: ml
+          comment: Training features and registered models (issuer in-house XGBoost, scoring service).
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        ops:
+          catalog_name: ${var.catalog}
+          name: ops
+          comment: Gate runs, test results and scratch volume.
+
+        dispute:
+          catalog_name: ${var.catalog}
+          name: dispute
+          comment: Dispute and chargeback lifecycle. Chargebacks from approved fraud (training labels for Spencer 2026-10-21).
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+
+      volumes:
+        scratch:
+          catalog_name: ${var.catalog}
+          schema_name: ${resources.schemas.ops.name}
+          name: scratch
+          volume_type: MANAGED
+          comment: Checkpoints and scratch files (the public DBFS root is disabled in this workspace).
+  # The governed bank (fins_governed_bank): the owner's own catalog in fevm-fins-demo, where no platform role holds a
+  # grant. The bundle creates the seven schemas (the owner can create and grant freely there) and the scratch volume, and
+  # creates a NEW app (fraud-desk-governed), not bound to an existing one. Workspace-specific values come from
+  # .databricks/bundle/governed/variable-overrides.json (gitignored). Deploy with -p fins-demo; see README "governed".
+  governed:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: fins_governed_bank
+      catalog_guard: fins_governed_bank
+      app_name: fraud-desk-governed
+      scoring_endpoint_name: governed-fraud-scoring
+      lakebase_project_id: governed-bank-online
+      scoring_workload_size: Small
+      scoring_scale_to_zero: "false"
+      # The fraud-owned AI Gateway model services, in fraud_ops (created by CLI once the owner holds CREATE SERVICE).
+      chat_gateway_model: ${var.catalog}.fraud_ops.fraud-chat
+      llm_gateway_model: ${var.catalog}.fraud_ops.fraud-agent
+      # Per-presenter runs launched here (2026-11-04, flag-off certified at 339623c); rollback = "false".
+      per_presenter_runs: "true"
+    # One owner per UC object: the bundle owns every schema and the scratch volume on this target. Schemas holding
+    # history are protected from destroy (protect_history), as on the disputes target.
+    resources:
+      schemas:
+        transaction:
+          catalog_name: ${var.catalog}
+          name: transaction
+          comment: Industry data model (payments_fintech v1 mvm) transaction domain. Synthetic data.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        cardholder:
+          catalog_name: ${var.catalog}
+          name: cardholder
+          comment: Industry data model cardholder domain. Synthetic, non-PAN data.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        fraud:
+          catalog_name: ${var.catalog}
+          name: fraud
+          comment: Industry data model fraud domain. Vendor scores are SIMULATED, not vendor output.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        idm_ext:
+          catalog_name: ${var.catalog}
+          name: idm_ext
+          comment: Model-native extensions E1-E3 for industry data model gaps, routed upstream.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        fraud_ml:
+          catalog_name: ${var.catalog}
+          name: fraud_ml
+          comment: Training features and registered models (issuer in-house XGBoost, scoring service).
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        fraud_ops:
+          catalog_name: ${var.catalog}
+          name: fraud_ops
+          comment: Gate runs, test results and scratch volume.
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+        dispute:
+          catalog_name: ${var.catalog}
+          name: dispute
+          comment: Dispute and chargeback lifecycle. Chargebacks from approved fraud (training labels for Spencer 2026-10-21).
+          lifecycle:
+            prevent_destroy: ${var.protect_history}
+
+      volumes:
+        scratch:
+          catalog_name: ${var.catalog}
+          schema_name: ${resources.schemas.fraud_ops.name}
+          name: scratch
+          volume_type: MANAGED
+          comment: Checkpoints and scratch files (the public DBFS root is disabled in this workspace).
+
+      apps:
+        demo_app:
+          # The three demo groups, CAN_USE. The app SP is not granted here (the bundle creates the app with its own SP).
+          permissions:
+            - group_name: ${var.approvers_group}
+              level: CAN_USE
+            - group_name: ${var.readers_group}
+              level: CAN_USE
+            - group_name: fraud-demo-auditors
+              level: CAN_USE

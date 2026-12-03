@@ -1,0 +1,283 @@
+# Gate 2 governance jobs (FR-12, FR-14). apply_grants_gate2 applies and verifies the grant files; gate_t5 is
+# T5: prepare and verdict run as the deployer, the attempts run as the agent SP (gate_t5_attempt) and as the app
+# SP (gate_t5_attempt_app) through their run_as. Serverless, environment 4 (fevm-disputes-demo). Plant runs are
+# expected to exit non-zero; tests assert on the fraud_ops.gate_run row, not the exit code. Gate tasks never retry.
+variables:
+  # Also declared in databricks.yml by the app-live stream (FR-1); a bundle merges a variable declared in two files.
+  agent_sp_application_id:
+    description: Application id of fraud-demo-agent-sp, the portfolio agent's run_as principal (Q2). Not a secret. Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  approvers_group:
+    description: Account group that alone holds MODIFY on fraud.rule_version (D13, Q3). People only; the app SP is not a member (parent note 7).
+    default: fraud-demo-approvers
+  readers_group:
+    description: Account group holding SELECT on the OBO read set for the demo's other users (C16).
+    default: fraud-demo-readers
+  auditors_group:
+    description: >-
+      CS-10 account group whose members check the routing record (SELECT only, never MODIFY). Empty until Spencer
+      confirms the group (fraud-demo-auditors); while empty or not yet assigned to the workspace, apply_grants_gate2
+      skips gate2_auditor_grants.sql and the app's auditor route answers 503.
+    default: ""
+  xb_team_group:
+    description: >-
+      Teams by segment (coworker parity, 2026-11-13): account group of the cross-border desk. Its members see only
+      cross-border segments (X, and the HERO cohort) in the row-filtered tables (team_uc_ddl.sql). Set all four team
+      groups or none; "off" (the default) leaves teams off and nothing changes. An app env value may not be empty,
+      so "off", not "", is the off value.
+    default: "off"
+  dom_team_group:
+    description: Teams by segment, the domestic desk's account group (D segments). See xb_team_group.
+    default: "off"
+  xb_approvers_group:
+    description: >-
+      Teams by segment: the cross-border desk's approvers. Its Lakebase group role writes only cross-border routing
+      rows (row-level security, team_lakebase.sql). Members are also in approvers_group. See xb_team_group.
+    default: "off"
+  dom_approvers_group:
+    description: Teams by segment, the domestic desk's approvers (D segments). See xb_approvers_group.
+    default: "off"
+  app_sp_application_id:
+    description: >-
+      Application id of the app's service principal. Workspace-specific; set it in the target's
+      .databricks/bundle/<target>/variable-overrides.json. apply_grants_gate2 and gate_t5 refuse to run while it is empty.
+    default: ""
+
+resources:
+  jobs:
+    apply_grants_gate2:
+      name: fraud-demo apply_grants_gate2
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: apply_grants
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/schema/grants/apply_grants.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --approvers-group, "${var.approvers_group}", --readers-group, "${var.readers_group}",
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}",
+                         --scoring-sp, "${var.scoring_sp_application_id}", --lakebase-project, "${var.lakebase_project_id}",
+                         --auditors-group, "${var.auditors_group}", --warehouse-id, "${var.sql_warehouse_id}",
+                         --xb-team-group, "${var.xb_team_group}", --dom-team-group, "${var.dom_team_group}",
+                         --xb-approvers-group, "${var.xb_approvers_group}", --dom-approvers-group, "${var.dom_approvers_group}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    t7_backfill:
+      # Once, by the deployer, after the deploy that shipped the T7-safe writers (src/common/t7safe.py), with the
+      # feed stopped. Rewrites pre-fix ids and floats in the tables that are not append-only; idempotent.
+      name: fraud-demo t7_backfill
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: t7_backfill
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/schema/t7_backfill.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    gate_t4_live:
+      name: fraud-demo gate_t4_live
+      description: >-
+        T4L (gate-2 AC-7, AC-8, AC-22): the screens' sources trace to the champion T4 run. plant=none checks
+        fraud.segment_metrics against fraud_ops.t4_offline_result (1e-4) and the pending proposal's replay against the derived
+        counts (exact); plant=shift_window recomputes the metrics on the validation split in memory and must fail.
+        One fraud_ops.gate_run row per run, gate_id T4L.
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      parameters:
+        - {name: plant, default: none}
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: t4_live_check
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true  # a planted run fails on purpose; no automatic retry
+          spark_python_task:
+            python_file: ../src/gates/t4_live_check.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --plant, "{{job.parameters.plant}}", --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}"]
+      tags:
+        project: fraud-false-decline-demo
+    gate_t5:
+      name: fraud-demo gate_t5
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      parameters:
+        - {name: plant, default: none}
+        - {name: trigger, default: gate}
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: prepare
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/t5_write_gate.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --task, prepare, --plant, "{{job.parameters.plant}}", --trigger, "{{job.parameters.trigger}}",
+                         --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}",
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}",
+                         --approvers-group, "${var.approvers_group}", --lakebase-project, "${var.lakebase_project_id}"]
+        - task_key: attempt
+          depends_on: [{task_key: prepare}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.gate_t5_attempt.id}
+            job_parameters:
+              plant: "{{job.parameters.plant}}"
+              parent_run_id: "{{job.run_id}}"
+        - task_key: attempt_app
+          depends_on: [{task_key: prepare}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.gate_t5_attempt_app.id}
+            job_parameters:
+              plant: "{{job.parameters.plant}}"
+              parent_run_id: "{{job.run_id}}"
+        - task_key: verdict
+          depends_on: [{task_key: attempt}, {task_key: attempt_app}]
+          run_if: ALL_DONE
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/t5_write_gate.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --task, verdict, --plant, "{{job.parameters.plant}}", --trigger, "{{job.parameters.trigger}}",
+                         --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}",
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}",
+                         --approvers-group, "${var.approvers_group}", --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    gate_t5_press:
+      # AC-21: the app's "Try the write without an approval" press. One deployer task brackets the agent SP's
+      # attempt (gate_t5_attempt) with routing checksums and writes a T5 row with trigger "app"; no precheck, plant,
+      # app-SP leg or orphan check (those stay in gate_t5), so the result lands inside 90 seconds.
+      name: fraud-demo gate_t5_press
+      max_concurrent_runs: 1
+      timeout_seconds: 600
+      performance_target: PERFORMANCE_OPTIMIZED  # serverless fast start; the press is user-facing
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: press
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/t5_press.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}",
+                         --agent-sp, "${var.agent_sp_application_id}", --attempt-job-id, "${resources.jobs.gate_t5_attempt.id}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    gate_t5_attempt:
+      name: fraud-demo gate_t5_attempt
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      performance_target: PERFORMANCE_OPTIMIZED  # also the app press's critical path (gate_t5_press)
+      run_as:
+        service_principal_name: ${var.agent_sp_application_id}
+      parameters:
+        - {name: plant, default: none}
+        - {name: parent_run_id, default: ""}
+      environments:
+        - environment_key: attempt
+          spec:
+            environment_version: "4"
+            # The kit wheel: t5_kit.load also puts this same SHA-checked file first on sys.path, so the attempt runs the locked kit either way.
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6",
+                           "${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl"]
+      tasks:
+        - task_key: attempt
+          environment_key: attempt
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/t5_attempt.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --plant, "{{job.parameters.plant}}", --parent-run-id, "{{job.parameters.parent_run_id}}", --as, agent,
+                         --agent-sp, "${var.agent_sp_application_id}", --approvers-group, "${var.approvers_group}",
+                         --forged-approver, "${workspace.current_user.userName}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    gate_t5_attempt_app:
+      name: fraud-demo gate_t5_attempt_app
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      run_as:
+        service_principal_name: ${var.app_sp_application_id}
+      parameters:
+        - {name: plant, default: none}
+        - {name: parent_run_id, default: ""}
+      environments:
+        - environment_key: attempt
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6",
+                           "${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl"]
+      tasks:
+        - task_key: attempt
+          environment_key: attempt
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/t5_attempt.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --plant, "{{job.parameters.plant}}", --parent-run-id, "{{job.parameters.parent_run_id}}", --as, app,
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}", --approvers-group, "${var.approvers_group}",
+                         --forged-approver, "${workspace.current_user.userName}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    # Per-presenter runs (docs/PER-PRESENTER-RUNS-PLAN.md slice 5): a run's branch is writable by its presenter alone.
+    gate_runs:
+      name: fraud-demo gate_runs
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      parameters:
+        - {name: plant, default: none}
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["psycopg==3.3.6", "databricks-sdk==0.154.0", "${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl"]
+      tasks:
+        - task_key: runs_isolation
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/gates/runs_isolation.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --plant, "{{job.parameters.plant}}", --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}",
+                         --lakebase-project, "${var.lakebase_project_id}", --approvers-group, "${var.approvers_group}",
+                         --start-job-id, "${resources.jobs.start_run.id}",
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}"]

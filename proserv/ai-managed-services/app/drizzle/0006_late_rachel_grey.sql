@@ -1,0 +1,1 @@
+ALTER TABLE "app"."findings" ADD COLUMN IF NOT EXISTS "root_cause" jsonb;

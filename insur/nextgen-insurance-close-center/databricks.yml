@@ -1,0 +1,48 @@
+bundle:
+  name: nextgen-life-close-center
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: "Unity Catalog catalog to deploy into (override per target)"
+    default: ""
+  schema:
+    description: "Schema name for close demo data"
+    default: close_demo
+  warehouse_id:
+    description: "SQL Warehouse ID used by the app and setup job"
+    default: "092eec37d1de3b03"
+  source_catalog:
+    description: "Source catalog where raw tables live (set to same as catalog for standalone, or a shared catalog for mirroring)"
+    default: ""
+  app_name:
+    description: "Deployed app name (must be unique per workspace)"
+    default: next-gen-life-github
+  workspace_host:
+    description: "Databricks workspace URL (no trailing slash), e.g. https://<instance>.cloud.databricks.com"
+    default: ""
+
+targets:
+  # ── Development ────────────────────────────────────────────────────────────
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: ${var.workspace_host}
+    variables:
+      catalog: nextgen_life_dev
+      source_catalog: nextgen_life_dev
+      app_name: next-gen-life-github-dev
+
+  # ── Production ─────────────────────────────────────────────────────────────
+  prod:
+    mode: production
+    workspace:
+      host: ${var.workspace_host}
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: nextgen_life_prod
+      source_catalog: nextgen_life_prod
+      app_name: next-gen-life-github

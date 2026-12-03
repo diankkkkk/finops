@@ -1,0 +1,24 @@
+command: ["flask", "--app", "app.py", "run", "--host=0.0.0.0", "--port=8000"]
+env:
+  - name: CATALOG
+    value: fintech_data
+  - name: BRONZE_SCHEMA
+    value: office_of_cfo_data_providers
+  - name: SILVER_SCHEMA
+    value: office_of_cfo_data_providers
+  - name: GOLD_SCHEMA
+    value: office_of_cfo_data_providers
+  - name: AUDIT_SCHEMA
+    value: office_of_cfo_data_providers
+  - name: WAREHOUSE_ID
+    valueFrom: warehouse
+  - name: PRODUCT_PL_GENIE_SPACE_ID
+    valueFrom: genie-product-pl
+  - name: USAGE_REVENUE_GENIE_SPACE_ID
+    valueFrom: genie-usage
+  - name: RENEWAL_STRATEGY_GENIE_SPACE_ID
+    valueFrom: genie-renewal
+  - name: LAKEBASE_INSTANCE_NAME
+    value: beacon-cfo-pulse-db
+  - name: LAKEBASE_DATABASE
+    value: databricks_postgres

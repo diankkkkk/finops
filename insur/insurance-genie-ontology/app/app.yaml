@@ -1,0 +1,29 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+# Nothing workspace-specific is hard-coded. WAREHOUSE_ID is injected from the app's `sql-warehouse`
+# resource (declared in resources/app.yml). Bundle variables are not resolved inside app env, so set the
+# remaining values for this deployment before `bundle deploy` (the app refuses to start without the
+# first two).
+env:
+  - name: WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: DEMO_CATALOG
+    value: "insur"                       # the provisioned catalog
+  - name: DEMO_SCHEMA
+    value: "insurance_genie_ontology"    # the provisioned schema (governed tables + the raw_ twin)
+  - name: DEMO_RAW_PREFIX
+    value: "raw_"        # must match the bundle variable raw_prefix
+  - name: DEMO_DOMAIN_TAG
+    value: "Acme Mutual"
+
+user_api_scopes:
+  - sql      # SQL Statement Execution API (every data surface)
+  - genie    # Genie Conversation API (the A/B tab)

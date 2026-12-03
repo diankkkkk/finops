@@ -1,0 +1,503 @@
+{
+  "_metadata": {
+    "project": "Ironshore Capital Partners Demo",
+    "demo_date": "2026-04-23",
+    "workspace": "ironshore-capital",
+    "workspace_url": "${DATABRICKS_HOST}",
+    "workspace_id": "7474648520706223",
+    "workspace_region": "East US 2",
+    "cli_profile": "ironshore-capital",
+    "catalog": "ironshore_capital_catalog",
+    "last_verified": "2026-06-03",
+    "last_verified_method": "Live Databricks API enumeration against fevm-ironshore-capital (profile ironshore-capital)",
+    "customer": "[to be configured]",
+    "ae": "[to be configured]",
+    "se": "George Theodosopoulos",
+    "placeholder_note": "Values like ${DATABRICKS_HOST}, ${DATABRICKS_USER}, and recorded resource IDs are workspace-specific placeholders/records; resolve them from your environment (see databricks.yml variables)."
+  },
+  "data_generation": {
+    "status": "BUILT",
+    "local_files": {
+      "generate_data.py": {
+        "description": "Bronze-level source system data generator (16 parquet files, common 500-security universe)",
+        "output_dir": "generated_data/"
+      },
+      "generate_pdfs.py": {
+        "description": "Synthetic PDF generator (210 docs: financials, compliance certs, mgmt letters, credit agreements, investment memos)",
+        "output_dir": "generated_docs/"
+      }
+    },
+    "parquet_files": [
+      {
+        "file": "01_sei_fund_accounting.parquet",
+        "source_system": "SEI",
+        "description": "Fund accounting data"
+      },
+      {
+        "file": "02_bloomberg_reference.parquet",
+        "source_system": "Bloomberg",
+        "description": "Reference/pricing data"
+      },
+      {
+        "file": "03_addepar_portfolios.parquet",
+        "source_system": "Addepar",
+        "description": "Portfolio data"
+      },
+      {
+        "file": "04_goldensource_securities.parquet",
+        "source_system": "GoldenSource",
+        "description": "Securities master data"
+      },
+      {
+        "file": "05_salesforce_deals.parquet",
+        "source_system": "Salesforce",
+        "description": "Deal/CRM data"
+      },
+      {
+        "file": "06_charles_river_positions.parquet",
+        "source_system": "Aladdin / Charles River",
+        "description": "Position data"
+      },
+      {
+        "file": "07_charles_river_orders.parquet",
+        "source_system": "Aladdin / Charles River",
+        "description": "Order data"
+      },
+      {
+        "file": "08_charles_river_compliance.parquet",
+        "source_system": "Aladdin / Charles River",
+        "description": "Compliance checks"
+      },
+      {
+        "file": "09_extracted_financials.parquet",
+        "source_system": "Mosaic AI",
+        "description": "Extracted financial data from PDFs"
+      },
+      {
+        "file": "10_extracted_covenants.parquet",
+        "source_system": "Mosaic AI",
+        "description": "Extracted covenant data from PDFs"
+      },
+      {
+        "file": "11_extracted_commentary.parquet",
+        "source_system": "Mosaic AI",
+        "description": "Extracted management commentary from PDFs"
+      },
+      {
+        "file": "12_document_ingestion_log.parquet",
+        "source_system": "Mosaic AI",
+        "description": "Document ingestion audit log"
+      },
+      {
+        "file": "13_quarterly_documents.parquet",
+        "source_system": "UC Volumes",
+        "description": "Quarterly document metadata catalog"
+      },
+      {
+        "file": "14_seismic_content.parquet",
+        "source_system": "Seismic",
+        "description": "Sales enablement / content management"
+      },
+      {
+        "file": "18_legacy_dw1_historical_fund_performance.parquet",
+        "source_system": "Legacy DW",
+        "description": "Historical fund performance (for Federation demo)"
+      },
+      {
+        "file": "19_legacy_dw2_client_accounts.parquet",
+        "source_system": "Legacy DW",
+        "description": "Client accounts (for Federation demo)"
+      }
+    ],
+    "pdf_documents": {
+      "total_count": 210,
+      "categories": {
+        "financial_statements": 56,
+        "compliance_certificates": 56,
+        "management_letters": 56,
+        "credit_agreements": 14,
+        "investment_memos": 26
+      },
+      "live_demo_docs": [
+        "CohnReznick_PE_Illustrative_FinStmts_2025.pdf",
+        "KPMG_PE_Illustrative_FinStmts.pdf",
+        "ARCC_Q3_2025_10Q.htm",
+        "OBDC_Q3_2025_10Q.htm"
+      ]
+    }
+  },
+  "pipeline": {
+    "status": "BUILT",
+    "deployment": "Databricks Asset Bundle (dev target, names prefixed '[dev george_theodosopoulos]')",
+    "name": "Ironshore Capital Partners \u2014 Lakehouse Pipeline",
+    "id": "1276cb3a-03cd-4134-ad19-df59d019ec8e",
+    "type": "Serverless DLT",
+    "ai_enrichment_pipeline": {
+      "name": "Ironshore Capital Partners \u2014 AI Enrichment Pipeline",
+      "id": "a9ea0a45-91f4-45ae-8bbb-9cb787c7a14e",
+      "type": "Serverless DLT",
+      "description": "Document parsing + ai_gen() enrichment over quarterly packages"
+    },
+    "config_requirements": {
+      "spark.databricks.delta.properties.defaults.feature.timestampNtz": "supported"
+    },
+    "upload_path": "/Workspace/Users/${DATABRICKS_USER}/ironshore_lakehouse_pipeline",
+    "landing_zone_volume": "/Volumes/ironshore_capital_catalog/bronze/landing/",
+    "tables": {
+      "bronze_pipeline": {
+        "schema": "ironshore_capital_catalog.bronze",
+        "count": 17,
+        "type": "streaming tables",
+        "tables": [
+          "sei_fund_accounting",
+          "bloomberg_reference",
+          "addepar_portfolios",
+          "goldensource_securities",
+          "salesforce_deals",
+          "charles_river_positions",
+          "charles_river_orders",
+          "charles_river_compliance",
+          "extracted_financials",
+          "extracted_covenants",
+          "extracted_commentary",
+          "document_ingestion_log",
+          "quarterly_documents",
+          "seismic_content",
+          "parsed_documents_raw",
+          "parsed_documents_classified",
+          "parsed_documents_extracted"
+        ]
+      },
+      "silver": {
+        "schema": "ironshore_capital_catalog.silver",
+        "count": 13,
+        "type": "tables (includes SCD2)",
+        "tables": [
+          "securities_master",
+          "reference_pricing",
+          "fund_accounting",
+          "positions",
+          "orders",
+          "compliance_checks",
+          "covenant_definitions",
+          "deals",
+          "portfolios",
+          "portfolio_kpis",
+          "mgmt_commentary",
+          "portfolio_companies",
+          "portfolio_companies_cdc_clean"
+        ]
+      },
+      "gold": {
+        "schema": "ironshore_capital_catalog.gold",
+        "count": 14,
+        "type": "materialized views",
+        "tables": [
+          "portfolio_kpis_quarterly",
+          "covenant_compliance",
+          "portfolio_health_scorecard",
+          "fund_performance",
+          "portfolio_companies",
+          "mgmt_commentary_themes",
+          "document_ingestion_log",
+          "bloomberg_securities_metrics",
+          "client_accounts",
+          "position_intelligence",
+          "mgmt_commentary_ai_enriched",
+          "doc_commentary_extractions",
+          "doc_covenant_extractions",
+          "doc_financial_extractions"
+        ]
+      }
+    },
+    "local_sql_files": {
+      "bronze": "pipeline/bronze/ (14 SQL files)",
+      "silver": "pipeline/silver/ (12 SQL files)",
+      "gold": "pipeline/gold/ (7 SQL files)",
+      "ml": "pipeline/ml/ (1 SQL file \u2014 credit_risk_features.sql)"
+    }
+  },
+  "sql_warehouse": {
+    "status": "BUILT",
+    "name": "Serverless Starter Warehouse",
+    "id": "c0ec05bd6714e7be",
+    "type": "Serverless PRO",
+    "size": "Small",
+    "auto_stop_minutes": 10
+  },
+  "knowledge_assistant": {
+    "status": "DELETED",
+    "note": "Standalone Knowledge Assistant (tile 31863504-..., endpoint ka-31863504-endpoint) no longer exists in the workspace as of 2026-06-03. Document Q&A is now served through the Supervisor Agent's search_documents tool. App links that referenced the KA were re-pointed to the supervisor endpoint.",
+    "former_tile_id": "31863504-9188-4665-8358-f462e938f046",
+    "former_serving_endpoint": "ka-31863504-endpoint"
+  },
+  "genie_space": {
+    "status": "BUILT",
+    "name": "Ironshore Portfolio Analytics",
+    "space_id": "01f144a4592d1feb825f5e6e5d281da3",
+    "warehouse_id": "c0ec05bd6714e7be",
+    "tables": [
+      "gold.portfolio_kpis_quarterly",
+      "gold.covenant_compliance",
+      "gold.portfolio_health_scorecard",
+      "gold.fund_performance",
+      "gold.portfolio_companies",
+      "gold.mgmt_commentary_themes",
+      "gold.document_ingestion_log",
+      "gold.position_intelligence"
+    ],
+    "terminology": {
+      "leverage": "Debt/EBITDA (x)",
+      "dscr": "Debt Service Coverage Ratio",
+      "interest_coverage": "Interest Coverage Ratio",
+      "ebitda_margin": "decimal (not %)",
+      "quarter_format": "Q1 2026",
+      "figures": "in $M"
+    }
+  },
+  "supervisor_agent": {
+    "status": "BUILT",
+    "name": "Ironshore Portfolio Supervisor",
+    "type": "Agent Bricks Custom Agent (LangGraph ChatAgent)",
+    "uc_model": "ironshore_capital_catalog.default.ironshore_portfolio_supervisor_agent",
+    "model_version": 1,
+    "serving_endpoint": "ironshore-portfolio-supervisor",
+    "serving_endpoint_id": "65cb126248d742598404a40bec897ed4",
+    "endpoint_state": "READY",
+    "endpoint_size": "Small",
+    "scale_to_zero": true,
+    "llm_backend": "databricks-claude-opus-4-6",
+    "tools": [
+      {
+        "name": "search_documents",
+        "target": "vector search over quarterly_packages (former KA capability, now in-agent)",
+        "description": "Document Q&A; standalone KA endpoint deleted, capability folded into the supervisor"
+      },
+      {
+        "name": "query_portfolio_data",
+        "target": "Genie Space 01f144a4592d1feb825f5e6e5d281da3",
+        "description": "Calls Genie for SQL analytics"
+      }
+    ],
+    "sp_permissions_needed": [
+      "CAN_USE on SQL warehouse c0ec05bd6714e7be",
+      "USE CATALOG on ironshore_capital_catalog",
+      "USE SCHEMA on gold",
+      "USE SCHEMA on silver",
+      "SELECT on gold.*",
+      "SELECT on silver.*"
+    ],
+    "local_code": {
+      "agent": "agents/supervisor/agent.py",
+      "log_model": "agents/supervisor/log_model.py"
+    },
+    "workspace_code": "/Workspace/Users/${DATABRICKS_USER}/ironshore_portfolio_supervisor_agent/",
+    "key_learning": "Keep system prompts lean. Verbose prompts cause the model to editorialize and override actual data. If negative headroom, it IS a breach.",
+    "tested_queries": [
+      "IC meeting prep - correctly identifies Trident Industrial (2 breaches), Crestline Fiber Networks (2 breaches), Titan Aerospace (watch), Solaris (green)"
+    ]
+  },
+  "financial_expert_agent": {
+    "status": "DELETED",
+    "note": "Endpoint deleted 2026-04-20. Superseded by supervisor_agent. UC model ironshore_capital_catalog.default.ironshore_financial_expert_agent no longer exists in the workspace.",
+    "local_code": {
+      "agent": "agents/financial_expert/agent.py",
+      "log_model": "agents/financial_expert/log_model.py"
+    }
+  },
+  "dashboard": {
+    "status": "NOT_PRESENT",
+    "note": "No AI/BI (Lakeview) or legacy SQL dashboard currently exists in the workspace (verified live 2026-06-03 via /api/2.0/lakeview/dashboards and /api/2.0/preview/sql/dashboards, both empty). The former dashboard id 01f139024e701a5796346befd80717fa is gone. The app's 'AI/BI Dashboard' link intentionally points to the workspace /sql/dashboards list page until a dashboard is rebuilt.",
+    "former_id": "01f139024e701a5796346befd80717fa",
+    "former_name": "Capital Partners Portfolio Health Scorecard"
+  },
+  "lakehouse_federation": {
+    "status": "BUILT",
+    "cloud": "AWS",
+    "lakebase_instance": "legacy-datawarehouse",
+    "lakebase_host": "ep-green-pine-d8fw1d69.database.us-east-2.cloud.databricks.com",
+    "postgres_database": "legacy_dw",
+    "uc_schema": "ironshore_capital_catalog.legacy_dw",
+    "tables": [
+      {
+        "name": "historical_fund_performance",
+        "rows": 48,
+        "cursor_column": "last_modified_at"
+      },
+      {
+        "name": "client_accounts",
+        "rows": 200,
+        "cursor_column": "last_modified_at"
+      }
+    ],
+    "connection": {
+      "name": "ironshore_legacy_lakebase_connection",
+      "type": "POSTGRESQL",
+      "id": "4994cb61-a13f-4641-8a6f-97a6a38fd456"
+    },
+    "query_pattern": "SELECT * FROM ironshore_capital_catalog.legacy_dw.historical_fund_performance",
+    "rebuild_script": "rebuild_federation.sh",
+    "note": "Run 'bash rebuild_federation.sh' to rebuild Lakebase + Delta tables. Script is idempotent."
+  },
+  "volumes": [
+    {
+      "name": "ironshore_capital_catalog.bronze.landing",
+      "purpose": "Pipeline landing zone for parquet ingestion"
+    },
+    {
+      "name": "ironshore_capital_catalog.document_intelligence.quarterly_packages",
+      "purpose": "PDFs for document parsing + vector search (210 synthetic + 4 live docs); app DocumentViewer volumeRoot target"
+    }
+  ],
+  "_volumes_note": "Verified live 2026-06-03: only bronze.landing and document_intelligence.quarterly_packages exist. Previously-listed volumes (bronze.quarterly_packages, document_intelligence.credit_agreements/live_demo_docs/investment_memos, default.staging) are no longer present.",
+  "demo_scenarios": [
+    {
+      "id": "PC-001",
+      "company": "Titan Aerospace Systems",
+      "scenario": "Covenant breach - interest coverage drops below 2.5x, one-time facility event",
+      "assessment": "WATCH (Yellow)"
+    },
+    {
+      "id": "PC-002",
+      "company": "Trident Industrial Services",
+      "scenario": "Leverage stress - customer concentration 62%, margin compression, 2 active breaches",
+      "assessment": "BREACH (Red)"
+    },
+    {
+      "id": "PC-003",
+      "company": "Crestline Fiber Networks",
+      "scenario": "DSCR drops to 0.80x despite EBITDA growth (new fiber securitization tranche), 2 active breaches",
+      "assessment": "BREACH (Red)"
+    },
+    {
+      "id": "PC-004",
+      "company": "Solaris Energy Components",
+      "scenario": "Strong across all metrics, positive story, exit-track",
+      "assessment": "GREEN"
+    }
+  ],
+  "credit_risk_model": {
+    "status": "BUILT",
+    "description": "Credit Risk Early Warning Model \u2014 predicts next-quarter deterioration probability",
+    "components": {
+      "data_expansion": {
+        "description": "Expanded generate_data.py from 8 to 16 quarters (Q2 2022 - Q1 2026). 224 KPI rows, 672 covenant rows. Pipeline re-run completed.",
+        "status": "BUILT"
+      },
+      "feature_table": {
+        "description": "Materialized view with 45 engineered features: QoQ deltas, 4Q rolling avgs, trend indicators, covenant proximity, deterioration label. 224 rows, 4 positive labels.",
+        "target_table": "ironshore_capital_catalog.ml.credit_risk_features",
+        "pipeline_name": "Ironshore Capital Partners \u2014 Lakehouse Pipeline",
+        "pipeline_id": "1276cb3a-03cd-4134-ad19-df59d019ec8e",
+        "local_sql": "pipeline/ml/credit_risk_features.sql",
+        "workspace_sql": "Embedded in /Workspace/Users/${DATABRICKS_USER}/ironshore_lakehouse_pipeline notebook pipeline definition",
+        "status": "BUILT"
+      },
+      "training_notebook": {
+        "description": "LightGBM classifier with pyfunc SQL Connector wrapper for feature lookup. Stratified split, 39 features, AUC=0.878. Logged to MLflow, registered in UC.",
+        "target_model": "ironshore_capital_catalog.default.credit_risk_early_warning",
+        "model_version": 2,
+        "model_alias": "champion",
+        "mlflow_run_id": "e93a4cb80e4c4ed2bd9aec636cc34a99",
+        "mlflow_experiment": "/Users/${DATABRICKS_USER}/credit_risk_early_warning",
+        "test_auc": 0.878,
+        "local_notebook": "notebooks/credit_risk_training.py",
+        "workspace_notebook": "/Users/${DATABRICKS_USER}/ironshore_credit_risk/credit_risk_training.py",
+        "cluster_used": "ironshore-ml-training (0417-234630-m4a5z0u8, Standard_D4s_v3)",
+        "status": "BUILT"
+      },
+      "serving_endpoint": {
+        "description": "Model Serving with SQL Connector feature lookup. Pass company_id + quarter, get risk probability. Uses PAT from secrets/ironshore-demo/serving-token.",
+        "target_endpoint": "ironshore-credit-risk-scorer",
+        "endpoint_id": "82f67a57846d45a3b7e801d7a145ceb6",
+        "endpoint_state": "READY",
+        "model_version": 2,
+        "workload_size": "Small",
+        "scale_to_zero": true,
+        "secret_scope": "ironshore-demo",
+        "secret_key": "serving-token",
+        "invocation_example": "POST /serving-endpoints/ironshore-credit-risk-scorer/invocations {\"dataframe_records\": [{\"company_id\": \"PC-001\", \"quarter\": \"Q1 2026\"}]}",
+        "tested_results": {
+          "PC-001_Titan Aerospace": 0.784,
+          "PC-002_Team_Industrial": 0.455,
+          "PC-003_Lumos": 0.201,
+          "PC-004_Solaris": 0.015
+        },
+        "status": "BUILT"
+      },
+      "batch_scoring_notebook": {
+        "description": "Parameterized notebook (quarter) that loads champion model, scores all companies, writes to ml.credit_risk_predictions with risk bands (Red >=0.4, Yellow >=0.15, Green <0.15)",
+        "target_table": "ironshore_capital_catalog.ml.credit_risk_predictions",
+        "local_notebook": "notebooks/credit_risk_batch_scoring.py",
+        "workspace_notebook": "/Users/${DATABRICKS_USER}/ironshore_credit_risk/credit_risk_batch_scoring.py",
+        "parameter": "quarter",
+        "verified_output": "14 companies scored for Q1 2026: 2 Red, 2 Yellow, 10 Green",
+        "status": "BUILT"
+      },
+      "batch_scoring_job": {
+        "description": "Unscheduled Lakeflow Job wrapping the batch scoring notebook \u2014 triggered via Jobs API from the app",
+        "job_id": 49128429545984,
+        "job_name": "Ironshore \u2014 Batch Credit Risk Scoring",
+        "task_key": "batch_score",
+        "cluster": "ironshore-ml-training (0417-234630-m4a5z0u8)",
+        "parameter": "quarter (default: Q1 2026)",
+        "trigger": "on-demand (Jobs API: POST /api/2.2/jobs/run-now)",
+        "status": "BUILT"
+      }
+    }
+  },
+  "quant_notebook": {
+    "status": "BUILT",
+    "description": "Parameterized Python notebook for portfolio risk analysis \u2014 risk score overview, performance attribution (pandas-on-Spark), stress testing (EBITDA shock), risk concentration (Plotly), QoQ comparison, executive summary output table",
+    "demo_act": "Act 3g",
+    "parameter": "quarter",
+    "local_notebook": "notebooks/quant_analytics.py",
+    "workspace_notebook": "/Users/${DATABRICKS_USER}/ironshore_credit_risk/quant_analytics",
+    "workspace_id": 35315259036775,
+    "output_table": "ironshore_capital_catalog.ml.quant_analytics_summary",
+    "source_tables": [
+      "ml.credit_risk_predictions",
+      "gold.portfolio_kpis_quarterly",
+      "gold.covenant_compliance",
+      "gold.fund_performance",
+      "gold.portfolio_companies"
+    ],
+    "cells": [
+      "Parameters & Setup (dbutils.widgets)",
+      "Risk Score Overview (display() built-in charts)",
+      "Performance Attribution (pyspark.pandas / Brinson-Fachler)",
+      "Stress Testing \u2014 EBITDA -10% shock, re-derive ratios, check covenant thresholds",
+      "Risk Concentration \u2014 HHI, correlation matrix, leverage distribution (Plotly)",
+      "Quarter-over-Quarter Comparison (risk score + KPI deltas)",
+      "Executive Summary \u2014 MERGE into ml.quant_analytics_summary"
+    ],
+    "databricks_features_showcased": [
+      "Pandas on Spark (pyspark.pandas)",
+      "Parameterized notebooks (dbutils.widgets)",
+      "Plotly interactive charts",
+      "display() built-in visualizations",
+      "Notebook as Lakeflow Job task with structured output"
+    ],
+    "job": {
+      "job_id": 767646168432583,
+      "job_name": "Ironshore \u2014 Quant Analytics & Risk Assessment",
+      "task_key": "quant_analytics",
+      "cluster": "ironshore-ml-training (0417-234630-m4a5z0u8)",
+      "parameter": "quarter (default: Q1 2026)",
+      "trigger": "on-demand (Jobs API: POST /api/2.2/jobs/run-now)",
+      "status": "BUILT"
+    }
+  },
+  "remaining_to_build": [
+    {
+      "asset": "Demo rehearsal",
+      "type": "End-to-end test",
+      "description": "Full demo flow walkthrough (Acts 0-5). Validate timing, backup screenshots, wow moments."
+    },
+    {
+      "asset": "App polish",
+      "type": "Databricks App (React + FastAPI)",
+      "description": "Minor app cleanup \u2014 deferred to later session"
+    }
+  ]
+}

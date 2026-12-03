@@ -1,0 +1,127 @@
+{% extends "_layout.html" %}
+{% block title %}Vendor Cost · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}03{% endblock %}
+{% block scene_title %}Vendor Cost Intelligence &amp; Margin Modeling{% endblock %}
+{% block scene_sub %}Content vendor spend + live what-if margin recompute · {{ catalog }}.{{ gold }}.vendor_margin_attribution{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Vendor cost trend · 24 mo</h3>
+      <span class="text-[10px] text-db-text-muted">GlobalMarket +15%, IndexCo +8% events visible</span>
+    </div>
+    <div class="h-[280px]"><canvas id="vendor-trend-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Top vendors · TTM share</h3>
+      <span class="text-[10px] text-db-text-muted">8 of {{ '' }}<span id="vendor-count">—</span> vendors</span>
+    </div>
+    <div class="h-[280px]"><canvas id="vendor-share-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5 mb-8">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">What-if · multi-factor margin model</h3>
+    <span class="text-[10px] text-db-text-muted">Live operating-margin recompute against <span class="font-mono">product_pl_monthly</span> (TTM)</span>
+  </div>
+  <p class="text-[11px] text-db-text-muted mb-4">Model any combination of cost levers — content/vendor spend, cloud by service, and company-wide personnel — and see the combined impact on operating income and margin.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <!-- Content / vendor lever -->
+    <div class="rounded-lg border border-db-border p-3">
+      <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">① Content / vendor cost</div>
+      <select id="wi-vendor" class="w-full bg-db-navy border border-db-border rounded px-3 py-2 text-sm"></select>
+      <div class="flex items-center gap-3 mt-2">
+        <input id="wi-vendor-pct" type="range" min="-30" max="50" value="18" step="1" class="flex-1" />
+        <span id="wi-vendor-pct-lbl" class="font-mono font-bold text-beacon-gold w-12 text-right">+18%</span>
+      </div>
+    </div>
+    <!-- Cloud lever -->
+    <div class="rounded-lg border border-db-border p-3">
+      <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">② Cloud · by service</div>
+      <select id="wi-cloud" class="w-full bg-db-navy border border-db-border rounded px-3 py-2 text-sm"></select>
+      <div class="flex items-center gap-3 mt-2">
+        <input id="wi-cloud-pct" type="range" min="-40" max="50" value="0" step="1" class="flex-1" />
+        <span id="wi-cloud-pct-lbl" class="font-mono font-bold text-beacon-gold w-12 text-right">0%</span>
+      </div>
+    </div>
+    <!-- Personnel lever -->
+    <div class="rounded-lg border border-db-border p-3">
+      <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">③ Personnel · company-wide</div>
+      <div class="text-sm py-2 text-db-text-muted">Headcount / comp change across all functions</div>
+      <div class="flex items-center gap-3 mt-2">
+        <input id="wi-personnel-pct" type="range" min="-30" max="40" value="0" step="1" class="flex-1" />
+        <span id="wi-personnel-pct-lbl" class="font-mono font-bold text-beacon-gold w-12 text-right">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end mb-4">
+    <button id="wi-run" class="bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep px-4 py-2 rounded text-sm font-bold tracking-wide">
+      Recompute operating margin
+    </button>
+  </div>
+
+  <div id="wi-output" class="hidden">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4" id="wi-kpis"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel p-4 bg-db-navy/40">
+        <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">Operating income bridge</div>
+        <div class="h-[240px]"><canvas id="wi-waterfall"></canvas></div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table w-full text-sm">
+          <thead><tr>
+            <th class="text-left p-2">Lever</th>
+            <th class="text-left p-2">Applied to</th>
+            <th class="text-right p-2">Cost base (TTM)</th>
+            <th class="text-right p-2">Change</th>
+            <th class="text-right p-2">Margin impact</th>
+          </tr></thead>
+          <tbody id="wi-levers"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-[10px] uppercase tracking-widest text-db-text-muted">Affected products</div>
+        <span class="text-[11px] text-db-text-muted"><span id="wi-products-count">0</span> products move under this scenario</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table w-full text-sm">
+          <thead><tr>
+            <th class="text-left p-2">Product</th>
+            <th class="text-left p-2">Family</th>
+            <th class="text-right p-2">Revenue (TTM)</th>
+            <th class="text-right p-2">Op margin before</th>
+            <th class="text-right p-2">Cost Δ (content / cloud / people)</th>
+            <th class="text-right p-2">Op margin after</th>
+            <th class="text-right p-2">Δ %pt</th>
+          </tr></thead>
+          <tbody id="wi-products"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Forecast · next 6 months by vendor</h3>
+    <span class="text-[10px] text-db-text-muted">Source: <span class="font-mono">vendor_cost_forecaster</span> (MLflow)</span>
+  </div>
+  <div class="h-[280px]"><canvas id="forecast-chart"></canvas></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/scene3.js"></script>
+{% endblock %}

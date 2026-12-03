@@ -1,0 +1,29 @@
+resources:
+  jobs:
+    teardown_pipeline:
+      name: "[${bundle.target}] Billable Brilliance — Teardown"
+      description: >-
+        Removes the job-created resources that `bundle destroy` does not manage
+        (Genie Space, Vector Search indexes, optionally the VS endpoint, and all
+        tables in the demo schema). Run this BEFORE `databricks bundle destroy`.
+
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ../src/data_generation/99_teardown.py
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.bb_schema.name}
+              vs_endpoint: ${var.vs_endpoint}
+              # Leave shared endpoints alone by default; set true only for a
+              # dedicated endpoint you own.
+              drop_endpoint: "false"
+
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+
+      tags:
+        project: billable-brilliance
+        team: field-engineering

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.env
+app/.venv/
+app/frontend/node_modules/
+app/frontend/dist/
+.DS_Store
+*.parquet
+# Synthetic data is generated straight into Unity Catalog (setup/), never committed.
+/data/*.csv
+data/**/*.csv
+.pytest_cache/
+app/.databricks/
+app/frontend/.tanstack/
+.venv/
+node_modules/

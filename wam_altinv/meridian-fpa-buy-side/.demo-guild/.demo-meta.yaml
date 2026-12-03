@@ -1,0 +1,58 @@
+name: meridian-fpa-buy-side
+title: Meridian FP&A Command Center — Buy-Side CFO Demo
+tagline: 'Buy-side FP&A: explain, forecast, decide'
+description: A fully deployable Databricks App that demonstrates a next-generation
+  FP&A workflow for a buy-side asset manager's CFO, covering expense ratio analysis,
+  unit economics, continuous reforecasting, Investor Day preparation, and an autonomous
+  FP&A agent. The demo shows how Databricks collapses a 2–3 week manual variance close
+  into a governed, AI-assisted workflow with every number traceable through Unity
+  Catalog. It advances from 'the number moved' through 'here's exactly why' to 'the
+  agent runs the next cycle with a human in command.'
+sub_industry: wam_altinv
+use_cases:
+- FP&A & expense management
+- AI-assisted variance analysis
+- Continuous reforecasting
+- Investor Day preparation
+- Autonomous finance agent
+databricks_features:
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- Machine Learning (MLflow)
+- Mosaic AI / GenAI
+- AI/BI Genie
+- Unity Catalog (Governance)
+- Delta Lake
+- Model Serving
+personas:
+- CFO
+- VP of FP&A
+- Finance Director
+- Solutions Architect
+business_value: Buy-side asset managers spend 2–3 weeks on manual variance close cycles
+  with stale forecasts and contested unit economics; this demo collapses that to minutes
+  by delivering a governed, AI-explained expense ratio narrative, a living ai_forecast()
+  reforecast with confidence intervals, and an autonomous agent that proposes cost
+  actions with basis-point impact and routes them for auditable human approval — directly
+  addressing board pressure on the expense ratio.
+data: 'Fully synthetic, deterministic buy-side asset manager dataset covering 30+
+  months of monthly grain: general ledger transactions, AUM by fund, headcount and
+  compensation, cloud billing, cost allocations, plan/budget, revenue (management
+  fees, performance fees, net interest), flows, balance sheet, and cash flow. All
+  data is generated programmatically with a fixed seed so every reconciliation check
+  passes to the cent and every AI narrative is literally true of the data.'
+architecture: Synthetic data is generated locally and loaded into Delta tables in
+  Unity Catalog via a serverless SQL warehouse. A 13-file SQL semantic layer builds
+  KPI views, UC functions, ai_forecast() reforecast tables, and ai_query()-powered
+  narrative tables. A FastAPI backend with a connection pool and TTL cache queries
+  the warehouse; a React + Vite + Tailwind SPA serves six views. The app is deployed
+  as a Databricks App via Asset Bundles. An AI/BI Genie space provides natural-language
+  Q&A, and a Mosaic AI Supervisor Agent orchestrates the Investor Day workflow using
+  UC functions as tools.
+builders:
+- name: Soheyl Rafi
+  handle: soheyl.rafi@databricks.com
+owner: soheyl.rafi@databricks.com
+repo_url: https://github.com/databricks-field-eng/meridian-fpa-buy-side
+app_url: ''
+dbdemos_tracker_id: fins-meridian-fpa-buy-side

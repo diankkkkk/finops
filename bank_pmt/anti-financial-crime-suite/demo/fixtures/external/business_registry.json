@@ -1,0 +1,12 @@
+{
+  "business_id": "7022207",
+  "legal_name": "A1A Car Wash LLC",
+  "state": "NM",
+  "standing": "active",
+  "registered_agent": "Walter Hartwell White",
+  "member_names": ["Walter Hartwell White"],
+  "beneficial_owners": [{"name": "Walter Hartwell White", "ownership_percentage": 100.0}],
+  "authorized_managers": ["Walter Hartwell White", "Skyler White"],
+  "ein_valid": true,
+  "naics": "811192"
+}

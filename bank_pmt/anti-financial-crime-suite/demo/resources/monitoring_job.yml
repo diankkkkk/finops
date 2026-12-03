@@ -1,0 +1,75 @@
+resources:
+  jobs:
+    afc_demo_monitoring_cdf_reconcile:
+      name: "[${bundle.target}] AFC Demo — monitoring Lakebase CDF reconciliation"
+      tags: {project: afc_demo, layer: monitoring}
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 * * * * ?"
+        timezone_id: "UTC"
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: reconcile_monitoring_dispositions
+          notebook_task:
+            notebook_path: ../notebooks/reconcile_monitoring_dispositions.py
+            base_parameters: {catalog: "${var.catalog}", schema_mode: "${var.schema_mode}", demo_schema: "${var.demo_schema}"}
+      queue: {enabled: true}
+    afc_demo_monitoring:
+      name: "[${bundle.target}] AFC Demo — relationship transaction monitoring"
+      tags: {project: afc_demo, layer: monitoring}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+      environments:
+        - environment_key: monitoring_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../modules/monitoring/dist/*.whl
+              - ../../libs/dist/*.whl
+              - xgboost>=2.1,<4
+              - shap>=0.46,<1
+              - mlflow>=3.11,<3.12
+              - psycopg[binary]>=3.0
+              - databricks-sdk>=0.133,<0.134
+      # A classic single-node cluster for the Lakebase reverse-ETL task only: it blocks for minutes on
+      # the synced-table initial sync, which the serverless notebook stuck-execution monitor kills as an
+      # unresponsive kernel. The other tasks stay serverless.
+      job_clusters:
+        - job_cluster_key: monitoring_lakebase_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "m5d.xlarge"
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            aws_attributes: {availability: ON_DEMAND, first_on_demand: 1}
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: "singleNode"
+            custom_tags: {ResourceClass: SingleNode}
+      tasks:
+        - task_key: create_monitoring_tables
+          notebook_task: {notebook_path: ../notebooks/create_monitoring_tables.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}", app_name: "${var.app_name}"}}
+        - task_key: seed_monitoring
+          depends_on: [{task_key: create_monitoring_tables}]
+          notebook_task: {notebook_path: ../notebooks/seed_monitoring.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}"}}
+          environment_key: monitoring_env
+        - task_key: register_model
+          depends_on: [{task_key: seed_monitoring}]
+          notebook_task: {notebook_path: ../notebooks/register_monitoring_model.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}", endpoint_name: afc-demo-monitoring, app_name: "${var.app_name}"}}
+          environment_key: monitoring_env
+        - task_key: score_relationship
+          depends_on: [{task_key: register_model}]
+          notebook_task: {notebook_path: ../notebooks/run_monitoring.py, base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}", endpoint_name: afc-demo-monitoring}}
+          environment_key: monitoring_env
+        - task_key: setup_lakebase_projection
+          depends_on: [{task_key: score_relationship}]
+          notebook_task:
+            notebook_path: ../notebooks/setup_monitoring_lakebase.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}", schema_mode: "{{job.parameters.schema_mode}}", demo_schema: "{{job.parameters.demo_schema}}", app_name: "${var.app_name}", lakebase_instance_name: afc-demo-agent-ledger-db}
+          job_cluster_key: monitoring_lakebase_cluster
+          libraries:
+            - pypi: {package: "psycopg[binary]>=3.0"}
+            - pypi: {package: "databricks-sdk>=0.133"}

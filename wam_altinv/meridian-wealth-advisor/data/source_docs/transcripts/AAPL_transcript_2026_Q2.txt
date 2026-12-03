@@ -1,0 +1,52 @@
+APPLE INC. (AAPL) — Q2 FISCAL 2026 EARNINGS CONFERENCE CALL
+Asset Class: Public Equities | Strategy: Large Cap Core
+Tone: Negative (Q&A referenced as a driver of the AAPL succession / multiple-compression signal)
+Signal reference: SIG-AAPL-001 (Management Change)
+
+[This is a synthetic transcript prepared for demonstration purposes.]
+
+=========================
+PREPARED REMARKS
+=========================
+
+OPERATOR:
+Good afternoon, and welcome to Apple's second quarter fiscal year 2026 earnings conference call. Joining us today are incoming Chief Executive Officer John Ternus and Chief Financial Officer Luca Maestri. I'll now turn the call over to Mr. Ternus.
+
+JOHN TERNUS (Chief Executive Officer):
+Thank you, and good afternoon. As many of you know, I've stepped into the CEO role as part of the leadership transition from Tim Cook that we disclosed in our fiscal 2025 Form 10-K. I want to acknowledge that this is a moment of change for Apple, and I take the responsibility seriously. Our underlying business remains healthy — fiscal 2025 closed with revenue of $416 billion, up 6.4 percent, gross margin of 46.9 percent, and Services growth of plus 14 percent. That is the foundation I'm building on.
+
+That said, I won't sugarcoat the near-term picture. We are operating in a more challenging environment, and I recognize there are legitimate questions about execution during this transition and about our pace in generative AI relative to peers. We are working through those challenges directly.
+
+LUCA MAESTRI (Chief Financial Officer):
+Thank you, John. While our balance sheet remains strong, we are seeing some pressure on sentiment around the leadership transition. We want to be transparent that the market has been pricing in transition-related uncertainty, and we are focused on demonstrating continuity and execution over the coming quarters.
+
+=========================
+QUESTION AND ANSWER
+=========================
+
+ANALYST 1 (Morgan Stanley):
+John, congratulations on the role. But I have to ask directly — there's real concern that the CEO transition from Tim Cook creates execution risk and could compress Apple's multiple. How do you address the multiple-compression worry?
+
+JOHN TERNUS:
+It's a fair question, and I won't dismiss it. We understand that a leadership change at Apple's scale invites scrutiny, and yes, we've seen the multiple under pressure. I can only point to continuity of strategy and to results over time. But I acknowledge the concern is real, and the burden is on us to prove it out.
+
+ANALYST 2 (Goldman Sachs):
+Following up — on AI, the perception that Apple lags peers on generative-AI monetization seems to be hardening. Are you behind?
+
+JOHN TERNUS:
+I'll be candid: on generative-AI monetization, we are not where we want to be relative to some peers. We have work to do. I'd rather be honest with you about that than overpromise. It's a priority, but it will take time.
+
+ANALYST 3 (JP Morgan):
+Given the transition and the AI gap, should investors expect the stock to remain under pressure? Some are flagging this as a portfolio-level risk, not just an Apple-specific one.
+
+LUCA MAESTRI:
+We can't guide the multiple. What I'd say is that we understand why leadership-transition risk is being flagged as a broader concern, including for investors who hold Apple both directly and through technology-sector exposure. We're aware sector instruments like XLK carry our name heavily. Our job is to reduce that uncertainty through execution.
+
+ANALYST 4 (Bank of America):
+So to summarize — strong fundamentals, but a cautious near-term setup because of the transition?
+
+JOHN TERNUS:
+That's a fair characterization. The fundamentals from fiscal 2025 — $416 billion in revenue, 46.9 percent gross margin, plus 14 percent Services growth — are real and strong. But the near-term read is cautious, tempered by transition execution risk and our AI positioning. We're not going to pretend otherwise.
+
+OPERATOR:
+That concludes today's call. Thank you for joining.

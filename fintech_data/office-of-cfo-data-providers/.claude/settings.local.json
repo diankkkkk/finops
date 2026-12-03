@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__plugin_databricks-ai-dev-kit_databricks__get_current_user",
+      "mcp__plugin_databricks-ai-dev-kit_databricks__create_or_update_genie",
+      "mcp__plugin_databricks-ai-dev-kit_databricks__execute_sql_multi",
+      "mcp__plugin_databricks-ai-dev-kit_databricks__ask_genie",
+      "WebFetch(domain:beacon-cfo-pulse-7474645760095813.aws.databricksapps.com)",
+      "Artifact",
+      "WebSearch",
+      "mcp__plugin_databricks-ai-dev-kit_databricks__get_app",
+      "mcp__web-search__web_search",
+      "WebFetch(domain:docs.databricks.com)"
+    ]
+  }
+}

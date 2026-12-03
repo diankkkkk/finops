@@ -1,0 +1,113 @@
+# Middle-Office Trade Reconciliation — Databricks Asset Bundle
+#
+# Packages the whole demo as portable, declarative infrastructure so it can be stood up
+# in any workspace. Everything workspace-specific is a variable below. Deploy flow:
+#
+#   1. databricks bundle deploy -p <profile> --var catalog=<catalog>
+#   2. databricks bundle run mo_recon_react ...   # builds + starts the app
+#   3. databricks bundle run bootstrap ...        # seed data, pipeline refresh, view, grants, Genie
+#
+# The producer job is continuous, so the deploy starts it; it waits for bootstrap's seed
+# tables. See README-DAB.md for the runbook.
+#
+# Keep a deployment of your own (a long-running demo copy, say) in a `*.local.yml` file
+# next to this one: it's gitignored and included below, so it never ships with the repo.
+# The default target's names are generic, so a deploy without `-t` touches nothing else.
+
+bundle:
+  name: mo-recon
+
+include:
+  - resources/*.yml
+  - "*.local.yml"
+
+variables:
+  catalog:
+    description: Unity Catalog catalog to create the demo's schemas in. Required.
+  warehouse_id:
+    description: SQL warehouse for app writes, AI functions, bootstrap and Genie. Defaults to the workspace's Serverless Starter Warehouse.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+  rt_warehouse_name:
+    description: Name of the Lakehouse//RT (Real-Time) warehouse the bundle creates for the app's reads.
+    default: ${var.resource_prefix}-realtime
+  rt_warehouse_size:
+    description: Size of that Real-Time warehouse.
+    default: Small
+  schema:
+    description: The one schema every table of the demo lives in. Use a different one for a second copy.
+    default: trade_recon
+  lakebase_instance:
+    description: Existing Lakebase provisioned instance for the case-workflow strip, used when lakebase_endpoint is none. none hides the strip.
+    default: none
+  lakebase_endpoint:
+    description: Lakebase Autoscaling endpoint for the case-workflow strip, projects/<project>/branches/<branch>/endpoints/<endpoint>. prod creates its own project and sets this.
+    default: none
+  lakebase_db:
+    description: Lakebase database name.
+    default: middle_office_recon
+  ai_model:
+    description: system.ai model service behind the AI next-best action. Unity Gateway must allow it; a workspace can rate-limit a model to 0. Switchable live in the app's admin drawer.
+    default: claude-sonnet-4-5
+  app_name:
+    description: Databricks App name, unique per workspace.
+    default: trade-recon
+  resource_prefix:
+    description: Prefix for the pipeline and job names, so a second copy can live in the same workspace.
+    default: trade-recon
+  live_idle_minutes:
+    description: Minutes after the last open tab before the app stops the pipeline and producer.
+    default: "30"
+  runner:
+    description: Identity the prod pipeline, producer and nightly cleanup run as. Defaults to the deployer. README-DAB.md shows how to run them as a service principal instead.
+    type: complex
+    default:
+      user_name: ${workspace.current_user.userName}
+
+targets:
+  # A personal copy: names get a [dev <you>] prefix, the pipeline runs in development
+  # mode, and the nightly cleanup schedule is paused. Bootstrap starts the producer.
+  dev:
+    default: true
+    mode: development
+
+  # The demo as you'd show it: clean names, production pipeline (retries on failure), and
+  # its own Lakebase project behind the case-workflow strip.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      lakebase_endpoint: projects/${var.resource_prefix}/branches/production/endpoints/primary
+    resources:
+      # Lakebase Autoscaling: suspends when idle and wakes on the next connection
+      postgres_projects:
+        recon:
+          project_id: ${var.resource_prefix}
+          display_name: Middle-Office Reconciliation
+          pg_version: 17
+          default_endpoint_settings:
+            autoscaling_limit_min_cu: 1
+            autoscaling_limit_max_cu: 1
+            suspend_timeout_duration: 300s
+      apps:
+        mo_recon_react:
+          resources:
+            # creates the app's Postgres role with CONNECT and CREATE on the database;
+            # the app creates its own schema and table on first use
+            - name: postgres
+              description: Lakebase database behind the case-workflow strip.
+              postgres:
+                branch: projects/${resources.postgres_projects.recon.project_id}/branches/production
+                database: projects/${resources.postgres_projects.recon.project_id}/branches/production/databases/databricks-postgres
+                permission: CAN_CONNECT_AND_CREATE
+      # the long-running pieces run as var.runner (the deployer unless overridden); bootstrap
+      # and Genie registration only run during a deploy, so they stay with the deployer
+      pipelines:
+        mo_recon_streaming:
+          run_as: ${var.runner}
+      jobs:
+        producer:
+          run_as: ${var.runner}
+        nightly_cleanup:
+          run_as: ${var.runner}

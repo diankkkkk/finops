@@ -1,0 +1,88 @@
+# AFC Suite — KYC event-driven refresh dispatcher (KYC-040, AMLR Art. 26).
+# ONE job, table-update triggered on every table that carries a CDD-relevant change (risk scores, the
+# two customer satellites, the screening lists). When any commits, the notebook reads which fired
+# (updated_tables), derives the affected cohort from each fired table's delta, unions them, and runs the
+# SAME CDD the batch uses over that cohort. No per-trigger-type job and no per-list job — the trigger
+# picks WHO, the CDD decides WHAT. Debounced so an ingest/re-score burst fires one run. Glob-registered.
+resources:
+  jobs:
+    afc_kyc_event_refresh:
+      name: "[${bundle.target}] AFC Suite — KYC event-driven refresh (perpetual KYC)"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: kyc_schema
+          default: gold
+        # The model the compliance gate judges each refreshed case's evidence with. The gate fails CLOSED
+        # without it: every case escalates for a human rather than passing on an unevaluated gate.
+        - name: compliance_endpoint
+          default: databricks-claude-sonnet-4-5
+        # The warehouse the agent's evidence checks execute on. Resolved BY NAME at runtime.
+        - name: warehouse_name
+          default: "AFC Suite KYC warehouse"
+        # Where the review traces land — the headless paths get their OWN experiment and
+        # table prefix (MLflow 3 links an experiment to ONE UC trace location permanently, so they cannot
+        # share the intake app's). The Agent Ledger extracts from both.
+        - name: batch_mlflow_experiment
+          default: "/Shared/afc-kyc-batch-traces-${var.catalog}"
+        - name: trace_schema
+          default: audit
+        - name: batch_trace_table_prefix
+          default: kyc_batch
+        # The Lakebase instance holding the reviewer's work list and the LangGraph checkpoints. A re-review
+        # that escalates is queued there and its human-review step suspended, so a reviewer's decision resumes
+        # the same graph. Without it the cases are still decided — they reach no reviewer until the work-list
+        # rebuild is run, which the review pass reports at ERROR rather than passing over quietly.
+        - name: lakebase_instance
+          default: kyc-onboarding-db
+
+      trigger:
+        # Fire on new commits to ANY watched table. The notebook branches on which fired.
+        # min_time_between_triggers_seconds bounds the CADENCE (at most one refresh per N seconds under a
+        # continuous write stream) WITHOUT starving: unlike wait_after_last_change (a debounce that resets
+        # on every commit and can defer indefinitely on a busy book), min_time fires promptly on the first
+        # change and then rate-limits. Crucially this NEVER drops a durable update — the dispatcher
+        # recomputes the affected cohort from CURRENT state (current attrs/tier/list-version vs the scored
+        # baseline), so a change made during a rate-limited window is still in the cohort on the next fire.
+        # (Transient flip-flops within a window can be missed — the periodic review is the backstop.)
+        # 300s = at most one refresh every 5 min; a bank tunes this to its book's write rate.
+        table_update:
+          table_names:
+            - ${var.catalog}.gold.customer_risk_profiles
+            - ${var.catalog}.silver.customers_individuals
+            - ${var.catalog}.silver.customers_legal_entities
+            - ${var.catalog}.silver.sanctions_lists
+            - ${var.catalog}.silver.pep_lists
+            - ${var.catalog}.silver.watchlists
+          condition: ANY_UPDATED
+          min_time_between_triggers_seconds: 300
+
+      environments:
+        - environment_key: kyc_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../dist/*.whl
+              - ../../risk_engine/dist/*.whl
+              - ../../../libs/dist/*.whl
+
+      tasks:
+        - task_key: event_refresh
+          notebook_task:
+            notebook_path: ../notebooks/refresh_dispatch.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              kyc_schema: "{{job.parameters.kyc_schema}}"
+              compliance_endpoint: "{{job.parameters.compliance_endpoint}}"
+              warehouse_name: "{{job.parameters.warehouse_name}}"
+              batch_mlflow_experiment: "{{job.parameters.batch_mlflow_experiment}}"
+              trace_schema: "{{job.parameters.trace_schema}}"
+              batch_trace_table_prefix: "{{job.parameters.batch_trace_table_prefix}}"
+              lakebase_instance: "{{job.parameters.lakebase_instance}}"
+              # which watched table(s) fired this run — the dispatcher branches on this. Empty on a
+              # manual run → processes all sources.
+              updated_tables: "{{job.trigger.table_update.updated_tables}}"
+          environment_key: kyc_env

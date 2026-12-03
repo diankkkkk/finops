@@ -1,0 +1,71 @@
+resources:
+  jobs:
+    # ── Close Orchestrator ───────────────────────────────────────────────────────
+    close_orchestrator:
+      name: "[${bundle.target}] NextGen Life — Close Orchestrator"
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.close_pipeline.id}
+            full_refresh: false
+
+        - task_key: exception_agent
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../04_exception_agent.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          environment_key: default
+
+        - task_key: ldti_csm_rollforward
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../05_ldti_csm_rollforward.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          environment_key: default
+
+        - task_key: close_orchestration
+          depends_on:
+            - task_key: exception_agent
+            - task_key: ldti_csm_rollforward
+          notebook_task:
+            notebook_path: ../06_close_orchestrator.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: users
+
+    # ── Synthetic Data Generator ────────────────────────────────────────────────
+    synthetic_data:
+      name: "[${bundle.target}] NextGen Life — Generate Synthetic Data"
+      tasks:
+        - task_key: generate
+          notebook_task:
+            notebook_path: ../00_generate_synthetic_data.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: users

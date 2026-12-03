@@ -1,0 +1,61 @@
+name: cfo-controller-ai-workbench
+title: Agentic Controller Workbench — CFO Office
+tagline: Agentic GL-to-Risk reconciliation for the CFO
+description: 'A GL-to-Risk reconciliation demo for bank CFO-office controllers that
+  detects breaks between the General Ledger and the Risk system, quantifies the trapped
+  regulatory capital (RWA/CET1), and drives each break to resolution through an agentic
+  maker-checker workflow: an AI analyst investigates against governed evidence in
+  Unity Catalog, proposes a fix, a human Lead Controller approves, and the correction
+  is applied at source — auto-resolving the break and releasing capital. Every state
+  transition, AI proposal, and evidence citation is persisted with a full audit trail.'
+sub_industry: banking_payments
+use_cases:
+- GL-to-Risk reconciliation automation
+- Regulatory capital (RWA) break triage
+- Agentic maker-checker workflow
+- Basel III / CRR compliance operations
+- CFO office controller productivity
+databricks_features:
+- Mosaic AI / GenAI
+- Model Serving
+- Vector Search
+- Unity Catalog (Governance)
+- Lakebase
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- Delta Lake
+personas:
+- CFO / Head of Controllers
+- Finance Analyst
+- Lead Controller
+- Regulatory Capital Manager
+business_value: Banks carry excess Risk-Weighted Assets when GL and Risk system data
+  diverge — inflating capital requirements and trapping CET1. This demo shows how
+  governed golden-source data in Unity Catalog, combined with an agentic AI investigation
+  loop and enforced human approval, can systematically detect, triage, and close reconciliation
+  breaks, releasing trapped regulatory capital and producing a defensible audit trail
+  for regulators.
+data: Fully synthetic banking data covering ~260 loan and bond positions across 30
+  counterparties (corporates, banks, sovereigns) in multiple currencies. Includes
+  GL positions, Risk positions, FX rates, counterparty master / LEI data, collateral
+  register, risk-weight config, facility terms, payment history, GL entries, and a
+  resolved-break knowledge base — all generated deterministically and loaded from
+  JSON snapshots into Unity Catalog Delta tables.
+architecture: A React/Vite single-page app is served by a FastAPI backend deployed
+  as a Databricks App. The backend reads immutable facts (GL/Risk positions, golden-source
+  config, evidence tables) from Unity Catalog via the SQL Statement Execution API,
+  and writes mutable workflow state (break FSM, AI proposals, comments, audit log)
+  to a Lakebase (Postgres) instance. Break detection runs a deterministic SQL reconciliation
+  query against Unity Catalog. The agentic AI investigation calls a Foundation Model
+  serving endpoint (Claude) in a tool-calling loop, grounded by a Vector Search DELTA_SYNC
+  index over a resolved-break knowledge base. An embedding model endpoint backs the
+  Vector Search index.
+builders:
+- name: Apoorv Gupta
+  handle: apoorv.gupta@databricks.com
+- name: Edward Bullen
+  handle: edward.bullen@databricks.com
+owner: apoorv.gupta@databricks.com
+repo_url: https://github.com/databricks-field-eng/cfo-agent-controller-internal
+app_url: ''
+dbdemos_tracker_id: fins-cfo-controller-ai-workbench

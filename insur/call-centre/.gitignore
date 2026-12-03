@@ -1,0 +1,24 @@
+# Local configuration (never commit real workspace values / tokens)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# App config holds real per-workspace values; commit app/app.yaml.example instead
+app/app.yaml
+
+# Databricks Asset Bundle local state
+.databricks/
+
+# Extracted source-deck scratch (not part of the demo)
+Copy_of_*_Demo_slides/

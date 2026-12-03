@@ -1,0 +1,8 @@
+{
+  "bureau_identity_match": true,
+  "bureau_address_match": true,
+  "usps_delivery_point_confirmed": true,
+  "device_attestation": "trusted",
+  "liveness_score": 0.97,
+  "selfie_document_match_score": 0.98
+}

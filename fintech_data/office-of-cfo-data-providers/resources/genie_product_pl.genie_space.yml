@@ -1,0 +1,8 @@
+resources:
+  genie_spaces:
+    genie_product_pl:
+      title: "Beacon CFO — Product P&L Genie"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../src/genie_product_pl.geniespace.json
+      description: 'Product economics + Total Cost of Ownership for the Beacon Data Group catalog: revenue, content, cloud (AWS/Azure/GCP), and Workday personnel cost, with gross and fully-loaded operating margin by product × family × month × region.'
+      parent_path: /Workspace/Users/${workspace.current_user.userName}

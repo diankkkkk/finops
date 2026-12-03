@@ -1,0 +1,18 @@
+# Lakeflow Declarative Pipeline — ingests synthetic filings/transcripts from the
+# ${var.catalog}.${var.schema}.files UC Volume and publishes the Vector Search source tables
+# (sec_filing_chunks, bronze_transcript_chunks) into ${var.catalog}.${var.schema}.
+#
+# Run: databricks bundle run meridian_wealth_demo_ingest -t dev
+resources:
+  pipelines:
+    meridian_wealth_demo_ingest:
+      name: "[${bundle.target}] Meridian Wealth Demo — Document Ingestion"
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      root_path: ../pipelines/awm_ingest
+      libraries:
+        - glob:
+            include: ../pipelines/awm_ingest/transformations/**
+      configuration:
+        wa.volume_path: ${var.files_path}

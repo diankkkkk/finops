@@ -1,0 +1,321 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "01f10f38ece613f0b2f308f3a0c358de",
+    "question": [
+     "What are the incidence rate and termination rate by incurred age bucket, grouping ages 85 and above into one bucket called '85+'?"
+    ]
+   },
+   {
+    "id": "01f10f3a2fda1567ae2e2f9b3fcb641e",
+    "question": [
+     "Help me set incidence assumption leverage key demographic and product features. Keep credibility in mind. Give me the specific assumption tables that I can pass to my modeling software"
+    ]
+   },
+   {
+    "id": "01f10f3b9ad31dfdaca971714764f7ee",
+    "question": [
+     "What's the distribution of age and gender for my incidence experience?"
+    ]
+   },
+   {
+    "id": "01f10f3b9ad5126d8eef66b1f69a6762",
+    "question": [
+     "What is the distribution of different types of termination rates by gender for the age group 70-74?"
+    ]
+   },
+   {
+    "id": "01f10f3b9ad51c96b957f9730b742300",
+    "question": [
+     "What's different between incidence rate of home care and alternative living facilities?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.ltc_incidence_w_comment"
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.ltc_termination_w_comment"
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "01ef7e8bf0b81e1892714095bb8bb867",
+    "content": [
+     "* Unless specified, use incurred age for age, total exposure for exposure, total claim count for incidence, and total termination for termination\n",
+     "* The different incurred age buckets are: ' 0-49', '50-54', '55-59', '60-64', '65-69', '70-74', '75-79', '80-84', '85-89','90+\n",
+     "* Ignore records with unknown incurred and issue ages, policy year, and issue year\n",
+     "* Define incidence rate as claim count over total exposure\n",
+     "* Define termination/death/benefit expiry/recovery rate as termination/death/benefit expiry/recovery over exposure\n",
+     "* If a question requires treating incurred age or issue age as numeric values, use the bucket ending age\n",
+     "* When asked about claim duration, covert it in years, rounded to the nearest integer\n",
+     "* Always sort incurred age, issue age, claim duration, policy year, issue year\n",
+     "* Define base incidence rate as the incidence rate by incurred age bucket and gender\n"
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "01ef7e8c01301de9bb993f6555e2fec8",
+    "question": [
+     "What's incidence rate and active exposure over incurred age buckets and tax qualification status"
+    ],
+    "sql": [
+     "SELECT\n",
+     "  Incurred_Age_Bucket,\n",
+     "  Tax_Qualification_Status,\n",
+     "  SUM(Active_Exposure) AS Total_Active_Exposure,\n",
+     "  (SUM(Claim_Count) / SUM(Active_Exposure)) AS Incidence_Rate\n",
+     "FROM\n",
+     "  `__CATALOG__`.`__SCHEMA__`.ltc_incidence_w_comment\n",
+     "WHERE\n",
+     "  Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+     "GROUP BY\n",
+     "  Incurred_Age_Bucket,\n",
+     "  Tax_Qualification_Status\n",
+     "ORDER BY\n",
+     "  Incurred_Age_Bucket,\n",
+     "  Tax_Qualification_Status"
+    ]
+   },
+   {
+    "id": "01ef7e8c22341cdebbcde51630af3474",
+    "question": [
+     "What's the incidence rate and termination rate by age bucket? Group incurred ages 85 and above into one bucket called '85+'"
+    ],
+    "sql": [
+     "WITH inc AS (\n",
+     "  SELECT\n",
+     "    CASE\n",
+     "      WHEN Incurred_Age_Bucket = '85-89'\n",
+     "      OR Incurred_Age_Bucket = '90+' THEN '85+'\n",
+     "      ELSE Incurred_Age_Bucket\n",
+     "    END AS Adjusted_Incurred_Age_Bucket,\n",
+     "    SUM(Claim_Count) / SUM(Active_Exposure) AS Incidence_Rate\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.ltc_incidence_w_comment\n",
+     "  WHERE\n",
+     "    Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+     "  GROUP BY\n",
+     "    Adjusted_Incurred_Age_Bucket\n",
+     "),\n",
+     "ter AS (\n",
+     "  SELECT\n",
+     "    CASE\n",
+     "      WHEN Incurred_Age_Bucket = '85-89'\n",
+     "      OR Incurred_Age_Bucket = '90+' THEN '85+'\n",
+     "      ELSE Incurred_Age_Bucket\n",
+     "    END AS Adjusted_Incurred_Age_Bucket,\n",
+     "    SUM(Termination) / SUM(Exposure) AS Termination_Rate\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.ltc_termination_w_comment\n",
+     "  WHERE\n",
+     "    Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+     "  GROUP BY\n",
+     "    Adjusted_Incurred_Age_Bucket\n",
+     ")\n",
+     "SELECT\n",
+     "  inc.Adjusted_Incurred_Age_Bucket AS Age_Bucket,\n",
+     "  Incidence_Rate,\n",
+     "  Termination_Rate\n",
+     "FROM\n",
+     "  inc\n",
+     "JOIN ter ON inc.Adjusted_Incurred_Age_Bucket = ter.Adjusted_Incurred_Age_Bucket"
+    ]
+   },
+   {
+    "id": "01ef7e8c40571dd39f7fd1c4be2cf744",
+    "question": [
+     "For the age group of 70-74, show me the different types of termination rate by gender"
+    ],
+    "sql": [
+     "SELECT\n",
+     "  Gender,\n",
+     "  SUM(Deaths) / SUM(Exposure) AS Death_Rate,\n",
+     "  SUM(Recovery) / SUM(Exposure) AS Recovery_Rate,\n",
+     "  SUM(Others_Terminations) / SUM(Exposure) AS Other_Terminations_Rate,\n",
+     "  SUM(Benefit_Expiry) / SUM(Exposure) AS Benefit_Expiry_Rate\n",
+     "FROM\n",
+     "  `__CATALOG__`.`__SCHEMA__`.ltc_termination_w_comment\n",
+     "WHERE\n",
+     "  Incurred_Age_Bucket = '70-74'\n",
+     "GROUP BY\n",
+     "  Gender"
+    ]
+   },
+   {
+    "id": "01ef7e8c52331117bc0d1401ff5a3bc8",
+    "question": [
+     "for claims within the first 5 years, what's the recovery rate by claim duration? Show me as well the exposure-weighted attained age. Attained age is defined as the sum of incurred age (use bucket end age) and and claim duration in years"
+    ],
+    "sql": [
+     "SELECT\n",
+     "  Claim_Duration,\n",
+     "  SUM(Recovery) / SUM(Exposure) AS Recovery_Rate,\n",
+     "  (\n",
+     "    SUM(\n",
+     "      CASE\n",
+     "        Incurred_Age_Bucket\n",
+     "        WHEN '0-49' THEN 49 * Exposure\n",
+     "        WHEN '50-54' THEN 54 * Exposure\n",
+     "        WHEN '55-59' THEN 59 * Exposure\n",
+     "        WHEN '60-64' THEN 64 * Exposure\n",
+     "        WHEN '65-69' THEN 69 * Exposure\n",
+     "        WHEN '70-74' THEN 74 * Exposure\n",
+     "        WHEN '75-79' THEN 79 * Exposure\n",
+     "        WHEN '80-84' THEN 84 * Exposure\n",
+     "        WHEN '85-89' THEN 89 * Exposure\n",
+     "        WHEN '90+' THEN 95 * Exposure\n",
+     "        ELSE 0\n",
+     "      END\n",
+     "    ) + SUM(Claim_Duration / 12 * Exposure)\n",
+     "  ) / SUM(Exposure) AS Weighted_Attained_Age\n",
+     "FROM\n",
+     "  `__CATALOG__`.`__SCHEMA__`.ltc_termination_w_comment\n",
+     "WHERE\n",
+     "  Claim_Duration <= 60\n",
+     "GROUP BY\n",
+     "  Claim_Duration\n",
+     "ORDER BY\n",
+     "  Claim_Duration"
+    ]
+   },
+   {
+    "id": "01ef7e8c61a71f6c948f6dd1eedef0a2",
+    "question": [
+     "show me the death rate across different diagnosis type by claim duration? group claim duration into annual bucket and cap at 10 years"
+    ],
+    "sql": [
+     "SELECT\n",
+     "  Diagnosis_Category,\n",
+     "  FLOOR(Claim_Duration / 12.0) Claim_Duration_Years,\n",
+     "  SUM(Deaths) / SUM(Exposure) AS Death_Rate\n",
+     "FROM\n",
+     "  `__CATALOG__`.`__SCHEMA__`.ltc_termination_w_comment\n",
+     "GROUP BY\n",
+     "  Diagnosis_Category,\n",
+     "  FLOOR(Claim_Duration / 12.0)\n",
+     "ORDER BY\n",
+     "  Diagnosis_Category,\n",
+     "  Claim_Duration_Years"
+    ]
+   },
+   {
+    "id": "01ef7e8ffeb413ffb412eb679ebd1e11",
+    "question": [
+     "With the new way of defining age bucket, what's the ratio of NH incidence rate by age, gender and region over base NH incidence rate? Call the ratio AtoE "
+    ],
+    "sql": [
+     "WITH BaseRate AS (\n",
+     "  SELECT\n",
+     "    CASE\n",
+     "      WHEN Incurred_Age_Bucket IN (' 0-49', '50-54', '55-59', '60-64', '65-69') THEN '0-70'\n",
+     "      ELSE Incurred_Age_Bucket\n",
+     "      END AS Adjusted_Incurred_Age_Bucket,\n",
+     "    Gender,\n",
+     "    SUM(Count_NH) / SUM(Active_Exposure) AS Base_Incidence_Rate\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.ltc_incidence_w_comment\n",
+     "  WHERE\n",
+     "    Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+     "  GROUP BY\n",
+     "    Gender,\n",
+     "    Adjusted_Incurred_Age_Bucket\n",
+     "),\n",
+     "AdjustedRate AS (\n",
+     "  SELECT\n",
+     "    CASE\n",
+     "      WHEN Incurred_Age_Bucket IN (' 0-49', '50-54', '55-59', '60-64', '65-69') THEN '0-70'\n",
+     "      ELSE Incurred_Age_Bucket\n",
+     "    END AS Adjusted_Incurred_Age_Bucket,\n",
+     "    Gender,\n",
+     "    Region,\n",
+     "    SUM(Count_NH) / SUM(Active_Exposure) AS Adjusted_Incidence_Rate\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.ltc_incidence_w_comment\n",
+     "  WHERE\n",
+     "    Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+     "  GROUP BY\n",
+     "    Adjusted_Incurred_Age_Bucket,\n",
+     "    Gender,\n",
+     "    Region\n",
+     ")\n",
+     "SELECT\n",
+     "  AdjustedRate.Adjusted_Incurred_Age_Bucket AS Age_Bucket,\n",
+     "  AdjustedRate.Gender,\n",
+     "  AdjustedRate.Region,\n",
+     "  AdjustedRate.Adjusted_Incidence_Rate / BaseRate.Base_Incidence_Rate AS AtoE\n",
+     "FROM\n",
+     "  AdjustedRate\n",
+     "  JOIN BaseRate ON AdjustedRate.Gender = BaseRate.Gender \n",
+     "  AND AdjustedRate.Adjusted_Incurred_Age_Bucket = BaseRate.Adjusted_Incurred_Age_Bucket\n",
+     "ORDER BY\n",
+     "  AdjustedRate.Adjusted_Incurred_Age_Bucket,\n",
+     "  AdjustedRate.Gender,\n",
+     "  AdjustedRate.Region"
+    ]
+   }
+  ]
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "01f0db6072dc14578a1cef8c7e88b944",
+    "question": [
+     "What's incidence rate and active exposure over incurred age buckets and tax qualification status?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT\n",
+       "  Incurred_Age_Bucket,\n",
+       "  Tax_Qualification_Status,\n",
+       "  SUM(Active_Exposure) AS Total_Active_Exposure,\n",
+       "  (SUM(Claim_Count) / SUM(Active_Exposure)) AS Incidence_Rate\n",
+       "FROM\n",
+       "  `__CATALOG__`.`__SCHEMA__`.ltc_incidence_w_comment\n",
+       "WHERE\n",
+       "  Incurred_Age_Bucket NOT ILIKE '%unknown%'\n",
+       "GROUP BY\n",
+       "  Incurred_Age_Bucket,\n",
+       "  Tax_Qualification_Status\n",
+       "ORDER BY\n",
+       "  Incurred_Age_Bucket,\n",
+       "  Tax_Qualification_Status"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "01f05da5d1c5141e88265b1850345539",
+    "question": [
+     "how many policies are in the incidence data"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT\n",
+       "  COUNT(DISTINCT `Policy_Year`) AS `Number_of_Policies`\n",
+       "FROM\n",
+       "  `__CATALOG__`.`__SCHEMA__`.`ltc_incidence_w_comment`\n",
+       "WHERE\n",
+       "  `Incurred_Age_Bucket` NOT ILIKE '%unknown%'\n",
+       "  AND `Issue_Age_Bucket` NOT ILIKE '%unknown%'\n",
+       "  AND `Policy_Year` NOT ILIKE '%unknown%'\n",
+       "  AND `Issue_Year_Bucket` NOT ILIKE '%unknown%'"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

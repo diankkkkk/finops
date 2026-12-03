@@ -1,0 +1,28 @@
+{
+  "repo": "databricks-industry-solutions/databricks-industry-data-models",
+  "path": "data-models/payments_fintech/v1/mvm/schemas",
+  "sha": "ce365f109d3d7050c7000ab2cdaa6f08dd682fb1",
+  "fetched": "2026-10-21",
+  "tables": {
+    "transaction": [
+      "payment_txn",
+      "authorization"
+    ],
+    "cardholder": [
+      "cardholder_profile",
+      "pan_record",
+      "cardholder_account",
+      "segment"
+    ],
+    "fraud": [
+      "fraud_case",
+      "alert",
+      "fraud_rule",
+      "rule_version",
+      "score_event"
+    ],
+    "dispute": [
+      "dispute_case"
+    ]
+  }
+}

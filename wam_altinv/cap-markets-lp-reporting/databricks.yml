@@ -1,0 +1,71 @@
+# Databricks Asset Bundle — cap-markets-lp-reporting
+#
+# Matches the sibling fund-ops demo's DAB shape. Catalog/schema/prerequisite
+# names are VARIABLES so the Demo Guild re-point is a one-value change; the
+# defaults mirror config/demo_config.py.
+bundle:
+  name: cap-markets-lp-reporting
+
+variables:
+  catalog:
+    description: UC catalog (build vs Demo Guild differ)
+    default: ${var.default_catalog}
+  default_catalog:
+    description: default UC catalog (Demo Guild sub-vertical); override per build workspace
+    default: wam_altinv
+  schema:
+    description: UC schema for this demo
+    default: cap_markets_lp_reporting
+  fundops_schema:
+    description: upstream fund-ops schema (PRD 1) we consume NAV + LP entities from
+    default: cap_markets_buy_side_fund_ops
+  warehouse_id:
+    description: SQL warehouse (prerequisite)
+    default: 747ac11320499d14
+  lakebase_instance:
+    description: Lakebase instance (PREREQUISITE — shared, not provisioned here)
+    default: demo-lakebase
+  vs_endpoint:
+    description: Vector Search endpoint (PREREQUISITE — shared, not provisioned here)
+    default: demo-vs-endpoint
+  app_name:
+    description: Databricks App name (== the demo slug)
+    default: cap-markets-lp-reporting
+
+resources:
+  # Declarative UC schema for this demo. DAB-managed; scripts/setup.py is the
+  # equivalent script path for a from-scratch build.
+  schemas:
+    lp_reporting:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "LP / Investor Reporting demo (PRD 2, Buyside Office of the CFO)."
+
+  # The Databricks App. The app imports shared repo-root packages
+  # (config/, lib/, agents/), so the canonical deploy is scripts/deploy_app.py,
+  # which stages a flat, self-contained tree. This resource declares the app for
+  # bundle coverage; see MANUAL_DEPLOY.md for the staging detail and the
+  # components that cannot be DAB-deployed (Vector Search, Genie, AgentBricks).
+  apps:
+    app:
+      name: ${var.app_name}
+      description: "LP / Investor Reporting — FastAPI + React workflow app (assemble, review, approve, distribute) with a glass-box view."
+      source_code_path: ./app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+# The workspace host is intentionally NOT hardcoded (DABs forbids ${var.*} on
+# workspace.host). Provide it via DATABRICKS_HOST or `-p <profile>` / `-t <target>`.
+targets:
+  dev:
+    mode: development
+    default: true
+
+  # Demo Guild target — catalog re-points to wam_altinv at submission.
+  guild:
+    mode: production
+    variables:
+      catalog: wam_altinv

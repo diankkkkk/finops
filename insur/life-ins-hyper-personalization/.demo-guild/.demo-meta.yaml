@@ -1,0 +1,57 @@
+name: life-ins-hyper-personalization
+title: Intelligent Personalization for Life Insurance
+tagline: Life insurance Customer 360 + AI personalization
+description: An end-to-end Customer 360 demo for life insurers that unifies structured
+  policy/transaction data with unstructured call transcripts and policy documents,
+  applies ML-based cross-sell propensity scoring and behavioral clustering with LLM-generated
+  persona labels, and surfaces next-best-action recommendations through an AI/BI dashboard,
+  a Genie data assistant, and a Streamlit activation app.
+sub_industry: insurance
+use_cases:
+- Customer Segmentation
+- Cross-Sell / Upsell Propensity
+- Next-Best-Action Targeting
+- Conversational Data Analytics
+- Insurance Customer 360
+databricks_features:
+- Data Engineering (Lakeflow)
+- Data Warehousing (Databricks SQL)
+- AI/BI Dashboards
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+- Databricks Apps
+personas:
+- Insurance Sales Agent
+- Marketing Analyst
+- Data Scientist
+- Insurance Solutions Architect
+business_value: Life insurers struggle with siloed customer data that prevents agents
+  from identifying cross-sell and upsell opportunities, resulting in missed conversions
+  and generic outreach. This demo unifies structured and unstructured signals into
+  a governed Gold layer, scores customers for propensity, and delivers ranked, explainable
+  next-best-action recommendations so agents can prioritize the right customers with
+  the right products.
+data: 'Fully synthetic, reproducible datasets generated within the demo notebooks:
+  customer demographics, life insurance policies, premium payment transactions, agent
+  call transcripts, and policy documents. Data is generated using Faker and random
+  sampling, then processed through Bronze-to-Silver ETL pipelines into a Gold customer
+  feature layer.'
+architecture: Notebooks generate synthetic data and write Delta tables to Unity Catalog.
+  ETL notebooks clean and join structured and unstructured signals into a feature
+  store. An XGBoost propensity model and KMeans/HDBSCAN clustering pipeline are trained
+  and tracked with MLflow. LLM prompts label clusters as human-readable personas.
+  An AI/BI dashboard visualizes segments and recommendations. A Genie space enables
+  natural-language querying. A Streamlit Databricks App surfaces the full activation
+  layer with embedded dashboard and Genie chat. The entire pipeline is orchestrated
+  via a Databricks Asset Bundle job.
+builders:
+- name: Jordan Kramer
+  handle: jordan.kramer@databricks.com
+- name: Sonia Mankin
+  handle: sonia.mankin@databricks.com
+owner: jordan.kramer@databricks.com
+repo_url: https://github.com/databricks-field-eng/life-ins-hyper-personalization
+app_url: ''
+dbdemos_tracker_id: ins-hyperpersonalization

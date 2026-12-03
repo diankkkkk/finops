@@ -1,0 +1,26 @@
+[
+ {
+  "gate_id": "T4L",
+  "git_sha": "097c5af51609ae6805fb8fb579c8d48470b9b909",
+  "passed": "false",
+  "plant": "shift_window",
+  "run_id": "job-168_298_877_878_488",
+  "run_ts": "2026-10-27T00:44:01.243Z"
+ },
+ {
+  "gate_id": "T4L",
+  "git_sha": "097c5af51609ae6805fb8fb579c8d48470b9b909",
+  "passed": "false",
+  "plant": "none",
+  "run_id": "job-704_610_314_173_511",
+  "run_ts": "2026-10-27T00:45:24.928Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "097c5af51609ae6805fb8fb579c8d48470b9b909",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-470_454_881_046_265",
+  "run_ts": "2026-10-27T00:48:15.915Z"
+ }
+]

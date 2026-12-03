@@ -1,0 +1,95 @@
+# Setup jobs (FR-2). Serverless (environment 4): fevm-disputes-demo runs serverless compute only (2026-10-21).
+resources:
+  jobs:
+    create_tables:
+      name: fraud-demo create_tables
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3"]
+      tasks:
+        - task_key: create_tables
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/schema/create_tables.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    generate_history:
+      name: fraud-demo generate_history
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3"]
+      tasks:
+        - task_key: generate_history
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/data/generate_history.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    seed_online_store:
+      name: fraud-demo seed_online_store
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "psycopg==3.3.6", "databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: seed_online_store
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/features/seed_online_store.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    sync_replay_features:
+      # A19: point-in-time replay table features.replay_features from fraud_ml.auth_features (test window).
+      # Run after build_training_features and before apply_grants_gate2 (the scoring SP grant covers existing tables only).
+      name: fraud-demo sync_replay_features
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "psycopg==3.3.6", "databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: sync_replay_features
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/features/sync_replay_features.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    derive_chargebacks:
+      name: fraud-demo derive_chargebacks
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3"]
+      tasks:
+        - task_key: derive_chargebacks
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/data/derive_chargebacks.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo

@@ -1,0 +1,64 @@
+bundle:
+  name: credit-trader
+
+variables:
+  app_name:
+    description: "Databricks App name"
+    default: credit-trader-platform
+  serving_endpoint:
+    description: "Foundation Model serving endpoint for briefings + chat"
+    default: databricks-claude-sonnet-4-5
+  lakebase_project:
+    description: "Lakebase project name"
+    default: credit-trader
+  lakebase_branch:
+    description: "Lakebase branch"
+    default: production
+  lakebase_endpoint:
+    description: "Lakebase endpoint"
+    default: primary
+  lakebase_database:
+    description: "Lakebase PostgreSQL database"
+    default: credit_trader
+
+resources:
+  apps:
+    credit_trader:
+      name: ${var.app_name}
+      description: "Credit Trader — RFQ intelligence agent (FastAPI + Lakebase + Foundation Model)"
+      source_code_path: ./
+      resources:
+        - name: serving-endpoint
+          serving_endpoint:
+            name: ${var.serving_endpoint}
+            permission: CAN_QUERY
+        # NOTE: the `lakebase` resource binding referenced in app.yaml
+        # (LAKEBASE_HOST: valueFrom: lakebase) is attached by scripts/post_deploy.py
+        # because the Lakebase instance uses the projects/branches/endpoints model
+        # which DABs `database_instances` does not manage.
+
+  jobs:
+    seed_data:
+      name: "Credit Trader — Lakebase Seed"
+      tasks:
+        - task_key: seed
+          notebook_task:
+            notebook_path: ./scripts/seed_lakebase_job.py
+            base_parameters:
+              project: ${var.lakebase_project}
+              branch: ${var.lakebase_branch}
+              endpoint: ${var.lakebase_endpoint}
+              database: ${var.lakebase_database}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+            dependencies:
+              - psycopg[binary]==3.2.3
+
+targets:
+  dev:
+    default: true
+    # Workspace host is resolved from the CLI profile (`-p <profile>`) or the
+    # DATABRICKS_HOST env var — not hardcoded here. See README (make deploy PROFILE=...).

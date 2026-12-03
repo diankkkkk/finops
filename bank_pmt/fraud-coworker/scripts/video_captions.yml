@@ -1,0 +1,39 @@
+# Captions for scripts/record_video.py. The owner edits this file; the script reads it at run time.
+# Copy follows RUNBOOK.md section 5. Figures are Rev 3. The T4 gate (12.8% to 7.9%) is not in captions by design.
+# Keys are fixed (the script looks them up by name). Optional per-step `hold` (seconds at pace 1.0) overrides the
+# length the script computes from the word count.
+figures: Rev 3
+steps:
+  opening:
+    label: "Before we start"
+    text: "Everything you're about to see runs on synthetic data, no real card numbers. All vendor scores are simulated."
+  feed:
+    label: "The feed"
+    text: "Each authorization is scored live by the endpoint, on replayed traffic. Every rate on screen comes from the full window."
+  beat1:
+    label: "Beat 1: a good customer just got declined"
+    text: "That's a good customer. Twelve years with this issuer, platinum card, paying for a hotel in Rome. Network score 743 crossed the decline threshold of 700, and no static rule fired. Nothing here is fraud."
+  beat2_sources:
+    label: "Beat 2: no single source wins everywhere"
+    text: "Behind the scores: Model Serving, Lakebase, MLflow and Unity Catalog. Each source is held to 80% fraud catch on validation, segment by segment."
+  beat2_comparison:
+    label: "Beat 2: the comparison"
+    text: "Three routing segments, last 15 days: false declines 12.2% to 6.3%, 48% fewer, fraud catch 83.4% to 87.3%. Against today's routing: network score plus rules."
+  beat3_agent:
+    label: "Beat 3: the agent found the pattern"
+    text: "The agent proposes three segments: 5+ year cardholders on cross-border travel, in person, online and mobile. The issuer model decides there, with a decline threshold of 678 and review at 628."
+  beat3_numbers:
+    label: "Beat 3: the numbers"
+    text: "Replayed over the last 15 days: 1,964 fewer good customers declined, fraud caught 667 to 698, revenue kept $76,869. The numbers come from tools, not from the model. Nothing changes until a person approves."
+  beat4_approve:
+    label: "Beat 4: a person approves"
+    text: "A person approves. The approval is recorded under that person's own identity. Routing version 2 is live for three segments."
+  beat4_next:
+    label: "Beat 4: the next authorization"
+    text: "Same customer, Avery T. Routing version 1 declined this authorization. Under version 2 the issuer model recommends it for approval. Databricks recommends. The issuer's authorization host decides."
+  close_genie:
+    label: "Close: Genie"
+    text: "Genie answers from governed tables. Question: how many good customers did the approved change stop declining, and did we still catch the fraud?"
+  close_offer:
+    label: "Close"
+    text: "Bring three months of your authorizations and the score columns you already buy. In two weeks we show you this matrix on your data."

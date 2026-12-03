@@ -1,0 +1,84 @@
+# AFC Suite — KYC undecided-conversation sweep.
+#
+# An applicant can stop mid-onboarding for reasons the service cannot tell apart: the agent finished its
+# work and failed to conclude, a turn errored, or they closed the browser. In every case somebody applied
+# and NOTHING was recorded, so they sit in no review queue and nobody will contact them. This job hands
+# those conversations to human review.
+#
+# Why a job calling the app rather than logic of its own: the sweep reads the app's Lakebase session
+# tables and replays each quiet conversation through the LangGraph checkpointer to persist what the review
+# established. A second implementation here would be a subtly different reviewer. Why a job at all rather
+# than a timer inside the app: a scheduled run has history and alerting, so a sweep that STOPS happening is
+# visible — an in-process background task dying is not, and the failure is silent by construction.
+#
+# ⚠️ THIS JOB DOES NOT WORK YET — it fails with HTTP 401 and therefore sweeps nobody.
+#
+# Databricks Apps sit behind an auth proxy that requires an OAuth token carrying the APP's own scope. The
+# ambient token a job runs with is deliberately narrower (workspace APIs only), so the request is rejected
+# BEFORE it reaches the app — the app log records no entry for it. The identical call from a laptop
+# succeeds, because an interactive login yields `scope: all-apis`.
+#
+# Until the credential below exists, an applicant who abandons a conversation is recovered ONLY if somebody
+# calls POST /api/kyc/sweep-undecided by hand. The job fails loud rather than reporting a green sweep, so
+# nothing silently believes the safety net is running.
+#
+# To finish it: an account admin mints an OAuth secret for a dedicated service principal
+# (`databricks account service-principal-secrets create <application-id>`) — an account-level API, and
+# deliberately NOT a DABs resource, because a bundle lives in git and must never create a credential.
+# Store it in a bundle-declared secret_scopes resource, grant that principal CAN_USE on the app, and have
+# the notebook exchange it for an app-scoped token. Prefer a dedicated principal over the app's own SP,
+# whose Lakebase and UC write privileges would make a leaked secret worth far more. Tracked in
+# docs/BACKLOG.md.
+#
+# Glob-registered via databricks.yml (modules/*/resources/*.yml).
+resources:
+  jobs:
+    afc_kyc_sweep_undecided:
+      name: "[${bundle.target}] AFC Suite — KYC sweep undecided conversations"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: app_name
+          default: afc-kyc-intake
+        # Blank = the app's own configured window (kyc.core.policy.UNDECIDED_SWEEP_IDLE_MINUTES_DEFAULT).
+        # Kept blank here so the threshold has ONE home: a number duplicated in job config would drift
+        # from the floor the app enforces, and the app refuses a window below it either way.
+        - name: idle_minutes
+          default: ""
+
+      schedule:
+        # Hourly at :23 — off the :00/:30 marks. An applicant who abandons a conversation should reach a
+        # reviewer the same working day, and the app's idle window (not this cadence) decides how long
+        # somebody must be quiet before they are swept, so a frequent run cannot sweep anyone early.
+        quartz_cron_expression: "0 23 * * * ?"
+        timezone_id: UTC
+        # PAUSED until the app-scoped credential above exists. Left running, this would fail every hour
+        # and email on each failure, which teaches everyone to ignore this job's alerts — so the real
+        # sweep failing later would go unread too. A paused job is a visible gap; a permanently red one
+        # is noise. UNPAUSE as the last step of wiring the credential.
+        pause_status: PAUSED
+
+      # A failed sweep means applicants nobody recorded are still in no queue — that is worth waking
+      # somebody for, so the run fails loud rather than logging quietly.
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      environments:
+        - environment_key: sweep_env
+          spec:
+            client: "5"
+            dependencies:
+              # Only the SDK is needed (resolve the app URL, authenticate the call) — it ships in the
+              # serverless image, so no wheel is installed here.
+              []
+
+      tasks:
+        - task_key: sweep_undecided
+          notebook_task:
+            notebook_path: ../notebooks/sweep_undecided.py
+            base_parameters:
+              app_name: "{{job.parameters.app_name}}"
+              idle_minutes: "{{job.parameters.idle_minutes}}"
+          environment_key: sweep_env

@@ -1,0 +1,18 @@
+{% extends "_layout.html" %}
+{% block title %}Not authorized · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}—{% endblock %}
+{% block scene_title %}Not authorized{% endblock %}
+{% block scene_sub %}Your role does not have access to this view{% endblock %}
+
+{% block content %}
+<div class="panel p-10 max-w-2xl mx-auto text-center">
+  <div class="text-4xl mb-4 text-beacon-gold">⛔</div>
+  <h2 class="text-xl font-bold mb-2">Access denied for the <span class="text-beacon-gold">{{ persona }}</span> persona</h2>
+  <p class="text-db-text-muted text-sm mb-6">
+    The <span class="font-mono">{{ scene }}</span> view isn't part of this persona's access scope.
+    Switch personas in the sidebar (or in production, sign in as a different user — this app
+    routes user identity via OBO auth and Genie space ACLs).
+  </p>
+  <a href="/" class="inline-block bg-beacon-gold text-db-navy-deep px-5 py-2 rounded font-bold text-sm">Back to home</a>
+</div>
+{% endblock %}

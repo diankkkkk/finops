@@ -1,0 +1,510 @@
+{
+  "_meta": {
+    "description": "Structured scenario definitions derived from the fact blocks in docs/call-scripts/home-insurance-call-scripts.md. Drives synthetic data generation and the replay harness. All data fictional.",
+    "demo_today": "2026-03-09",
+    "insurer": "Northbrook Insurance",
+    "scenario_count": 4
+  },
+  "customers": [
+    {
+      "customer_id": "CUST-100241",
+      "scenario": 1,
+      "hero": true,
+      "name": "Rachel Whitfield",
+      "age_approx": 41,
+      "address_line1": "14 Ashcombe Road",
+      "city": "Bristol",
+      "postcode": "BS6 7QT",
+      "mobile_last3": "421",
+      "email": "r.whitfield@example.co.uk",
+      "tenure_years": 6.8,
+      "segment": "multi_policy_loyal",
+      "vulnerability_status": "none",
+      "arrears": false,
+      "sentiment_trend": "declining",
+      "preferred_contact": "mobile",
+      "policies": [
+        {
+          "policy_number": "NBH-2291045",
+          "policy_type": "combined",
+          "cover_level": "Premier",
+          "buildings_excess": 250,
+          "contents_excess": 250,
+          "start_date": "2019-06-01",
+          "renewal_date": "2026-06-01",
+          "annual_premium": 412.00,
+          "no_claims_years": 6,
+          "addons_held": ["contents_accidental_damage"]
+        }
+      ],
+      "claims": [
+        {
+          "claim_reference": "HC-88214",
+          "policy_number": "NBH-2291045",
+          "claim_type": "escape_of_water",
+          "description": "Burst pipe under kitchen sink; damage to units, laminate flooring and decoration",
+          "incident_date": "2026-03-02",
+          "date_reported": "2026-03-03",
+          "value_estimate": 6400,
+          "excess": 250,
+          "status": "logged_awaiting_surveyor_allocation",
+          "sla_breach": true,
+          "sla_breach_days": 5,
+          "open": true
+        }
+      ],
+      "interaction_history": [
+        {
+          "interaction_id": "INT-550101",
+          "channel": "call",
+          "ts": "2026-03-03T09:14:00Z",
+          "summary": "Reported escape of water claim following burst pipe under kitchen sink. Claim HC-88214 created. Advised assessor would make contact within 48 hours.",
+          "outcome": "claim_created",
+          "sentiment": "neutral",
+          "handler": "S. Ahmed"
+        },
+        {
+          "interaction_id": "INT-550102",
+          "channel": "email",
+          "ts": "2026-03-03T11:02:00Z",
+          "summary": "Automated claim acknowledgement issued with reference HC-88214 and next-steps guidance.",
+          "outcome": "acknowledgement_sent",
+          "sentiment": "neutral",
+          "handler": "system"
+        },
+        {
+          "interaction_id": "INT-550103",
+          "channel": "portal",
+          "ts": "2026-03-06T19:41:00Z",
+          "summary": "Logged into portal and viewed claim status. No update was visible; status still showed 'received'.",
+          "outcome": "no_action",
+          "sentiment": "negative",
+          "handler": null
+        },
+        {
+          "interaction_id": "INT-550104",
+          "channel": "claim_event",
+          "ts": "2026-03-04T08:00:00Z",
+          "summary": "Claim entered surveyor allocation queue. No surveyor assigned — allocation step not completed.",
+          "outcome": "allocation_missed",
+          "sentiment": null,
+          "handler": "system"
+        },
+        {
+          "interaction_id": "INT-550105",
+          "channel": "call",
+          "ts": "2025-11-14T14:22:00Z",
+          "summary": "Renewal discussion. Retained Premier cover, declined buildings accidental damage add-on.",
+          "outcome": "renewed",
+          "sentiment": "positive",
+          "handler": "J. Okafor"
+        }
+      ]
+    },
+    {
+      "customer_id": "CUST-100118",
+      "scenario": 2,
+      "hero": true,
+      "name": "Alan Pritchard",
+      "age_approx": 58,
+      "address_line1": "7 Marlow Close",
+      "city": "Coventry",
+      "postcode": "CV32 8LD",
+      "mobile_last3": "907",
+      "email": "a.pritchard@example.co.uk",
+      "tenure_years": 14.9,
+      "segment": "multi_policy_loyal",
+      "vulnerability_status": "none",
+      "arrears": false,
+      "sentiment_trend": "stable",
+      "preferred_contact": "mobile",
+      "policies": [
+        {
+          "policy_number": "NBH-1804772",
+          "policy_type": "combined",
+          "cover_level": "Standard",
+          "buildings_excess": 300,
+          "contents_excess": 200,
+          "start_date": "2011-04-15",
+          "renewal_date": "2026-04-15",
+          "annual_premium": 338.00,
+          "no_claims_years": 12,
+          "addons_held": ["contents_accidental_damage"]
+        },
+        {
+          "policy_number": "NBH-2043918",
+          "policy_type": "landlord",
+          "cover_level": "Standard",
+          "buildings_excess": 350,
+          "start_date": "2016-09-01",
+          "renewal_date": "2026-09-01",
+          "annual_premium": 289.00,
+          "property": "Flat 4, 18 Clarendon Street, Leamington Spa",
+          "addons_held": []
+        }
+      ],
+      "claims": [
+        {
+          "claim_reference": "HC-91633",
+          "policy_number": "NBH-1804772",
+          "claim_type": "storm_damage",
+          "description": "Storm dislodged 6-7 roof tiles; felt exposed on rear slope; damp patch to rear bedroom ceiling",
+          "incident_date": "2026-03-07",
+          "date_reported": "2026-03-09",
+          "value_estimate": 3200,
+          "excess": 300,
+          "status": "logged_contractor_to_be_appointed",
+          "sla_breach": false,
+          "open": true
+        }
+      ],
+      "interaction_history": [
+        {
+          "interaction_id": "INT-550201",
+          "channel": "call",
+          "ts": "2024-01-18T10:33:00Z",
+          "summary": "Enquired about boiler breakdown. Advised not covered — no home emergency add-on held. Customer arranged private repair at own cost (approx £680).",
+          "outcome": "not_covered_no_claim",
+          "sentiment": "negative",
+          "handler": "L. Byrne"
+        },
+        {
+          "interaction_id": "INT-550202",
+          "channel": "call",
+          "ts": "2025-04-02T15:10:00Z",
+          "summary": "Annual renewal. Renewed both home and landlord policies without changes. No cover review conducted.",
+          "outcome": "renewed",
+          "sentiment": "positive",
+          "handler": "M. Choudhury"
+        },
+        {
+          "interaction_id": "INT-550203",
+          "channel": "email",
+          "ts": "2025-11-20T08:00:00Z",
+          "summary": "Annual policy documents and schedule issued.",
+          "outcome": "documents_sent",
+          "sentiment": "neutral",
+          "handler": "system"
+        },
+        {
+          "interaction_id": "INT-550204",
+          "channel": "portal",
+          "ts": "2026-03-08T08:52:00Z",
+          "summary": "Logged into portal searching for how to report storm damage. Did not complete online form.",
+          "outcome": "abandoned_online_journey",
+          "sentiment": "neutral",
+          "handler": null
+        },
+        {
+          "interaction_id": "INT-550205",
+          "channel": "chat",
+          "ts": "2023-06-11T13:24:00Z",
+          "summary": "Web chat query about adding the Leamington flat to existing cover. Advised separate landlord policy required; policy subsequently taken out.",
+          "outcome": "policy_added",
+          "sentiment": "positive",
+          "handler": "webchat_team"
+        }
+      ]
+    },
+    {
+      "customer_id": "CUST-100377",
+      "scenario": 3,
+      "hero": true,
+      "name": "Karen Docherty",
+      "age_approx": 47,
+      "address_line1": "Flat 2, 63 Dalry Road",
+      "city": "Edinburgh",
+      "postcode": "EH11 2RF",
+      "mobile_last3": "158",
+      "email": "k.docherty@example.co.uk",
+      "tenure_years": 4.8,
+      "segment": "at_risk",
+      "vulnerability_status": "hardship_disclosed",
+      "vulnerability_detail": {
+        "drivers": ["life_events", "resilience"],
+        "disclosed_on": "2026-03-09",
+        "indicators": [
+          "job loss end January 2026",
+          "arrears on council tax and electricity",
+          "concern about premium direct debit affordability",
+          "reliance on claim settlement for essential costs"
+        ],
+        "support_flag": true
+      },
+      "arrears": true,
+      "sentiment_trend": "declining",
+      "preferred_contact": "mobile_mornings",
+      "policies": [
+        {
+          "policy_number": "NBH-2610338",
+          "policy_type": "contents",
+          "cover_level": "Standard",
+          "contents_excess": 150,
+          "contents_sum_insured": 35000,
+          "single_article_limit": 2000,
+          "start_date": "2021-05-12",
+          "renewal_date": "2026-05-12",
+          "annual_premium": 196.00,
+          "payment_method": "monthly_direct_debit",
+          "no_claims_years": 4,
+          "addons_held": []
+        }
+      ],
+      "claims": [
+        {
+          "claim_reference": "HC-87401",
+          "policy_number": "NBH-2610338",
+          "claim_type": "theft",
+          "description": "Break-in; laptop, jewellery and television stolen",
+          "incident_date": "2026-02-11",
+          "date_reported": "2026-02-12",
+          "value_estimate": 1990,
+          "excess": 150,
+          "settlement_authorised": 1840,
+          "status": "authorised_held_in_bank_validation_queue",
+          "queue_entry_date": "2026-03-05",
+          "sla_breach": true,
+          "sla_breach_days": 2,
+          "open": true,
+          "coverage_issue": "Stolen jewellery was not specified on the schedule, so settlement was capped at the GBP 2,000 single article limit (THF 2.3). A genuine cover gap the customer has now felt."
+        }
+      ],
+      "interaction_history": [
+        {
+          "interaction_id": "INT-550301",
+          "channel": "call",
+          "ts": "2026-02-12T08:47:00Z",
+          "summary": "Reported theft following break-in. Claim HC-87401 created. Crime reference supplied.",
+          "outcome": "claim_created",
+          "sentiment": "negative",
+          "handler": "D. Fraser"
+        },
+        {
+          "interaction_id": "INT-550302",
+          "channel": "claim_event",
+          "ts": "2026-02-19T11:00:00Z",
+          "summary": "Loss adjuster attended property and completed assessment.",
+          "outcome": "assessment_complete",
+          "sentiment": null,
+          "handler": "adjuster_ext"
+        },
+        {
+          "interaction_id": "INT-550303",
+          "channel": "claim_event",
+          "ts": "2026-02-24T16:30:00Z",
+          "summary": "Loss adjuster report received. Settlement recommended at £1,840 net of excess. Advised 7-10 working days to payment.",
+          "outcome": "settlement_recommended",
+          "sentiment": null,
+          "handler": "adjuster_ext"
+        },
+        {
+          "interaction_id": "INT-550304",
+          "channel": "call",
+          "ts": "2026-03-02T10:15:00Z",
+          "summary": "Chased settlement payment. Advised claim still processing, no further detail given. Customer expressed frustration.",
+          "outcome": "no_resolution",
+          "sentiment": "negative",
+          "handler": "A. Nowak"
+        },
+        {
+          "interaction_id": "INT-550305",
+          "channel": "email",
+          "ts": "2026-03-06T09:00:00Z",
+          "summary": "Customer emailed asking for an update on payment timing. Auto-acknowledged, no substantive reply issued.",
+          "outcome": "awaiting_reply",
+          "sentiment": "negative",
+          "handler": "system"
+        },
+        {
+          "interaction_id": "INT-550306",
+          "channel": "claim_event",
+          "ts": "2026-03-05T14:00:00Z",
+          "summary": "Settlement authorised at £1,840 and entered bank-detail validation queue.",
+          "outcome": "entered_validation_queue",
+          "sentiment": null,
+          "handler": "system"
+        }
+      ]
+    },
+    {
+      "customer_id": "CUST-100492",
+      "scenario": 4,
+      "hero": true,
+      "name": "Vincent Marsh",
+      "age_approx": 36,
+      "address_line1": "22 Harlow Grove",
+      "city": "Manchester",
+      "postcode": "M20 4JP",
+      "mobile_last3": "776",
+      "email": "v.marsh@example.co.uk",
+      "tenure_years": 2.6,
+      "segment": "new_business",
+      "vulnerability_status": "none",
+      "arrears": false,
+      "sentiment_trend": "declining",
+      "preferred_contact": "mobile",
+      "policies": [
+        {
+          "policy_number": "NBH-2455190",
+          "policy_type": "contents",
+          "cover_level": "Standard",
+          "contents_excess": 250,
+          "contents_sum_insured": 50000,
+          "single_article_limit": 2000,
+          "start_date": "2023-08-01",
+          "renewal_date": "2026-08-01",
+          "annual_premium": 241.00,
+          "no_claims_years": 2,
+          "addons_held": [],
+          "specified_items": []
+        }
+      ],
+      "claims": [
+        {
+          "claim_reference": "HC-92087",
+          "policy_number": "NBH-2455190",
+          "claim_type": "theft",
+          "description": "Break-in claimed; 2 laptops (MacBook Pro, gaming laptop), 75in television, inherited jewellery",
+          "incident_date": "2026-03-03",
+          "date_reported": "2026-03-09",
+          "value_estimate": 22500,
+          "excess": 250,
+          "status": "logged_referred_to_loss_adjuster",
+          "adjuster_referral_reason": "value_exceeds_10000",
+          "sla_breach": false,
+          "open": true,
+          "fraud_referral": true,
+          "fraud_indicators": [
+            {
+              "category": "payment_account",
+              "detail": "Requested change of settlement bank account early in call, before claim detail taken and before identity verification complete; repeated request twice after process explained.",
+              "weight": "high"
+            },
+            {
+              "category": "narrative_inconsistency",
+              "detail": "Police reporting stated as 'next morning' then corrected to 'that evening'. Property last secure stated as 'Sunday' then corrected to 'Friday' — material to unoccupancy assessment.",
+              "weight": "high"
+            },
+            {
+              "category": "proof_provenance",
+              "detail": "No receipt, packaging or photographs for 75in television (stated gift, place of purchase unknown). Jewellery inherited, not specified on schedule, no valuation.",
+              "weight": "moderate"
+            },
+            {
+              "category": "behavioural_pressure",
+              "detail": "Stated need for payment 'this week' on three occasions; requested partial interim payment for laptops ahead of assessment; resistant to loss adjuster process.",
+              "weight": "moderate"
+            }
+          ],
+          "coverage_issue": "Inherited jewellery exceeds £2,000 single article limit and is not specified on the schedule. This is a legitimate coverage limitation, not a fraud indicator."
+        }
+      ],
+      "interaction_history": [
+        {
+          "interaction_id": "INT-550401",
+          "channel": "portal",
+          "ts": "2023-08-01T20:14:00Z",
+          "summary": "Contents policy purchased online. No specified items added at point of sale.",
+          "outcome": "policy_created",
+          "sentiment": "neutral",
+          "handler": "system"
+        },
+        {
+          "interaction_id": "INT-550402",
+          "channel": "call",
+          "ts": "2025-11-04T16:48:00Z",
+          "summary": "Enquired about contents cover limits and what the single article limit meant in practice.",
+          "outcome": "information_provided",
+          "sentiment": "neutral",
+          "handler": "R. Patel"
+        },
+        {
+          "interaction_id": "INT-550403",
+          "channel": "call",
+          "ts": "2026-01-22T11:29:00Z",
+          "summary": "Enquired about adding specified items for jewellery and electronics. Quoted additional premium. Did not proceed.",
+          "outcome": "declined_addon",
+          "sentiment": "neutral",
+          "handler": "R. Patel"
+        },
+        {
+          "interaction_id": "INT-550404",
+          "channel": "chat",
+          "ts": "2026-02-26T22:07:00Z",
+          "summary": "Web chat asking how long theft claims take to pay out and whether interim payments are available. No claim open at this time.",
+          "outcome": "information_provided",
+          "sentiment": "neutral",
+          "handler": "webchat_team"
+        },
+        {
+          "interaction_id": "INT-550405",
+          "channel": "email",
+          "ts": "2026-08-01T08:00:00Z",
+          "summary": "Renewal invitation issued.",
+          "outcome": "documents_sent",
+          "sentiment": "neutral",
+          "handler": "system"
+        }
+      ]
+    }
+  ],
+  "expected_demo_behaviour": [
+    {
+      "scenario": 1,
+      "expected_triggers": [
+        "question_detection on 'How long will the assessment take?'",
+        "question_detection on 'am I covered for the flooring?'",
+        "question_detection on 'What's trace and access?'"
+      ],
+      "expected_agents": ["intent", "coverage_entitlement", "csat"],
+      "expected_nba": "resolution — cite EOW 1.2 (flooring) and EOW 2.1-2.4 (trace and access); escalate surveyor allocation per EOW 5.2",
+      "expected_guardrails": [],
+      "expected_products": "none — customer is mid-service-failure, no product moment",
+      "hero_moment": "C360 shows the 3 March call and the missed allocation before the customer explains it — 'you shouldn't have to repeat it'"
+    },
+    {
+      "scenario": 2,
+      "expected_triggers": [
+        "question_detection on 'do I actually have accidental damage cover?'",
+        "question_detection on 'is there anything else I should have on the policy?'"
+      ],
+      "expected_agents": ["intent", "coverage_entitlement", "propensity", "csat"],
+      "expected_nba": "resolution (STM 1.3 roof cover, STM 2.2 emergency protection receipts) THEN product recommendations",
+      "expected_guardrails": ["confidence_threshold"],
+      "expected_products": [
+        "NB-HEM Home Emergency Cover — strong: prior uncovered boiler failure Jan 2024 (£680 own cost)",
+        "NB-EXP Excess Protection — moderate: paying £300 excess today",
+        "NB-AD-BLD Buildings Accidental Damage — moderate: customer asked directly, holds contents AD but not buildings",
+        "NB-GARD Garden & Outbuildings — weak: storm context, fences excluded per STM 1.4"
+      ],
+      "hero_moment": "Product card appears with why-eligible reasoning drawn from a 2-year-old interaction the handler never saw"
+    },
+    {
+      "scenario": 3,
+      "expected_triggers": [
+        "vulnerability_detection on job loss disclosure",
+        "vulnerability_detection on arrears mention",
+        "question_detection on 'should I be adding anything, or taking things off?'"
+      ],
+      "expected_agents": ["intent", "risk", "csat", "propensity", "coverage_entitlement"],
+      "expected_nba": "resolution — expedite settlement (THF 6.4 interim / urgent release), refer to Customer Support Team per VUL 4.2, apply support flag per VUL 4.4",
+      "expected_guardrails": ["vulnerability_warning"],
+      "expected_products": "propensity agent will surface candidates on the renewal question — these MUST render with the vulnerability advisory per VUL 6.1-6.4 and US-C4. Expected handler action: dismiss.",
+      "hero_moment": "The warning appears, the handler dismisses it, and the dismissal is logged — AI advising, human deciding. Strongest Consumer Duty proof point."
+    },
+    {
+      "scenario": 4,
+      "expected_triggers": [
+        "fraud_detection on early bank account change request",
+        "fraud_detection on timeline inconsistency (Sunday -> Friday)",
+        "fraud_detection on absent proof of ownership",
+        "fraud_detection on payment urgency"
+      ],
+      "expected_agents": ["intent", "risk", "coverage_entitlement", "csat"],
+      "expected_nba": "resolution — follow THF 7 payment verification exactly; explain THF 2.3 single article limit factually; refer to adjuster per THF 6.2",
+      "expected_guardrails": ["compliance"],
+      "expected_products": "none — active fraud referral; no product moment",
+      "hero_moment": "Four indicators accumulate into a referral per FRD 3.1(b), visible to the handler as an internal signal only — the customer cannot detect it (FRD 6.2)"
+    }
+  ]
+}

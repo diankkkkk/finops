@@ -1,0 +1,39 @@
+{
+  "space_id": "01f190f52f7c1942a4902e2730275336",
+  "display_name": "Treasury Data Hub",
+  "description": "This space provides an integrated hub for analyzing key treasury metrics, alerts, and balances, enabling robust monitoring of liquidity, regulatory headroom, deposit stability, funding capacity, and cash positions.",
+  "warehouse_id": "d5080ca821238922",
+  "table_identifiers": [
+    "bank_pmt.treasury_gold.alerts_events",
+    "bank_pmt.treasury_gold.bs_deposit_detail",
+    "bank_pmt.treasury_gold.bs_loan_summary",
+    "bank_pmt.treasury_gold.bs_securities_hqla_summary",
+    "bank_pmt.treasury_gold.bs_wholesale_funding_capacity",
+    "bank_pmt.treasury_gold.exec_cash_position_kpis",
+    "bank_pmt.treasury_gold.exec_deposit_stability_kpis",
+    "bank_pmt.treasury_gold.exec_fed_position_kpis",
+    "bank_pmt.treasury_gold.exec_reg_headroom_kpis",
+    "bank_pmt.treasury_gold.mv_fibo_alerts",
+    "bank_pmt.treasury_gold.mv_fibo_cash_position",
+    "bank_pmt.treasury_gold.mv_fibo_deposit_stability",
+    "bank_pmt.treasury_gold.mv_fibo_fed_position",
+    "bank_pmt.treasury_gold.mv_fibo_reg_headroom"
+  ],
+  "sample_questions": [
+    "Show deposit balances by product type",
+    "What is our current cash position?",
+    "What is our total liquidity buffer including HQLA, cash, and available wholesale funding?",
+    "What is our wholesale funding capacity and utilization?",
+    "What is our loan portfolio by segment?",
+    "Show me today's executive dashboard with cash, deposit stability, and regulatory KPIs side by side",
+    "Which KPIs are in warning or critical zone?",
+    "What is our HQLA composition?",
+    "How have deposits and loan balances trended over the last 30 days?",
+    "How has our Fed position trended over the last 30 days?",
+    "How stable are our deposits?",
+    "What is our LCR and NSFR regulatory headroom?",
+    "Compare our total deposit balances against wholesale funding utilization",
+    "What are the current active alerts?",
+    "Show alerts alongside the current zone status of the metrics they reference"
+  ]
+}

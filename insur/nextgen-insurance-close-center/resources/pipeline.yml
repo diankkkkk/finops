@@ -1,0 +1,29 @@
+resources:
+  pipelines:
+    close_pipeline:
+      name: "[${bundle.target}] NextGen Life — Close Pipeline"
+
+      catalog: ${var.catalog}
+      target: ${var.schema}
+
+      libraries:
+        - notebook:
+            path: ../01_dlt_bronze_ingestion.py
+        - notebook:
+            path: ../02_dlt_silver_reconciliation.py
+        - notebook:
+            path: ../03_dlt_gold_close_metrics.py
+
+      serverless: true
+      continuous: false
+      development: true
+      photon: true
+      channel: current
+
+      configuration:
+        source_catalog: ${var.source_catalog}
+        source_schema: ${var.schema}
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: users

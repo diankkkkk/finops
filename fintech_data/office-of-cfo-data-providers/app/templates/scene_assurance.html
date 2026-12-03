@@ -1,0 +1,58 @@
+{% extends "_layout.html" %}
+{% block title %}Revenue Assurance · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}03{% endblock %}
+{% block scene_title %}Revenue Assurance{% endblock %}
+{% block scene_sub %}Recognized revenue vs. invoiced vs. observed usage — continuous billing reconciliation · {{ catalog }}.{{ gold }}.revenue_assurance_monthly{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" id="assurance-kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Reconciliation status · TTM</h3>
+      <span class="text-[10px] text-db-text-muted">Exposure by status</span>
+    </div>
+    <div class="h-[240px]"><canvas id="assurance-status-chart"></canvas></div>
+  </div>
+  <div class="panel p-5 lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Invoiced vs. recognized vs. unbilled · 24 mo</h3>
+      <span class="text-[10px] text-db-text-muted">Billing alignment over time</span>
+    </div>
+    <div class="h-[240px]"><canvas id="assurance-trend-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Top reconciliation exceptions · current month</h3>
+    <span class="text-[10px] text-db-text-muted">Disputed / under-billed / over-billed · single auditable source</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Client</th>
+        <th class="text-left p-2">Segment · Tier</th>
+        <th class="text-left p-2">Product</th>
+        <th class="text-left p-2">Status</th>
+        <th class="text-right p-2">Recognized</th>
+        <th class="text-right p-2">Invoiced</th>
+        <th class="text-right p-2">Unbilled overage</th>
+        <th class="text-right p-2">Billing Δ</th>
+      </tr></thead>
+      <tbody id="assurance-exceptions-body"><tr><td colspan="8"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-[11px] text-db-text-muted mt-3">
+    Revenue leakage from untracked usage is identified continuously, not at renewal; invoice disputes resolve
+    from one auditable source. Leakage on a data-provider base typically runs 3–8% of the addressable revenue.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/assurance.js"></script>
+{% endblock %}

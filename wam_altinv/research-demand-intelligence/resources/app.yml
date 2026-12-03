@@ -1,0 +1,54 @@
+# The Research Workspace app, managed by the bundle so `bundle deploy` ships it
+# alongside the jobs.
+#
+# The runtime spec (command + env) lives HERE, not in app/app.yaml, so every
+# environment-specific value is driven by bundle variables / app resources and
+# gets substituted per target. This is what makes the app portable across
+# workspaces: change the variables in a target, redeploy, done.
+#   - warehouse + genie ids are injected from the wired app resources (value_from)
+#   - catalog + analyst come from bundle variables (${var.*})
+
+resources:
+  apps:
+    research_workspace:
+      # Must match the blank app the FINS Demo Gateway created for this demo, so the
+      # bundle deploys INTO it instead of creating a second app. (Bundle resource key
+      # stays research_workspace, so `bundle run research_workspace` is unchanged.)
+      name: research-demand-intelligence
+      description: "Investment Research & Demand Intelligence — research & coverage desk cockpit."
+      source_code_path: ../app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: genie-space
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+      config:
+        command:
+          - "python"
+          - "-m"
+          - "uvicorn"
+          - "app:app"
+          - "--host"
+          - "0.0.0.0"
+          - "--port"
+          - "8000"
+        env:
+          # Injected from the wired app resources above — no hardcoded ids.
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: GENIE_SPACE_ID
+            value_from: genie-space
+          # Driven by bundle variables — override per target to move environments.
+          - name: APP_CATALOG
+            value: ${var.catalog}
+          - name: APP_SCHEMA
+            value: ${var.schema}
+          - name: APP_ANALYST_ID
+            value: ${var.analyst_id}
+          - name: BRAND_NAME
+            value: ${var.brand_name}

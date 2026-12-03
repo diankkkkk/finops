@@ -1,0 +1,61 @@
+# Databricks Asset Bundle — fi-research demo (data + ML layer).
+#
+# The Databricks App is deployed from its own bundle (app/databricks.yml). This
+# root bundle covers everything else that can be DAB-deployed:
+#   - the Unity Catalog schema + volumes + registered model      (resources/uc.yml)
+#   - the data-build job (fetch -> SQL layers D1-D10 -> gate)     (resources/jobs.yml)
+#   - the MLflow train/register + eval job                        (resources/jobs.yml)
+#   - the AltSig model-serving endpoint                           (resources/model_serving.yml)
+#
+# Components that cannot be DAB-deployed (Genie space, Knowledge Assistant, MAS
+# supervisor, Lakeview dashboard, Lakebase) are documented in MANUAL_DEPLOY.md.
+#
+# Validate:  databricks bundle validate  -t dev  -p <profile>
+# Deploy:    databricks bundle deploy    -t dev  -p <profile>
+bundle:
+  name: fi-research
+
+include:
+  - resources/uc.yml
+  - resources/jobs.yml
+  - resources/model_serving.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for the demo schema.
+    default: state_street_demo_catalog
+  schema:
+    description: Schema holding the demo Delta tables.
+    default: fi_demo
+  warehouse_id:
+    description: SQL Warehouse ID used by the app and ad-hoc queries.
+    default: 747ac11320499d14
+  demo_as_of:
+    description: The demo "today" anchor date.
+    default: "2026-06-03"
+  start_date:
+    description: Historical start date for the generated time series.
+    default: "2023-01-01"
+  model_name:
+    description: UC registered-model name for the AltSig factor model.
+    default: fi_altsig_factor_model
+  serving_endpoint_name:
+    description: Model-serving endpoint name for the AltSig factor model.
+    default: fi-altsig-factor-model
+
+# Keep build artifacts and vendored deps out of the workspace sync.
+sync:
+  exclude:
+    - app/node_modules
+    - app/client/dist
+    - app/dist
+    - data/out
+
+targets:
+  dev:
+    default: true
+    # No workspace.host committed — it comes from your CLI profile
+    # (`-p <profile>`) or DATABRICKS_HOST, so the bundle carries no workspace URL.
+    # Note: dev-mode name-prefixing is intentionally off — the app and pipeline
+    # reference the shared `${var.catalog}.${var.schema}` namespace by literal name.
+  # A `prod` target is added at promotion time per the FINS Demo Gate SOP.

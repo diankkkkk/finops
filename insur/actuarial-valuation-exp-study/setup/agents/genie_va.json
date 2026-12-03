@@ -1,0 +1,595 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "01f10f402d42131b93ce09348e77451b",
+    "question": [
+     "What's the distribution of fund value by asset types?"
+    ]
+   },
+   {
+    "id": "01f10f402d421ec185151ba00c80e961",
+    "question": [
+     "How does the fund value distribution vary by product type?"
+    ]
+   },
+   {
+    "id": "01f10f402d431799b3c0947664d8835e",
+    "question": [
+     "What's the average fee for each product?"
+    ]
+   },
+   {
+    "id": "01f10f402d441359a5e5a8dd93cf8adb",
+    "question": [
+     "What are the similarities among the worst scenarios for GMWB policies?"
+    ]
+   },
+   {
+    "id": "01f10f402d441d44a95e97c5f63da231",
+    "question": [
+     "How do the various products react to early equity market crashes?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_disc_fac",
+    "column_configs": [
+     {
+      "column_name": "rwpath",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_disc_fac_long",
+    "column_configs": [],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_fund_fee",
+    "column_configs": [
+     {
+      "column_name": "FundNum",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_fund_map",
+    "column_configs": [
+     {
+      "column_name": "FundNum",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_inforce",
+    "column_configs": [
+     {
+      "column_name": "gender",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "productType",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_payoff_seriatim",
+    "column_configs": [],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_products",
+    "column_configs": [
+     {
+      "column_name": "GMDB",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "GMIB",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "GMMB",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "GMWB",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "description",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "productType",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_pv_seriatim",
+    "column_configs": [],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_pv_seriatim_long",
+    "column_configs": [],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   },
+   {
+    "identifier": "__CATALOG__.__SCHEMA__.va_scenarios_cumulative",
+    "column_configs": [
+     {
+      "column_name": "Portfolio",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ],
+    "default_column_config": {
+     "enable_format_assistance": true
+    }
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "01f0bb43bd2712b99e95302e5e05cd19",
+    "content": [
+     "* The worst scenario is defined as having highest present value of payoff\n",
+     "* present value of payoff is calculated as payoff from T0 to T360, cross multiply with T0 to T360 in va_disc_fac"
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "01f0bfdc4a2d1eaba36a006e666cd0d8",
+    "question": [
+     "What's the worst scenario with policies with GMWB policies?"
+    ],
+    "sql": [
+     "WITH gmwbs AS (\n",
+     "  SELECT\n",
+     "    productType\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.`va_products`\n",
+     "  WHERE\n",
+     "    GMWB = 'true'\n",
+     "),\n",
+     "relevant_records AS (\n",
+     "  SELECT\n",
+     "    recordID\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.`va_inforce`\n",
+     "  WHERE\n",
+     "    productType IN (\n",
+     "      SELECT\n",
+     "        productType\n",
+     "      FROM\n",
+     "        gmwbs\n",
+     "    )\n",
+     "),\n",
+     "payoff_pv AS (\n",
+     "  SELECT\n",
+     "    p.rwpath,\n",
+     "    SUM(\n",
+     "      p.T0 * d.T0 + p.T1 * d.T1 + p.T2 * d.T2 + p.T3 * d.T3 + p.T4 * d.T4 + p.T5 * d.T5\n",
+     "      + p.T6 * d.T6\n",
+     "      + p.T7 * d.T7\n",
+     "      + p.T8 * d.T8\n",
+     "      + p.T9 * d.T9\n",
+     "      + p.T10 * d.T10\n",
+     "      + p.T11 * d.T11\n",
+     "      + p.T12 * d.T12\n",
+     "      + p.T13 * d.T13\n",
+     "      + p.T14 * d.T14\n",
+     "      + p.T15 * d.T15\n",
+     "      + p.T16 * d.T16\n",
+     "      + p.T17 * d.T17\n",
+     "      + p.T18 * d.T18\n",
+     "      + p.T19 * d.T19\n",
+     "      + p.T20 * d.T20\n",
+     "      + p.T21 * d.T21\n",
+     "      + p.T22 * d.T22\n",
+     "      + p.T23 * d.T23\n",
+     "      + p.T24 * d.T24\n",
+     "      + p.T25 * d.T25\n",
+     "      + p.T26 * d.T26\n",
+     "      + p.T27 * d.T27\n",
+     "      + p.T28 * d.T28\n",
+     "      + p.T29 * d.T29\n",
+     "      + p.T30 * d.T30\n",
+     "      + p.T31 * d.T31\n",
+     "      + p.T32 * d.T32\n",
+     "      + p.T33 * d.T33\n",
+     "      + p.T34 * d.T34\n",
+     "      + p.T35 * d.T35\n",
+     "      + p.T36 * d.T36\n",
+     "      + p.T37 * d.T37\n",
+     "      + p.T38 * d.T38\n",
+     "      + p.T39 * d.T39\n",
+     "      + p.T40 * d.T40\n",
+     "      + p.T41 * d.T41\n",
+     "      + p.T42 * d.T42\n",
+     "      + p.T43 * d.T43\n",
+     "      + p.T44 * d.T44\n",
+     "      + p.T45 * d.T45\n",
+     "      + p.T46 * d.T46\n",
+     "      + p.T47 * d.T47\n",
+     "      + p.T48 * d.T48\n",
+     "      + p.T49 * d.T49\n",
+     "      + p.T50 * d.T50\n",
+     "      + p.T51 * d.T51\n",
+     "      + p.T52 * d.T52\n",
+     "      + p.T53 * d.T53\n",
+     "      + p.T54 * d.T54\n",
+     "      + p.T55 * d.T55\n",
+     "      + p.T56 * d.T56\n",
+     "      + p.T57 * d.T57\n",
+     "      + p.T58 * d.T58\n",
+     "      + p.T59 * d.T59\n",
+     "      + p.T60 * d.T60\n",
+     "      + p.T61 * d.T61\n",
+     "      + p.T62 * d.T62\n",
+     "      + p.T63 * d.T63\n",
+     "      + p.T64 * d.T64\n",
+     "      + p.T65 * d.T65\n",
+     "      + p.T66 * d.T66\n",
+     "      + p.T67 * d.T67\n",
+     "      + p.T68 * d.T68\n",
+     "      + p.T69 * d.T69\n",
+     "      + p.T70 * d.T70\n",
+     "      + p.T71 * d.T71\n",
+     "      + p.T72 * d.T72\n",
+     "      + p.T73 * d.T73\n",
+     "      + p.T74 * d.T74\n",
+     "      + p.T75 * d.T75\n",
+     "      + p.T76 * d.T76\n",
+     "      + p.T77 * d.T77\n",
+     "      + p.T78 * d.T78\n",
+     "      + p.T79 * d.T79\n",
+     "      + p.T80 * d.T80\n",
+     "      + p.T81 * d.T81\n",
+     "      + p.T82 * d.T82\n",
+     "      + p.T83 * d.T83\n",
+     "      + p.T84 * d.T84\n",
+     "      + p.T85 * d.T85\n",
+     "      + p.T86 * d.T86\n",
+     "      + p.T87 * d.T87\n",
+     "      + p.T88 * d.T88\n",
+     "      + p.T89 * d.T89\n",
+     "      + p.T90 * d.T90\n",
+     "      + p.T91 * d.T91\n",
+     "      + p.T92 * d.T92\n",
+     "      + p.T93 * d.T93\n",
+     "      + p.T94 * d.T94\n",
+     "      + p.T95 * d.T95\n",
+     "      + p.T96 * d.T96\n",
+     "      + p.T97 * d.T97\n",
+     "      + p.T98 * d.T98\n",
+     "      + p.T99 * d.T99\n",
+     "      + p.T100 * d.T100\n",
+     "      + p.T101 * d.T101\n",
+     "      + p.T102 * d.T102\n",
+     "      + p.T103 * d.T103\n",
+     "      + p.T104 * d.T104\n",
+     "      + p.T105 * d.T105\n",
+     "      + p.T106 * d.T106\n",
+     "      + p.T107 * d.T107\n",
+     "      + p.T108 * d.T108\n",
+     "      + p.T109 * d.T109\n",
+     "      + p.T110 * d.T110\n",
+     "      + p.T111 * d.T111\n",
+     "      + p.T112 * d.T112\n",
+     "      + p.T113 * d.T113\n",
+     "      + p.T114 * d.T114\n",
+     "      + p.T115 * d.T115\n",
+     "      + p.T116 * d.T116\n",
+     "      + p.T117 * d.T117\n",
+     "      + p.T118 * d.T118\n",
+     "      + p.T119 * d.T119\n",
+     "      + p.T120 * d.T120\n",
+     "      + p.T121 * d.T121\n",
+     "      + p.T122 * d.T122\n",
+     "      + p.T123 * d.T123\n",
+     "      + p.T124 * d.T124\n",
+     "      + p.T125 * d.T125\n",
+     "      + p.T126 * d.T126\n",
+     "      + p.T127 * d.T127\n",
+     "      + p.T128 * d.T128\n",
+     "      + p.T129 * d.T129\n",
+     "      + p.T130 * d.T130\n",
+     "      + p.T131 * d.T131\n",
+     "      + p.T132 * d.T132\n",
+     "      + p.T133 * d.T133\n",
+     "      + p.T134 * d.T134\n",
+     "      + p.T135 * d.T135\n",
+     "      + p.T136 * d.T136\n",
+     "      + p.T137 * d.T137\n",
+     "      + p.T138 * d.T138\n",
+     "      + p.T139 * d.T139\n",
+     "      + p.T140 * d.T140\n",
+     "      + p.T141 * d.T141\n",
+     "      + p.T142 * d.T142\n",
+     "      + p.T143 * d.T143\n",
+     "      + p.T144 * d.T144\n",
+     "      + p.T145 * d.T145\n",
+     "      + p.T146 * d.T146\n",
+     "      + p.T147 * d.T147\n",
+     "      + p.T148 * d.T148\n",
+     "      + p.T149 * d.T149\n",
+     "      + p.T150 * d.T150\n",
+     "      + p.T151 * d.T151\n",
+     "      + p.T152 * d.T152\n",
+     "      + p.T153 * d.T153\n",
+     "      + p.T154 * d.T154\n",
+     "      + p.T155 * d.T155\n",
+     "      + p.T156 * d.T156\n",
+     "      + p.T157 * d.T157\n",
+     "      + p.T158 * d.T158\n",
+     "      + p.T159 * d.T159\n",
+     "      + p.T160 * d.T160\n",
+     "      + p.T161 * d.T161\n",
+     "      + p.T162 * d.T162\n",
+     "      + p.T163 * d.T163\n",
+     "      + p.T164 * d.T164\n",
+     "      + p.T165 * d.T165\n",
+     "      + p.T166 * d.T166\n",
+     "      + p.T167 * d.T167\n",
+     "      + p.T168 * d.T168\n",
+     "      + p.T169 * d.T169\n",
+     "      + p.T170 * d.T170\n",
+     "      + p.T171 * d.T171\n",
+     "      + p.T172 * d.T172\n",
+     "      + p.T173 * d.T173\n",
+     "      + p.T174 * d.T174\n",
+     "      + p.T175 * d.T175\n",
+     "      + p.T176 * d.T176\n",
+     "      + p.T177 * d.T177\n",
+     "      + p.T178 * d.T178\n",
+     "      + p.T179 * d.T179\n",
+     "      + p.T180 * d.T180\n",
+     "      + p.T181 * d.T181\n",
+     "      + p.T182 * d.T182\n",
+     "      + p.T183 * d.T183\n",
+     "      + p.T184 * d.T184\n",
+     "      + p.T185 * d.T185\n",
+     "      + p.T186 * d.T186\n",
+     "      + p.T187 * d.T187\n",
+     "      + p.T188 * d.T188\n",
+     "      + p.T189 * d.T189\n",
+     "      + p.T190 * d.T190\n",
+     "      + p.T191 * d.T191\n",
+     "      + p.T192 * d.T192\n",
+     "      + p.T193 * d.T193\n",
+     "      + p.T194 * d.T194\n",
+     "      + p.T195 * d.T195\n",
+     "      + p.T196 * d.T196\n",
+     "      + p.T197 * d.T197\n",
+     "      + p.T198 * d.T198\n",
+     "      + p.T199 * d.T199\n",
+     "      + p.T200 * d.T200\n",
+     "      + p.T201 * d.T201\n",
+     "      + p.T202 * d.T202\n",
+     "      + p.T203 * d.T203\n",
+     "      + p.T204 * d.T204\n",
+     "      + p.T205 * d.T205\n",
+     "      + p.T206 * d.T206\n",
+     "      + p.T207 * d.T207\n",
+     "      + p.T208 * d.T208\n",
+     "      + p.T209 * d.T209\n",
+     "      + p.T210 * d.T210\n",
+     "      + p.T211 * d.T211\n",
+     "      + p.T212 * d.T212\n",
+     "      + p.T213 * d.T213\n",
+     "      + p.T214 * d.T214\n",
+     "      + p.T215 * d.T215\n",
+     "      + p.T216 * d.T216\n",
+     "      + p.T217 * d.T217\n",
+     "      + p.T218 * d.T218\n",
+     "      + p.T219 * d.T219\n",
+     "      + p.T220 * d.T220\n",
+     "      + p.T221 * d.T221\n",
+     "      + p.T222 * d.T222\n",
+     "      + p.T223 * d.T223\n",
+     "      + p.T224 * d.T224\n",
+     "      + p.T225 * d.T225\n",
+     "      + p.T226 * d.T226\n",
+     "      + p.T227 * d.T227\n",
+     "      + p.T228 * d.T228\n",
+     "      + p.T229 * d.T229\n",
+     "      + p.T230 * d.T230\n",
+     "      + p.T231 * d.T231\n",
+     "      + p.T232 * d.T232\n",
+     "      + p.T233 * d.T233\n",
+     "      + p.T234 * d.T234\n",
+     "      + p.T235 * d.T235\n",
+     "      + p.T236 * d.T236\n",
+     "      + p.T237 * d.T237\n",
+     "      + p.T238 * d.T238\n",
+     "      + p.T239 * d.T239\n",
+     "      + p.T240 * d.T240\n",
+     "      + p.T241 * d.T241\n",
+     "      + p.T242 * d.T242\n",
+     "      + p.T243 * d.T243\n",
+     "      + p.T244 * d.T244\n",
+     "      + p.T245 * d.T245\n",
+     "      + p.T246 * d.T246\n",
+     "      + p.T247 * d.T247\n",
+     "      + p.T248 * d.T248\n",
+     "      + p.T249 * d.T249\n",
+     "      + p.T250 * d.T250\n",
+     "      + p.T251 * d.T251\n",
+     "      + p.T252 * d.T252\n",
+     "      + p.T253 * d.T253\n",
+     "      + p.T254 * d.T254\n",
+     "      + p.T255 * d.T255\n",
+     "      + p.T256 * d.T256\n",
+     "      + p.T257 * d.T257\n",
+     "      + p.T258 * d.T258\n",
+     "      + p.T259 * d.T259\n",
+     "      + p.T260 * d.T260\n",
+     "      + p.T261 * d.T261\n",
+     "      + p.T262 * d.T262\n",
+     "      + p.T263 * d.T263\n",
+     "      + p.T264 * d.T264\n",
+     "      + p.T265 * d.T265\n",
+     "      + p.T266 * d.T266\n",
+     "      + p.T267 * d.T267\n",
+     "      + p.T268 * d.T268\n",
+     "      + p.T269 * d.T269\n",
+     "      + p.T270 * d.T270\n",
+     "      + p.T271 * d.T271\n",
+     "      + p.T272 * d.T272\n",
+     "      + p.T273 * d.T273\n",
+     "      + p.T274 * d.T274\n",
+     "      + p.T275 * d.T275\n",
+     "      + p.T276 * d.T276\n",
+     "      + p.T277 * d.T277\n",
+     "      + p.T278 * d.T278\n",
+     "      + p.T279 * d.T279\n",
+     "      + p.T280 * d.T280\n",
+     "      + p.T281 * d.T281\n",
+     "      + p.T282 * d.T282\n",
+     "      + p.T283 * d.T283\n",
+     "      + p.T284 * d.T284\n",
+     "      + p.T285 * d.T285\n",
+     "      + p.T286 * d.T286\n",
+     "      + p.T287 * d.T287\n",
+     "      + p.T288 * d.T288\n",
+     "      + p.T289 * d.T289\n",
+     "      + p.T290 * d.T290\n",
+     "      + p.T291 * d.T291\n",
+     "      + p.T292 * d.T292\n",
+     "      + p.T293 * d.T293\n",
+     "      + p.T294 * d.T294\n",
+     "      + p.T295 * d.T295\n",
+     "      + p.T296 * d.T296\n",
+     "      + p.T297 * d.T297\n",
+     "      + p.T298 * d.T298\n",
+     "      + p.T299 * d.T299\n",
+     "      + p.T300 * d.T300\n",
+     "      + p.T301 * d.T301\n",
+     "      + p.T302 * d.T302\n",
+     "      + p.T303 * d.T303\n",
+     "      + p.T304 * d.T304\n",
+     "      + p.T305 * d.T305\n",
+     "      + p.T306 * d.T306\n",
+     "      + p.T307 * d.T307\n",
+     "      + p.T308 * d.T308\n",
+     "      + p.T309 * d.T309\n",
+     "      + p.T310 * d.T310\n",
+     "      + p.T311 * d.T311\n",
+     "      + p.T312 * d.T312\n",
+     "      + p.T313 * d.T313\n",
+     "      + p.T314 * d.T314\n",
+     "      + p.T315 * d.T315\n",
+     "      + p.T316 * d.T316\n",
+     "      + p.T317 * d.T317\n",
+     "      + p.T318 * d.T318\n",
+     "      + p.T319 * d.T319\n",
+     "      + p.T320 * d.T320\n",
+     "      + p.T321 * d.T321\n",
+     "      + p.T322 * d.T322\n",
+     "      + p.T323 * d.T323\n",
+     "      + p.T324 * d.T324\n",
+     "      + p.T325 * d.T325\n",
+     "      + p.T326 * d.T326\n",
+     "      + p.T327 * d.T327\n",
+     "      + p.T328 * d.T328\n",
+     "      + p.T329 * d.T329\n",
+     "      + p.T330 * d.T330\n",
+     "      + p.T331 * d.T331\n",
+     "      + p.T332 * d.T332\n",
+     "      + p.T333 * d.T333\n",
+     "      + p.T334 * d.T334\n",
+     "      + p.T335 * d.T335\n",
+     "      + p.T336 * d.T336\n",
+     "      + p.T337 * d.T337\n",
+     "      + p.T338 * d.T338\n",
+     "      + p.T339 * d.T339\n",
+     "      + p.T340 * d.T340\n",
+     "      + p.T341 * d.T341\n",
+     "      + p.T342 * d.T342\n",
+     "      + p.T343 * d.T343\n",
+     "      + p.T344 * d.T344\n",
+     "      + p.T345 * d.T345\n",
+     "      + p.T346 * d.T346\n",
+     "      + p.T347 * d.T347\n",
+     "      + p.T348 * d.T348\n",
+     "      + p.T349 * d.T349\n",
+     "      + p.T350 * d.T350\n",
+     "      + p.T351 * d.T351\n",
+     "      + p.T352 * d.T352\n",
+     "      + p.T353 * d.T353\n",
+     "      + p.T354 * d.T354\n",
+     "      + p.T355 * d.T355\n",
+     "      + p.T356 * d.T356\n",
+     "      + p.T357 * d.T357\n",
+     "      + p.T358 * d.T358\n",
+     "      + p.T359 * d.T359\n",
+     "    ) AS pv_payoff\n",
+     "  FROM\n",
+     "    `__CATALOG__`.`__SCHEMA__`.`va_payoff_seriatim` p\n",
+     "      CROSS JOIN `__CATALOG__`.`__SCHEMA__`.`va_disc_fac` d\n",
+     "      JOIN relevant_records r\n",
+     "        ON p.recordID = r.recordID\n",
+     "  GROUP BY\n",
+     "    p.rwpath\n",
+     ")\n",
+     "SELECT\n",
+     "  rwpath,\n",
+     "  pv_payoff\n",
+     "FROM\n",
+     "  payoff_pv\n",
+     "ORDER BY\n",
+     "  pv_payoff DESC\n",
+     "LIMIT 1"
+    ]
+   }
+  ]
+ }
+}

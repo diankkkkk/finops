@@ -1,0 +1,6 @@
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+psycopg[binary,pool]==3.3.4
+databricks-sdk==0.133.0
+requests==2.34.2
+dbdemos-tracker==0.1.11

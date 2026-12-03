@@ -1,0 +1,63 @@
+name: anti-financial-crime-suite
+title: Anti‑Financial‑Crime Suite (Banking & Payments)
+tagline: One AFC platform. No silos. No hand-offs
+description: End-to-end banking anti‑financial‑crime narrative delivered as a Databricks
+  App, spanning onboarding/KYC, real-time payment screening, transaction monitoring,
+  investigations, and regulatory filing. It demonstrates governed data, auditable
+  agent workflows (with trace inspection), and executive insights so teams can run
+  the full compliance lifecycle on one platform.
+sub_industry: banking_payments
+use_cases:
+- KYC onboarding
+- Real-time payment screening
+- Transaction monitoring
+- Case investigation & EDD
+- Regulatory reporting (SAR/STR)
+databricks_features:
+- Databricks Apps
+- Unity Catalog (Governance)
+- Lakebase
+- Model Serving
+- AI/BI Dashboards
+- AI/BI Genie
+- Machine Learning (MLflow)
+- Streaming
+personas:
+- AFC / BSA Operations Leader
+- Money Laundering Reporting Officer (MLRO)
+- Financial Crime Investigator
+- Transaction Monitoring Analyst
+- Compliance Officer
+business_value: Financial-crime teams face rising alert volumes, fragmented tooling,
+  and strict regulatory filing timelines that increase false positives and operational
+  risk. This demo shows how a unified lakehouse workflow can reduce manual reconciliation,
+  prioritize work by regulatory urgency, and produce an auditable, traceable path
+  from detection through investigation to timely regulatory filing.
+data: Synthetic banking datasets covering customers (individuals and legal entities),
+  onboarding evidence and verification artifacts, sanctions/PEP/watchlist and adverse-media
+  reference lists, transactions and payment messages, alerts/cases/evidence, and regulatory
+  report records. Data is regenerated via automated setup and seeding jobs, with a
+  live streaming component generating payment messages for real-time screening and
+  mirrored operational tables for app interactions.
+architecture: A Databricks Asset Bundle deploys a FastAPI-based Databricks App that
+  orchestrates multiple scenes backed by Delta Lake tables governed in Unity Catalog.
+  Streaming generates live payment events for screening; Lakebase provides operational
+  state and synced tables for interactive experiences; Model Serving powers LLM-driven
+  reasoning and transcription; MLflow captures traces that feed an Agent Ledger with
+  Vector Search and in-app exploration; AI/BI Dashboards and Genie provide executive
+  metrics and natural-language access over governed data.
+builders:
+- name: Michael Uryukin
+  handle: michael.uryukin@databricks.com
+- name: Alasdair Anderson
+  handle: alasdair.anderson@databricks.com
+- name: Simon Kuijpers
+  handle: simon.kuijpers@databricks.com
+- name: Bart Prikker
+  handle: bart.prikker@databricks.com
+- name: Anant Pingle
+  handle: anant.pingle@databricks.com
+owner: michael.uryukin@databricks.com
+repo_url: https://github.com/databricks-field-eng/afc-suite
+app_url: ''
+dbdemos_tracker_id: fins-anti-financial-crime-suite

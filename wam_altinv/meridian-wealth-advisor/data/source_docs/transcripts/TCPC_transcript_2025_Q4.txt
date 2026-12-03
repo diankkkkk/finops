@@ -1,0 +1,58 @@
+BlackRock TCP Capital Corp. (TCPC)
+Q4 Fiscal Year 2025 Earnings Conference Call
+Date: February 27, 2026
+[SYNTHETIC TRANSCRIPT — FOR DEMONSTRATION PURPOSES ONLY]
+
+-------------------------------------------------------------------
+PREPARED REMARKS
+-------------------------------------------------------------------
+
+OPERATOR:
+Good morning and welcome to the BlackRock TCP Capital Corp. fourth quarter 2025 earnings conference call. Joining us today are the Company's Chief Executive Officer and Chief Financial Officer. Following prepared remarks, we will open the line for questions.
+
+CHIEF EXECUTIVE OFFICER:
+Thank you, and good morning, everyone. I want to be direct with you today, because the fourth quarter was, without question, a difficult and disappointing period for TCPC. Net asset value per share declined 18.8% quarter-over-quarter, ending Q4 2025 at $7.07 per share. That is the steepest single-quarter NAV decline in our history, and I will not sugarcoat it.
+
+The decline was driven by realized and unrealized losses that were concentrated across six issuers in our private credit portfolio. These were names where operating performance deteriorated faster than our downside cases anticipated, and where we made the decision to mark positions down to reflect current enterprise values and, in several cases, to place loans on non-accrual status. As a result, non-accruals rose to 9.7% of the portfolio at cost as of quarter-end.
+
+I recognize that these results fall short of what we and our shareholders expect. Our tone this morning is appropriately cautious. We believe the six affected issuers represent an identifiable set of exposures rather than a broad-based collapse in credit quality, but we are not going to declare victory, and we cannot rule out additional marks as these situations play out.
+
+CHIEF FINANCIAL OFFICER:
+Thank you. Let me add detail on the balance sheet and the distribution. As the CEO noted, NAV per share fell 18.8% in the fourth quarter to $7.07. Because net assets contracted while our borrowings remained broadly stable, net regulatory leverage climbed to 1.41x at year-end. That is above where we want to operate, and reducing leverage back toward our target range is a top priority for 2026.
+
+The elevated non-accrual load — again, 9.7% of the portfolio at cost — meaningfully reduced our recurring interest income and pressured net investment income this quarter. In light of that reduction, and after careful deliberation, the Board approved a reduction of our quarterly distribution. The Q1 2026 dividend has been cut to $0.17 per share. We believe this reset level better reflects the sustainable, core earnings power of the portfolio as it stands today. We view a right-sized distribution as more prudent than continuing to over-distribute against a diminished earnings base.
+
+Looking ahead, we are pursuing selective de-risking, including trimming portions of the private credit allocation, and we will provide updates as those actions progress.
+
+-------------------------------------------------------------------
+QUESTION AND ANSWER
+-------------------------------------------------------------------
+
+ANALYST 1:
+Thanks for the candor. Can you help us understand how concentrated the damage was? Was this really just six names, or is it broader?
+
+CHIEF EXECUTIVE OFFICER:
+It was concentrated across six issuers. Those six drove the bulk of the realized and unrealized losses this quarter. We have gone name-by-name through the rest of the book, and while the macro environment remains challenging, we do not see the same acute stress elsewhere today. That said, given the 18.8% NAV decline, we are watching the broader portfolio very closely, and our tone is deliberately cautious.
+
+ANALYST 2:
+On the dividend cut to $0.17 — how confident are you that this level holds, and what does it assume about non-accruals?
+
+CHIEF FINANCIAL OFFICER:
+The $0.17 quarterly distribution is set against our current core earnings, which already reflect non-accruals at 9.7% of the portfolio at cost. In other words, we sized it off a diminished base rather than assuming a quick recovery. If the six affected issuers stabilize and some loans return to accrual status, that would create upside. But we sized the $0.17 to be sustainable under current conditions, not best-case conditions.
+
+ANALYST 3:
+Leverage at 1.41x is elevated. Walk us through the path back down.
+
+CHIEF FINANCIAL OFFICER:
+Correct — net regulatory leverage ended the quarter at 1.41x, and mechanically a chunk of that increase came from NAV contraction rather than new borrowing. The path down is twofold: first, selective realizations and de-risking within private credit; and second, rebuilding net assets over time as the portfolio stabilizes. We remain in compliance with our asset coverage requirements, but bringing leverage back toward target is a clear focus.
+
+ANALYST 4:
+Last one — how should we think about NAV from here after the drop to $7.07?
+
+CHIEF EXECUTIVE OFFICER:
+We took what we believe are appropriate marks to reach the $7.07 NAV per share, reflecting the 18.8% decline. Our honest view is that the range of outcomes remains wide. We are not going to promise a floor. What I can commit to is transparency: we will keep you informed on the six issuers, on non-accruals, and on our leverage each quarter. Thank you all for joining.
+
+OPERATOR:
+This concludes today's call. Thank you for your participation.
+
+[END OF SYNTHETIC TRANSCRIPT]

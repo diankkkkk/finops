@@ -1,0 +1,420 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Customer Q&A Assistant</h1>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="alert alert-light rounded shadow-sm p-4 mb-4">
+        Welcome, {{ user }}. The Customer Q&A Assistant helps you prepare professional responses to client inquiries. Select a client, choose a question type, and generate AI-powered sample responses based on the portfolio data.
+    </div>
+    
+    <!-- Step 1: Client Selection -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Step 1: Select Client</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/workflow">
+                <div class="form-group">
+                    <label for="client_name">Client Name</label>
+                    <select class="form-control" id="client_name" name="client_name">
+                        {% for client in clients %}
+                        <option value="{{ client }}" {% if data.client_name == client %}selected{% endif %}>{{ client }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <input type="hidden" name="action" value="select_client">
+                <button type="submit" class="btn btn-primary mt-4">Load Client Information</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client Information Section (only show if client has been selected) -->
+    {% if data.client_name and data.client_loaded %}
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">Client Information</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Client Details -->
+                <div class="col-md-6">
+                    <h6><strong>Personal Information</strong></h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr><td><strong>Client Name:</strong></td><td>{{ data.client_name }}</td></tr>
+                                <tr><td><strong>Portfolio ID:</strong></td><td>{{ data.portfolio_id }}</td></tr>
+                                <tr><td><strong>Expected Return:</strong></td><td>{{ "%.2f"|format(data.expected_return) }}%</td></tr>
+                                <tr><td><strong>Benchmark:</strong></td><td>{{ data.benchmark }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Summary -->
+                <div class="col-md-6">
+                    <h6><strong>Portfolio Summary</strong></h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless">
+                            <tbody>
+                                <tr><td><strong>Total Assets:</strong></td><td>${{ "{:,.2f}".format(data.total_assets) }}</td></tr>
+                                <tr><td><strong>Annualized Return:</strong></td><td>{{ "%.2f"|format(data.ytd_return) }}%</td></tr>
+                                <tr><td><strong>Portfolio Manager:</strong></td><td>{{ data.portfolio_manager }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+            
+    <!-- Step 2: Question Selection -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Step 2: Customer Question</h4>
+                            </div>
+        <div class="card-body">
+            <form method="post" action="/workflow">
+                <input type="hidden" name="client_name" value="{{ data.client_name }}">
+                <input type="hidden" name="action" value="process_question">
+                
+                <div class="form-group">
+                    <label for="question_type"><strong>Select Question Type</strong></label>
+                    <select class="form-control" id="question_type" name="question_type" onchange="updateCustomQuestionBox()">
+                        <option value="">-- Select a question type --</option>
+                        <option value="performance">Portfolio Performance Inquiry</option>
+                        <option value="allocation">Asset Allocation Question</option>
+                        <option value="risk">Risk Assessment Inquiry</option>
+                        <option value="rebalancing">Rebalancing Recommendations</option>
+                        <option value="market">Market Conditions & Strategy</option>
+                        <option value="custom">Custom Question</option>
+                    </select>
+                            </div>
+                
+                <!-- Custom Question Input Box -->
+                <div id="custom-question-box" class="mt-3" style="display: none;">
+                    <div class="form-group">
+                        <label for="custom_question"><strong>Enter Custom Question</strong></label>
+                        <textarea class="form-control" id="custom_question" name="custom_question" rows="4" placeholder="Enter the specific question from your client..."></textarea>
+                        </div>
+                    </div>
+                
+                <button type="submit" class="btn btn-success mt-4">
+                    <i class="fas fa-magic"></i> Generate Response
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Generated Response Section -->
+    {% if data.response_generated %}
+    <div class="card mb-4 border-success">
+        <div class="card-header bg-success text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-check-circle"></i> AI-Generated Sample Response
+                </h4>
+            <div>
+                    <button class="btn btn-light btn-sm mr-2" onclick="copyResponse()">
+                        <i class="fas fa-copy"></i> Copy
+                </button>
+                    <button class="btn btn-light btn-sm mr-2" onclick="downloadResponse()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-light btn-sm" onclick="openRefineModal()">
+                        <i class="fas fa-edit"></i> Refine
+                </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Question Type:</strong> {{ data.question_type_display }}
+            </div>
+
+            <div class="response-container">
+                <div id="response-preview" class="p-4 bg-light border rounded">
+                    <pre id="response-text" style="white-space: pre-wrap; font-family: 'Inter', sans-serif; font-size: 14px;">{{ data.response_text }}</pre>
+        </div>
+    </div>
+
+            <div class="mt-4">
+                <h6><strong>Response Metadata</strong></h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Generated: {{ data.generated_time }}</small>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Word Count: {{ data.word_count }}</small>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Tone: Professional</small>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+    <!-- Alternative Responses -->
+    <div class="card mb-4" id="tone-variations-card">
+        <div class="card-header">
+            <h4>Alternative Response Variations</h4>
+            </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">Generate different variations of the response with varying tones and styles.</p>
+            
+            <div id="tone-loading" class="text-center py-4" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+            </div>
+                <p class="mt-2">Generating variation...</p>
+            </div>
+
+            <div id="tone-buttons">
+            <div class="row">
+                <div class="col-md-4">
+                        <button type="button" onclick="generateToneVariation('formal')" class="btn btn-outline-primary btn-block mb-2">
+                            <i class="fas fa-briefcase"></i> More Formal
+                        </button>
+                </div>
+                <div class="col-md-4">
+                        <button type="button" onclick="generateToneVariation('friendly')" class="btn btn-outline-primary btn-block mb-2">
+                            <i class="fas fa-smile"></i> More Friendly
+                        </button>
+                </div>
+                <div class="col-md-4">
+                        <button type="button" onclick="generateToneVariation('concise')" class="btn btn-outline-primary btn-block mb-2">
+                            <i class="fas fa-compress"></i> More Concise
+                        </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    {% endif %}
+
+</main>
+
+<!-- Refine Response Modal -->
+<div class="modal fade" id="refineResponseModal" tabindex="-1" role="dialog" aria-labelledby="refineResponseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="refineResponseModalLabel">
+                    <i class="fas fa-edit"></i> Refine Response
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                    <div class="form-group">
+                    <label for="refinement-instructions"><strong>What would you like to change?</strong></label>
+                    <textarea class="form-control" id="refinement-instructions" rows="4" placeholder="E.g., 'Make it shorter', 'Add more details about fees', 'Use simpler language'..."></textarea>
+                    </div>
+                    <div class="mt-3">
+                    <button type="button" class="btn btn-primary" onclick="applyRefinement()">
+                        <i class="fas fa-magic"></i> Apply Refinement
+                        </button>
+</div>
+
+                <div id="refinement-loading" class="text-center py-4" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+                    <p class="mt-2">Refining response...</p>
+        </div>
+        </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.response-container {
+    position: relative;
+}
+
+.response-container pre {
+    margin: 0;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.card-header h4 {
+    margin-bottom: 0;
+}
+</style>
+
+<script>
+// Store client data for tone variations
+const clientData = {
+    client_name: "{{ data.client_name }}",
+    question_type: "{{ data.question_type }}",
+    custom_question: "{{ data.custom_question }}"
+};
+
+// Scroll to response section if a response was just generated
+window.addEventListener('DOMContentLoaded', function() {
+    {% if data.response_generated %}
+    const responseCard = document.querySelector('.border-success');
+    if (responseCard) {
+    setTimeout(() => {
+            responseCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    }
+    {% endif %}
+});
+
+function updateCustomQuestionBox() {
+    const questionType = document.getElementById('question_type').value;
+    const customBox = document.getElementById('custom-question-box');
+    
+    if (questionType === 'custom') {
+        customBox.style.display = 'block';
+        } else {
+        customBox.style.display = 'none';
+        }
+}
+
+function generateToneVariation(tone) {
+    // Show loading indicator
+    document.getElementById('tone-loading').style.display = 'block';
+    document.getElementById('tone-buttons').style.display = 'none';
+    
+    // Create form data
+    const formData = new FormData();
+    formData.append('client_name', clientData.client_name);
+    formData.append('question_type', clientData.question_type);
+    formData.append('action', 'generate_variation');
+    formData.append('tone', tone);
+    
+    // Send AJAX request
+    fetch('/workflow', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Parse the response HTML to extract the new response text
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newResponseText = doc.querySelector('#response-text');
+        const newGeneratedTime = doc.querySelector('.text-muted');
+        const newWordCount = doc.querySelectorAll('.text-muted')[1];
+        
+        if (newResponseText) {
+            // Update the response text without scrolling
+            document.getElementById('response-text').textContent = newResponseText.textContent;
+            
+            // Update metadata if available
+            if (newGeneratedTime) {
+                document.querySelectorAll('.text-muted')[0].textContent = newGeneratedTime.textContent;
+            }
+            if (newWordCount) {
+                document.querySelectorAll('.text-muted')[1].textContent = newWordCount.textContent;
+        }
+        }
+        
+        // Hide loading, show buttons
+        document.getElementById('tone-loading').style.display = 'none';
+        document.getElementById('tone-buttons').style.display = 'block';
+    })
+    .catch(error => {
+        console.error('Error generating tone variation:', error);
+        alert('Failed to generate tone variation. Please try again.');
+        
+        // Hide loading, show buttons
+        document.getElementById('tone-loading').style.display = 'none';
+        document.getElementById('tone-buttons').style.display = 'block';
+    });
+}
+
+function copyResponse() {
+    const responseText = document.getElementById('response-text').textContent;
+    navigator.clipboard.writeText(responseText).then(() => {
+        // Show temporary success message
+        const button = event.target.closest('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        button.classList.remove('btn-light');
+        button.classList.add('btn-success');
+        
+        setTimeout(() => {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-light');
+        }, 2000);
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+        alert('Failed to copy to clipboard');
+    });
+}
+
+function downloadResponse() {
+    const responseText = document.getElementById('response-text').textContent;
+    const blob = new Blob([responseText], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'client-response-' + new Date().toISOString().split('T')[0] + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+function openRefineModal() {
+    $('#refineResponseModal').modal('show');
+}
+
+function applyRefinement() {
+    const instructions = document.getElementById('refinement-instructions').value.trim();
+    if (!instructions) {
+        alert('Please enter refinement instructions.');
+        return;
+    }
+    
+    // Show loading
+    document.getElementById('refinement-loading').style.display = 'block';
+    
+    // Send refinement request
+    fetch('/refine_response', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            instructions: instructions,
+            original_response: document.getElementById('response-text').textContent
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('refinement-loading').style.display = 'none';
+        if (data.success) {
+            document.getElementById('response-text').textContent = data.refined_response;
+            $('#refineResponseModal').modal('hide');
+            document.getElementById('refinement-instructions').value = '';
+        } else {
+            alert('Failed to refine response. Please try again.');
+        }
+    })
+    .catch(error => {
+        document.getElementById('refinement-loading').style.display = 'none';
+        console.error('Error:', error);
+        alert('An error occurred while refining the response.');
+    });
+}
+</script>
+
+{% endblock %}

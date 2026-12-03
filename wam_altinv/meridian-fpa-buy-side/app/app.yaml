@@ -1,0 +1,28 @@
+command:
+  - uvicorn
+  - backend.app:app
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8000"
+
+env:
+  - name: MERIDIAN_CATALOG
+    value: wam_altinv
+  - name: MERIDIAN_SCHEMA
+    value: meridian_fpa_buy_side
+  # The SQL warehouse is attached as an app resource named "sql-warehouse"; valueFrom
+  # injects its id at runtime. Genie space + agent endpoint IDs are filled in per deployment
+  # (setup writes them once the Genie space / MAS endpoint are created in the workspace).
+  - name: MERIDIAN_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: MERIDIAN_GENIE_SPACE_ID
+    value: ""
+  - name: MERIDIAN_AGENT_ENDPOINT
+    value: ""
+  # Investor Day Supervisor Agent (MAS) endpoint — optional. The "Prep Investor Day" button
+  # calls the underlying UC functions per-step (fast, via the sql-warehouse resource) and does
+  # NOT need this. This only powers the dedicated /api/investor-day/agent/run "real supervisor"
+  # route. Set it to your MAS serving endpoint name once created.
+  - name: MERIDIAN_MAS_ENDPOINT
+    value: ""

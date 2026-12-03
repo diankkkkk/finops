@@ -1,0 +1,10 @@
+# Agent Ledger app — self-contained runtime deps. Unlike the KYC intake app, the ledger app imports
+# NEITHER agent_framework NOR kyc (it reads the ledger's Lakebase tables via psycopg + the SDK and
+# serves the pre-built React __dist__), so there is no shared-wheel install here — just its own deps.
+# Kept in lock-step with the upstream fork source (agent_ledger/src/requirements.txt).
+fastapi==0.141.1
+pydantic-settings==2.15.0
+uvicorn==0.52.4
+databricks-sdk==0.133.0
+psycopg[binary]==3.3.4
+dbdemos-tracker==0.1.11

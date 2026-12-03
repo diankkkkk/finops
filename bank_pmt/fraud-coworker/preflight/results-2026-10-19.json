@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-19",
+  "host": "<workspace-url>",
+  "rtm_runtime": "19.x-scala2.13",
+  "ray_runtime": "19.x-cpu-ml-scala2.13",
+  "node_type": "c5d.xlarge",
+  "probe_runtimes": [
+    "18.x-scala2.13"
+  ],
+  "job_run_id": 455469606378397,
+  "serving": {
+    "endpoint_ready": true,
+    "note_ready_time": "create_and_wait hit a 5-minute SDK wait before READY; endpoint reached READY on its own",
+    "client_latency_ms_p50": 122.4,
+    "client_latency_ms_max": 171.0,
+    "note": "client-side from the laptop over the internet; not the T1 measurement",
+    "pass": true,
+    "endpoint_deleted": true
+  },
+  "rtm_probe0": {
+    "result_state": "RunResultState.FAILED",
+    "detail": {
+      "spark_version": "4.1.0",
+      "dbr": "18.3",
+      "num_input_rows_last_progress": 0,
+      "micro_batch_plan": false,
+      "plan_checked": false,
+      "latency_ms": null,
+      "pass": false
+    },
+    "error": "SystemExit: RTM preflight failed: {\"spark_version\": \"4.1.0\", \"dbr\": \"18.3\", \"num_input_rows_last_progress\": 0, \"micro_batch_plan\": false, \"plan_checked\": false, \"latency_ms\": null, \"pass\": false}",
+    "pass": false
+  },
+  "rtm": {
+    "result_state": "RunResultState.SUCCESS",
+    "detail": {
+      "spark_version": "4.2.0",
+      "dbr": "19.9",
+      "num_input_rows_last_progress": 14175,
+      "micro_batch_plan": false,
+      "plan_checked": false,
+      "latency_ms": {
+        "addBatch": 62496,
+        "collectSourceMetrics": 6,
+        "commitOffsets": 44,
+        "getBatch": 8,
+        "latestOffset": 11,
+        "queryPlanning": 8185,
+        "triggerExecution": 71225,
+        "walCommit": 81
+      },
+      "pass": true
+    },
+    "error": null,
+    "pass": true
+  },
+  "ray": {
+    "result_state": "RunResultState.SUCCESS",
+    "detail": {
+      "dbr": "19.9",
+      "ray_version": "2.37.0",
+      "results": [
+        0,
+        1,
+        4,
+        9,
+        16,
+        25,
+        36,
+        49
+      ],
+      "pass": true
+    },
+    "error": null,
+    "pass": true
+  },
+  "pass": true
+}

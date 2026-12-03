@@ -1,0 +1,2014 @@
+{
+  "components": {
+    "schemas": {
+      "Approval": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approved_by": {
+            "title": "Approved By",
+            "type": "string"
+          },
+          "proposal_hash": {
+            "title": "Proposal Hash",
+            "type": "string"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "proposal_id",
+          "proposal_hash",
+          "approved_by",
+          "approved_at"
+        ],
+        "title": "Approval",
+        "type": "object"
+      },
+      "ApproveIn": {
+        "additionalProperties": false,
+        "description": "The approver confirms the exact proposal they read (D13: the approval must match the proposal).",
+        "properties": {
+          "proposal_hash": {
+            "title": "Proposal Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_hash"
+        ],
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "ApproveOut": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/Approval"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalOut"
+          },
+          "routing_version": {
+            "title": "Routing Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal",
+          "approval",
+          "routing_version"
+        ],
+        "title": "ApproveOut",
+        "type": "object"
+      },
+      "AssetLink": {
+        "additionalProperties": false,
+        "description": "One Databricks page the demo runs on, for the account menu's list. `url` is built on the runtime's host.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "genie",
+              "serving_endpoint",
+              "catalog",
+              "warehouse",
+              "lakebase",
+              "job"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "kind",
+          "url"
+        ],
+        "title": "AssetLink",
+        "type": "object"
+      },
+      "AssetsOut": {
+        "additionalProperties": false,
+        "description": "Where the app's real assets are, for the provenance chips' links. `workspace_host` is the runtime's own\nDATABRICKS_HOST, set only in live mode; with it unset no chip links anywhere (the chips still show, unlinked).\n`links` is the same map as Databricks pages, empty without a host.",
+        "properties": {
+          "catalog": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog"
+          },
+          "genie_space_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genie Space Id"
+          },
+          "job_ids": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "default": {},
+            "title": "Job Ids",
+            "type": "object"
+          },
+          "lakebase_project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lakebase Project Id"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AssetLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "scoring_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scoring Endpoint"
+          },
+          "workspace_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Host"
+          }
+        },
+        "title": "AssetsOut",
+        "type": "object"
+      },
+      "AuthContext": {
+        "additionalProperties": false,
+        "description": "What the scoring call doesn't carry: account facts, ground truth, and the host's outcome.",
+        "properties": {
+          "account_tier": {
+            "enum": [
+              "standard",
+              "gold",
+              "platinum",
+              "enterprise"
+            ],
+            "title": "Account Tier",
+            "type": "string"
+          },
+          "auth_status": {
+            "enum": [
+              "approved",
+              "declined",
+              "referral"
+            ],
+            "title": "Auth Status",
+            "type": "string"
+          },
+          "cardholder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cardholder Name"
+          },
+          "is_fraud": {
+            "title": "Is Fraud",
+            "type": "boolean"
+          },
+          "is_hero_cohort": {
+            "title": "Is Hero Cohort",
+            "type": "boolean"
+          },
+          "label_source": {
+            "title": "Label Source",
+            "type": "string"
+          },
+          "merchant_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant City"
+          },
+          "merchant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant Name"
+          },
+          "merchant_utc_offset_min": {
+            "title": "Merchant Utc Offset Min",
+            "type": "integer"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "response_code": {
+            "title": "Response Code",
+            "type": "string"
+          },
+          "rules_fired": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules Fired",
+            "type": "array"
+          },
+          "tenure_days": {
+            "title": "Tenure Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account_tier",
+          "tenure_days",
+          "is_hero_cohort",
+          "is_fraud",
+          "label_source",
+          "auth_status",
+          "response_code",
+          "rules_fired",
+          "cardholder_name",
+          "merchant_name",
+          "merchant_city",
+          "merchant_utc_offset_min"
+        ],
+        "title": "AuthContext",
+        "type": "object"
+      },
+      "AuthorizationOut": {
+        "additionalProperties": false,
+        "description": "One scored authorization: the request as sent, the response as returned, plus context.",
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/AuthContext"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ScoringRequest"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ScoringResponse"
+          }
+        },
+        "required": [
+          "request",
+          "response",
+          "context"
+        ],
+        "title": "AuthorizationOut",
+        "type": "object"
+      },
+      "ComparisonOut": {
+        "additionalProperties": false,
+        "properties": {
+          "hero_segments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hero Segments",
+            "type": "array"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentMetric"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window",
+          "sources",
+          "hero_segments",
+          "segments"
+        ],
+        "title": "ComparisonOut",
+        "type": "object"
+      },
+      "ErrorOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
+      },
+      "FeedOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "data_mode": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Data Mode",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "routing_version": {
+            "title": "Routing Version",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "streaming": {
+            "title": "Streaming",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "streaming",
+          "cursor",
+          "total",
+          "routing_version",
+          "data_mode"
+        ],
+        "title": "FeedOut",
+        "type": "object"
+      },
+      "FeedStateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "streaming": {
+            "title": "Streaming",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "streaming",
+          "cursor"
+        ],
+        "title": "FeedStateOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InhouseReason": {
+        "additionalProperties": false,
+        "properties": {
+          "contribution": {
+            "title": "Contribution",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "raises_risk",
+              "lowers_risk"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "value",
+          "contribution",
+          "direction"
+        ],
+        "title": "InhouseReason",
+        "type": "object"
+      },
+      "MeOut": {
+        "additionalProperties": false,
+        "properties": {
+          "data_mode": {
+            "enum": [
+              "mock",
+              "live"
+            ],
+            "title": "Data Mode",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "groups": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roles": {
+            "default": [],
+            "items": {
+              "enum": [
+                "approver",
+                "auditor"
+              ],
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "routing_role": {
+            "anyOf": [
+              {
+                "const": "approver",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routing Role"
+          },
+          "runs_on": {
+            "default": false,
+            "title": "Runs On",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "headers",
+              "mock_default"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "source",
+          "data_mode"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "additionalProperties": false,
+        "properties": {
+          "applied_routing_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Routing Version"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Approval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_rows": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingRow"
+            },
+            "title": "Current Rows",
+            "type": "array"
+          },
+          "finding": {
+            "title": "Finding",
+            "type": "string"
+          },
+          "proposal_hash": {
+            "title": "Proposal Hash",
+            "type": "string"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "proposed_rows": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingRow"
+            },
+            "title": "Proposed Rows",
+            "type": "array"
+          },
+          "quorum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuorumOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replay": {
+            "$ref": "#/components/schemas/Replay"
+          },
+          "segment_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Segment Codes",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "pending_approval",
+              "approved",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "superseded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded Reason"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "trail": {
+            "items": {
+              "$ref": "#/components/schemas/TrailRow"
+            },
+            "title": "Trail",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "proposal_hash",
+          "created_at",
+          "proposed_by",
+          "title",
+          "finding",
+          "segment_codes",
+          "current_rows",
+          "proposed_rows",
+          "replay",
+          "trail",
+          "status"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposals"
+        ],
+        "title": "ProposalsOut",
+        "type": "object"
+      },
+      "Replay": {
+        "additionalProperties": false,
+        "properties": {
+          "approvals_recovered": {
+            "title": "Approvals Recovered",
+            "type": "integer"
+          },
+          "avg_fraud_amount": {
+            "title": "Avg Fraud Amount",
+            "type": "number"
+          },
+          "avg_ticket": {
+            "title": "Avg Ticket",
+            "type": "number"
+          },
+          "fraud_caught_baseline": {
+            "title": "Fraud Caught Baseline",
+            "type": "integer"
+          },
+          "fraud_caught_proposed": {
+            "title": "Fraud Caught Proposed",
+            "type": "integer"
+          },
+          "fraud_loss_delta": {
+            "title": "Fraud Loss Delta",
+            "type": "number"
+          },
+          "interchange_rate": {
+            "title": "Interchange Rate",
+            "type": "number"
+          },
+          "representative": {
+            "title": "Representative",
+            "type": "boolean"
+          },
+          "revenue_kept": {
+            "title": "Revenue Kept",
+            "type": "number"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window",
+          "approvals_recovered",
+          "fraud_caught_baseline",
+          "fraud_caught_proposed",
+          "fraud_loss_delta",
+          "avg_fraud_amount",
+          "avg_ticket",
+          "interchange_rate",
+          "revenue_kept",
+          "representative"
+        ],
+        "title": "Replay",
+        "type": "object"
+      },
+      "RoutingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "routing_version": {
+            "title": "Routing Version",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "routing_version",
+          "rows"
+        ],
+        "title": "RoutingOut",
+        "type": "object"
+      },
+      "RoutingRow": {
+        "additionalProperties": false,
+        "properties": {
+          "deciding_source": {
+            "title": "Deciding Source",
+            "type": "string"
+          },
+          "decline_threshold": {
+            "title": "Decline Threshold",
+            "type": "number"
+          },
+          "fraud_rule_id": {
+            "title": "Fraud Rule Id",
+            "type": "integer"
+          },
+          "review_threshold": {
+            "title": "Review Threshold",
+            "type": "number"
+          },
+          "rule_version_id": {
+            "title": "Rule Version Id",
+            "type": "integer"
+          },
+          "segment_code": {
+            "title": "Segment Code",
+            "type": "string"
+          },
+          "static_rules": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Static Rules",
+            "type": "array"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_code",
+          "deciding_source",
+          "decline_threshold",
+          "review_threshold",
+          "static_rules",
+          "fraud_rule_id",
+          "rule_version_id",
+          "version_number",
+          "updated_at"
+        ],
+        "title": "RoutingRow",
+        "type": "object"
+      },
+      "RoutingWriteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "proposal_id": {
+            "title": "Proposal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id"
+        ],
+        "title": "RoutingWriteIn",
+        "type": "object"
+      },
+      "RoutingWriteOut": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "routing_version": {
+            "title": "Routing Version",
+            "type": "string"
+          },
+          "segment_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Segment Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "routing_version",
+          "segment_codes",
+          "approval_id"
+        ],
+        "title": "RoutingWriteOut",
+        "type": "object"
+      },
+      "ScoringRequest": {
+        "additionalProperties": false,
+        "description": "One `dataframe_records` entry.",
+        "properties": {
+          "amount_requested": {
+            "title": "Amount Requested",
+            "type": "number"
+          },
+          "authorization_id": {
+            "exclusiveMaximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Authorization Id",
+            "type": "integer"
+          },
+          "card_type": {
+            "enum": [
+              "credit",
+              "debit",
+              "prepaid",
+              "commercial",
+              "corporate"
+            ],
+            "title": "Card Type",
+            "type": "string"
+          },
+          "cardholder_account_id": {
+            "title": "Cardholder Account Id",
+            "type": "integer"
+          },
+          "currency_code": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "is_card_present": {
+            "title": "Is Card Present",
+            "type": "boolean"
+          },
+          "is_cross_border": {
+            "title": "Is Cross Border",
+            "type": "boolean"
+          },
+          "merchant_category_code": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Merchant Category Code",
+            "type": "string"
+          },
+          "network_di_reason_code": {
+            "title": "Network Di Reason Code",
+            "type": "string"
+          },
+          "network_di_score": {
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Network Di Score",
+            "type": "number"
+          },
+          "pan_record_id": {
+            "title": "Pan Record Id",
+            "type": "integer"
+          },
+          "payment_channel": {
+            "enum": [
+              "pos",
+              "online",
+              "mobile"
+            ],
+            "title": "Payment Channel",
+            "type": "string"
+          },
+          "replay_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replay Ref"
+          },
+          "request_timestamp": {
+            "title": "Request Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorization_id",
+          "pan_record_id",
+          "cardholder_account_id",
+          "request_timestamp",
+          "amount_requested",
+          "currency_code",
+          "merchant_category_code",
+          "payment_channel",
+          "is_card_present",
+          "is_cross_border",
+          "card_type",
+          "network_di_score",
+          "network_di_reason_code"
+        ],
+        "title": "ScoringRequest",
+        "type": "object"
+      },
+      "ScoringResponse": {
+        "additionalProperties": false,
+        "description": "One `predictions` entry.",
+        "properties": {
+          "authorization_id": {
+            "title": "Authorization Id",
+            "type": "integer"
+          },
+          "deciding_source": {
+            "enum": [
+              "network_di_rules",
+              "network_di",
+              "plaid",
+              "ews",
+              "issuer_inhouse"
+            ],
+            "title": "Deciding Source",
+            "type": "string"
+          },
+          "decline_threshold": {
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Decline Threshold",
+            "type": "number"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "feature_age_ms": {
+            "title": "Feature Age Ms",
+            "type": "integer"
+          },
+          "feature_set_hash": {
+            "title": "Feature Set Hash",
+            "type": "string"
+          },
+          "feature_source": {
+            "title": "Feature Source",
+            "type": "string"
+          },
+          "inhouse_base_value": {
+            "title": "Inhouse Base Value",
+            "type": "number"
+          },
+          "inhouse_margin": {
+            "title": "Inhouse Margin",
+            "type": "number"
+          },
+          "inhouse_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/InhouseReason"
+            },
+            "maxItems": 5,
+            "title": "Inhouse Reasons",
+            "type": "array"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "recommendation": {
+            "enum": [
+              "approve",
+              "decline",
+              "review"
+            ],
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "review_threshold": {
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Review Threshold",
+            "type": "number"
+          },
+          "routing_version": {
+            "title": "Routing Version",
+            "type": "string"
+          },
+          "rule_version_id": {
+            "title": "Rule Version Id",
+            "type": "integer"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/SourceScore"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Scores",
+            "type": "array"
+          },
+          "segment_code": {
+            "pattern": "^T[123][POM][XD](TRV|GRO|DIG|RET)$",
+            "title": "Segment Code",
+            "type": "string"
+          },
+          "timing_ms": {
+            "$ref": "#/components/schemas/TimingMs"
+          }
+        },
+        "required": [
+          "authorization_id",
+          "segment_code",
+          "scores",
+          "inhouse_reasons",
+          "inhouse_base_value",
+          "inhouse_margin",
+          "deciding_source",
+          "decline_threshold",
+          "review_threshold",
+          "recommendation",
+          "rule_version_id",
+          "routing_version",
+          "model_version",
+          "feature_set_hash",
+          "feature_source",
+          "feature_age_ms",
+          "timing_ms",
+          "disclaimer"
+        ],
+        "title": "ScoringResponse",
+        "type": "object"
+      },
+      "SegmentMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_rate": {
+            "title": "Approval Rate",
+            "type": "number"
+          },
+          "declined_fraud": {
+            "title": "Declined Fraud",
+            "type": "integer"
+          },
+          "declined_good": {
+            "title": "Declined Good",
+            "type": "integer"
+          },
+          "false_decline_rate": {
+            "title": "False Decline Rate",
+            "type": "number"
+          },
+          "fraud_catch": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fraud Catch"
+          },
+          "is_hero_segment": {
+            "title": "Is Hero Segment",
+            "type": "boolean"
+          },
+          "n_auth": {
+            "title": "N Auth",
+            "type": "integer"
+          },
+          "n_fraud": {
+            "title": "N Fraud",
+            "type": "integer"
+          },
+          "n_good": {
+            "title": "N Good",
+            "type": "integer"
+          },
+          "score_source": {
+            "title": "Score Source",
+            "type": "string"
+          },
+          "segment_code": {
+            "title": "Segment Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_code",
+          "score_source",
+          "n_auth",
+          "n_good",
+          "n_fraud",
+          "declined_good",
+          "declined_fraud",
+          "false_decline_rate",
+          "fraud_catch",
+          "approval_rate",
+          "is_hero_segment"
+        ],
+        "title": "SegmentMetric",
+        "type": "object"
+      },
+      "SourceScore": {
+        "additionalProperties": false,
+        "properties": {
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "score_band": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Score Band",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "network_di",
+              "plaid",
+              "ews",
+              "issuer_inhouse"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "score",
+          "score_band",
+          "reason_code",
+          "simulated"
+        ],
+        "title": "SourceScore",
+        "type": "object"
+      },
+      "TimingMs": {
+        "additionalProperties": false,
+        "properties": {
+          "feature_lookup": {
+            "title": "Feature Lookup",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "number"
+          },
+          "routing": {
+            "title": "Routing",
+            "type": "number"
+          },
+          "server_total": {
+            "title": "Server Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature_lookup",
+          "model",
+          "routing",
+          "server_total"
+        ],
+        "title": "TimingMs",
+        "type": "object"
+      },
+      "TrailCheck": {
+        "additionalProperties": false,
+        "description": "CS-6: what was actually checked for one record row, and the result. \"not_checked\" says why, plainly.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "digest",
+              "agent_step",
+              "approval_audit",
+              "routing_write",
+              "row_hash"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "not_checked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "detail"
+        ],
+        "title": "TrailCheck",
+        "type": "object"
+      },
+      "TrailRow": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_identity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Identity"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrailCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "is_agent": {
+            "default": true,
+            "title": "Is Agent",
+            "type": "boolean"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "event",
+          "source",
+          "time",
+          "content_hash"
+        ],
+        "title": "TrailRow",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VersionOut": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "VersionOut",
+        "type": "object"
+      }
+    }
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/{authorization_id}": {
+      "get": {
+        "operationId": "getAuthorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "authorization_id",
+            "required": true,
+            "schema": {
+              "title": "Authorization Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Authorization"
+      }
+    },
+    "/api/comparison": {
+      "get": {
+        "operationId": "getComparison",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Comparison"
+      }
+    },
+    "/api/feed": {
+      "get": {
+        "operationId": "getFeed",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Feed"
+      }
+    },
+    "/api/feed/start": {
+      "post": {
+        "operationId": "startFeed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start Feed"
+      }
+    },
+    "/api/feed/stop": {
+      "post": {
+        "operationId": "stopFeed",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop Feed"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "me",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Forwarded-Host",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Host"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Preferred-Username",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Preferred-Username"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-User",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Email",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Email"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Access-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Access-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Me"
+      }
+    },
+    "/api/proposals": {
+      "get": {
+        "operationId": "listProposals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Proposals"
+      }
+    },
+    "/api/proposals/{proposal_id}/approve": {
+      "post": {
+        "operationId": "approveProposal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Host",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Host"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Preferred-Username",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Preferred-Username"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-User",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-User"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Email",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Email"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Forwarded-Access-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-Access-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Proposal"
+      }
+    },
+    "/api/routing": {
+      "get": {
+        "operationId": "getRouting",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Routing"
+      },
+      "post": {
+        "description": "Approval-gated. Without an approval record that matches the exact proposal: 403, nothing written.",
+        "operationId": "writeRouting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingWriteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingWriteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Write Routing"
+      }
+    },
+    "/api/version": {
+      "get": {
+        "operationId": "version",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Version"
+      }
+    }
+  }
+}

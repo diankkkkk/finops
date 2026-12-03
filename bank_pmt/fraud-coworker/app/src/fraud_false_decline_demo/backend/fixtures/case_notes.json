@@ -1,0 +1,19 @@
+{
+ "_comment": "Recorded from the AI Gateway endpoint by scripts/record_case_notes.py. Each note is number-checked against the current response at serve time.",
+ "notes": [
+  {
+   "authorization_id": 4100231,
+   "routing_version": "1",
+   "text": "The authorization was declined. The network score of 812 is above the decline threshold of 700, and that score, together with the static rules, decided the outcome. The network score is in the critical band, with cross-border travel given as the reason. The consortium score of 224 and the bureau score of 116 are both in the low band, and nothing was raised for either. The issuer model scored 2, which is also low, and its features came from Lakebase, seeded in batch. Five factors pulled its score down: tenure, cross-border travel in the last 30 days, a new device this week, card tier, and last purchase. Network, consortium and bureau scores are simulated and the data is synthetic. The issuer authorization host makes the final decision on this case.",
+   "model": "databricks-claude-haiku-5-5",
+   "recorded_at": "2026-10-22"
+  },
+  {
+   "authorization_id": 4113982,
+   "routing_version": "1",
+   "text": "The authorization was declined. The decision was made by the network score plus static rules, and the network score of 793 was above the decline threshold of 700, with the review threshold at 650 noted for reference. The network score was high, with the reason given as cross-border travel. The consortium score of 268 and the bureau score of 186 were both low, with nothing raised, and the issuer model score was 17, also low. The issuer model's factors that raised risk included a new device this week, while tenure, cross-border travel in the last 30 days, card tier and last purchase all lowered it. The issuer model's features came from Lakebase and were seeded in batch. The network, consortium and bureau scores are simulated, and the data is synthetic. The issuer authorization host makes the final call, and this note does not recommend any action.",
+   "model": "databricks-claude-haiku-5-5",
+   "recorded_at": "2026-10-22"
+  }
+ ]
+}

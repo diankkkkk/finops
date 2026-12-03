@@ -1,0 +1,109 @@
+{
+  "solution_name": "knowledge-intelligence-hub",
+  "title": "Knowledge Intelligence Hub for Professional Services Firms",
+  "description": "A full-lifecycle Databricks App that turns a consulting firm's scattered, sensitive engagement work into governed, reusable knowledge. It covers intake, AI-assisted sanitization and triage, taxonomy management, knowledge health measurement, and entitlement-aware semantic discovery\u2014all backed by a conversational AI assistant. The demo uses a fictional firm ('Meridian Advisory') with fully synthetic data.",
+  "sub_industry": "proserv",
+  "use_cases": [
+    "Knowledge management lifecycle governance",
+    "AI-assisted document sanitization and triage",
+    "Semantic and keyword search over firm IP",
+    "Knowledge health measurement and taxonomy management",
+    "Conversational AI assistant over structured and unstructured firm data"
+  ],
+  "arch_slug": "arch_rag_agentic",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze | Raw documents + context landed as-is | raw_docs, source_tables |\n| Silver | Parsed, chunked, cleaned text + metadata | doc_chunks |\n| Gold | Vector index + retrieval-ready views; eval sets | vs_index, eval_questions |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 AI Gateway | Corpus + endpoint governance; model policy, rate limits, safety |\n| Ingest | Auto Loader \u00b7 parsing/chunking | Documents + context into Volumes/tables |\n| Index | Mosaic AI Vector Search | Embedding index over chunks |\n| Intelligence | Model Serving \u00b7 FMAPI \u00b7 Agent Bricks | Retrieval-augmented generation; agents + tools |\n| Experience | Databricks Apps | Chat / copilot / agent UI |\n| Orchestrate | Workflows | Corpus refresh + index rebuild jobs |",
+  "waf_alignment_md": "- **Governance / Security** \u2014 governed corpus + AI-Gateway-mediated model access; no direct external LLM.\n- **Reliability** \u2014 model failover and rate limits live in the gateway, not the app.\n- **Performance Efficiency** \u2014 serverless retrieval + serving scale with demand.\n- **Production gap-fill (for IGs):** real corpus + refresh, retrieval + answer evals, guardrails,\n  human feedback loop, cost/telemetry monitoring.",
+  "arch_deviations": [],
+  "catalog": "proserv",
+  "schema": "knowledge_intelligence_hub",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Lakebase",
+    "Vector Search",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "AI/BI Genie",
+    "Data Engineering (Lakeflow)",
+    "Data Warehousing (Databricks SQL)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Knowledge Intelligence Hub\n\n**Your firm's knowledge on Databricks: governed, findable, working for you.**\n\nA Databricks App that turns a consulting firm's scattered, sensitive engagement\nwork into governed, reusable knowledge. AI with a human in the loop runs the\nlifecycle \u2014 **intake \u2192 sanitize \u2192 manage & measure \u2192 discover** \u2014 with an Ask\nassistant across all of it. Only cleared, sanitized assets are discoverable,\nand retrieval is entitlement-aware. All data is synthetic (a fictional firm,\n\"Meridian Advisory\").\n\n## Enablement\n\n- **Pitch deck:** https://docs.google.com/presentation/d/1huCTHNajdazHxPQ6XryNQ-mFgdDmSTG5/edit\n- **Demo script:** [enablement/demo_script.md](enablement/demo_script.md) (15 min)\n- **Demo Q&A:** [enablement/demo_qa.md](enablement/demo_qa.md) (5-min version, assistant questions, customer questions)\n\n## Documentation\n\n| Doc | Contents |\n|---|---|\n| [docs/deploy.md](docs/deploy.md) | Prerequisites and step-by-step deployment |\n| [docs/features.md](docs/features.md) | What each module does |\n| [docs/reference.md](docs/reference.md) | Stack, workspace values, configuration, tests |\n| [architecture.md](architecture.md) | Architecture diagram definition |\n\n## Modules\n\n- **Intake** (knowledge admin) \u2014 connected sources and upload; every new\n  document is tagged with `ai_classify` and triaged in real time.\n- **Sanitize** (knowledge admin) \u2014 triage route and confidence from a model on\n  Model Serving, AI redaction (before/after), classification, reusable\n  framework slides; reviewer decisions retrain the model weekly.\n- **Manage & Measure** (Knowledge Hub owner) \u2014 Taxonomy Manager with one-click\n  AI re-tagging, curation worklist, knowledge-health KPIs, search ontology,\n  activity log.\n- **Discover** (consultant, auditor) \u2014 Narrow / Recommended / Broaden scopes,\n  filters on AI tags, keyword + semantic search, experts, Genie One.\n- **Ask assistant** \u2014 Genie for numbers, Vector Search for documents, traced\n  in MLflow.\n\n## Prerequisites\n\nWorkspace with Unity Catalog, serverless compute, a serverless SQL warehouse,\nDatabricks Apps, Lakebase, Vector Search, Model Serving, AI Functions and\nGenie. Locally: Databricks CLI v1.0+, Node 20+, Python 3.11+, `psql`.\nDetails in [docs/deploy.md](docs/deploy.md#prerequisites).\n\n## Install and deploy\n\nFollow the 12 steps in [docs/deploy.md](docs/deploy.md#steps): generate data \u2192\nupload previews and the document corpus \u2192 create Lakebase \u2192 build and\n`databricks bundle deploy` \u2192 run the `firm_knowledge_setup` job \u2192 build the\ndocument tables and index \u2192 grant the app \u2192 start it.\n\n## Update and teardown\n\n```bash\n# Update a running deployment\n(cd app && npm run build:source)\ndatabricks bundle deploy -t dev -p <profile>\ndatabricks bundle run firm_knowledge_app -t dev -p <profile>\n\n# Teardown (idempotent; dry run unless --yes)\n./teardown.sh -p <profile>          # list what would be deleted\n./teardown.sh -p <profile> --yes    # delete app, jobs, pipeline, endpoints,\n                                    # Vector Search, Genie space, schema, Lakebase\n```\n\n`--keep-data` / `--keep-lakebase` keep the UC schema or app state. Setup and\nteardown are both safe to re-run.\n\n## Repository layout\n\n`app/` Databricks App (React client, Express server) \u00b7 `data_generation/`\nsynthetic data, previews, Meridian corpus \u00b7 `pipeline/` bronze \u2192 silver \u2192 gold \u00b7\n`ml/` triage model \u00b7 `genie/` Genie space \u00b7 `src/` deploy, governance and\nvalidation scripts \u00b7 `databricks.yml` bundle \u00b7 `enablement/` demo assets \u00b7\n`docs/` documentation \u00b7 `teardown.sh`.\n\nDemonstration only: fully synthetic data, not intended to process real client\ncontent as-is.\n",
+  "ui": {
+    "framework": "react",
+    "theming": {
+      "modes": [
+        "light",
+        "dark"
+      ]
+    },
+    "app_shell": {
+      "nav_model": {
+        "type": "sidebar",
+        "modules": [
+          {
+            "name": "Home",
+            "route": "/"
+          },
+          {
+            "name": "Chat",
+            "route": "/c/:id"
+          },
+          {
+            "name": "Intake",
+            "route": "/intake"
+          },
+          {
+            "name": "Operations",
+            "route": "/operations"
+          },
+          {
+            "name": "Analytics",
+            "route": "/analytics"
+          },
+          {
+            "name": "Discover Bars",
+            "route": "/discover-bars"
+          },
+          {
+            "name": "Measure",
+            "route": "/measure"
+          },
+          {
+            "name": "Platform",
+            "route": "/platform"
+          },
+          {
+            "name": "Capabilities",
+            "route": "/capabilities"
+          }
+        ],
+        "collapsible": true
+      },
+      "layout_pattern": "fixed sidebar + topbar header + routed main outlet with floating chat dock"
+    },
+    "screens": [],
+    "flows": [],
+    "_provenance": "source-first extract over app/client/src: 2 files, 0 screen(s); app-shell + per-screen LLM passes",
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

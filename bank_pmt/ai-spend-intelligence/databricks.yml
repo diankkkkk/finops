@@ -1,0 +1,44 @@
+# Databricks Asset Bundle for AI Spend Intelligence.
+# Every deployable component (the app, the UC schema, and the setup/teardown
+# jobs that seed + tear down the data) is defined here or in resources/*.yml.
+# Components that cannot be DAB-deployed (the Genie space, the shared SQL
+# warehouse) are documented in MANUAL_DEPLOY.md.
+bundle:
+  name: ai-spend-intelligence
+
+include:
+  - resources/*.yml
+
+variables:
+  app_name:
+    description: Databricks App name (lowercase, hyphenated).
+    default: ai-spend-intelligence
+  warehouse_id:
+    description: SQL warehouse the app, Genie space and seed job run against.
+    default: "19878da49c41243d"
+  catalog:
+    description: Unity Catalog catalog (pre-existing, shared).
+    default: finance_hub
+  schema:
+    description: Unity Catalog schema owned by this bundle.
+    default: ai_tokenomics
+
+# Files that must never be synced to the workspace on `bundle deploy`.
+sync:
+  exclude:
+    - "**/node_modules"
+    - "**/venv"
+    - "**/__pycache__"
+    - "app/frontend/dist"
+    - "**/*.tsbuildinfo"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # No hardcoded workspace URL: the host is resolved at runtime from the
+    # DATABRICKS_HOST env var or the CLI profile (`-p <profile>` / --profile).
+    # DABs does not allow ${var.*} on auth fields, so host is supplied by the
+    # environment rather than pinned in the file. prod is added at promotion.
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

@@ -1,0 +1,12 @@
+# SQL warehouse permissions the demo relies on, beyond what the bundle's app resource grants (the app SP's CAN_USE
+# comes from resources/app.yml `sql_warehouse`). apply_grants_gate2 adds any missing entry with a PATCH, which never
+# removes another principal, and its verify mode fails when an entry is not held at least at this level (directly or
+# inherited). An entry whose principal renders empty (an unset variable) is skipped.
+#
+# Readers and approvers reach the warehouse through the workspace `users` group (live ACL, 10/23), so they are not
+# listed: listing them would add grants nobody approved.
+entries:
+  # CS-10 (Spencer 2026-10-23): the auditor's own OBO reads (Verify as auditor) run on this warehouse. Set by hand
+  # through the permissions API on 10/23; declared here so it is applied and checked like every other grant.
+  - group_name: ${auditors_group}
+    level: CAN_USE

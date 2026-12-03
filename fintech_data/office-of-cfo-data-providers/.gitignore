@@ -1,0 +1,13 @@
+.bundle/
+.databricks/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
+*.egg-info/
+node_modules/
+.idea/
+.vscode/
+.ipynb_checkpoints/

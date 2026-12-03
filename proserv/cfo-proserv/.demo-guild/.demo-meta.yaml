@@ -1,0 +1,58 @@
+name: cfo-proserv
+title: CFO Operations Platform for Professional Services
+tagline: Office of the CFO for Professional Services
+description: A deployable Databricks Asset Bundle that creates a CFO Operations Platform
+  for a professional-services firm, featuring synthetic financial data, persona-keyed
+  AI insight tiles, a Claude-powered chat agent, an AI Cost & Governance tab, and
+  two interactive dashboards. It demonstrates how Databricks unifies ERP/HR/CRM data
+  into a governed lakehouse and surfaces pre-computed root-cause analyses through
+  a Genie space and a Databricks App.
+sub_industry: proserv
+use_cases:
+- CFO / finance operations analytics
+- AI-powered executive insight generation
+- GenAI cost attribution and governance
+- Multi-persona financial dashboarding
+- Customer data onboarding via schema mapping
+databricks_features:
+- Data Engineering (Lakeflow)
+- Data Warehousing (Databricks SQL)
+- AI/BI Dashboards
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Databricks Apps
+- Unity Catalog (Governance)
+personas:
+- CFO
+- Finance Director
+- Senior Partner / COO
+- Solutions Architect
+- Sales Engineer
+business_value: Professional-services CFOs lack a single, AI-ready view of revenue,
+  margins, receivables, and GenAI spend across SAP, Workday, Salesforce, and Concur.
+  This demo deploys a fully governed lakehouse pipeline that pre-computes Claude-generated
+  root-cause analyses per persona, enabling instant, data-grounded answers in a chat
+  UI and eliminating the manual reporting cycle.
+data: Synthetic professional-services financial data generated at deploy time (23
+  bronze tables covering timecards, AR/AP invoices, project profitability, employee
+  headcount, regional P&L, and AI gateway usage), with a schema-mapping notebook to
+  overlay a customer's real ERP/HR/CRM tables as bronze views without data movement.
+architecture: 'A Databricks Asset Bundle orchestrates a 7-task notebook pipeline:
+  bronze synthetic generation → silver/gold Delta tables → plausibility validation
+  → Genie space provisioning with metric views and trusted queries → Claude (Opus/Haiku
+  via AI Gateway) pre-computes persona insight tiles into a gold cache table → consistency
+  validation → Lakeview dashboard refresh. A Flask-based Databricks App reads the
+  cache via SQL Warehouse and routes live chat through a Claude tool-calling agent
+  backed by the Genie space.'
+builders:
+- name: Dennis Schultz
+  handle: dennis.schultz@databricks.com
+- name: Kateryna Savchyn
+  handle: kateryna.savchyn@databricks.com
+- name: Rahul Soni
+  handle: rahul.soni@databricks.com
+owner: dennis.schultz@databricks.com
+repo_url: https://github.com/databricks-field-eng/proserv-cfo
+app_url: ''
+dbdemos_tracker_id: fins-cfo-proserv

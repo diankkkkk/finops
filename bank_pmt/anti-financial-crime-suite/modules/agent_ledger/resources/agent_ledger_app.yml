@@ -1,0 +1,71 @@
+# AFC Suite — Agent Ledger: the audit & governance layer (a first-class base module, peer to the Risk
+# Engine). Forked from the standalone Agent Ledger app and folded into the AFC bundle so the bank
+# installs ONE artifact. It reads the KYC intake app's MLflow OTEL traces (audit.kyc_otel_spans),
+# extracts an auditable decision ledger (reasoning steps, summaries, a decision graph), and serves a
+# trace-inspection UI + a Genie audit space + semantic search.
+#
+# Three resources, all owned by THIS module and deployed with the AFC bundle (same workspace + same
+# ${var.catalog} as the rest of the suite — no cross-workspace / Delta-Sharing setup):
+#   database_instances.agent_ledger_db  — the ledger's own Lakebase (synced agent_* tables + the
+#                                          registered_use_cases control table)
+#   sql_warehouses.agent_ledger_warehouse — powers the Genie space + Vector Search-backed UC function
+#   apps.afc_agent_ledger                — the FastAPI + React trace-inspection app
+#
+# Prereqs (run first, in the target catalog): afc_data_model_setup (creates the audit schema) → the KYC
+# intake app must have run at least once so audit.kyc_otel_spans exists with spans. Then:
+#   databricks bundle run afc_agent_ledger_setup    -t <target>   # schema, tables, VS, Genie, Lakebase sync
+#   databricks bundle run afc_agent_ledger_register -t <target>   # register the KYC use case (idempotent)
+#   databricks bundle run afc_agent_ledger_extract  -t <target>   # extract the ledger over KYC traces
+resources:
+  database_instances:
+    agent_ledger_db:
+      name: "agent-ledger-db"
+      capacity: CU_2
+      custom_tags:
+        - {key: project, value: afc_suite}
+        - {key: layer, value: agent_ledger}
+        - {key: RemoveAfter, value: "2026-09-30"}
+
+  sql_warehouses:
+    agent_ledger_warehouse:
+      name: "AFC Suite Agent Ledger warehouse"
+      warehouse_type: PRO
+      # The ledger's Genie space + Vector Search UC function run here. Small is ample for the demo
+      # world (upstream shipped Large; AFC's per-target dev catalogs are far smaller). Bump per bank.
+      cluster_size: "2X-Small"
+      enable_serverless_compute: true
+      auto_stop_mins: 30
+
+  apps:
+    afc_agent_ledger:
+      name: afc-agent-ledger
+      description: "AFC Suite — Agent Ledger: audit & governance over the KYC intake app's decision traces (trace inspector, decision graph, Genie audit, semantic search)."
+      # The app roots at the ledger MODULE's app/ dir, where the agent_ledger package (backend +
+      # pre-built React __dist__) + app.yaml + requirements.txt live. Same pattern as the KYC intake
+      # app: an app source_code_path must be the WORKSPACE path the bundle syncs to (a bundle-relative
+      # subdir is not auto-mapped), so point at the synced module app dir explicitly.
+      source_code_path: ${workspace.file_path}/modules/agent_ledger/app
+      config:
+        # A plain uvicorn — the ledger app imports neither agent_framework nor kyc, so no shared-wheel
+        # install (unlike the KYC app). requirements.txt carries its own deps.
+        command: [uvicorn, agent_ledger.backend.app:app, --host, 0.0.0.0, --port, "8000"]
+        env:
+          # CATALOG lets the app resolve the ledger schema without an information_schema probe; the
+          # backend also auto-discovers it, so this is the fast path, per target.
+          - {name: AGENT_LEDGER_CATALOG, value: "${var.catalog}"}
+          # The ledger's own Lakebase instance (bound below). The backend generates SDK credentials
+          # against this name.
+          - {name: AGENT_LEDGER_LAKEBASE_INSTANCE_NAME, value: agent-ledger-db}
+          # Genie audit space + Delta-write warehouse are auto-discovered by the backend (space by
+          # title "Agent Ledger Investigation Audit"; warehouse = first available). Left unset here so
+          # a per-target hardcode can't drift from what setup.py actually created.
+      resources:
+        - name: lakebase
+          database:
+            instance_name: ${resources.database_instances.agent_ledger_db.name}
+            database_name: databricks_postgres
+            permission: CAN_CONNECT_AND_CREATE
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${resources.sql_warehouses.agent_ledger_warehouse.id}
+            permission: CAN_USE

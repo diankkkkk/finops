@@ -1,0 +1,9 @@
+command: [python, boot.py]
+env:
+  - {name: CATALOG, value: anti_financial_crime_catalog}
+  - {name: DEMO_CATALOG, value: anti_financial_crime_catalog}
+  - {name: REP_SCHEMA, value: reporting_demo}
+  - {name: INV_SCHEMA, value: investigations_demo}
+  - {name: DEMO_WAREHOUSE_NAME, value: "AFC Demo investigation warehouse"}
+  - {name: REP_SHARE_NAME, value: afc_occ_examiner_share}
+  - {name: REP_RECIPIENT_NAME, value: occ_ews_examiner}

@@ -1,0 +1,28 @@
+bundle:
+  name: life-ins-hyper-personalization
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for the demo's data.
+    default: insurance
+  schema:
+    description: Unity Catalog schema for the demo's data.
+    default: life_ins_hyper_personalization
+  warehouse_id:
+    description: SQL Warehouse ID used by the app and dashboard.
+    default: ""
+  genie_space_id:
+    description: Genie space ID backing the app's data assistant (deployed manually — see MANUAL_DEPLOY.md).
+    default: ""
+
+include:
+  - resources/*.yml
+
+# No workspace host is hardcoded: it comes from the CLI profile (`-p`) or DATABRICKS_HOST
+# at deploy time, so the bundle is portable across workspaces.
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production

@@ -1,0 +1,34 @@
+# Databricks App configuration for the Claims Call Centre operator console.
+# Replace the <placeholder> values with your workspace's resources before
+# deploying (see DEPLOY.md). These become environment variables in the app.
+command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+env:
+  - name: DB_CATALOG
+    value: "<your-catalog>"            # e.g. main, or a workspace catalog
+  - name: DB_SCHEMA_PREFIX
+    value: "cc_"                        # schemas: cc_bronze, cc_silver, cc_gold, cc_rag
+  - name: DB_SINGLE_SCHEMA
+    value: ""                           # set to one schema (e.g. call_centre) for single-schema mode
+  - name: DB_WAREHOUSE
+    value: "<your-sql-warehouse-id>"
+  - name: VS_ENDPOINT
+    value: "callcentre-vs"              # Vector Search endpoint name
+  - name: FAST_MODEL
+    value: "databricks-claude-haiku-4-5"
+  - name: SMART_MODEL
+    value: "databricks-claude-sonnet-5"
+  - name: DB_DASH_ID
+    value: ""                           # Lakeview dashboard id for the "Open dashboard" link (optional)
+  - name: DB_GENIE_ID
+    value: ""                           # Genie space id — deep-links from the architecture view (optional)
+  - name: DB_STREAM_JOB_ID
+    value: ""                           # streaming job id — deep-links from the architecture view (optional)
+  - name: DB_APP_NAME
+    value: "callcentre-console"         # this app's name, for the architecture deep-link
+  - name: LAKEBASE_HOST
+    value: "<your-lakebase-host>"       # ep-xxxx.database.<region>.cloud.databricks.com (optional)
+  - name: LAKEBASE_DB
+    value: "databricks_postgres"
+  - name: LAKEBASE_SCHEMA
+    value: "callcentre"

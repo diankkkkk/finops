@@ -1,0 +1,44 @@
+resources:
+  jobs:
+    afc_demo_risk_register:
+      name: "[${bundle.target}] AFC Demo — register and serve risk model"
+      tags: {project: afc_demo, layer: risk}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+        - {name: model_schema, default: gold}
+        - {name: endpoint_name, default: afc-demo-risk-engine}
+        - {name: challenger_endpoint_name, default: afc-demo-risk-engine-challenger}
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              - ../../modules/risk_engine/dist/*.whl
+              - ../../libs/dist/*.whl
+              - mlflow
+              - databricks-sdk
+              - scikit-learn
+      tasks:
+        - task_key: prepare_risk_config
+          notebook_task:
+            notebook_path: ../notebooks/prepare_risk_config.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema_mode: "{{job.parameters.schema_mode}}"
+              demo_schema: "{{job.parameters.demo_schema}}"
+        - task_key: register_demo_risk
+          depends_on:
+            - task_key: prepare_risk_config
+          notebook_task:
+            notebook_path: ../notebooks/register_risk.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema_mode: "{{job.parameters.schema_mode}}"
+              demo_schema: "{{job.parameters.demo_schema}}"
+              model_schema: "{{job.parameters.model_schema}}"
+              endpoint_name: "{{job.parameters.endpoint_name}}"
+              challenger_endpoint_name: "{{job.parameters.challenger_endpoint_name}}"
+          environment_key: risk_env

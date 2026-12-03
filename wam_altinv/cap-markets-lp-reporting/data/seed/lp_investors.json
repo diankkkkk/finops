@@ -1,0 +1,84 @@
+{
+ "source": "wam_altinv.cap_markets_buy_side_fund_ops.lp_investors",
+ "extracted_at": "2026-08-11T18:29:39.026283Z",
+ "columns": [
+  {
+   "name": "investor_id",
+   "type": "STRING"
+  },
+  {
+   "name": "investor_name",
+   "type": "STRING"
+  },
+  {
+   "name": "investor_type",
+   "type": "STRING"
+  },
+  {
+   "name": "domicile",
+   "type": "STRING"
+  }
+ ],
+ "rows": [
+  [
+   "LP01",
+   "Maple Leaf Pension Plan",
+   "Public Pension",
+   "Canada"
+  ],
+  [
+   "LP02",
+   "Ontario Teachers' Trust",
+   "Public Pension",
+   "Canada"
+  ],
+  [
+   "LP03",
+   "Cedar Sovereign Wealth Fund",
+   "Sovereign Wealth",
+   "Singapore"
+  ],
+  [
+   "LP04",
+   "Ironwood University Endowment",
+   "Endowment",
+   "United States"
+  ],
+  [
+   "LP05",
+   "Blue Harbor Insurance",
+   "Insurance",
+   "United States"
+  ],
+  [
+   "LP06",
+   "Alpine Family Office",
+   "Family Office",
+   "Switzerland"
+  ],
+  [
+   "LP07",
+   "Concord Fund-of-Funds",
+   "Fund of Funds",
+   "United Kingdom"
+  ],
+  [
+   "LP08",
+   "Northwind Foundation",
+   "Foundation",
+   "United States"
+  ],
+  [
+   "LP09",
+   "Pacific Life Retirement",
+   "Corporate Pension",
+   "United States"
+  ],
+  [
+   "LP10",
+   "Emerald Global Advisors",
+   "Asset Manager",
+   "Ireland"
+  ]
+ ]
+}

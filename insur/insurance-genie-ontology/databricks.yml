@@ -1,0 +1,66 @@
+bundle:
+  name: acme-genie-ontology-demo
+
+# Per-workspace values live in a target (`dev` below is the `insur` demo workspace); add a target for each
+# new workspace. The warehouse is never written down: resolve it when you deploy,
+#   export BUNDLE_VAR_warehouse_id=$(scripts/resolve_warehouse.sh --profile <profile>)
+#   databricks bundle deploy -t dev --profile <profile>
+# Any variable can also be overridden with --var name=value or BUNDLE_VAR_name.
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the provisioned schema (required)
+  schema:
+    description: >-
+      Provisioned schema that holds every demo object: the governed tables, the metric views and
+      the ungoverned raw_ twin. The schema is created outside this bundle; the bundle never creates
+      or drops it (required)
+  raw_prefix:
+    description: Table-name prefix that marks the deliberately ungoverned twin inside the schema (ADR-0002)
+    default: raw_
+  warehouse_id:
+    description: SQL warehouse used by the dashboard, the Genie Agents and the app (required)
+  volume_name:
+    description: Volume (inside the schema) that stages the Pages bulk-import source material (ADR-0003)
+    default: ontology_sources
+  parent_domain_tag:
+    description: Parent domain / governed tag the demo's subdomains hang under (shared by Acme Mutual demos)
+    default: Acme Mutual
+  subdomain_prefix:
+    description: Prefix that keeps this demo's subdomains unambiguous inside the shared parent
+    default: P&C
+  create_parent_domain:
+    description: >-
+      Let notebook 05 create the parent domain (and its governed tag) when it does not exist. An existing
+      parent is never edited or deleted. "false" makes the build stop instead.
+    default: "true"
+  app_name:
+    description: Databricks App name (lowercase letters, digits, hyphens; at most 26 characters)
+    default: insurance-genie-ontology
+  data_seed:
+    description: Fixed seed for deterministic data generation (NFR-09)
+    default: "20260922"
+  policy_terms:
+    description: >-
+      Synthetic policy-term count. 120000 is the size the demo and its documented figures were built and
+      validated on. At 1000000 the planted mix-shift (insight 5) averages out to about 4 points and the
+      validation gate fails (needs >= 8), so do not raise it without re-checking the gate.
+    default: "120000"
+
+# The built React bundle is gitignored; sync it explicitly so the app deploys with its UI.
+sync:
+  include:
+    - app/frontend/dist/**
+
+# No `mode: development`: it prefixes resource names, and the app must keep exactly the name of the app
+# provisioned for this workspace so the bundle can adopt it (README: "Deploy"). Whether that mode would also
+# rename an app is unverified; leaving it off sidesteps the question.
+targets:
+  dev:
+    default: true
+    variables:
+      catalog: insur
+      schema: insurance_genie_ontology
+      app_name: insurance-genie-ontology
+
+include:
+  - resources/*.yml

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databank | Genie – Ask in natural language</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(160deg, #0a0f1a 0%, #0f172a 45%, #151d2e 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+        :root {
+            --databank-primary: #1e3a5f;
+            --databank-secondary: #2d4a6f;
+            --databank-accent: #c9a227;
+            --databank-dark: #0a0f1a;
+        }
+        .header {
+            background: linear-gradient(95deg, var(--databank-primary) 0%, var(--databank-secondary) 100%);
+            padding: 16px 24px;
+            border-bottom: 3px solid var(--databank-accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .header a:hover { color: var(--databank-accent); }
+        .header a:focus-visible { outline: 2px solid var(--databank-accent); outline-offset: 2px; }
+        .header h1 { font-size: 1.25rem; color: #fff; font-weight: 700; letter-spacing: -0.02em; }
+        .header-subtitle { font-size: 0.8125rem; color: #94a3b8; margin-top: 2px; font-weight: 500; }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 24px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 0;
+            min-height: 200px;
+        }
+        .msg {
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            max-width: 95%;
+        }
+        .msg.user {
+            background: rgba(201, 162, 39, 0.15);
+            border: 1px solid rgba(201, 162, 39, 0.35);
+            margin-left: 0;
+        }
+        .msg.assistant {
+            background: rgba(30, 58, 95, 0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-right: 0;
+            margin-left: auto;
+        }
+        .msg .role {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--databank-accent);
+            margin-bottom: 6px;
+        }
+        .msg.assistant .role { color: #94a3b8; }
+        .msg .body { font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+        .msg .sql-block {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 6px;
+            font-family: ui-monospace, monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+        .msg .sql-block summary { cursor: pointer; color: #94a3b8; }
+        .msg .table-wrap {
+            margin-top: 12px;
+            overflow-x: auto;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .msg table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .msg th, .msg td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .msg th {
+            background: rgba(0,0,0,0.2);
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .msg tr:last-child td { border-bottom: none; }
+        .empty-state {
+            color: #64748b;
+            text-align: center;
+            padding: 48px 24px;
+            font-size: 15px;
+        }
+        .empty-state p { margin-bottom: 8px; }
+
+        .chat-input-row {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(15, 26, 46, 0.8);
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+        .chat-input-row input::placeholder { color: #64748b; }
+        .chat-input-row input:focus {
+            outline: none;
+            border-color: var(--databank-accent);
+        }
+        .chat-input-row button {
+            padding: 14px 24px;
+            border-radius: 8px;
+            border: none;
+            background: var(--databank-accent);
+            color: #0a0f1a;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .chat-input-row button:hover { filter: brightness(1.08); }
+        .chat-input-row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .chat-input-row button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .error-text { color: #f87171; margin-top: 8px; font-size: 14px; }
+        .suggested-questions { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .suggested-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin-right: 4px; }
+        .suggested-chip {
+            font-size: 12px; padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(201, 162, 39, 0.5);
+            background: rgba(201, 162, 39, 0.15); color: #e2e8f0; cursor: pointer; white-space: normal; text-align: left;
+        }
+        .suggested-chip:hover { background: rgba(201, 162, 39, 0.25); border-color: rgba(201, 162, 39, 0.6); }
+        .msg.msg-loading .body { display: flex; align-items: center; gap: 10px; }
+        .msg-loading .chat-spinner {
+            width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: var(--databank-accent); border-radius: 50%;
+            animation: chat-spin 0.8s linear infinite;
+        }
+        @keyframes chat-spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <a href="/" style="display:flex;align-items:center;">
+                <img src="/static/databank-logo.png" alt="Databank" style="height:40px;width:auto;object-fit:contain;" />
+            </a>
+            <div style="border-left:1px solid rgba(255,255,255,0.2);padding-left:16px;">
+                <h1>Genie</h1>
+                <div class="header-subtitle">Ask about treasury data in natural language</div>
+            </div>
+        </div>
+        <a href="/">Back to Dashboard</a>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <div class="empty-state" id="emptyState">
+                <p>Ask a question about treasury data.</p>
+                <p style="font-size:13px;">e.g. &ldquo;What was total Fed balance last month?&rdquo; or &ldquo;Show me LCR by week&rdquo;</p>
+            </div>
+        </div>
+        <form class="chat-input-row" id="chatForm">
+            <input type="text" id="questionInput" placeholder="Type your question..." autocomplete="off" />
+            <button type="submit" id="sendBtn">Send</button>
+        </form>
+    </div>
+
+    <script>
+(function() {
+    const chatMessages = document.getElementById('chatMessages');
+    const emptyState = document.getElementById('emptyState');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('questionInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    let conversationId = null;
+
+    function hideEmpty() {
+        if (emptyState) emptyState.style.display = 'none';
+    }
+
+    function addLoadingMessage() {
+        hideEmpty();
+        const div = document.createElement('div');
+        div.id = 'chatLoadingIndicator';
+        div.className = 'msg assistant msg-loading';
+        div.innerHTML = '<div class="role">Genie</div><div class="body"><span class="chat-spinner" aria-hidden="true"></span><span>Thinking…</span></div>';
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeLoadingMessage() {
+        const el = document.getElementById('chatLoadingIndicator');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function addMessage(role, body, opts) {
+        hideEmpty();
+        const div = document.createElement('div');
+        div.className = 'msg ' + role;
+        let html = '<div class="role">' + (role === 'user' ? 'You' : 'Genie') + '</div>';
+        html += '<div class="body">' + escapeHtml(body || '') + '</div>';
+        if (opts && opts.rows && opts.rows.length) {
+            const cols = opts.columns && opts.columns.length ? opts.columns.map(function(c) {
+                const name = (typeof c === 'object' && c.name) ? c.name : c;
+                return name;
+            }) : (opts.rows[0] ? Object.keys(opts.rows[0]) : []);
+            let tableHtml = '<table><thead><tr>';
+            cols.forEach(function(col) { tableHtml += '<th>' + escapeHtml(String(col)) + '</th>'; });
+            tableHtml += '</tr></thead><tbody>';
+            opts.rows.forEach(function(row) {
+                tableHtml += '<tr>';
+                cols.forEach(function(col) {
+                    const key = (typeof col === 'object' && col.name) ? col.name : col;
+                    const val = row[key];
+                    tableHtml += '<td>' + escapeHtml(val != null ? String(val) : '') + '</td>';
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</tbody></table>';
+            html += '<div class="table-wrap">' + tableHtml + '</div>';
+        }
+        if (opts && opts.error) {
+            html += '<div class="error-text">' + escapeHtml(opts.error) + '</div>';
+        }
+        if (opts && opts.suggested_questions && opts.suggested_questions.length) {
+            html += '<div class="suggested-questions"><span class="suggested-label">Suggested:</span>';
+            opts.suggested_questions.forEach(function(q) {
+                const safe = String(q).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                html += '<button type="button" class="suggested-chip" data-question="' + safe + '">' + escapeHtml(q) + '</button>';
+            });
+            html += '</div>';
+        }
+        div.innerHTML = html;
+        div.querySelectorAll('.suggested-chip').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const q = btn.getAttribute('data-question');
+                if (q && input) { input.value = q; input.focus(); }
+            });
+        });
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+        const el = document.createElement('div');
+        el.textContent = s;
+        return el.innerHTML;
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const question = (input.value || '').trim();
+        if (!question) return;
+        input.value = '';
+        addMessage('user', question);
+        sendBtn.disabled = true;
+        addLoadingMessage();
+        const body = { question: question };
+        if (conversationId) body.conversation_id = conversationId;
+
+        fetch('/api/genie/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })
+        .then(function(r) {
+            if (!r.ok) throw new Error(r.statusText);
+            return r.json();
+        })
+        .then(function(data) {
+            removeLoadingMessage();
+            if (data.conversation_id) conversationId = data.conversation_id;
+            const reply = String(data.reply_text || data.error || 'No response.').trim();
+            addMessage('assistant', reply, {
+                columns: data.columns || null,
+                rows: data.rows || null,
+                error: data.error || null,
+                suggested_questions: data.suggested_questions || []
+            });
+        })
+        .catch(function(err) {
+            removeLoadingMessage();
+            addMessage('assistant', '', { error: 'Request failed: ' + err.message });
+        })
+        .finally(function() {
+            sendBtn.disabled = false;
+        });
+    });
+})();
+    </script>
+</body>
+</html>

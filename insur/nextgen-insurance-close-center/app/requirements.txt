@@ -1,0 +1,6 @@
+streamlit>=1.35.0
+plotly>=5.22.0
+pandas>=2.0.0
+openai>=1.30.0
+databricks-sdk>=0.28.0
+dbdemos-tracker==0.1.11

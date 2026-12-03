@@ -1,0 +1,65 @@
+resources:
+  jobs:
+    environment_setup:
+      name: "[${bundle.target}] NextGen Life — Environment Setup"
+      tasks:
+        - task_key: init_catalog
+          notebook_task:
+            notebook_path: ../src/setup/00_init_catalog.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              warehouse_id: "${var.warehouse_id}"
+              source_catalog: "${var.source_catalog}"
+              app_name: "${var.app_name}"
+              workspace_host: "${var.workspace_host}"
+              pipeline_id: "${resources.pipelines.close_pipeline.id}"
+              job_orchestrator: "${resources.jobs.close_orchestrator.id}"
+              job_synth_data: "${resources.jobs.synthetic_data.id}"
+              job_exception: ""
+              job_ldti: ""
+              dashboard_id: ""
+              genie_space_id: ""
+          environment_key: default
+
+        - task_key: generate_data
+          depends_on:
+            - task_key: init_catalog
+          notebook_task:
+            notebook_path: ../00_generate_synthetic_data.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: users
+
+    environment_teardown:
+      name: "[${bundle.target}] NextGen Life — Teardown"
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ../src/setup/01_teardown.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+              warehouse_id: "${var.warehouse_id}"
+              app_name: "${var.app_name}"
+              drop_schema: "false"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: users

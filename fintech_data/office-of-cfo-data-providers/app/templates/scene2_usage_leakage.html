@@ -1,0 +1,54 @@
+{% extends "_layout.html" %}
+{% block title %}Usage & Leakage · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}02{% endblock %}
+{% block scene_title %}Usage Monitoring &amp; Revenue Leakage{% endblock %}
+{% block scene_sub %}Per client × product entitlement vs observed usage · ML-flagged anomalies · {{ catalog }}.{{ gold }}.usage_vs_entitlement{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" id="kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Utilization distribution · current month</h3>
+      <span class="text-[10px] text-db-text-muted">125%+ = overage</span>
+    </div>
+    <div class="h-[280px]"><canvas id="util-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Leakage by segment (TTM)</h3>
+      <span class="text-[10px] text-db-text-muted">Unbilled overage $</span>
+    </div>
+    <div class="h-[280px]"><canvas id="seg-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Top revenue leakers · current month</h3>
+    <span class="text-[10px] text-db-text-muted">ML score from <span class="font-mono">overage_anomaly_detector</span></span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Client</th>
+        <th class="text-left p-2">Segment · Tier</th>
+        <th class="text-left p-2">Product</th>
+        <th class="text-right p-2">Util</th>
+        <th class="text-right p-2">Overage</th>
+        <th class="text-right p-2">Leakage $</th>
+        <th class="text-left p-2">Renewal</th>
+        <th class="text-right p-2">ML score</th>
+      </tr></thead>
+      <tbody id="leakers-body"><tr><td colspan="8"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/scene2.js"></script>
+{% endblock %}

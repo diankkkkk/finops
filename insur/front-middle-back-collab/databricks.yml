@@ -1,0 +1,91 @@
+# Databricks Asset Bundle for the Front-Middle-Back Office Collaboration demo.
+# Build from zero:  setup/setup.sh dev -p <profile>      Tear down:  setup/teardown.sh dev -p <profile>
+# Manual (non-DAB) prerequisites are listed in MANUAL_DEPLOY.md.
+
+bundle:
+  name: front-middle-back-collab
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - "**/*.bak"
+    - "**/*.bak2"
+    - "**/.DS_Store"
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog the demo schema is created in (shared, never dropped)
+    default: financial_services
+  schema:
+    description: Per-target UC schema created by setup and dropped by teardown
+    default: ftb_collab_${bundle.target}
+  warehouse_id:
+    description: SQL warehouse the Portfolio Requests app queries through
+  lakebase_instance:
+    description: Lakebase (Postgres) instance backing the Reconciliation app
+    default: databricks-demos-shared
+  lakebase_database:
+    description: Postgres database on the Lakebase instance
+    default: databricks_postgres
+  pg_schema:
+    description: Per-target Postgres schema created by setup and dropped by teardown
+    default: ftb_collab_${bundle.target}
+  companion_endpoint:
+    description: Foundation model chat endpoint behind the Portfolio Requests app's AI companion
+    default: databricks-claude-opus-4-8
+  llm_endpoint:
+    description: Foundation model endpoint used to draft portfolio modification responses
+    default: databricks-claude-sonnet-4-6
+  liability_pipeline_url:
+    description: Link to the Lakeflow Designer liability aggregation pipeline (opens the deployed Designer file; set to none to hide it)
+    default: ${workspace.host}/#workspace${workspace.file_path}/designer/aggregate_liability_data.designer.ipynb
+  # Account-level groups the Role Assignment app manages (provisioned manually per workspace, see MANUAL_DEPLOY.md)
+  actuary_group_id:
+    description: Account group ID of bu_demo_actuary (Actuarial team)
+  operations_group_id:
+    description: Account group ID of bu_demo_operations (Operations team)
+  client_group_id:
+    description: Account group ID of bu_demo_client (Portfolio Management team)
+  finance_group_id:
+    description: Account group ID of bu_demo_finance (Investment Office team)
+  private_group_id:
+    description: Account group ID of bu_demo_private (private-asset access)
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # Host comes from the CLI profile (-p <profile>) or DATABRICKS_HOST; workspace.host can't use ${var.*}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      warehouse_id: 75fd8278393d07eb
+      actuary_group_id: "83729247385474"
+      operations_group_id: "80376290867725"
+      client_group_id: "86676202401938"
+      finance_group_id: "87362256862147"
+      private_group_id: "87215404896401"
+
+  # FINS shared demo workspace (fevm-fins-demo)
+  fins:
+    workspace:
+      host: https://fevm-fins-demo.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: insur
+      schema: front_middle_back_collab
+      pg_schema: front_middle_back_collab
+      warehouse_id: d9cffc17706c30bc
+      lakebase_instance: ftb-collab-lakebase
+      actuary_group_id: "79337063908087"
+      operations_group_id: "80934391840130"
+      client_group_id: "86951360655676"
+      finance_group_id: "79815228955197"
+      private_group_id: "79925163349010"
+    resources:
+      apps:
+        # Bound to the app the FINS Demo Gateway provisioned for this demo (databricks bundle deployment bind)
+        role_assignment:
+          name: front-middle-back-collab

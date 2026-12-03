@@ -1,0 +1,74 @@
+{
+  "genie_spaces": {
+    "va": {
+      "title": "Variable Annuity Valuation",
+      "description": "Variable annuity in-force, scenarios, seriatim payoffs and present values.",
+      "template": "genie_va.json"
+    },
+    "ltc": {
+      "title": "LTC experience study",
+      "description": "Long-term care incidence and claim termination experience.",
+      "template": "genie_ltc.json"
+    }
+  },
+  "knowledge_assistants": {
+    "va": {
+      "display_name": "knowledge-assistant-va",
+      "description": "answer questions about variable annuity (va) valuation guidelines and observations",
+      "instructions": "",
+      "source": {
+        "display_name": "va_docs",
+        "description": "Documents on Variable annuity valuation, including actuarial guidelines and industry reports on key trends",
+        "source_dir": "va_docs"
+      }
+    },
+    "ltc": {
+      "display_name": "knowledge-assistant-ltc-exp-study",
+      "description": "answer questions about experience study for long-term care insurance.",
+      "instructions": "If the question is specifically about insurance products other than long-term care (LTC), put a disclaimer to say warn users that the response might not be accurate",
+      "source": {
+        "display_name": "ltc_docs",
+        "description": "Documents about how to conduct experience study for LTC (incidence, claim termination, benefit utilization), and some industry observations",
+        "source_dir": "ltc_docs"
+      }
+    }
+  },
+  "supervisors": {
+    "va": {
+      "display_name": "multi-agent-va",
+      "description": "answer questions for variable annuity (valuation) across structured and unstructured data",
+      "tools": [
+        {
+          "tool_id": "knowledge-assistant-va",
+          "tool_type": "knowledge_assistant",
+          "ref": "va",
+          "description": "answer questions about variable annuity (va) valuation guidelines and observations"
+        },
+        {
+          "tool_id": "agent-variable-annuity-valuation",
+          "tool_type": "genie_space",
+          "ref": "va",
+          "description": "Process variable annuity data"
+        }
+      ]
+    },
+    "ltc": {
+      "display_name": "multi-agent-ltc",
+      "description": "Answer questions about long term care incidence study",
+      "tools": [
+        {
+          "tool_id": "knowledge-assistant-ltc-exp-study",
+          "tool_type": "knowledge_assistant",
+          "ref": "ltc",
+          "description": "answer questions about experience study for long-term care insurance."
+        },
+        {
+          "tool_id": "agent-ltc-experience-study",
+          "tool_type": "genie_space",
+          "ref": "ltc",
+          "description": "Genie room for LTC experience study on incidence and claim termination"
+        }
+      ]
+    }
+  }
+}

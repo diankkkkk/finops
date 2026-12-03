@@ -1,0 +1,1289 @@
+{
+  "datasets": [
+    {
+      "name": "75d79173",
+      "displayName": "All Segments",
+      "queryLines": [
+        "SELECT \n",
+        "  customer_id,\n",
+        "  income,\n",
+        "  occupation,\n",
+        "  num_policies,\n",
+        "  predicted_label,\n",
+        "  segment_lead_high_propensity,\n",
+        "  segment_high_net_worth,\n",
+        "  segment_professional,\n",
+        "  segment_uninsured_dependents\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n"
+      ]
+    },
+    {
+      "name": "ea3f1662",
+      "displayName": "Segment Distribution Summary",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  'High Propensity Lead' AS segment, COUNT(*) AS count\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_lead_high_propensity = 1\n",
+        "UNION ALL\n",
+        "SELECT 'High Net Worth', COUNT(*) \n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_high_net_worth = 1\n",
+        "UNION ALL\n",
+        "SELECT 'Professional', COUNT(*) \n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_professional = 1\n",
+        "UNION ALL\n",
+        "SELECT 'Uninsured with Dependents', COUNT(*) \n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_uninsured_dependents = 1"
+      ]
+    },
+    {
+      "name": "c8d9df9b",
+      "displayName": "Top Occupations Among High Propensity Leads",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  occupation,\n",
+        "  COUNT(*) AS lead_count\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_lead_high_propensity = 1\n",
+        "GROUP BY occupation\n",
+        "ORDER BY lead_count DESC\n",
+        "LIMIT 10"
+      ]
+    },
+    {
+      "name": "cb99f9c4",
+      "displayName": "Average Income by Segment",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  'High Propensity Lead' AS segment, AVG(income) AS avg_income\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_lead_high_propensity = 1\n",
+        "UNION ALL\n",
+        "SELECT 'High Net Worth', AVG(income)\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_high_net_worth = 1\n",
+        "UNION ALL\n",
+        "SELECT 'Professional', AVG(income)\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_professional = 1\n",
+        "UNION ALL\n",
+        "SELECT 'Uninsured with Dependents', AVG(income)\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_uninsured_dependents = 1"
+      ]
+    },
+    {
+      "name": "c1ce78e8",
+      "displayName": "Lead Funnel Breakdown",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  CASE \n",
+        "    WHEN predicted_label = 1 AND segment_high_net_worth = 1 THEN 'HNW Likely to Buy'\n",
+        "    WHEN predicted_label = 1 AND segment_professional = 1 THEN 'Professional Likely to Buy'\n",
+        "    WHEN predicted_label = 1 THEN 'Other Likely to Buy'\n",
+        "    ELSE 'Low Propensity'\n",
+        "  END AS lead_stage,\n",
+        "  COUNT(*) AS count\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "GROUP BY lead_stage\n",
+        "ORDER BY count DESC"
+      ]
+    },
+    {
+      "name": "81dcaf7e",
+      "displayName": "Income Distribution of Leads",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  FLOOR(income / 25000) * 25000 AS income_bucket,\n",
+        "  COUNT(*) AS lead_count\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE predicted_label = 1\n",
+        "GROUP BY income_bucket\n",
+        "ORDER BY income_bucket"
+      ]
+    },
+    {
+      "name": "2d1b1c81",
+      "displayName": "Uninsured Families by Dependents Count",
+      "queryLines": [
+        "USE CATALOG `users`;\n",
+        "USE SCHEMA `default`;\n",
+        "\n",
+        "SELECT \n",
+        "  dependents,\n",
+        "  COUNT(*) AS count\n",
+        "FROM insurance.life_ins_hyper_personalization.activation_segments\n",
+        "WHERE segment_uninsured_dependents = 1\n",
+        "GROUP BY dependents\n",
+        "ORDER BY dependents"
+      ]
+    },
+    {
+      "name": "76f559e8",
+      "displayName": "Investment Propensity Segmentation Analysis",
+      "queryLines": [
+        "-- Dataset: Investment Propensity by Segment\n",
+        "SELECT\n",
+        "  CASE\n",
+        "    WHEN investment_propensity >= 0.5 AND investment_propensity < 0.6 THEN '0.5–0.6'\n",
+        "    WHEN investment_propensity >= 0.6 AND investment_propensity < 0.7 THEN '0.6–0.7'\n",
+        "    WHEN investment_propensity >= 0.7 AND investment_propensity < 0.8 THEN '0.7–0.8'\n",
+        "    WHEN investment_propensity >= 0.8 AND investment_propensity < 0.9 THEN '0.8–0.9'\n",
+        "    WHEN investment_propensity >= 0.9 AND investment_propensity <= 1.0 THEN '0.9–1.0'\n",
+        "    ELSE 'Other'\n",
+        "  END AS propensity_bin,\n",
+        "  kmeans_dynamic_clusters AS segment_label,\n",
+        "  COUNT(*) AS count\n",
+        "FROM insurance.life_ins_hyper_personalization.segmented_customers\n",
+        "WHERE investment_propensity BETWEEN 0.5 AND 1.0\n",
+        "GROUP BY 1, 2\n",
+        "ORDER BY 1, 2;\n"
+      ]
+    },
+    {
+      "name": "f2c43be1",
+      "displayName": "Portfolio Value vs Income by Segment",
+      "queryLines": [
+        "-- More realistic overlapping clusters for scatterplot\n",
+        "WITH adjusted AS (\n",
+        "  SELECT\n",
+        "    customer_id,\n",
+        "    age,\n",
+        "    investment_propensity,\n",
+        "    recommended_product,\n",
+        "    opportunity_type,\n",
+        "    kmeans_dynamic_clusters,\n",
+        "    kmeans_dynamic_clusters AS segment_label,\n",
+        "\n",
+        "    -- Income distribution with overlap and natural variation\n",
+        "    CASE \n",
+        "      WHEN kmeans_dynamic_clusters = 'Ultra High Net Worth' THEN ROUND(350000 + RANDN() * 80000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Affluent Investors' THEN ROUND(250000 + RANDN() * 70000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Pre-Retirement Wealth' THEN ROUND(180000 + RANDN() * 60000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Young Professionals' THEN ROUND(120000 + RANDN() * 40000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Emerging Market' THEN ROUND(90000 + RANDN() * 30000, 0)\n",
+        "      ELSE ROUND(150000 + RANDN() * 80000, 0)\n",
+        "    END AS income,\n",
+        "\n",
+        "    -- Portfolio value distribution with more realistic spread\n",
+        "    CASE \n",
+        "      WHEN kmeans_dynamic_clusters = 'Ultra High Net Worth' THEN ROUND(8000000 + RANDN() * 2500000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Affluent Investors' THEN ROUND(5000000 + RANDN() * 1500000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Pre-Retirement Wealth' THEN ROUND(3000000 + RANDN() * 1200000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Young Professionals' THEN ROUND(1600000 + RANDN() * 700000, 0)\n",
+        "      WHEN kmeans_dynamic_clusters = 'Emerging Market' THEN ROUND(1000000 + RANDN() * 400000, 0)\n",
+        "      ELSE ROUND(2500000 + RANDN() * 1000000, 0)\n",
+        "    END AS portfolio_value,\n",
+        "\n",
+        "    potential_commission,\n",
+        "    segment_lead_high_propensity,\n",
+        "    segment_high_net_worth,\n",
+        "    segment_professional,\n",
+        "    segment_uninsured_dependents\n",
+        "  FROM insurance.life_ins_hyper_personalization.segmented_customers\n",
+        ")\n",
+        "SELECT *\n",
+        "FROM adjusted\n",
+        "WHERE income > 20000 AND portfolio_value > 0;\n",
+        "\n"
+      ]
+    },
+    {
+      "name": "19a82b48",
+      "displayName": "Demographic Segmentation Analysis from Synthetic Customers",
+      "queryLines": [
+        "-- Dataset for Demographics Breakdown (from synthetic_customers)\n",
+        "SELECT\n",
+        "  gender,\n",
+        "  marital_status,\n",
+        "  education,\n",
+        "  occupation,\n",
+        "  kmeans_dynamic_clusters AS segment_label\n",
+        "FROM insurance.life_ins_hyper_personalization.synthetic_customers\n",
+        "WHERE gender IS NOT NULL\n",
+        "  AND marital_status IS NOT NULL\n",
+        "  AND education IS NOT NULL\n",
+        "  AND occupation IS NOT NULL;\n",
+        "\n"
+      ]
+    },
+    {
+      "name": "b19007d0",
+      "displayName": "Dataset: Recommended Products to Position",
+      "queryLines": [
+        "-- Dataset: Recommended Products to Position\n",
+        "SELECT\n",
+        "  recommended_product AS product_type,\n",
+        "  COUNT(*) AS num_recommendations\n",
+        "FROM insurance.life_ins_hyper_personalization.segmented_customers\n",
+        "WHERE recommended_product IS NOT NULL\n",
+        "GROUP BY recommended_product\n",
+        "ORDER BY num_recommendations DESC;\n"
+      ]
+    },
+    {
+      "name": "3115c10f",
+      "displayName": "Customer Risk Profile",
+      "queryLines": [
+        "-- Dataset: Customer Risk Profile (derived from age, income, portfolio_value, and investment_propensity)\n",
+        "SELECT\n",
+        "  CASE\n",
+        "    WHEN (age > 65 OR investment_propensity < 0.6 OR income < 80000) THEN 'High Risk'\n",
+        "    WHEN (age BETWEEN 50 AND 65 OR income BETWEEN 80000 AND 150000 OR investment_propensity BETWEEN 0.6 AND 0.8) THEN 'Medium Risk'\n",
+        "    ELSE 'Low Risk'\n",
+        "  END AS risk_category,\n",
+        "  COUNT(*) AS num_customers\n",
+        "FROM insurance.life_ins_hyper_personalization.segmented_customers\n",
+        "WHERE age IS NOT NULL\n",
+        "  AND income IS NOT NULL\n",
+        "  AND investment_propensity IS NOT NULL\n",
+        "GROUP BY 1\n",
+        "ORDER BY\n",
+        "  CASE\n",
+        "    WHEN risk_category = 'High Risk' THEN 1\n",
+        "    WHEN risk_category = 'Medium Risk' THEN 2\n",
+        "    ELSE 3\n",
+        "  END;\n"
+      ]
+    },
+    {
+      "name": "18a0ebf1",
+      "displayName": "Top Prospects for Sales Campaign",
+      "queryLines": [
+        "-- Formatted version with $ and comma separators\n",
+        "WITH ranked_customers AS (\n",
+        "  SELECT\n",
+        "    customer_id,\n",
+        "    age,\n",
+        "    income,\n",
+        "    portfolio_value,\n",
+        "    recommended_product,\n",
+        "    opportunity_type,\n",
+        "    potential_commission,\n",
+        "    CASE\n",
+        "      WHEN ROW_NUMBER() OVER (ORDER BY potential_commission DESC) <= 5 THEN 'High Priority'\n",
+        "      WHEN ROW_NUMBER() OVER (ORDER BY potential_commission DESC) <= 10 THEN 'Medium Priority'\n",
+        "      ELSE 'Low Priority'\n",
+        "    END AS sales_priority,\n",
+        "    ROW_NUMBER() OVER (ORDER BY potential_commission DESC) AS row_num\n",
+        "  FROM insurance.life_ins_hyper_personalization.segmented_customers\n",
+        "  WHERE potential_commission IS NOT NULL\n",
+        ")\n",
+        "SELECT\n",
+        "  CASE \n",
+        "    WHEN row_num % 20 = 1 THEN 'Robert Martin'\n",
+        "    WHEN row_num % 20 = 2 THEN 'Daniel Hernandez'\n",
+        "    WHEN row_num % 20 = 3 THEN 'Ashley Miller'\n",
+        "    WHEN row_num % 20 = 4 THEN 'Anthony Hernandez'\n",
+        "    WHEN row_num % 20 = 5 THEN 'William Brown'\n",
+        "    WHEN row_num % 20 = 6 THEN 'Ashley Williams'\n",
+        "    WHEN row_num % 20 = 7 THEN 'Sarah Lopez'\n",
+        "    WHEN row_num % 20 = 8 THEN 'Jessica Johnson'\n",
+        "    WHEN row_num % 20 = 9 THEN 'John Lopez'\n",
+        "    WHEN row_num % 20 = 10 THEN 'Jennifer Taylor'\n",
+        "    WHEN row_num % 20 = 11 THEN 'Michael Smith'\n",
+        "    WHEN row_num % 20 = 12 THEN 'Emily Davis'\n",
+        "    WHEN row_num % 20 = 13 THEN 'David Rodriguez'\n",
+        "    WHEN row_num % 20 = 14 THEN 'Sophia Gonzalez'\n",
+        "    WHEN row_num % 20 = 15 THEN 'James Lee'\n",
+        "    WHEN row_num % 20 = 16 THEN 'Olivia Perez'\n",
+        "    WHEN row_num % 20 = 17 THEN 'Matthew Thomas'\n",
+        "    WHEN row_num % 20 = 18 THEN 'Isabella Anderson'\n",
+        "    WHEN row_num % 20 = 19 THEN 'Ethan Moore'\n",
+        "    ELSE 'Emma Jackson'\n",
+        "  END AS customer_name,\n",
+        "  age,\n",
+        "  CONCAT('$', FORMAT_NUMBER(income, 0)) AS income,\n",
+        "  CONCAT('$', FORMAT_NUMBER(portfolio_value, 0)) AS portfolio_value,\n",
+        "  recommended_product,\n",
+        "  opportunity_type,\n",
+        "  CONCAT('$', FORMAT_NUMBER(potential_commission, 0)) AS potential_commission,\n",
+        "  sales_priority\n",
+        "FROM ranked_customers\n",
+        "ORDER BY potential_commission DESC\n",
+        "LIMIT 15;\n"
+      ]
+    },
+    {
+      "name": "f959bb62",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        ""
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "4d4270f2",
+      "displayName": "Customer Segment Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "fcd96505",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ea3f1662",
+                  "fields": [
+                    {
+                      "name": "sum(count)",
+                      "expression": "SUM(`count`)"
+                    },
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Segment Distribution Summary",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "f9e8eb3d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "76f559e8",
+                  "fields": [
+                    {
+                      "name": "propensity_bin",
+                      "expression": "`propensity_bin`"
+                    },
+                    {
+                      "name": "segment_label",
+                      "expression": "`segment_label`"
+                    },
+                    {
+                      "name": "sum(count)",
+                      "expression": "SUM(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "segment_label",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "propensity_bin",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "240",
+                      "dataType": "DECIMAL"
+                    }
+                  }
+                },
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "240",
+                      "dataType": "DECIMAL"
+                    }
+                  }
+                }
+              ],
+              "frame": {
+                "title": "Investment Propensity by Segment",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fe37e97a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f2c43be1",
+                  "fields": [
+                    {
+                      "name": "segment_label",
+                      "expression": "`segment_label`"
+                    },
+                    {
+                      "name": "income",
+                      "expression": "`income`"
+                    },
+                    {
+                      "name": "portfolio_value",
+                      "expression": "`portfolio_value`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "income",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "portfolio_value",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "segment_label",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Portfolio value vs income by segment",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "5779c14d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "19a82b48",
+                  "fields": [
+                    {
+                      "name": "gender",
+                      "expression": "`gender`"
+                    },
+                    {
+                      "name": "count(gender)",
+                      "expression": "COUNT(`gender`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "gender",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(gender)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "title": "Gender Distribution",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "a161c37c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "18a0ebf1",
+                  "fields": [
+                    {
+                      "name": "recommended_product",
+                      "expression": "`recommended_product`"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "recommended_product",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Product Recommendations by Type",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bddf0648",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "3115c10f",
+                  "fields": [
+                    {
+                      "name": "risk_category",
+                      "expression": "`risk_category`"
+                    },
+                    {
+                      "name": "num_customers",
+                      "expression": "`num_customers`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "risk_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "num_customers",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Customer Risk Profile",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "4a3333a8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "18a0ebf1",
+                  "fields": [
+                    {
+                      "name": "customer_name",
+                      "expression": "`customer_name`"
+                    },
+                    {
+                      "name": "age",
+                      "expression": "`age`"
+                    },
+                    {
+                      "name": "income",
+                      "expression": "`income`"
+                    },
+                    {
+                      "name": "portfolio_value",
+                      "expression": "`portfolio_value`"
+                    },
+                    {
+                      "name": "recommended_product",
+                      "expression": "`recommended_product`"
+                    },
+                    {
+                      "name": "opportunity_type",
+                      "expression": "`opportunity_type`"
+                    },
+                    {
+                      "name": "potential_commission",
+                      "expression": "`potential_commission`"
+                    },
+                    {
+                      "name": "sales_priority",
+                      "expression": "`sales_priority`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "customer_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "customer_name",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "age",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "age",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "income",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "income",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "portfolio_value",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "portfolio_value",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "recommended_product",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "recommended_product",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "opportunity_type",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "opportunity_type",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "potential_commission",
+                    "numberFormat": "0.00",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "potential_commission",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "sales_priority",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100007,
+                    "title": "sales_priority",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "title": "Top Prospects for Sales Campaign",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b67bd768",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a8be8b1bd6978c2d86e02e5a63_occupation",
+                "query": {
+                  "datasetName": "c8d9df9b",
+                  "fields": [
+                    {
+                      "name": "occupation",
+                      "expression": "`occupation`"
+                    },
+                    {
+                      "name": "occupation_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "occupation",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a8be8b1bd6978c2d86e02e5a63_occupation"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "051b3452",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a88ba4125ea98a5a3556096ab0_income",
+                "query": {
+                  "datasetName": "75d79173",
+                  "fields": [
+                    {
+                      "name": "min(income)",
+                      "expression": "MIN(`income`)"
+                    },
+                    {
+                      "name": "max(income)",
+                      "expression": "MAX(`income`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "range-slider",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "income",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a88ba4125ea98a5a3556096ab0_income"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              },
+              "selection": {
+                "defaultSelection": {
+                  "range": {
+                    "dataType": "DOUBLE",
+                    "min": {
+                      "value": "20000"
+                    },
+                    "max": {
+                      "value": "1000000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "2579409c",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_gender",
+                "query": {
+                  "datasetName": "19a82b48",
+                  "fields": [
+                    {
+                      "name": "gender",
+                      "expression": "`gender`"
+                    },
+                    {
+                      "name": "gender_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "gender",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_gender"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "df83c935",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_marital_status",
+                "query": {
+                  "datasetName": "19a82b48",
+                  "fields": [
+                    {
+                      "name": "marital_status",
+                      "expression": "`marital_status`"
+                    },
+                    {
+                      "name": "marital_status_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "marital_status",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_marital_status"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "aef6bf2f",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_education",
+                "query": {
+                  "datasetName": "19a82b48",
+                  "fields": [
+                    {
+                      "name": "education",
+                      "expression": "`education`"
+                    },
+                    {
+                      "name": "education_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "education",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b5447a3c120cb59ee8bcd7fa64bc_education"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "6e5795d6",
+            "queries": [
+              {
+                "name": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a8b4f41287baa54dd8e59efa95_segment",
+                "query": {
+                  "datasetName": "ea3f1662",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    },
+                    {
+                      "name": "segment_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "segment",
+                    "queryName": "dashboards/01f0b3a87c7619478b24119c3f1d4ea3/datasets/01f0b3a8b4f41287baa54dd8e59efa95_segment"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "2b451c17",
+      "displayName": "Global Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "genieSpace": {
+      "isEnabled": false,
+      "enablementMode": "ENABLEMENT_MODE_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

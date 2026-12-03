@@ -1,0 +1,61 @@
+name: fraud-coworker
+title: Fraud False-Decline Coworker
+tagline: Compare the scores you buy, segment by segment
+description: An interactive Databricks App that shows how an issuer can identify which
+  fraud score source over-declines good customers by segment, then lets a portfolio
+  AI agent propose a routing change and an approver approve it through a governed,
+  four-eyes workflow. The demo uses synthetic card authorization data, an in-house
+  XGBoost model, and three simulated vendor scores to prove a measurable reduction
+  in false declines at equal fraud catch.
+sub_industry: banking_payments
+use_cases:
+- Fraud false-decline reduction
+- AI-assisted routing change governance
+- Multi-source fraud score comparison
+- Governed agentic workflow with human approval
+- Real-time card authorization scoring
+databricks_features:
+- Databricks Apps
+- Model Serving
+- Lakebase
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Data Warehousing (Databricks SQL)
+personas:
+- Issuer Fraud Analyst
+- Fraud Decisioning Manager
+- Chief Risk Officer
+- Solutions Architect (Banking & Payments)
+business_value: Card issuers decline good customers because static rules and network
+  scores over-penalize certain segments (e.g., long-tenure cross-border travelers),
+  costing interchange revenue and damaging customer experience. This demo cuts the
+  false-decline rate from 12.2% to 6.3% (48% fewer) while fraud catch rises from 83.4% to 87.3%,
+  and shows the full governed path from AI-generated proposal to auditable approval—giving
+  fraud teams confidence to change routing without manual analysis or compliance risk.
+data: Fully synthetic card authorization records, cardholder profiles, merchant data,
+  simulated vendor fraud scores (network, consortium, bureau), in-house XGBoost scores,
+  chargeback labels, routing versions, and gate run results—all generated deterministically
+  with no real PAN or customer data. Segment metrics and source comparison matrices
+  are derived from these synthetic tables.
+architecture: Synthetic card authorization history (~5M transactions, 50K cardholders)
+  is stored in Delta Lake across seven Unity Catalog domain schemas. An XGBoost model
+  is trained on AI Runtime/Ray, registered in Unity Catalog with MLflow, and served
+  via a serverless Model Serving endpoint that reads point-in-time features from a
+  Lakebase online store. A feed simulator replays authorizations through the endpoint
+  in real time. A LangGraph portfolio agent (running as a service principal job) reads
+  a four-source comparison matrix via read-only UC functions and drafts routing proposals
+  into a governed table. A FastAPI + React Databricks App (with MCP surface) presents
+  the feed, comparison, and proposal; approval requires a four-eyes exact-digest workflow
+  enforced by the fins-coworker-kit broker, UC MODIFY grants, and Lakebase row-level
+  security. A Genie space answers natural-language questions about the data. All gate
+  results are written to Delta Lake and verified by automated gate jobs.
+builders:
+- name: Spencer Cook
+  handle: spencer.cook@databricks.com
+owner: spencer.cook@databricks.com
+repo_url: https://github.com/databricks-field-eng/fraud-false-decline-demo
+app_url: https://fraud-desk-governed-7474649573853836.aws.databricksapps.com
+genie_url: https://fevm-fins-demo.cloud.databricks.com/genie/rooms/01f1d70a094a1c72a68eaf8793d9f7fe
+dbdemos_tracker_id: fins-fraud-coworker

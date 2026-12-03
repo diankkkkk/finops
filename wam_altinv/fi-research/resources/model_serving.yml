@@ -1,0 +1,17 @@
+# Model-serving endpoint for the AltSig factor model.
+# Serves the UC-registered Champion model through native Databricks Model Serving
+# (no direct external LLM calls).
+#
+# Deploy ordering on a fresh workspace: run the `fi_research_mlflow` job first so
+# model version 1 exists, then deploy this endpoint (it references entity_version "1").
+resources:
+  model_serving_endpoints:
+    fi_altsig:
+      name: ${var.serving_endpoint_name}
+      config:
+        served_entities:
+          - entity_name: ${var.catalog}.${var.schema}.${var.model_name}
+            entity_version: "1"
+            workload_size: Small
+            scale_to_zero_enabled: true
+        # A single served entity receives 100% of traffic by default.

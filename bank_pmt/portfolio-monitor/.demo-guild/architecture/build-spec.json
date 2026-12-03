@@ -1,0 +1,73 @@
+{
+  "solution_name": "portfolio-monitor",
+  "title": "Private Equity Portfolio Monitor \u2014 Databricks Lakehouse Demo",
+  "description": "A fully deployed private equity portfolio monitoring platform built on Databricks, demonstrating medallion lakehouse ingestion from 8 source systems, AI-powered extraction of KPIs and covenants from 210 quarterly PDF packages, ML credit-risk early warning, a multi-agent supervisor, and a React/FastAPI Databricks App \u2014 all governed by Unity Catalog. The demo shows how covenant breaches are detected automatically within hours of data landing, replacing days of manual analyst work.",
+  "sub_industry": "banking_payments",
+  "use_cases": [
+    "Portfolio Monitoring",
+    "Document Intelligence",
+    "Credit Risk Early Warning",
+    "Covenant Compliance Automation",
+    "Legacy Data Warehouse Modernization"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "bank_pmt",
+  "schema": "portfolio_monitor",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Data Engineering (Lakeflow)",
+    "Lakebase",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# PE Portfolio Monitor \u2014 Capital Markets Demo\n\nA **Private Equity portfolio monitoring platform** on Databricks: medallion lakehouse,\ngoverned analytics, ML credit-risk early warning, document intelligence over quarterly\nreporting packages, and a multi-tool AI agent \u2014 all deployed from a single Asset Bundle.\n\n> **Fictional-name disclaimer:** \"Ironshore Capital\" / \"Ironshore Capital Partners\" is a\n> **fictional company name** used purely for demo purposes. It is not affiliated with,\n> endorsed by, or intended to reference any real company of a similar name (including\n> Ironshore Inc., the specialty insurer). All data in this demo is synthetic.\n\n## The Business Problem\n\nA mid-market PE credit firm monitors ~14 portfolio companies across 3 funds. Every\nquarter, each company sends a reporting package \u2014 PDF financial statements, covenant\ncompliance certificates, and management letters. Today:\n\n- **Covenant breaches are found weeks late.** Analysts manually re-key KPIs from PDFs\n  into spreadsheets; a leverage covenant trending toward breach is invisible until the\n  quarterly review meeting.\n- **Position data disagrees across systems.** SEI (fund accounting), Charles River\n  (order management), Bloomberg (market data), and Addepar (portfolio reporting) each\n  hold their own copy of positions and prices \u2014 reconciliation is a standing weekly task.\n- **Two legacy data warehouses** hold historical fund performance and client-account\n  data that nobody has migrated, so LPs' historical questions require a DBA.\n\n**The measurable outcome this demo shows:** quarterly-package KPI extraction drops from\n~2 analyst-days per quarter to minutes (210 PDFs parsed automatically with `ai_parse_document`\n+ extraction confidence scoring), covenant headroom is monitored **continuously** with\nSQL alerts (breach + <0.5x headroom warnings fire within the hour data lands), and an\nML early-warning model flags companies with >75% deterioration probability a quarter\nbefore covenant breach.\n\n## What It Uses (Named Data)\n\nSynthetic but realistically-shaped data from the systems a PE credit firm actually runs:\n\n| Source (simulated) | Data | Lands in |\n|---|---|---|\n| SEI | Fund accounting: NAV, capital calls, distributions | `bronze.sei_fund_accounting` |\n| Bloomberg | Security reference + daily pricing (500-security universe) | `bronze.bloomberg_reference` |\n| Charles River | Positions, orders, compliance checks | `bronze.charles_river_*` |\n| Addepar | Portfolio structures + returns | `bronze.addepar_portfolios` |\n| GoldenSource | Security master | `bronze.goldensource_securities` |\n| Salesforce | Deal pipeline | `bronze.salesforce_deals` |\n| Quarterly packages | 210 PDFs: financials, covenant certs, management letters | UC Volume \u2192 `ai_parse_document` \u2192 `bronze.extracted_*` |\n| 2 legacy DWs | Historical fund performance, client accounts | Lakebase PostgreSQL \u2192 Lakehouse Federation |\n\n## Architecture\n\n```\nSources (parquet drops + PDFs)          Databricks\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 SEI / Bloomberg / CRD /  \u2502   \u2502 Auto Loader \u2192 Bronze (14 streaming tables)  \u2502\n\u2502 Addepar / GoldenSource / \u251c\u2500\u2500\u25b6\u2502   \u2192 Silver (8 SCD2 tables, expectations)    \u2502\n\u2502 Salesforce / Seismic     \u2502   \u2502   \u2192 Gold (7 MVs + ML features)              \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524   \u2502                                             \u2502\n\u2502 Quarterly PDFs (210)     \u251c\u2500\u2500\u25b6\u2502 ai_parse_document \u2192 extraction tables       \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524   \u2502 Credit-risk model (Feature Store + UC)      \u2502\n\u2502 Legacy DWs (Lakebase PG) \u251c\u2500\u2500\u25b6\u2502 Supervisor agent (Genie + doc search tools) \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518   \u2502 React/FastAPI App \u00b7 SQL Alerts \u00b7 Dashboards \u2502\n                              \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n```\n\n- **Lakeflow Declarative Pipeline** (`ironshore_lakehouse_pipeline.py`) \u2014 14 bronze\n  streaming tables, 8 silver SCD2 tables with quality expectations, 7 gold MVs + ML features\n- **ML** (`notebooks/`) \u2014 credit-risk early-warning training (Feature Store), batch\n  scoring, quant analytics (VaR, Monte Carlo, correlation)\n- **AI agents** (`agents/`) \u2014 LangGraph supervisor with two tools: Genie (NL\u2192SQL over\n  gold tables) and document search; served on Model Serving\n- **App** (`App/`) \u2014 React + FastAPI portfolio monitor; runs as a Databricks App under\n  its own service principal\n- **Governance** \u2014 Unity Catalog lineage, column masking (`SET MASK`), SQL alerts for\n  covenant breach/headroom/extraction-confidence/high-risk-score\n\n## Prerequisites\n\n- Databricks workspace on AWS with serverless compute, a SQL warehouse, and Unity Catalog\n- Permissions to create catalogs, run serverless jobs/pipelines, deploy Apps and Model\n  Serving endpoints\n- [Databricks CLI](https://docs.databricks.com/dev-tools/cli/) \u2265 0.281 authenticated:\n  `databricks auth login --host https://<your-workspace> --profile ironshore-capital`\n  (or set `DATABRICKS_PROFILE` to your own profile name)\n- Python 3.10+ locally (data generation uses `pandas`, `pyarrow`, `reportlab`)\n\n## Deploy\n\n```bash\ngit clone https://github.com/databricks-field-eng/portfoliomonitordemo.git\ncd portfoliomonitordemo\n\n# One-shot idempotent setup: catalog/schemas/volumes \u2192 synthetic data + PDFs \u2192\n# volume upload \u2192 bundle deploy (pipeline, jobs, alerts, endpoints, app) \u2192\n# pipeline + training run \u2192 column masking \u2192 app SP grants \u2192 Genie space\n./setup/setup.sh\n\n# Start the app\ndatabricks bundle run ironshore_portfolio_monitor\n```\n\nEnvironment overrides: `DATABRICKS_PROFILE`, `WAREHOUSE_ID`, `CATALOG`, `BUNDLE_TARGET`.\nTeardown mirrors setup exactly: `./setup/teardown.sh` (see `setup/README.md`).\nComponents not expressible in DABs (the Genie space) are still fully scripted \u2014 see\n`MANUAL_DEPLOY.md` for the complete inventory.\n\nThe app's data/compute access is self-contained: the bundle grants its service\nprincipal warehouse, serving-endpoint, and job permissions via app `resources:`\n(consumed with `valueFrom` in `App/app.yaml`), and `setup.sh` applies the UC grants.\nA fresh deployer needs no per-user grants.\n\n## Demo Flow (60 min)\n\n1. **Lakehouse foundation** \u2014 Auto Loader ingest, SCD2 silver, gold MVs; legacy-DW\n   federation query joining live + historical fund performance\n2. **Governance** \u2014 lineage graph, column masking toggle on client accounts (live `SET MASK`)\n3. **Document intelligence** \u2014 210 quarterly PDFs \u2192 extracted KPIs/covenants/commentary\n   with confidence scores; low-confidence alert triggers human review\n4. **Covenant monitoring** \u2014 headroom scorecard; SQL alert fires on a staged breach\n5. **ML early warning** \u2014 credit-risk scores in the app; batch scoring job triggered live\n6. **AI agent** \u2014 supervisor answers \"Which companies are trending toward covenant\n   breach and what does management say about it?\" combining Genie SQL + document search\n\nFull script: `Demo_Plan.md` \u00b7 App walkthroughs: `App/DEMO_FLOWS.md`\n\n## Repo Map\n\n| Path | What |\n|---|---|\n| `databricks.yml` | The bundle \u2014 pipelines, jobs, alerts, serving endpoints, app |\n| `setup/` | Idempotent setup/teardown + Genie space lifecycle scripts |\n| `ironshore_lakehouse_pipeline.py` | Declarative pipeline (bronze\u2192silver\u2192gold) |\n| `pipeline/` | SQL pipeline definitions (bronze/silver/gold layers) |\n| `notebooks/` | ML training, batch scoring, quant analytics, pricing refresh |\n| `agents/` | Supervisor + financial-expert agent code and model logging |\n| `App/` | React + FastAPI Databricks App |\n| `generate_data.py`, `generate_pdfs.py` | Synthetic data + PDF generators |\n| `MANUAL_DEPLOY.md` | Non-DAB component inventory (all scripted) |\n| `docs/REFACTOR_PLAN.md` | Generalization roadmap toward Demo Hub submission |\n\n## Ownership\n\n- **Owner:** George Theodosopoulos (`george.theodosopoulos@databricks.com`), Field Engineering\n- **Repo:** https://github.com/databricks-field-eng/portfoliomonitordemo\n- **Issues / questions:** open a GitHub issue or reach out on Slack (`@George Theodosopoulos`)\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "Ironshore Portfolio Analytics",
+        "id": "GENIE_SPACE_ID",
+        "kind": "genie_space",
+        "note": "Created/updated via setup/genie_space.py using setup/genie_space.json; not DAB-deployable but fully scripted. ID printed at create/get time and passed via GENIE_SPACE_ID env var."
+      }
+    ],
+    "knowledge_assistants": [],
+    "mas_supervisors": [],
+    "dashboards": [],
+    "apps": [],
+    "mlflow_experiments": [],
+    "uc_models": [],
+    "volumes": [],
+    "vector_search": [],
+    "jobs": [],
+    "_provenance": "extracted from ['MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

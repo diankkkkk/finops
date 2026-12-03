@@ -1,0 +1,58 @@
+name: front-middle-back-collab
+title: Front-Middle-Back Office Collaboration for Insurance
+tagline: Front-Middle-Back Office Collaboration
+description: Demonstrates how four insurance personas—Actuary, Portfolio Manager,
+  Operations, and Finance—collaborate on a single Databricks platform to detect an
+  asset/liability duration mismatch, submit a mandate change with AI assistance, reconcile
+  IBOR/ABOR breaks, and approve resolutions. The demo shows role-scoped data access,
+  AI-powered decision support with live web search via MCP, and operational write-back
+  to a managed Postgres layer, all without copying data between teams.
+sub_industry: insurance
+use_cases:
+- Asset-Liability Management
+- Portfolio Mandate Management
+- IBOR/ABOR Reconciliation
+- Cross-Team Workflow Automation
+- Role-Based Data Governance
+databricks_features:
+- Databricks Apps
+- Mosaic AI / GenAI
+- Model Serving
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+- Lakebase
+- AI/BI Genie
+- AI/BI Dashboards
+personas:
+- Chief Actuary
+- Portfolio Manager
+- Investment Operations Analyst
+- Finance / Investment Office
+business_value: 'Life and annuity insurers lose days to manual hand-offs across actuarial,
+  portfolio management, operations, and finance teams that each work in separate tools
+  with their own copies of data. This demo shows a single governed platform cutting
+  that cycle from days to minutes: one session takes a duration mismatch from detection
+  to an approved, reconciled portfolio change, with every decision traceable and every
+  team working from the same definitions.'
+data: Fully synthetic, deterministically generated datasets including a security master
+  (80 bonds and equities), client portfolio mandates, daily IBOR/ABOR reconciliation
+  breaks (400 breaks/day across multiple portfolios and securities over several months),
+  seriatim life insurance policy inforce data (~11,000 policies), and 360-month liability
+  cash-flow projections. All data is generated in code with a fixed seed and written
+  directly to Delta tables.
+architecture: Three Flask-based Databricks Apps (Role Assignment, Portfolio Requests,
+  Reconciliation) share a Unity Catalog schema as the single source of truth. The
+  Portfolio Requests app queries Delta tables via a SQL warehouse on behalf of the
+  logged-in user and calls an MLflow ResponsesAgent endpoint that uses an external
+  MCP connection for live web search. The Reconciliation app reads and writes break
+  status to a Lakebase (managed Postgres) instance for low-latency operational updates.
+  A Databricks Asset Bundle setup job generates all synthetic data, loads Lakebase,
+  and deploys the agent endpoint; Genie spaces and AI/BI dashboards provide natural-language
+  analytics for each persona.
+builders:
+- name: Shirly Wang
+  handle: shirly.wang@databricks.com
+owner: shirly.wang@databricks.com
+repo_url: https://github.com/databricks-field-eng/front-middle-back-collab
+app_url: ''
+dbdemos_tracker_id: fins-front-middle-back-collab

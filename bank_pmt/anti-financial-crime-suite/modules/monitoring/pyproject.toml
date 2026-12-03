@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "afc-monitoring"
+version = "0.1.0"
+description = "AFC Suite relationship-level transaction monitoring with explainable graph features."
+requires-python = ">=3.11"
+dependencies = [
+  "afc-agent-framework",
+  "mlflow>=3.11.0,<3.12",
+  "numpy>=1.26,<3",
+  "xgboost>=2.1,<4",
+  "shap>=0.46,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["monitoring"]

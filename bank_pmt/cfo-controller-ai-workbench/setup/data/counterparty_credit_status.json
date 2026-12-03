@@ -1,0 +1,324 @@
+{
+"columns": [
+"counterparty",
+"performing",
+"watchlist",
+"days_past_due",
+"last_review_date",
+"outlook",
+"lei_registration_status",
+"lei_last_verified"
+],
+"types": [
+"STRING",
+"BOOLEAN",
+"BOOLEAN",
+"INT",
+"STRING",
+"STRING",
+"STRING",
+"STRING"
+],
+"rows": [
+[
+"BP PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Diageo PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Lloyds Banking Group",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"HSBC Holdings",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Kingdom of Spain",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Sumitomo Mitsui",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"BHP Group",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"British Airways",
+"false",
+"true",
+"58",
+"2026-03-31",
+"Negative",
+"LAPSED",
+"2026-02-28"
+],
+[
+"Rio Tinto",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Deutsche Bank AG",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"National Grid",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Tesco PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Unilever PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"BAE Systems",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Shell PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"GlaxoSmithKline",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Toyota Motor Corp",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Barclays Bank",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Samsung Electronics",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"HM Treasury",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Sainsbury PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Vodafone Group",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Federal Republic of Germany",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"French Republic",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Rolls-Royce Holdings",
+"true",
+"true",
+"0",
+"2026-03-31",
+"Stable",
+"LAPSED",
+"2026-02-28"
+],
+[
+"Republic of Italy",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Reckitt Benckiser",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"Centrica PLC",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"BNP Paribas",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"ISSUED",
+"2026-02-28"
+],
+[
+"AstraZeneca",
+"true",
+"false",
+"0",
+"2026-03-31",
+"Stable",
+"LAPSED",
+"2026-05-30"
+]
+]
+}

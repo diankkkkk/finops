@@ -1,0 +1,32 @@
+{
+  "application_id": "NPO-0417",
+  "customer_id": "ORG-US-0417",
+  "legal_name": "Blue Sky Trust Inc.",
+  "entity_type": "501(c)(3) public charity",
+  "state_of_creation": "NM",
+  "ein": "88-0417041",
+  "address": "1200 Central Avenue SE, Albuquerque, NM 87106",
+  "applicant": "Walter Hartwell White",
+  "founder": "Walter Hartwell White",
+  "financial_controller": "Skyler White",
+  "fundraising_organizer": "Walter White Jr. (Flynn)",
+  "website": "http://www.savewalterwhite.com/",
+  "related_party_policy": "No officer may approve assistance to themselves or a family member",
+  "charitable_purpose": "Cancer-treatment assistance for New Mexico patients and patients referred by partner oncology clinics in Guatemala and Honduras",
+  "international_program_adviser": "Camino Aid Network",
+  "international_payment_corridors": ["Guatemala", "Honduras"],
+  "product": "Non-profit checking",
+  "channel": "web_call",
+  "risk_inputs": {
+    "product_risk_input": 4.00,
+    "cash_intensity": 0.60,
+    "trade_finance": false,
+    "correspondent_banking": true,
+    "non_face_to_face": true,
+    "third_party_introduced": true,
+    "transaction_geography_level": "high",
+    "has_nominees": false,
+    "has_indirect_control": true,
+    "bo_count": 1
+  }
+}

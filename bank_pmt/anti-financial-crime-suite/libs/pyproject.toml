@@ -1,0 +1,40 @@
+# afc-agent-framework — the SHARED agentic framework (LangGraph on Model Serving + Lakebase
+# chat/checkpointer + MLflow tracing + warehouse/SQL/document-parsing helpers). Per the PRD §6
+# agent layer, this is consumed by every agentic module (KYC today; Screening / Investigation /
+# SAR to come), so it is a top-level shared package, not owned by any one module. Built into a
+# wheel by the DABs `artifacts:` step and installed by the modules (jobs via serverless
+# dependencies, the KYC app via a boot-time pip install from the artifacts Volume).
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "afc-agent-framework"
+# GOTCHA (learned during the Agent Ledger fold-in): the KYC intake app pip-installs this wheel from a UC
+# Volume at boot, and a same-version wheel is NOT reinstalled even when its bytes change. So any framework
+# change the APP must pick up requires BUMPING this version, then rerunning the KYC setup task to
+# republish and restarting the app — `bundle deploy` alone leaves the app on the old wheel, which fails at
+# startup with a TypeError the moment the app passes a hook the old ChatServiceHooks does not accept.
+# Jobs are unaffected: they install the freshly-built wheel each run.
+version = "0.22.0"
+description = "AFC Suite shared agent framework: ChatService/SSE engine, Lakebase + LangGraph checkpointer, MLflow tracing, warehouse/SQL/document-parsing helpers."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "psycopg[binary]>=3.2.0",
+  # Connection pooling. Without it every Lakebase query pays a TCP+TLS handshake (~1s) to the managed
+  # Postgres endpoint, which is what made a 200ms read take seconds on the reviewer's page.
+  "psycopg-pool>=3.2.0",
+  "psycopg-pool>=3.2.0",
+  "pydantic>=2.10.0",
+  "databricks-sdk>=0.40.0",
+  "langgraph>=1.1.9,<2.0",
+  "langgraph-checkpoint-postgres>=3.0",
+  "langchain-core>=0.3",
+  # PIN to 3.11.x: mlflow_tracing.py patches mlflow internals that only line up on that line; a
+  # newer line (3.12+) breaks UC trace-table creation. See modules/kyc/requirements.txt for detail.
+  "mlflow[databricks]>=3.11.0,<3.12",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent_framework"]

@@ -1,0 +1,178 @@
+{
+  "_meta": {
+    "description": "Northbrook Insurance (fictional) Home add-on product catalog. Source for the product/offer Vector Search index (PDR US-C3, M0.2). All products, prices and rules are invented for demo purposes.",
+    "insurer": "Northbrook Insurance",
+    "line_of_business": "Home (buildings & contents)",
+    "product_count": 8,
+    "currency": "GBP",
+    "eligibility_field_reference": {
+      "tenure_years": "years since policy_start_date",
+      "policy_type": "buildings | contents | combined",
+      "cover_level": "Standard | Premier",
+      "multi_policy": "holds more than one Northbrook policy",
+      "claims_last_24m": "count of claims in trailing 24 months",
+      "vulnerability_flag": "true when hardship/vulnerability detected — see suppression_policy",
+      "arrears": "true when premium payments in arrears"
+    },
+    "suppression_policy": "Products with compliance_sensitive=true must NOT be auto-recommended silently when vulnerability_flag is true. Per PDR US-C4 (decision Q4) the NBA engine surfaces the recommendation WITH a visible warning and logs the operator's decision. This is show-with-warning, not a hard block."
+  },
+  "products": [
+    {
+      "product_id": "NB-AD-BLD",
+      "name": "Buildings Accidental Damage",
+      "short_pitch": "Covers accidental damage you cause to the structure of your home — putting a foot through the ceiling, drilling into a pipe, cracking a basin.",
+      "description": "Extends buildings cover to include sudden, unintentional damage caused by you or your household to the permanent structure and fixtures. Excludes wear and tear, deterioration and faulty workmanship.",
+      "annual_premium_from": 42.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "combined"],
+        "not_already_held": "buildings_accidental_damage",
+        "max_claims_last_24m": 2
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/buildings_accidental_damage.md",
+      "source_clause": "AD-B 1.1",
+      "why_relevant_signals": [
+        "customer asks whether accidental damage is covered on buildings",
+        "customer has contents accidental damage but not buildings",
+        "claim involves internal structural damage"
+      ]
+    },
+    {
+      "product_id": "NB-HEM",
+      "name": "Home Emergency Cover",
+      "short_pitch": "24-hour callout for emergencies like boiler breakdown, burst pipes, blocked drains or a failed electrical supply — up to £500 per incident.",
+      "description": "Provides access to a 24/7 approved-contractor helpline and covers callout, labour and parts up to £500 per incident for defined domestic emergencies: primary heating failure, plumbing and drainage failure, electrical supply failure, roofing damage causing water ingress, and security of external doors/windows. Annual claim limit £1,500.",
+      "annual_premium_from": 59.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "combined"],
+        "not_already_held": "home_emergency",
+        "min_tenure_years": 0
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/home_emergency_cover.md",
+      "source_clause": "HEM 2.1",
+      "why_relevant_signals": [
+        "prior uncovered boiler or heating breakdown",
+        "customer mentions paying privately for an emergency repair",
+        "escape of water or heating failure in claim history"
+      ]
+    },
+    {
+      "product_id": "NB-EXP",
+      "name": "Excess Protection",
+      "short_pitch": "Refunds the excess you pay on a valid claim — so a £300 excess costs you nothing next time.",
+      "description": "Reimburses the policy excess deducted from any valid settled buildings or contents claim, up to £500 per claim and one claim per policy year. Refund is paid after the main claim settles. Does not apply to the claim in progress at the point of purchase.",
+      "annual_premium_from": 34.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "contents", "combined"],
+        "not_already_held": "excess_protection",
+        "max_claims_last_24m": 2,
+        "note": "cannot be applied retrospectively to an open claim"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/excess_protection.md",
+      "source_clause": "EXP 1.2",
+      "why_relevant_signals": [
+        "customer is paying an excess on the current claim",
+        "customer queries or objects to the excess amount",
+        "excess is £250 or higher"
+      ]
+    },
+    {
+      "product_id": "NB-LEG",
+      "name": "Family Legal Expenses",
+      "short_pitch": "Up to £50,000 of legal costs for disputes over your property, employment, personal injury or consumer contracts, plus a legal advice helpline.",
+      "description": "Covers legal representation costs for insured events including property and boundary disputes, employment disputes, personal injury claims, consumer contract disputes and probate. Includes unlimited access to a 24-hour legal advice helpline. Subject to a reasonable-prospects-of-success test.",
+      "annual_premium_from": 27.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "contents", "combined"],
+        "not_already_held": "legal_expenses"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/legal_expenses.md",
+      "source_clause": "LEG 1.1",
+      "why_relevant_signals": [
+        "neighbour, boundary or third-party dispute mentioned",
+        "customer mentions a tradesperson dispute",
+        "liability question raised during the call"
+      ]
+    },
+    {
+      "product_id": "NB-CU",
+      "name": "Contents Sum Insured Upgrade",
+      "short_pitch": "Raises your contents limit from £50,000 to £100,000 for households that have outgrown standard cover.",
+      "description": "Increases the contents sum insured to £100,000 and raises the standard single article limit from £2,000 to £3,500. Recommended where a contents valuation indicates the standard limit is inadequate. Does not remove the requirement to specify individual items above the single article limit.",
+      "annual_premium_from": 48.00,
+      "eligibility_rules": {
+        "policy_type_in": ["contents", "combined"],
+        "not_already_held": "contents_upgrade"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/contents_upgrade.md",
+      "source_clause": "CU 1.1",
+      "why_relevant_signals": [
+        "claim value approaches or exceeds the contents sum insured",
+        "customer mentions high-value possessions",
+        "underinsurance identified during a claim"
+      ]
+    },
+    {
+      "product_id": "NB-SPEC",
+      "name": "Specified Items & Valuables Extension",
+      "short_pitch": "Individually lists high-value items — jewellery, bicycles, cameras, instruments — above the £2,000 single article limit, in the home and away from it.",
+      "description": "Provides cover for named individual items exceeding the standard single article limit, both within the home and worldwide for up to 60 days per year. Each item must be declared with a value; items over £5,000 require a valuation dated within the last three years.",
+      "annual_premium_from": 31.00,
+      "eligibility_rules": {
+        "policy_type_in": ["contents", "combined"],
+        "not_already_held": "specified_items"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/specified_items.md",
+      "source_clause": "SPEC 1.1",
+      "why_relevant_signals": [
+        "customer mentions jewellery, bicycle, camera or instrument",
+        "item value exceeds the single article limit",
+        "customer assumed a high-value item was automatically covered"
+      ]
+    },
+    {
+      "product_id": "NB-BOIL",
+      "name": "Boiler & Heating Service Plan",
+      "short_pitch": "Annual boiler service plus breakdown repairs, with no callout charge and unlimited repairs.",
+      "description": "Includes one annual gas-safe boiler service, unlimited breakdown repairs to the boiler and controls, and no callout fee. Boilers over 15 years old are not eligible. A 14-day waiting period applies before claims can be made.",
+      "annual_premium_from": 132.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "combined"],
+        "not_already_held": "boiler_cover",
+        "note": "boiler must be under 15 years old; 14-day waiting period"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/boiler_cover.md",
+      "source_clause": "BOIL 1.1",
+      "why_relevant_signals": [
+        "prior boiler breakdown",
+        "customer mentions heating age or reliability",
+        "home emergency claim relating to heating"
+      ]
+    },
+    {
+      "product_id": "NB-GARD",
+      "name": "Garden & Outbuildings Cover",
+      "short_pitch": "Covers garden contents, plants, furniture and outbuildings against theft and storm damage, up to £5,000.",
+      "description": "Extends cover to garden furniture, ornaments, plants, trees and shrubs, ride-on mowers and the contents of sheds, greenhouses and garages, up to £5,000 in total with a £1,000 single item limit. Storm damage to fences and gates is included.",
+      "annual_premium_from": 29.00,
+      "eligibility_rules": {
+        "policy_type_in": ["buildings", "combined"],
+        "not_already_held": "garden_cover"
+      },
+      "compliance_sensitive": true,
+      "source_doc": "policy_wordings/garden_cover.md",
+      "source_clause": "GARD 1.1",
+      "why_relevant_signals": [
+        "storm damage to fences, sheds or garden structures",
+        "customer mentions garden furniture or outbuilding contents",
+        "theft from a shed or garage"
+      ]
+    }
+  ]
+}

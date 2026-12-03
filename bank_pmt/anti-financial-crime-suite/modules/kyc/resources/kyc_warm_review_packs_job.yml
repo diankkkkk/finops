@@ -1,0 +1,52 @@
+# AFC Suite — keep the reviewer's queue instant.
+#
+# A case pack read from Unity Catalog costs ~2.4s server-side (eight tables on the SQL warehouse, whose
+# per-query floor no amount of parallelism removes). The same pack from the Lakebase cache returns in
+# single-digit milliseconds. That difference is paid only on the FIRST open of each case, so warming ahead
+# of the queue means a reviewer never pays it.
+#
+# Safe to miss a run: the reader falls back to Unity Catalog, which is always authoritative. A missed run
+# costs latency on a first open, nothing more.
+#
+# NOTE this job shares the app-scoped-credential limitation documented on kyc_sweep_undecided_job.yml — a
+# job's ambient token is not accepted by the Databricks Apps auth proxy, so it ships PAUSED until that
+# credential exists. Warming is a performance optimisation, so unlike the sweep nothing is at risk while it
+# is off: reviewers simply pay the slower first read.
+#
+# Glob-registered via databricks.yml (modules/*/resources/*.yml).
+resources:
+  jobs:
+    afc_kyc_warm_review_packs:
+      name: "[${bundle.target}] AFC Suite — KYC warm reviewer case packs"
+      tags: {project: afc_suite, layer: kyc}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: app_name
+          default: afc-kyc-intake
+        # The front of the queue is what a reviewer works next, so warming that depth is enough — warming the
+        # whole book would spend warehouse time on cases nobody will open today.
+        - name: limit
+          default: "50"
+
+      schedule:
+        # Every 30 minutes during and around European business hours: often enough that a case queued mid-
+        # morning is warm before anyone reaches it, and idle overnight when no reviewer is working.
+        quartz_cron_expression: "0 11,41 6-19 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      environments:
+        - environment_key: warm_env
+          spec:
+            client: "5"
+            dependencies: []
+
+      tasks:
+        - task_key: warm_review_packs
+          notebook_task:
+            notebook_path: ../notebooks/warm_review_packs.py
+            base_parameters:
+              app_name: "{{job.parameters.app_name}}"
+              limit: "{{job.parameters.limit}}"
+          environment_key: warm_env

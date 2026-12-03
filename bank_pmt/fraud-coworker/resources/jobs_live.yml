@@ -1,0 +1,81 @@
+# Gate 2 live-mode jobs (FR-4, FR-5). Serverless, environment 4 (fevm-disputes-demo). They run as the deployer
+# (Q6) and create their tables IF NOT EXISTS (src/schema/ddl/gate2_live.sql); re-run apply_grants_gate2 after the
+# first run so the grants on those tables land. No task retries: a retried feed would send its authorizations twice.
+resources:
+  jobs:
+    feed_simulator:
+      # Started and cancelled by the app (POST /api/feed/start, /api/feed/stop; CAN_MANAGE_RUN in resources/app.yml).
+      name: fraud-demo feed_simulator
+      max_concurrent_runs: 1
+      parameters:
+        - {name: lead_authorization, default: ""}  # demo_reset sets the injector pick; the app's Start passes none
+      timeout_seconds: 7500  # NFR-6: stops after 2 hours (plus start-up margin) regardless; a reset an hour before the call still streams (live audit 10/24 P1-6)
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: feed_simulator
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true  # serverless auto-optimization retries a failed task; a retry resends the feed
+          spark_python_task:
+            python_file: ../src/sim/feed_simulator.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --endpoint, "${var.scoring_endpoint_name}", --tps, "${var.feed_tps}", --hero-every, "${var.feed_hero_every}",
+                         --decline-every, "${var.feed_decline_every}", --max-minutes, "120", --simulator-run-id, "{{job.run_id}}",
+                         --lead-authorization, "{{job.parameters.lead_authorization}}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    injector_pick:
+      # Run once after deploy (mode=pick, before any approval) and in the day-of health check (mode=check).
+      name: fraud-demo injector_pick
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      parameters:
+        - {name: mode, default: pick}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: injector_pick
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true  # a failed check must stay failed
+          spark_python_task:
+            python_file: ../src/sim/injector_pick.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --endpoint, "${var.scoring_endpoint_name}", --mode, "{{job.parameters.mode}}", --run-id, "{{job.run_id}}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    segment_metrics_eval:
+      # F7 (FR-5): every 6 hours and on demand. Run it once before create_functions (read_segment_metrics reads
+      # fraud.segment_metrics) and before apply_grants_gate2.
+      name: fraud-demo segment_metrics_eval
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      schedule:
+        quartz_cron_expression: "0 0 0/6 * * ?"
+        timezone_id: UTC
+        pause_status: ${var.agent_schedule_pause_status}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow==3.17.1", "databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: segment_metrics_eval
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true  # a retry would log a second MLflow run for one refresh
+          spark_python_task:
+            python_file: ../src/eval/segment_metrics.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --run-id, "{{job.run_id}}"]
+      tags:
+        project: fraud-false-decline-demo

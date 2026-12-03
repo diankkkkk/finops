@@ -1,0 +1,106 @@
+{
+  "CALL-001": {
+    "customer_id": "CUST-100241",
+    "customer_name": "Rachel Whitfield",
+    "verified_seq": 8,
+    "reveal_seq": 9,
+    "factors": {
+      "name": 4,
+      "postcode": 6,
+      "address": 8
+    },
+    "capture": {
+      "name": {
+        "seq": 4,
+        "value": "Rachel Whitfield"
+      },
+      "postcode": {
+        "seq": 6,
+        "value": "BS6 7QT"
+      },
+      "address": {
+        "seq": 8,
+        "value": "14 Ashcombe Road"
+      }
+    },
+    "total_utterances": 55
+  },
+  "CALL-002": {
+    "customer_id": "CUST-100118",
+    "customer_name": "Alan Pritchard",
+    "verified_seq": 8,
+    "reveal_seq": 9,
+    "factors": {
+      "name": 4,
+      "postcode": 6,
+      "address": 8
+    },
+    "capture": {
+      "name": {
+        "seq": 4,
+        "value": "Alan Pritchard"
+      },
+      "postcode": {
+        "seq": 6,
+        "value": "CV32 8LD"
+      },
+      "address": {
+        "seq": 8,
+        "value": "7 Marlow Close"
+      }
+    },
+    "total_utterances": 53
+  },
+  "CALL-003": {
+    "customer_id": "CUST-100377",
+    "customer_name": "Karen Docherty",
+    "verified_seq": 8,
+    "reveal_seq": 9,
+    "factors": {
+      "name": 4,
+      "postcode": 6,
+      "address": 8
+    },
+    "capture": {
+      "name": {
+        "seq": 4,
+        "value": "Karen Docherty"
+      },
+      "postcode": {
+        "seq": 6,
+        "value": "EH11 2RF"
+      },
+      "address": {
+        "seq": 8,
+        "value": "Flat 2, 63 Dalry Road"
+      }
+    },
+    "total_utterances": 59
+  },
+  "CALL-004": {
+    "customer_id": "CUST-100492",
+    "customer_name": "Vincent Marsh",
+    "verified_seq": 8,
+    "reveal_seq": 9,
+    "factors": {
+      "name": 4,
+      "postcode": 6,
+      "address": 8
+    },
+    "capture": {
+      "name": {
+        "seq": 4,
+        "value": "Vincent Marsh"
+      },
+      "postcode": {
+        "seq": 6,
+        "value": "M20 4JP"
+      },
+      "address": {
+        "seq": 8,
+        "value": "22 Harlow Grove"
+      }
+    },
+    "total_utterances": 76
+  }
+}

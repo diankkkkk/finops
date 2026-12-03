@@ -1,0 +1,1364 @@
+{
+  "space_id": "01f1d70a094a1c72a68eaf8793d9f7fe",
+  "title": "Fraud Chargebacks and Score Source Analysis (governed bank)",
+  "description": "Synthetic card fraud demo: score-source false declines at the same 80% catch, the approved routing change and who approved it, its replayed impact, the T4 hero result, and fraud chargebacks.",
+  "serialized_space": {
+    "version": 2,
+    "config": {
+      "sample_questions": [
+        {
+          "id": "10000000000000000000000000000001",
+          "question": [
+            "Which score source over-declines which customers?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000002",
+          "question": [
+            "What changed in routing, and who approved it?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000003",
+          "question": [
+            "How many good customers did the approved change stop declining, and did we still catch the fraud?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000004",
+          "question": [
+            "Did fraud catch hold for the hero cohort when the issuer model decides?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000005",
+          "question": [
+            "How much interchange revenue does the approved change keep?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000006",
+          "question": [
+            "How has the false decline rate for the hero cohort trended week by week?"
+          ]
+        },
+        {
+          "id": "10000000000000000000000000000007",
+          "question": [
+            "Which approved transactions came back as fraud chargebacks, and which score source would have caught them?"
+          ]
+        }
+      ]
+    },
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "${catalog}.cardholder.segment",
+          "description": [
+            "The 72 authorization segments: segment_code, segment_name, segment_tier."
+          ],
+          "column_configs": [
+            {
+              "column_name": "assignment_method",
+              "exclude": true
+            },
+            {
+              "column_name": "audience",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "created_by",
+              "exclude": true
+            },
+            {
+              "column_name": "created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "criteria_definition",
+              "exclude": true
+            },
+            {
+              "column_name": "criteria_version",
+              "exclude": true
+            },
+            {
+              "column_name": "effective_end_date",
+              "exclude": true
+            },
+            {
+              "column_name": "effective_start_date",
+              "exclude": true
+            },
+            {
+              "column_name": "is_default",
+              "exclude": true
+            },
+            {
+              "column_name": "last_review_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "last_used_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "model_id",
+              "exclude": true
+            },
+            {
+              "column_name": "priority",
+              "exclude": true
+            },
+            {
+              "column_name": "region",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_obligation_id",
+              "exclude": true
+            },
+            {
+              "column_name": "risk_rule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "segment_id",
+              "exclude": true
+            },
+            {
+              "column_name": "segment_status",
+              "exclude": true
+            },
+            {
+              "column_name": "segment_type",
+              "exclude": true
+            },
+            {
+              "column_name": "updated_by",
+              "exclude": true
+            },
+            {
+              "column_name": "updated_timestamp",
+              "exclude": true
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.dispute.dispute_case",
+          "description": [
+            "Chargebacks filed on authorizations. dispute_type = 'fraud' for fraud chargebacks."
+          ],
+          "column_configs": [
+            {
+              "column_name": "account_holder_id",
+              "exclude": true
+            },
+            {
+              "column_name": "acquirer_id",
+              "exclude": true
+            },
+            {
+              "column_name": "aml_screening_result_id",
+              "exclude": true
+            },
+            {
+              "column_name": "arbitration_filing_date",
+              "exclude": true
+            },
+            {
+              "column_name": "arn",
+              "exclude": true
+            },
+            {
+              "column_name": "bnpl_plan_id",
+              "exclude": true
+            },
+            {
+              "column_name": "capture_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_account_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "case_number",
+              "exclude": true
+            },
+            {
+              "column_name": "case_status",
+              "exclude": true
+            },
+            {
+              "column_name": "clearing_record_id",
+              "exclude": true
+            },
+            {
+              "column_name": "close_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "dispute_channel",
+              "exclude": true
+            },
+            {
+              "column_name": "evidence_submitted_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "gl_account_id",
+              "exclude": true
+            },
+            {
+              "column_name": "interchange_fee_amount",
+              "exclude": true
+            },
+            {
+              "column_name": "is_3ds_authenticated",
+              "exclude": true
+            },
+            {
+              "column_name": "is_fraud_confirmed",
+              "exclude": true
+            },
+            {
+              "column_name": "issuing_bank_bin",
+              "exclude": true
+            },
+            {
+              "column_name": "last_updated_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "legal_entity_id",
+              "exclude": true
+            },
+            {
+              "column_name": "liability_party",
+              "exclude": true
+            },
+            {
+              "column_name": "lifecycle_stage",
+              "exclude": true
+            },
+            {
+              "column_name": "merchant_id",
+              "exclude": true
+            },
+            {
+              "column_name": "mid",
+              "exclude": true
+            },
+            {
+              "column_name": "notes",
+              "exclude": true
+            },
+            {
+              "column_name": "open_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "original_transaction_amount",
+              "exclude": true
+            },
+            {
+              "column_name": "original_transaction_currency_code",
+              "exclude": true
+            },
+            {
+              "column_name": "original_transaction_date",
+              "exclude": true
+            },
+            {
+              "column_name": "payment_product_id",
+              "exclude": true
+            },
+            {
+              "column_name": "priority_level",
+              "exclude": true
+            },
+            {
+              "column_name": "product_fee_schedule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_reporting_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "representment_date",
+              "exclude": true
+            },
+            {
+              "column_name": "resolution_outcome",
+              "exclude": true
+            },
+            {
+              "column_name": "response_due_date",
+              "exclude": true
+            },
+            {
+              "column_name": "retrieval_request_number",
+              "exclude": true
+            },
+            {
+              "column_name": "sar_filed_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "scheme_case_reference",
+              "exclude": true
+            },
+            {
+              "column_name": "scheme_id",
+              "exclude": true
+            },
+            {
+              "column_name": "settlement_adjustment_amount",
+              "exclude": true
+            },
+            {
+              "column_name": "transaction_id",
+              "exclude": true
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud.fraud_rule",
+          "description": [
+            "One rule per segment; rule_code is the segment code."
+          ],
+          "column_configs": [
+            {
+              "column_name": "action",
+              "exclude": true
+            },
+            {
+              "column_name": "bnpl_plan_id",
+              "exclude": true
+            },
+            {
+              "column_name": "card_program_id",
+              "exclude": true
+            },
+            {
+              "column_name": "condition_expression",
+              "exclude": true
+            },
+            {
+              "column_name": "created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "currency_pair_id",
+              "exclude": true
+            },
+            {
+              "column_name": "ecosystem_partner_id",
+              "exclude": true
+            },
+            {
+              "column_name": "effective_from",
+              "exclude": true
+            },
+            {
+              "column_name": "effective_until",
+              "exclude": true
+            },
+            {
+              "column_name": "endpoint_id",
+              "exclude": true
+            },
+            {
+              "column_name": "fraud_rule_status",
+              "exclude": true
+            },
+            {
+              "column_name": "is_test_rule",
+              "exclude": true
+            },
+            {
+              "column_name": "max_decline_amount",
+              "exclude": true
+            },
+            {
+              "column_name": "max_decline_currency",
+              "exclude": true
+            },
+            {
+              "column_name": "notes",
+              "exclude": true
+            },
+            {
+              "column_name": "policy_id",
+              "exclude": true
+            },
+            {
+              "column_name": "priority",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_obligation_id",
+              "exclude": true
+            },
+            {
+              "column_name": "risk_score_threshold",
+              "exclude": true
+            },
+            {
+              "column_name": "rule_description",
+              "exclude": true
+            },
+            {
+              "column_name": "rule_type",
+              "exclude": true
+            },
+            {
+              "column_name": "scheme_id",
+              "exclude": true
+            },
+            {
+              "column_name": "severity",
+              "exclude": true
+            },
+            {
+              "column_name": "txn_type_id",
+              "exclude": true
+            },
+            {
+              "column_name": "updated_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "velocity_limit",
+              "exclude": true
+            },
+            {
+              "column_name": "velocity_window_seconds",
+              "exclude": true
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud.score_event",
+          "description": [
+            "Four score events per authorization, one per source (pmod(score_event_id, 4))."
+          ],
+          "column_configs": [
+            {
+              "column_name": "bnpl_plan_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "channel",
+              "exclude": true
+            },
+            {
+              "column_name": "compliance_status",
+              "exclude": true
+            },
+            {
+              "column_name": "decision",
+              "exclude": true
+            },
+            {
+              "column_name": "device_fingerprint_id",
+              "exclude": true
+            },
+            {
+              "column_name": "event_source",
+              "exclude": true
+            },
+            {
+              "column_name": "event_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "feature_set_hash",
+              "exclude": true
+            },
+            {
+              "column_name": "geo_country_code",
+              "exclude": true
+            },
+            {
+              "column_name": "ip_address",
+              "exclude": true
+            },
+            {
+              "column_name": "is_blocked",
+              "exclude": true
+            },
+            {
+              "column_name": "is_high_risk",
+              "exclude": true
+            },
+            {
+              "column_name": "latency_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "merchant_id",
+              "exclude": true
+            },
+            {
+              "column_name": "model_id",
+              "exclude": true
+            },
+            {
+              "column_name": "model_version",
+              "exclude": true
+            },
+            {
+              "column_name": "payment_method",
+              "exclude": true
+            },
+            {
+              "column_name": "payment_product_id",
+              "exclude": true
+            },
+            {
+              "column_name": "rate_id",
+              "exclude": true
+            },
+            {
+              "column_name": "reason_code",
+              "exclude": true
+            },
+            {
+              "column_name": "recommended_action",
+              "exclude": true
+            },
+            {
+              "column_name": "record_created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "record_updated_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_report_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "risk_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "score_band",
+              "exclude": true
+            },
+            {
+              "column_name": "transaction_amount",
+              "exclude": true
+            },
+            {
+              "column_name": "transaction_id",
+              "exclude": true
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud.segment_metrics",
+          "description": [
+            "Per segment and source false decline rate, fraud catch and approval rate over a labeled window. The latest computed_at window is the current test window."
+          ],
+          "column_configs": [
+            {
+              "column_name": "false_decline_rate",
+              "description": [
+                "Good authorizations declined / good authorizations."
+              ]
+            },
+            {
+              "column_name": "metrics_run_id",
+              "exclude": true
+            },
+            {
+              "column_name": "mlflow_run_id",
+              "exclude": true
+            },
+            {
+              "column_name": "t4_run_id",
+              "exclude": true
+            },
+            {
+              "column_name": "t_star",
+              "exclude": true
+            },
+            {
+              "column_name": "window_end",
+              "description": [
+                "End of the current test window."
+              ]
+            },
+            {
+              "column_name": "window_start",
+              "description": [
+                "Start of the current test window."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud_ops.demo_run",
+          "description": [
+            "One row per demo run (a reset). The current run is the latest started_at; approvals before it belong to an earlier run."
+          ],
+          "column_configs": [
+            {
+              "column_name": "started_at",
+              "description": [
+                "When this demo run started (UTC)."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud_ops.gate_run",
+          "description": [
+            "Gate results, one row per gate run. T4 rows carry the hero cohort false decline and catch numbers in metrics (JSON)."
+          ],
+          "column_configs": [
+            {
+              "column_name": "gate_id",
+              "description": [
+                "Gate name, for example T4."
+              ]
+            },
+            {
+              "column_name": "git_sha",
+              "description": [
+                "Code version the gate ran at."
+              ]
+            },
+            {
+              "column_name": "metrics",
+              "description": [
+                "JSON: fdr_baseline, fdr_inhouse, relative_reduction, ci_low, ci_high, catch_baseline, catch_inhouse, n_good, n_fraud."
+              ]
+            },
+            {
+              "column_name": "passed",
+              "description": [
+                "Whether the gate passed."
+              ]
+            },
+            {
+              "column_name": "plant",
+              "description": [
+                "'none' for the real run; other values are planted-failure checks and are never reported as results."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud_ops.routing_change_audit",
+          "description": [
+            "Executed routing changes, one row per segment per change, with the approving person."
+          ],
+          "column_configs": [
+            {
+              "column_name": "approver_email",
+              "description": [
+                "The person who approved the change."
+              ]
+            },
+            {
+              "column_name": "executed_at",
+              "description": [
+                "When the change took effect."
+              ]
+            },
+            {
+              "column_name": "proposal_id",
+              "description": [
+                "The proposal that was approved."
+              ]
+            },
+            {
+              "column_name": "version_number",
+              "description": [
+                "The new routing version for the segment."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud_ops.routing_proposal",
+          "description": [
+            "Routing changes the portfolio agent proposed, with the replay card shown to the approver."
+          ],
+          "column_configs": [
+            {
+              "column_name": "card",
+              "description": [
+                "JSON: the_change, the_pattern, numbers, replay_rows (per segment and ALL)."
+              ]
+            },
+            {
+              "column_name": "created_at",
+              "description": [
+                "When the proposal was drafted."
+              ]
+            },
+            {
+              "column_name": "proposed_by_name",
+              "description": [
+                "Who proposed the change (the portfolio agent)."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.fraud_ops.t4_source_matrix",
+          "description": [
+            "False decline rate per segment and source at the same 80% fraud catch. Use plant = 'none' and the latest run per segment and source."
+          ],
+          "column_configs": [
+            {
+              "column_name": "fdr",
+              "description": [
+                "False decline rate at the 80% catch point."
+              ]
+            },
+            {
+              "column_name": "plant",
+              "description": [
+                "'none' for the real run."
+              ]
+            },
+            {
+              "column_name": "source",
+              "description": [
+                "network_di, plaid, ews, issuer_inhouse."
+              ]
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.idm_ext.v_authorization_enriched",
+          "description": [
+            "One row per authorization with segment, tier, hero flag, fraud label and the routing version 1 outcome."
+          ],
+          "column_configs": [
+            {
+              "column_name": "acquirer_endpoint_id",
+              "exclude": true
+            },
+            {
+              "column_name": "acquirer_id",
+              "exclude": true
+            },
+            {
+              "column_name": "aml_screening_result_id",
+              "exclude": true
+            },
+            {
+              "column_name": "amount_authorized",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_reference_number",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_retry_count",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_source",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_status",
+              "description": [
+                "Outcome under routing version 1: approved, declined or referral."
+              ]
+            },
+            {
+              "column_name": "authorization_code",
+              "exclude": true
+            },
+            {
+              "column_name": "avs_result",
+              "exclude": true
+            },
+            {
+              "column_name": "bin_interchange_rule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "card_type",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_account_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "compliance_check_passed",
+              "exclude": true
+            },
+            {
+              "column_name": "created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "currency_code",
+              "exclude": true
+            },
+            {
+              "column_name": "currency_pair_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cvv_result",
+              "exclude": true
+            },
+            {
+              "column_name": "decline_reason",
+              "exclude": true
+            },
+            {
+              "column_name": "device_fingerprint",
+              "exclude": true
+            },
+            {
+              "column_name": "device_ip_address",
+              "exclude": true
+            },
+            {
+              "column_name": "ecosystem_partner_id",
+              "exclude": true
+            },
+            {
+              "column_name": "fraud_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "is_contactless",
+              "exclude": true
+            },
+            {
+              "column_name": "is_fraud",
+              "description": [
+                "Fraud label (true for fraud). Good authorizations are is_fraud = false."
+              ]
+            },
+            {
+              "column_name": "is_hero_cohort",
+              "description": [
+                "Hero cohort: 5+ year platinum and enterprise cardholders on cross-border travel (T3PXTRV, T3OXTRV, T3MXTRV)."
+              ]
+            },
+            {
+              "column_name": "is_test_transaction",
+              "exclude": true
+            },
+            {
+              "column_name": "issuer_response_time_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "label_source",
+              "exclude": true
+            },
+            {
+              "column_name": "location_id",
+              "exclude": true
+            },
+            {
+              "column_name": "merchant_id",
+              "exclude": true
+            },
+            {
+              "column_name": "network_latency_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "open_date",
+              "exclude": true
+            },
+            {
+              "column_name": "original_auth_authorization_id",
+              "exclude": true
+            },
+            {
+              "column_name": "pan_record_id",
+              "exclude": true
+            },
+            {
+              "column_name": "partner_api_credential_id",
+              "exclude": true
+            },
+            {
+              "column_name": "payment_method",
+              "exclude": true
+            },
+            {
+              "column_name": "processing_time_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "rate_id",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_reporting_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "request_id",
+              "exclude": true
+            },
+            {
+              "column_name": "request_timestamp",
+              "description": [
+                "When the authorization was requested."
+              ]
+            },
+            {
+              "column_name": "response_code",
+              "exclude": true
+            },
+            {
+              "column_name": "response_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "risk_rule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "routing_decision_id",
+              "exclude": true
+            },
+            {
+              "column_name": "sanctions_check_id",
+              "exclude": true
+            },
+            {
+              "column_name": "sca_status",
+              "exclude": true
+            },
+            {
+              "column_name": "scheme_id",
+              "exclude": true
+            },
+            {
+              "column_name": "settlement_id",
+              "exclude": true
+            },
+            {
+              "column_name": "tenure_band",
+              "exclude": true
+            },
+            {
+              "column_name": "three_ds_result",
+              "exclude": true
+            },
+            {
+              "column_name": "threeds_config_id",
+              "exclude": true
+            },
+            {
+              "column_name": "token_used",
+              "exclude": true
+            },
+            {
+              "column_name": "transaction_id",
+              "exclude": true
+            },
+            {
+              "column_name": "updated_timestamp",
+              "exclude": true
+            }
+          ]
+        },
+        {
+          "identifier": "${catalog}.transaction.authorization",
+          "description": [
+            "Authorization records; auth_status = 'approved' for approved transactions."
+          ],
+          "column_configs": [
+            {
+              "column_name": "acquirer_endpoint_id",
+              "exclude": true
+            },
+            {
+              "column_name": "acquirer_id",
+              "exclude": true
+            },
+            {
+              "column_name": "aml_screening_result_id",
+              "exclude": true
+            },
+            {
+              "column_name": "amount_authorized",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_reference_number",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_retry_count",
+              "exclude": true
+            },
+            {
+              "column_name": "auth_source",
+              "exclude": true
+            },
+            {
+              "column_name": "authorization_code",
+              "exclude": true
+            },
+            {
+              "column_name": "avs_result",
+              "exclude": true
+            },
+            {
+              "column_name": "bin_interchange_rule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_account_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cardholder_profile_id",
+              "exclude": true
+            },
+            {
+              "column_name": "compliance_check_passed",
+              "exclude": true
+            },
+            {
+              "column_name": "created_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "currency_code",
+              "exclude": true
+            },
+            {
+              "column_name": "currency_pair_id",
+              "exclude": true
+            },
+            {
+              "column_name": "cvv_result",
+              "exclude": true
+            },
+            {
+              "column_name": "device_fingerprint",
+              "exclude": true
+            },
+            {
+              "column_name": "device_ip_address",
+              "exclude": true
+            },
+            {
+              "column_name": "ecosystem_partner_id",
+              "exclude": true
+            },
+            {
+              "column_name": "fraud_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "is_card_present",
+              "exclude": true
+            },
+            {
+              "column_name": "is_contactless",
+              "exclude": true
+            },
+            {
+              "column_name": "is_test_transaction",
+              "exclude": true
+            },
+            {
+              "column_name": "issuer_response_time_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "location_id",
+              "exclude": true
+            },
+            {
+              "column_name": "merchant_id",
+              "exclude": true
+            },
+            {
+              "column_name": "network_latency_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "original_auth_authorization_id",
+              "exclude": true
+            },
+            {
+              "column_name": "pan_record_id",
+              "exclude": true
+            },
+            {
+              "column_name": "partner_api_credential_id",
+              "exclude": true
+            },
+            {
+              "column_name": "payment_method",
+              "exclude": true
+            },
+            {
+              "column_name": "processing_time_ms",
+              "exclude": true
+            },
+            {
+              "column_name": "rate_id",
+              "exclude": true
+            },
+            {
+              "column_name": "regulatory_reporting_flag",
+              "exclude": true
+            },
+            {
+              "column_name": "request_id",
+              "exclude": true
+            },
+            {
+              "column_name": "response_timestamp",
+              "exclude": true
+            },
+            {
+              "column_name": "risk_rule_id",
+              "exclude": true
+            },
+            {
+              "column_name": "routing_decision_id",
+              "exclude": true
+            },
+            {
+              "column_name": "sanctions_check_id",
+              "exclude": true
+            },
+            {
+              "column_name": "sca_status",
+              "exclude": true
+            },
+            {
+              "column_name": "scheme_id",
+              "exclude": true
+            },
+            {
+              "column_name": "settlement_id",
+              "exclude": true
+            },
+            {
+              "column_name": "three_ds_result",
+              "exclude": true
+            },
+            {
+              "column_name": "threeds_config_id",
+              "exclude": true
+            },
+            {
+              "column_name": "token_used",
+              "exclude": true
+            },
+            {
+              "column_name": "transaction_id",
+              "exclude": true
+            },
+            {
+              "column_name": "updated_timestamp",
+              "exclude": true
+            }
+          ]
+        }
+      ]
+    },
+    "instructions": {
+      "text_instructions": [
+        {
+          "id": "30000000000000000000000000000001",
+          "content": [
+            "This space answers questions about the synthetic fraud false-decline demo. All data is synthetic and all vendor scores are simulated; say so once in each answer.\nAnswer in at most four plain sentences, with no bullet lists, headings or bold text, and never an em dash or en dash. Lead with the number that answers the question. For many rows, name the top three and say how many rows there are. Use only numbers from the query result; never estimate or round further than the result does.\nSource labels: network_di is Network score, plaid is Consortium score, ews is Bureau score, issuer_inhouse is Issuer model. Never say a vendor name.\nSegment codes have the shape T{tenure}{channel}{X|D}{mcc group}. Never print a raw segment code such as T3PXTRV in an answer, even when the result has a segment_code column. Name each segment in plain words, the same words the app uses: T1 is cardholders under 1 year, T2 is 1 to 5 year cardholders, T3 is 5+ year cardholders; P is in person (card present), O is online, M is mobile; X is cross-border, D is domestic; TRV is travel, GRO is grocery, DIG is digital goods, RET is general retail. So T3PXTRV is 5+ year cardholders, in person, cross-border travel; T3OXTRV is 5+ year cardholders, online, cross-border travel; T3MXTRV is 5+ year cardholders, mobile, cross-border travel. When the result has a segment_name column in these words, use it; do not use the short forms 5y+, 1-5y, <1y or pos from cardholder.segment.segment_name. segment_code ALL is the total for all segments in the change. The hero cohort is 5+ year platinum and enterprise cardholders on cross-border travel, in person, online and mobile: segments T3PXTRV, T3OXTRV, T3MXTRV (idm_ext.v_authorization_enriched.is_hero_cohort).\nRouting version 1 decides with the Network score plus static rules. One routing change is one proposal_id and can cover several segments; count changes by proposal_id, not by rows. \"The approved change\", \"the routing change\", \"the change\", \"what changed\" and \"who approved it\" always mean one change: the latest approved proposal, which is the proposal_id with the latest executed_at (the approval time) in fraud_ops.routing_change_audit, within the current demo run: the current demo run is the row of fraud_ops.demo_run with the latest started_at and no presenter (a demo reset; per-presenter runs carry a presenter), and only approvals with executed_at at or after that started_at count. Answer for that change only. The audit and proposal tables are append-only and keep every earlier approval, rehearsal approvals included, so never list, count or add up earlier approvals unless the question asks for the history of changes. Earlier demo runs are kept in the tables too; a reset starts a new demo run, so answer for the current run only. Who approved it: that change's approver_email; when: its executed_at; what: the_change in its fraud_ops.routing_proposal card. The replay numbers for that change are in routing_proposal.card replay_rows (per segment, plus segment_code ALL for the total) over the replay window in card numbers.n_days. Report the per-segment rows as well as the total, including any segment where the change adds good declines.\n\"Did catch hold\", the false decline reduction and the confidence interval come from fraud_ops.gate_run rows with gate_id = 'T4' and plant = 'none'. Use the latest such row whose metrics n_good equals the hero good count in the current test window (the latest fraud.segment_metrics window), and report passed and git_sha with it.\n\"Over-declines\" compares sources at the same 80% fraud catch in fraud_ops.t4_source_matrix (plant = 'none', latest run per segment and source). False decline rate = good authorizations declined / good authorizations.\nInterchange kept = net good declines avoided times the average ticket times the 2% interchange rate the replay assumes; say the 2% assumption.\nChargeback questions: fraud chargebacks are dispute.dispute_case rows with dispute_type = 'fraud', joined to transaction.authorization on authorization_id and payment_txn_id; approved means auth_status = 'approved'. Map a score_event to its source with pmod(score_event_id, 4): 0 network_di, 1 plaid, 2 ews, 3 issuer_inhouse, and to its segment through fraud_rule.rule_code. A source \"would have caught\" a transaction when its fraud_score is at or above that source's threshold_used for the segment in the latest unplanted t4_source_matrix row.\nNever join ${catalog} data to disputes_demo_catalog; that is an unrelated consumer-disputes population."
+          ]
+        }
+      ],
+      "example_question_sqls": [
+        {
+          "id": "20000000000000000000000000000001",
+          "question": [
+            "Which approved transactions came back as fraud chargebacks, and which score source would have caught them?"
+          ],
+          "sql_file": "sql/chargebacks_caught_by_source.sql"
+        },
+        {
+          "id": "20000000000000000000000000000002",
+          "question": [
+            "How many days after the transaction were fraud chargebacks filed?"
+          ],
+          "sql_file": "sql/chargeback_filing_lag.sql"
+        },
+        {
+          "id": "20000000000000000000000000000003",
+          "question": [
+            "Which segments have the most fraud chargebacks per 10,000 approved authorizations?"
+          ],
+          "sql_file": "sql/chargebacks_per_10k_by_segment.sql"
+        },
+        {
+          "id": "20000000000000000000000000000004",
+          "question": [
+            "Which source has the fewest false declines at 80% catch, by segment?"
+          ],
+          "sql_file": "sql/fewest_false_declines_by_segment.sql"
+        },
+        {
+          "id": "20000000000000000000000000000005",
+          "question": [
+            "For the hero segments T3PXTRV, T3OXTRV, and T3MXTRV, how much fraud did each source let through?"
+          ],
+          "sql_file": "sql/hero_fraud_let_through_by_source.sql"
+        },
+        {
+          "id": "20000000000000000000000000000006",
+          "question": [
+            "Which score source over-declines which customers?"
+          ],
+          "sql_file": "sql/over_declines_by_source.sql"
+        },
+        {
+          "id": "20000000000000000000000000000007",
+          "question": [
+            "What changed in routing, and who approved it?"
+          ],
+          "sql_file": "sql/routing_change_and_approver.sql"
+        },
+        {
+          "id": "20000000000000000000000000000008",
+          "question": [
+            "How many good customers did the approved change stop declining, and did we still catch the fraud?"
+          ],
+          "sql_file": "sql/approved_change_good_customers_and_fraud.sql"
+        },
+        {
+          "id": "20000000000000000000000000000009",
+          "question": [
+            "Did fraud catch hold for the hero cohort when the issuer model decides?"
+          ],
+          "sql_file": "sql/hero_catch_held.sql"
+        },
+        {
+          "id": "20000000000000000000000000000010",
+          "question": [
+            "How much interchange revenue does the approved change keep?"
+          ],
+          "sql_file": "sql/approved_change_interchange_kept.sql"
+        },
+        {
+          "id": "20000000000000000000000000000011",
+          "question": [
+            "How has the false decline rate for the hero cohort trended week by week?"
+          ],
+          "sql_file": "sql/hero_false_declines_weekly.sql"
+        }
+      ],
+      "join_specs": [
+        {
+          "id": "01f1cda1d9df1f8a8ecacf0f70f0fe48",
+          "left": {
+            "identifier": "${catalog}.fraud.score_event",
+            "alias": "score_event"
+          },
+          "right": {
+            "identifier": "${catalog}.fraud.fraud_rule",
+            "alias": "fraud_rule_2"
+          },
+          "sql": [
+            "`score_event`.`fraud_rule_id` = `fraud_rule_2`.`fraud_rule_id`",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ]
+        },
+        {
+          "id": "40000000000000000000000000000001",
+          "left": {
+            "identifier": "${catalog}.fraud_ops.routing_change_audit",
+            "alias": "routing_change_audit"
+          },
+          "right": {
+            "identifier": "${catalog}.fraud_ops.routing_proposal",
+            "alias": "routing_proposal"
+          },
+          "sql": [
+            "`routing_change_audit`.`proposal_id` = `routing_proposal`.`proposal_id`",
+            "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+          ],
+          "comment": [
+            "Each executed change row to the proposal that was approved."
+          ]
+        }
+      ],
+      "sql_snippets": {
+        "expressions": [
+          {
+            "id": "50000000000000000000000000000001",
+            "alias": "score_source_label",
+            "sql": [
+              "CASE t4_source_matrix.source WHEN 'network_di' THEN 'Network score' WHEN 'plaid' THEN 'Consortium score' WHEN 'ews' THEN 'Bureau score' ELSE 'Issuer model' END"
+            ],
+            "display_name": "score source",
+            "synonyms": [
+              "source",
+              "score"
+            ],
+            "comment": [
+              "Neutral display label for a score source."
+            ]
+          }
+        ],
+        "filters": [
+          {
+            "id": "50000000000000000000000000000002",
+            "sql": [
+              "v_authorization_enriched.is_hero_cohort"
+            ],
+            "display_name": "hero cohort",
+            "synonyms": [
+              "hero customers",
+              "hero segments",
+              "long-tenure travelers"
+            ],
+            "comment": [
+              "5+ year platinum and enterprise cardholders on cross-border travel."
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

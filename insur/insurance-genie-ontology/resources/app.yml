@@ -1,0 +1,19 @@
+# The demo app (FastAPI + React). Declared in the bundle so `bundle destroy` removes it with the job and
+# the dashboard, instead of leaving an orphan behind.
+#
+# Environment variables live in app/app.yaml (bundle variables are not resolved inside app env).
+# The warehouse is injected through the `sql-warehouse` resource below via `valueFrom`.
+resources:
+  apps:
+    genie_ontology_app:
+      name: ${var.app_name}
+      description: Acme Mutual P&C Genie Ontology demo
+      source_code_path: ../app
+      user_api_scopes:
+        - sql
+        - genie
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

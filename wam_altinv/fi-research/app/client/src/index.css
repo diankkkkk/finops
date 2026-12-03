@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "@databricks/appkit-ui/styles.css";
+
+/* FI Research Intelligence — neutral light theme with a blue accent
+   (matches the landing-page reference). appkit-ui ships the full token set
+   for :root (light) and .dark; we only override the accent + font. */
+:root {
+  --primary: oklch(0.52 0.20 264);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.52 0.20 264);
+  --sidebar-primary: oklch(0.52 0.20 264);
+}
+
+.dark {
+  --primary: oklch(0.62 0.19 264);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.62 0.19 264);
+  --sidebar-primary: oklch(0.62 0.19 264);
+}
+
+html,
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}

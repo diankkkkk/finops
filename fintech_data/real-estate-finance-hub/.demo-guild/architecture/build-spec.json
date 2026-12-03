@@ -1,0 +1,54 @@
+{
+  "solution_name": "real-estate-finance-hub",
+  "title": "Real Estate Finance Intelligence Hub",
+  "description": "A full-stack Databricks App for the finance office of a single-family rental REIT that moves teams from descriptive dashboards to predictive scenario planning to prescriptive mitigation. Seven AI agents surface budget breaches, anomalies, and investor reporting needs\u2014then execute the fix with one click. Interactive NOI scenario planning, Genie-grounded executive briefings, and AI-drafted board narratives all run over a governed property general-ledger star schema.",
+  "sub_industry": "fintech_data",
+  "use_cases": [
+    "NOI forecasting and scenario planning",
+    "Prescriptive budget-variance mitigation",
+    "Agentic investor and board reporting",
+    "Acquisition screening against cap-rate hurdle",
+    "Self-serve financial analytics (NL to SQL)"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "fintech_data",
+  "schema": "real_estate_finance_hub",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "AI/BI Dashboards",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Unity Catalog (Governance)",
+    "Delta Lake"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "---\ngdoc_id: 10tkBiiYBWHNhPM16uLIqg1KWbmHrQVLPz9uSbR2DpY0\ngdoc_url: https://docs.google.com/document/d/10tkBiiYBWHNhPM16uLIqg1KWbmHrQVLPz9uSbR2DpY0/edit\n---\n# Real Estate Finance Intelligence Hub\n\nA finance command center for a single-family rental REIT, built as a **Databricks App** (Plotly Dash). It moves the finance team from descriptive dashboards \u2192 predictive scenario planning \u2192 **prescriptive mitigation**, where seven AI agents don't just recommend an action \u2014 they execute it. Interactive scenario planning, an embedded Claude assistant, a Genie-grounded briefing, and an investor-reporting pipeline, all over a realistic property general-ledger star schema.\n\n> Framed around a **fictional** REIT, *Vantage Residential Trust*. All company names, personas, and data are synthetic \u2014 re-skin the whole app for any account by editing the `BRAND_*` env vars in `app.yaml` (no code change). No real customer data is included.\n\n- **Sub-industry:** Wealth & Asset Management / Alternative Investments (`wam_altinv`)\n- **Framework:** Plotly Dash, deployed as a Databricks App via Databricks Asset Bundles\n- **Portable:** the star-schema seed data ships in-repo \u2014 deploys into any UC workspace with no source-workspace dependency\n\n## Architecture\n\n```\nProperty GL star schema (parquet seeds) \u2500\u25ba setup/01_build_data.py \u2500\u25ba Unity Catalog (Delta)\n        \u2502\n        \u251c\u2500 Serverless SQL Warehouse   \u2192 real_estate_finance_hub.finance.*  (star schema + ~19 derived tables)\n        \u251c\u2500 Foundation Model serving   \u2192 databricks-claude-sonnet-4-6  (chat, NL scenarios, agent narratives)\n        \u251c\u2500 AI/BI Genie                \u2192 NL\u2192SQL retrieval, narrated by Claude\n        \u2514\u2500 AI/BI (Lakeview) dashboard \u2192 embedded governed BI view\n        \u25bc\nDash app (Databricks App, runs as its own service principal)\n        \u2514\u2500 7 agents (agents/) \u2014 also scheduled Databricks Jobs (notebooks/)\n```\n\n- **Data:** `setup/01_build_data.py` creates the `real_estate_finance_hub` catalog, loads the shipped GL star schema (`ft_gl_detail`, `dim_property`, `dim_geography`, `account_hierarchy`), and derives all app tables (`monthly_financials`, `revenue_transactions`, `expense_transactions`, `property_master`, \u2026) by SQL, then seeds the agent/scenario output tables.\n- **LLM:** all AI features call the workspace's hosted Claude endpoint via the OpenAI-compatible serving API \u2014 no external key required.\n- **Agents:** 7 agents in `agents/` (registry + dispatcher in `agents/__init__.py`), also wired as scheduled Jobs in `databricks.yml` / `notebooks/`.\n\n## Pages\n\nOverview \u00b7 Expenses \u00b7 Forecast \u00b7 **Scenarios** (centerpiece) \u00b7 Insights \u00b7 Agent Tools \u00b7 Run history \u00b7 Alerts \u00b7 Properties \u2014 plus the persistent AI chat rail.\n\n## Quick start\n\n**Deploy** (see [`.demo-guild/SETUP.md`](.demo-guild/SETUP.md) / [`DEPLOY.md`](DEPLOY.md) for the full 4-step flow, grants, and rebranding):\n\n```bash\ndatabricks bundle deploy -t dev -p <profile> --var warehouse_id=<warehouse-id>\ndatabricks bundle run seed_job    -t dev -p <profile>     # build data + dashboard\ndatabricks bundle run finance_hub -t dev -p <profile>     # start the app\n```\n\n**Run locally:**\n\n```bash\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\ncp .env.example .env          # fill in your CLI profile + warehouse id\npython app.py                 # http://localhost:8050\n```\n\n## Docs\n\n| Doc | What's in it |\n|---|---|\n| [`DEMO_GUIDE.md`](DEMO_GUIDE.md) | Full presenter guide \u2014 storyline, tab-by-tab, questions to ask the AI, gotchas |\n| [`DEPLOY.md`](DEPLOY.md) | Complete deploy reference (bundle, seed, grants, rebranding, teardown) |\n| [`.demo-guild/`](.demo-guild/) | Guild docs: BUSINESS_VALUE \u00b7 TECHNICAL_OVERVIEW \u00b7 SETUP \u00b7 SCRIPT |\n\n## License\n\nApache 2.0 \u2014 see [`LICENSE`](LICENSE).\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

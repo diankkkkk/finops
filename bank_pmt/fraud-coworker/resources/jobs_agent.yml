@@ -1,0 +1,165 @@
+# Gate 2 portfolio agent jobs (FR-6, FR-7, FR-9). Serverless, environment 4 (fevm-disputes-demo). create_functions,
+# log_portfolio_agent and configure_gateway run as the deployer; portfolio_agent runs as the agent SP (Q2) every 15 minutes and on Run now
+# (the app sends mode=run_now) and resume (mode=resume, proposal_id). Lakebase jobs pin plain psycopg and the SDK.
+variables:
+  # Also declared in databricks.yml by the app-live stream (FR-1), same text; a bundle merges a variable declared in two files.
+  agent_sp_application_id:
+    description: Application id of fraud-demo-agent-sp, the portfolio agent's run_as principal (Q2). Not a secret. Workspace-specific, so it is set in .databricks/bundle/demo/variable-overrides.json (gitignored).
+  llm_heavy_endpoint:
+    description: Heavy model tier (investigate node), behind AI Gateway (FR-9, D6).
+    default: databricks-claude-sonnet-5-5
+  llm_fast_endpoint:
+    description: Fast model tier (triage node), behind AI Gateway (FR-9, D6).
+    default: databricks-claude-haiku-5-5
+  llm_gateway_model:
+    description: Demo PRD Rev 3 F8. The fraud-agent AI Gateway model service (catalog.fraud_ops.fraud-agent) every agent call goes through; empty keeps the two serving endpoints. Set it once the service exists.
+    default: ""
+  agent_schedule_pause_status:
+    description: portfolio_agent 15-minute schedule; UNPAUSED through 10/30, then PAUSED (Q8).
+    default: UNPAUSED
+
+resources:
+  jobs:
+    create_functions:
+      name: fraud-demo create_functions
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3"]
+      tasks:
+        - task_key: create_functions
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true  # serverless auto-optimization retries a failed task; a retried run_agent re-spends model calls
+          spark_python_task:
+            python_file: ../src/schema/create_functions.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    log_portfolio_agent:
+      name: fraud-demo log_portfolio_agent
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: agent
+          spec:
+            environment_version: "4"
+            dependencies:
+              - langgraph==1.2.15
+              - langgraph-checkpoint-postgres==3.1.3
+              - databricks-langchain==0.21.0
+              - mlflow==3.17.1
+              - psycopg==3.3.6
+              - databricks-sdk==0.154.0
+              - ${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl
+      tasks:
+        - task_key: log_agent
+          environment_key: agent
+          max_retries: 0
+          disable_auto_optimization: true  # serverless auto-optimization retries a failed task; a retried run_agent re-spends model calls
+          spark_python_task:
+            python_file: ../src/agent/log_agent.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --llm-heavy-endpoint, "${var.llm_heavy_endpoint}", --llm-fast-endpoint, "${var.llm_fast_endpoint}", --llm-gateway-model, "${var.llm_gateway_model}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    portfolio_agent:
+      name: fraud-demo portfolio_agent
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      run_as:
+        service_principal_name: ${var.agent_sp_application_id}
+      schedule:
+        quartz_cron_expression: "0 0/15 * * * ?"
+        timezone_id: UTC
+        pause_status: ${var.agent_schedule_pause_status}
+      parameters:
+        - {name: mode, default: scheduled}
+        - {name: proposal_id, default: ""}
+      environments:
+        - environment_key: agent
+          spec:
+            environment_version: "4"
+            dependencies:
+              - langgraph==1.2.15
+              - langgraph-checkpoint-postgres==3.1.3
+              - databricks-langchain==0.21.0
+              - mlflow==3.17.1
+              - psycopg==3.3.6
+              - databricks-sdk==0.154.0
+              - ${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl
+      tasks:
+        - task_key: run_agent
+          environment_key: agent
+          max_retries: 0
+          disable_auto_optimization: true  # serverless auto-optimization retries a failed task; a retried run_agent re-spends model calls
+          spark_python_task:
+            python_file: ../src/agent/run_agent.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --mode, "{{job.parameters.mode}}", --proposal-id, "{{job.parameters.proposal_id}}",
+                         --agent-run-id, "{{job.run_id}}", --agent-sp-application-id, "${var.agent_sp_application_id}",
+                         --llm-heavy-endpoint, "${var.llm_heavy_endpoint}", --llm-fast-endpoint, "${var.llm_fast_endpoint}", --llm-gateway-model, "${var.llm_gateway_model}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    configure_gateway:
+      name: fraud-demo configure_gateway
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0"]
+      tasks:
+        - task_key: configure_gateway
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true  # serverless auto-optimization retries a failed task; a retried run_agent re-spends model calls
+          spark_python_task:
+            python_file: ../src/agent/configure_gateway.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --llm-heavy-endpoint, "${var.llm_heavy_endpoint}", --llm-fast-endpoint, "${var.llm_fast_endpoint}", --llm-gateway-model, "${var.llm_gateway_model}",
+                         --agent-sp-application-id, "${var.agent_sp_application_id}", --apply]
+      tags:
+        project: fraud-false-decline-demo
+
+    # Per-presenter runs (slice 1b): the run's own copy of the day's proposal, no model calls. As the agent SP, so the
+    # broker's commit-author attestation holds for the copy as for the original. start_run runs it after the fork.
+    copy_proposal:
+      name: fraud-demo copy_proposal
+      max_concurrent_runs: 4
+      timeout_seconds: 600
+      run_as:
+        service_principal_name: ${var.agent_sp_application_id}
+      parameters:
+        - {name: run_id, default: ""}
+      environments:
+        - environment_key: agent
+          spec:
+            environment_version: "4"
+            dependencies:
+              - langgraph==1.2.15
+              - langgraph-checkpoint-postgres==3.1.3
+              - databricks-langchain==0.21.0
+              - mlflow==3.17.1
+              - psycopg==3.3.6
+              - databricks-sdk==0.154.0
+              - ${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl
+      tasks:
+        - task_key: copy_proposal
+          environment_key: agent
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/agent/copy_proposal.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --run-id, "{{job.parameters.run_id}}"]
+      tags:
+        project: fraud-false-decline-demo

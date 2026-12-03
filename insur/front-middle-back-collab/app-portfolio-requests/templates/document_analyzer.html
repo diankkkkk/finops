@@ -1,0 +1,267 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main role="main" class="col-md-9 col-lg-10 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h1">Document Analyzer</h1>
+    </div>
+
+    <!-- Instructions -->
+    <div class="alert alert-info mb-4">
+        <h5>Welcome to the Document Analyzer</h5>
+        <p class="mb-0">This tool allows you to extract key information from images and PDFs:</p>
+        <ul class="mb-0 mt-2">
+            <li>Upload an image (JPG, PNG) or PDF document</li>
+            <li>Click "Analyze Document" to extract key terms automatically</li>
+            <li>View highlighted results and extracted data</li>
+        </ul>
+    </div>
+
+    <!-- Analysis Options -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Analyze Sample Documents</h4>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-4">Choose a sample document to analyze and extract key information:</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-image text-info" style="font-size: 3rem;"></i>
+                            <h5 class="card-title mt-3">Life Insurance Form</h5>
+                            <p class="card-text text-muted">Analyze the sample life insurance form image to extract applicant details, medical history, and coverage information.</p>
+                            <form method="post" style="display: inline;">
+                                <input type="hidden" name="action" value="analyze_life_form">
+                                <button type="submit" class="btn btn-info">
+                                    <i class="fas fa-search"></i> Analyze Form
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+    <div class="alert alert-danger">
+        <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Analysis Results -->
+    {% if analysis_results %}
+    
+    <div class="row">
+        <!-- PDF Document Display (if available) -->
+        {% if analysis_results._pdf_images %}
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-pdf"></i> Life Insurance Application PDF
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for pdf_image in analysis_results._pdf_images %}
+                    <div class="text-center mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <small class="text-muted">Page {{ loop.index }}</small>
+                            </div>
+                            <div class="card-body p-2">
+                                <img src="data:image/png;base64,{{ pdf_image }}" 
+                                     class="img-fluid rounded shadow" 
+                                     style="max-height: 600px; border: 1px solid #ddd;" 
+                                     alt="PDF Page {{ loop.index }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-file"></i> 
+                            Source: {{ analysis_results._pdf_path }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Life Insurance Form Image (if available) -->
+        {% if analysis_results._image_data and analysis_results._image_path %}
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-image"></i> Life Insurance Form
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <img src="data:image/png;base64,{{ analysis_results._image_data }}" 
+                             class="img-fluid rounded shadow" 
+                             style="max-height: 500px; border: 2px solid #17a2b8;" 
+                             alt="Life Insurance Form">
+                    </div>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-file"></i> 
+                            Source: {{ analysis_results._image_path }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Highlighted Image (if available) -->
+        {% if highlighted_image %}
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Highlighted Image</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="data:image/png;base64,{{ highlighted_image }}" 
+                         class="img-fluid" style="max-height: 500px;" alt="Highlighted Document">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Extracted Data -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Extracted Information</h5>
+                </div>
+                <div class="card-body">
+                    <style>
+                        .extraction-box {
+                            border: 1px solid #ddd;
+                            padding: 15px;
+                            margin-bottom: 15px;
+                            border-radius: 8px;
+                            background-color: #f8f9fa;
+                            transition: all 0.3s ease;
+                        }
+                        .extraction-box:hover {
+                            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        }
+                        .extraction-term {
+                            font-weight: bold;
+                            color: #495057;
+                            font-size: 14px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                        }
+                        .extraction-value {
+                            margin-top: 8px;
+                            color: #212529;
+                            font-size: 16px;
+                            padding: 8px 12px;
+                            background-color: white;
+                            border-radius: 4px;
+                            border-left: 4px solid #007bff;
+                        }
+                        .not-found {
+                            color: #6c757d;
+                            font-style: italic;
+                        }
+                        .found {
+                            color: #28a745;
+                            font-weight: 500;
+                        }
+                    </style>
+                    
+                    {% for term, value in analysis_results.items() %}
+                        {% if not term.startswith('_') %}
+                        <div class="extraction-box">
+                            <div class="extraction-term">{{ term }}</div>
+                            <div class="extraction-value {% if value == 'Not found' %}not-found{% else %}found{% endif %}">
+                                {{ value }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Show extracted text if available -->
+            {% if analysis_results._extracted_text %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>All Extracted Text (OCR Results)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for text in analysis_results._extracted_text %}
+                            <div class="col-md-6 col-lg-4 mb-2">
+                                <span class="badge badge-secondary mr-1 mb-1" style="font-size: 0.85em;">{{ text }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            {% if analysis_results and 'Error' not in analysis_results %}
+            <div class="card">
+                <div class="card-header">
+                    <h5>Next Steps</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Use the extracted information to create a new underwriting workflow:</p>
+                    <a href="/workflow" class="btn btn-success">
+                        <i class="fas fa-arrow-right"></i> Go to Underwriting Workflow
+                    </a>
+                    <button class="btn btn-secondary ml-2" onclick="window.location.reload()">
+                        <i class="fas fa-upload"></i> Analyze Another Document
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Sample Documents Help -->
+    {% if not analysis_results %}
+    <div class="card">
+        <div class="card-header">
+            <h5>Expected Document Format</h5>
+        </div>
+        <div class="card-body">
+            <p>The analyzer looks for the following key information from life insurance applications:</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul>
+                        <li><strong>Applicant Name</strong> - Full name of applicant</li>
+                        <li><strong>Age & Gender</strong> - Basic demographic information</li>
+                        <li><strong>Medical History</strong> - Health conditions and medications</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul>
+                        <li><strong>Coverage Amount</strong> - Requested death benefit</li>
+                        <li><strong>Occupation</strong> - Job title and industry</li>
+                        <li><strong>Lifestyle Factors</strong> - Smoking, alcohol, hobbies</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="alert alert-light mt-3">
+                <strong>Tip:</strong> For best results, ensure text is clearly visible and not handwritten. 
+                PDFs with searchable text work better than scanned images.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</main>
+{% endblock %} 

@@ -1,0 +1,36 @@
+resources:
+  # ── Lakeflow Declarative Pipeline ─────────────────────────────────────────
+  pipelines:
+    ironshore_lakehouse_pipeline:
+      name: "Ironshore Capital Partners — Lakehouse Pipeline"
+      catalog: ${var.catalog}
+      target: gold  # Default target schema for unqualified table names
+      development: true
+      channel: PREVIEW
+      photon: true
+      serverless: true
+      libraries:
+        - notebook:
+            path: ../ironshore_lakehouse_pipeline.py
+      configuration:
+        target_catalog: ${var.catalog}
+
+    ironshore_ai_enrichment_pipeline:
+      name: "Ironshore Capital Partners — AI Enrichment Pipeline"
+      catalog: ${var.catalog}
+      target: gold
+      development: true
+      channel: PREVIEW
+      photon: true
+      serverless: true
+      libraries:
+        - file:
+            path: ../pipeline/gold/gold_mgmt_commentary_ai_enriched.sql
+        - file:
+            path: ../pipeline/gold/gold_doc_financial_extractions.sql
+        - file:
+            path: ../pipeline/gold/gold_doc_covenant_extractions.sql
+        - file:
+            path: ../pipeline/gold/gold_doc_commentary_extractions.sql
+      configuration:
+        target_catalog: ${var.catalog}

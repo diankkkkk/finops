@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ironshore Capital Partners — Platform Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg-primary: #1a1d23;
+    --bg-secondary: #22262e;
+    --bg-card: #2a2e37;
+    --bg-card-hover: #313640;
+    --border-subtle: #3a3f4a;
+    --border-accent: #4a5568;
+
+    --calypso: #2b7a9e;
+    --calypso-dim: rgba(43,122,158,0.25);
+    --calypso-glow: rgba(43,122,158,0.12);
+    --polo-blue: #7bafd4;
+    --polo-dim: rgba(123,175,212,0.2);
+
+    --bronze: #cd7f32;
+    --bronze-dim: rgba(205,127,50,0.18);
+    --bronze-border: rgba(205,127,50,0.45);
+    --silver-color: #a8b5c4;
+    --silver-dim: rgba(168,181,196,0.15);
+    --silver-border: rgba(168,181,196,0.4);
+    --gold-color: #d4a843;
+    --gold-dim: rgba(212,168,67,0.18);
+    --gold-border: rgba(212,168,67,0.45);
+
+    --green: #48bb78;
+    --green-dim: rgba(72,187,120,0.15);
+    --green-border: rgba(72,187,120,0.4);
+    --purple: #9f7aea;
+    --purple-dim: rgba(159,122,234,0.15);
+    --purple-border: rgba(159,122,234,0.4);
+    --orange: #ed8936;
+    --orange-dim: rgba(237,137,54,0.15);
+    --orange-border: rgba(237,137,54,0.4);
+    --teal: #38b2ac;
+    --teal-dim: rgba(56,178,172,0.15);
+    --teal-border: rgba(56,178,172,0.4);
+    --red: #e53e3e;
+
+    --text-primary: #e2e8f0;
+    --text-secondary: #a0aec0;
+    --text-muted: #718096;
+    --text-bright: #f7fafc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    padding: 44px 48px;
+    min-width: 1440px;
+  }
+  .page {
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* ── Title ───────────────────────────────────── */
+  .diagram-title {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .diagram-title h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+  .diagram-title .subtitle {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .diagram-title .meta {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Section labels ──────────────────────────── */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 8px 0 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Row containers ──────────────────────────── */
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  /* ── Generic card ────────────────────────────── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    min-width: 130px;
+  }
+  .card .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 3px;
+  }
+  .card .card-sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ── Source cards ────────────────────────────── */
+  .source-card {
+    flex: 1;
+    max-width: 172px;
+    border-top: 2px solid var(--calypso);
+  }
+
+  /* ── Pipeline container ──────────────────────── */
+  .pipeline-container {
+    background: var(--calypso-glow);
+    border: 1px solid rgba(43,122,158,0.35);
+    border-radius: 10px;
+    padding: 16px 28px;
+    width: 100%;
+  }
+  .pipeline-container .container-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--polo-blue);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .pipeline-pills {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+  .pipeline-pill {
+    background: rgba(43,122,158,0.2);
+    border: 1px solid rgba(43,122,158,0.4);
+    border-radius: 6px;
+    padding: 10px 24px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+  }
+  .pipeline-pill.primary {
+    flex: 3;
+    background: rgba(43,122,158,0.28);
+    border-color: rgba(43,122,158,0.55);
+  }
+  .pipeline-pill.secondary {
+    flex: 2;
+  }
+
+  /* ── Vertical arrow ──────────────────────────── */
+  .v-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .v-arrow .stick {
+    width: 2px;
+    height: 18px;
+    background: var(--border-accent);
+  }
+  .v-arrow .head {
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--border-accent);
+  }
+
+  /* ── Horizontal arrow between medallions ─────── */
+  .h-arrow {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    padding: 0 4px;
+  }
+  .h-arrow .shaft {
+    width: 22px;
+    height: 2px;
+    background: var(--text-muted);
+  }
+  .h-arrow .tip {
+    width: 0; height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid var(--text-muted);
+  }
+
+  /* ── Medallion layer ─────────────────────────── */
+  .medallion-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .medallion-box {
+    border-radius: 10px;
+    padding: 16px 18px;
+    flex: 1;
+  }
+  .medallion-box .medal-header {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .medallion-box .medal-count {
+    font-size: 10px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .medallion-box .table-list {
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.65;
+    text-align: left;
+    color: var(--text-secondary);
+  }
+  .medallion-box .table-list .list-label {
+    display: block;
+    margin-top: 8px;
+    margin-bottom: 2px;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .medallion-box .table-list .list-label:first-child {
+    margin-top: 0;
+  }
+
+  .medal-bronze {
+    background: var(--bronze-dim);
+    border: 1px solid var(--bronze-border);
+  }
+  .medal-bronze .medal-header { color: var(--bronze); }
+  .medal-bronze .medal-count { color: rgba(205,127,50,0.7); }
+
+  .medal-silver {
+    background: var(--silver-dim);
+    border: 1px solid var(--silver-border);
+  }
+  .medal-silver .medal-header { color: var(--silver-color); }
+  .medal-silver .medal-count { color: rgba(168,181,196,0.65); }
+
+  .medal-gold {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+  }
+  .medal-gold .medal-header { color: var(--gold-color); }
+  .medal-gold .medal-count { color: rgba(212,168,67,0.65); }
+
+  /* ── Federation box ──────────────────────────── */
+  .federation-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 390px;
+    max-width: 420px;
+  }
+  .federation-box {
+    background: var(--teal-dim);
+    border: 1px solid var(--teal-border);
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    width: 100%;
+  }
+  .federation-box .fed-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .fed-pair {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .fed-side {
+    flex: 1;
+    background: rgba(56,178,172,0.08);
+    border: 1px dashed rgba(56,178,172,0.3);
+    border-radius: 6px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .fed-side .fed-side-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .fed-side .fed-side-sub {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .fed-table {
+    font-size: 8.5px;
+    color: var(--text-secondary);
+    background: rgba(56,178,172,0.1);
+    border-radius: 3px;
+    padding: 3px 5px;
+    margin-bottom: 3px;
+  }
+  .fed-caption {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .fed-join-label {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+  .fed-arrow-between {
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .fed-arrow-between .shaft { width: 10px; height: 2px; background: var(--teal); }
+  .fed-arrow-between .tip {
+    width: 0; height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid var(--teal);
+  }
+
+  /* ── AI/ML section ───────────────────────────── */
+  .ml-section {
+    background: var(--purple-dim);
+    border: 1px solid var(--purple-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    width: 100%;
+  }
+  .ml-section .section-inner-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--purple);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .ml-cards {
+    display: flex;
+    gap: 10px;
+  }
+  .ml-card {
+    background: rgba(159,122,234,0.08);
+    border: 1px solid rgba(159,122,234,0.25);
+    border-radius: 8px;
+    padding: 14px 12px;
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+  .ml-card .card-title { color: var(--text-bright); font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
+  .ml-card .card-detail { font-size: 9.5px; color: var(--text-secondary); line-height: 1.6; }
+  .ml-card .card-detail strong { color: var(--polo-blue); font-weight: 600; }
+
+  /* Supervisor Agent compound card */
+  .ml-card.supervisor-compound {
+    flex: 2;
+    padding: 14px 14px 12px;
+  }
+  .supervisor-sub-cards {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .supervisor-sub-card {
+    flex: 1;
+    background: rgba(159,122,234,0.12);
+    border: 1px dashed rgba(159,122,234,0.35);
+    border-radius: 6px;
+    padding: 8px 8px;
+    text-align: center;
+  }
+  .supervisor-sub-card .sub-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--polo-blue);
+    margin-bottom: 3px;
+  }
+  .supervisor-sub-card .sub-detail {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── Consumption section ─────────────────────── */
+  .bottom-row {
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .consumption-section {
+    background: var(--green-dim);
+    border: 1px solid var(--green-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    flex: 3;
+  }
+  .consumption-section .section-inner-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .consumption-cards {
+    display: flex;
+    gap: 10px;
+  }
+  .consumption-card {
+    background: rgba(72,187,120,0.08);
+    border: 1px solid rgba(72,187,120,0.25);
+    border-radius: 8px;
+    padding: 14px 12px;
+    flex: 1;
+    text-align: center;
+  }
+  .consumption-card .card-title { color: var(--text-bright); font-size: 11.5px; font-weight: 700; margin-bottom: 5px; }
+  .consumption-card .card-detail { font-size: 9.5px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ── Jobs section ────────────────────────────── */
+  .jobs-section {
+    background: var(--orange-dim);
+    border: 1px solid var(--orange-border);
+    border-radius: 10px;
+    padding: 16px 16px;
+    flex: 2;
+  }
+  .jobs-section .section-inner-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .jobs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .job-card {
+    background: rgba(237,137,54,0.08);
+    border: 1px solid rgba(237,137,54,0.25);
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .job-card .card-title { color: var(--text-bright); font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
+  .job-card .card-detail { font-size: 9px; color: var(--text-muted); }
+
+  /* ── Unity Catalog bar ───────────────────────── */
+  .uc-bar {
+    background: linear-gradient(90deg, rgba(43,122,158,0.15), rgba(123,175,212,0.1), rgba(43,122,158,0.15));
+    border: 1px solid rgba(43,122,158,0.3);
+    border-radius: 8px;
+    padding: 14px 24px;
+    text-align: center;
+    margin-top: 18px;
+  }
+  .uc-bar .uc-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--polo-blue);
+  }
+  .uc-bar .uc-features {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Stats row ───────────────────────────────── */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 26px;
+    padding: 0 16px;
+  }
+  .stat {
+    flex: 1;
+    text-align: center;
+    padding: 0 8px;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .stat-number {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-bright);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat .stat-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- TITLE -->
+<div class="diagram-title">
+  <h1>Ironshore Capital Partners &mdash; Portfolio Intelligence Platform</h1>
+  <div class="subtitle">Databricks Lakehouse Architecture</div>
+  <div class="meta">Confirmed against repo assets, asset registry, and live app wiring on 2026-04-23</div>
+</div>
+
+<!-- ROW 1 — DATA SOURCES -->
+<div class="section-label">Data Sources</div>
+<div class="row">
+  <div class="card source-card"><div class="card-title">SEI</div><div class="card-sub">Fund Accounting</div></div>
+  <div class="card source-card"><div class="card-title">Bloomberg</div><div class="card-sub">Reference / Pricing</div></div>
+  <div class="card source-card"><div class="card-title">Charles River</div><div class="card-sub">Positions / Orders / Compliance</div></div>
+  <div class="card source-card"><div class="card-title">GoldenSource</div><div class="card-sub">Securities Master</div></div>
+  <div class="card source-card"><div class="card-title">Addepar</div><div class="card-sub">Portfolios</div></div>
+  <div class="card source-card"><div class="card-title">Salesforce</div><div class="card-sub">CRM / Deals</div></div>
+  <div class="card source-card"><div class="card-title">Seismic</div><div class="card-sub">Content / Enablement</div></div>
+  <div class="card source-card"><div class="card-title">UC Volumes</div><div class="card-sub">210 demo documents</div></div>
+</div>
+
+<div class="v-arrow"><div class="stick"></div><div class="head"></div></div>
+
+<!-- ROW 2 — PIPELINES -->
+<div class="row">
+  <div class="pipeline-container">
+    <div class="container-title">Lakeflow Declarative Pipelines (DLT)</div>
+    <div class="pipeline-pills">
+      <div class="pipeline-pill primary">Lakehouse Pipeline &mdash; 14 bronze sources &rarr; silver curation &rarr; gold views + ML features</div>
+      <div class="pipeline-pill secondary">AI Enrichment &mdash; doc parsing + commentary summaries</div>
+    </div>
+  </div>
+</div>
+
+<div class="v-arrow"><div class="stick"></div><div class="head"></div></div>
+
+<!-- ROW 3 — MEDALLION + FEDERATION -->
+<div class="medallion-row">
+  <div class="medallion-box medal-bronze">
+    <div class="medal-header">Bronze</div>
+    <div class="medal-count">14 Streaming Tables</div>
+    <div class="table-list">
+      sei_fund_accounting<br>bloomberg_reference<br>charles_river_positions<br>charles_river_orders<br>charles_river_compliance<br>goldensource_securities<br>addepar_portfolios<br>salesforce_deals<br>extracted_financials<br>extracted_covenants<br>extracted_commentary<br>document_ingestion_log<br>quarterly_documents<br>seismic_content
+    </div>
+  </div>
+
+  <div class="h-arrow"><div class="shaft"></div><div class="tip"></div></div>
+
+  <div class="medallion-box medal-silver">
+    <div class="medal-header">Silver</div>
+    <div class="medal-count">12 SQL assets in repo + deployed SCD helper tables</div>
+    <div class="table-list">
+      securities_master<br>reference_pricing<br>fund_accounting<br>positions<br>orders<br>compliance_checks<br>deals<br>portfolios<br>portfolio_companies<br>extracted_financials<br>extracted_covenants<br>extracted_commentary
+    </div>
+  </div>
+
+  <div class="h-arrow"><div class="shaft"></div><div class="tip"></div></div>
+
+  <div class="medallion-box medal-gold">
+    <div class="medal-header">Gold</div>
+    <div class="medal-count">9 gold SQL assets in repo | 7 core views surfaced in the app</div>
+    <div class="table-list">
+      <span class="list-label">Core Demo Views</span>
+      portfolio_health_scorecard<br>portfolio_kpis_quarterly<br>covenant_compliance<br>fund_performance<br>position_intelligence<br>mgmt_commentary_themes<br>document_ingestion_log<br>
+      <span class="list-label">Supporting Gold Assets</span>
+      portfolio_companies<br>mgmt_commentary_ai_enriched
+    </div>
+  </div>
+
+  <!-- Federation -->
+  <div class="federation-wrapper">
+    <div class="federation-box">
+      <div class="fed-title">Lakehouse Federation</div>
+      <div class="fed-caption">Live demo uses one Azure SQL source, exposed in Databricks as the <strong>legacy_datawarehouse</strong> foreign catalog.</div>
+      <div class="fed-pair">
+        <div class="fed-side">
+          <div class="fed-side-title">Azure SQL Server</div>
+          <div class="fed-side-sub">ironshore-demo-legacy-dw / legacy_datawarehouse</div>
+          <div class="fed-table">dbo.historical_fund_performance</div>
+          <div class="fed-table">dbo.client_accounts</div>
+        </div>
+        <div class="fed-arrow-between"><div class="shaft"></div><div class="tip"></div></div>
+        <div class="fed-side">
+          <div class="fed-side-title">Foreign Catalog</div>
+          <div class="fed-side-sub">legacy_datawarehouse</div>
+          <div class="fed-table">dbo.historical_fund_performance</div>
+          <div class="fed-table">dbo.client_accounts</div>
+        </div>
+      </div>
+      <div class="fed-join-label">Cross-catalog join: gold.fund_performance &harr; legacy_datawarehouse.dbo.historical_fund_performance</div>
+    </div>
+  </div>
+</div>
+
+<div class="v-arrow"><div class="stick"></div><div class="head"></div></div>
+
+<!-- ROW 4 — AI / ML / MODEL SERVING -->
+<div class="row">
+  <div class="ml-section">
+    <div class="section-inner-title">AI / ML / Model Serving</div>
+    <div class="ml-cards">
+      <div class="ml-card">
+        <div class="card-title">Feature Engineering</div>
+        <div class="card-detail">
+          <strong>credit_risk_features</strong><br>
+          224 rows | 45 features<br>
+          Materialized View in DLT
+        </div>
+      </div>
+      <div class="ml-card">
+        <div class="card-title">Credit Risk Scorer</div>
+        <div class="card-detail">
+          <strong>LightGBM | AUC 0.878</strong><br>
+          Model Serving Endpoint<br>
+          Scale-to-zero | Pyfunc
+        </div>
+      </div>
+      <div class="ml-card">
+        <div class="card-title">Scored Predictions</div>
+        <div class="card-detail">
+          <strong>credit_risk_predictions</strong><br>
+          14 companies / quarter<br>
+          Red / Yellow / Green bands
+        </div>
+      </div>
+      <div class="ml-card supervisor-compound">
+        <div class="card-title">Supervisor Agent</div>
+        <div class="card-detail">
+          <strong>LangGraph + Claude Opus 4.6</strong><br>
+          Multi-agent Orchestrator (ChatAgent)
+        </div>
+        <div class="supervisor-sub-cards">
+          <div class="supervisor-sub-card">
+            <div class="sub-title">Knowledge Assistant</div>
+            <div class="sub-detail">Document RAG<br>214 docs indexed<br>Vector Search + Serving</div>
+          </div>
+          <div class="supervisor-sub-card">
+            <div class="sub-title">Genie Space</div>
+            <div class="sub-detail">NL SQL over Gold<br>7 core views registered<br>Custom terminology</div>
+          </div>
+        </div>
+      </div>
+      <div class="ml-card">
+        <div class="card-title">Quant Analytics</div>
+        <div class="card-detail">
+          <strong>Risk Attribution</strong><br>
+          Stress Tests / HHI<br>
+          Plotly + pyspark.pandas
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="v-arrow"><div class="stick"></div><div class="head"></div></div>
+
+<!-- ROW 5 — CONSUMPTION + JOBS -->
+<div class="bottom-row">
+  <div class="consumption-section">
+    <div class="section-inner-title">Consumption Layer</div>
+    <div class="consumption-cards">
+      <div class="consumption-card">
+        <div class="card-title">AI/BI Dashboard</div>
+        <div class="card-detail">
+          Portfolio Health Scorecard<br>
+          Lakeview | 8 datasets<br>
+          Serverless PRO Warehouse
+        </div>
+      </div>
+      <div class="consumption-card">
+        <div class="card-title">Genie Space</div>
+        <div class="card-detail">
+          NL SQL over gold views<br>
+          7 core views registered<br>
+          Custom terminology
+        </div>
+      </div>
+      <div class="consumption-card">
+        <div class="card-title">Portfolio Monitor Hub</div>
+        <div class="card-detail">
+          Databricks App<br>
+          React + FastAPI | 9 tabs<br>
+          Live gold + ML queries
+        </div>
+      </div>
+      <div class="consumption-card">
+        <div class="card-title">SQL Warehouse</div>
+        <div class="card-detail">
+          Ironshore Demo Warehouse<br>
+          Serverless PRO | Small<br>
+          Powers all queries
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="jobs-section">
+    <div class="section-inner-title">Lakeflow Jobs</div>
+    <div class="jobs-grid">
+      <div class="job-card">
+        <div class="card-title">Quarterly Data Load</div>
+        <div class="card-detail">Orchestration Job</div>
+      </div>
+      <div class="job-card">
+        <div class="card-title">Batch Credit Risk Scoring</div>
+        <div class="card-detail">On-demand Job</div>
+      </div>
+      <div class="job-card">
+        <div class="card-title">Quant Analytics</div>
+        <div class="card-detail">Risk Assessment Job</div>
+      </div>
+      <div class="job-card">
+        <div class="card-title">DLT Pipeline Refresh</div>
+        <div class="card-detail">Triggered by Data Load</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 6 — UNITY CATALOG -->
+<div class="uc-bar">
+  <div class="uc-title">Unity Catalog</div>
+  <div class="uc-features">Governance &nbsp;|&nbsp; Lineage &nbsp;|&nbsp; Access Control &nbsp;|&nbsp; Data Discovery &nbsp;|&nbsp; Audit</div>
+</div>
+
+<!-- ROW 7 — STATS -->
+<div class="stats-row">
+  <div class="stat"><div class="stat-number">14</div><div class="stat-label">Bronze Tables</div></div>
+  <div class="stat"><div class="stat-number">12+1</div><div class="stat-label">Silver SQL + SCD Helper</div></div>
+  <div class="stat"><div class="stat-number">9 / 7</div><div class="stat-label">Gold SQL / App Views</div></div>
+  <div class="stat"><div class="stat-number">1</div><div class="stat-label">ML Feature Asset</div></div>
+  <div class="stat"><div class="stat-number">3</div><div class="stat-label">Serving Endpoints</div></div>
+  <div class="stat"><div class="stat-number">4</div><div class="stat-label">Lakeflow Jobs</div></div>
+  <div class="stat"><div class="stat-number">210 / 214</div><div class="stat-label">Docs / KA Indexed</div></div>
+  <div class="stat"><div class="stat-number">2</div><div class="stat-label">DLT Pipelines</div></div>
+  <div class="stat"><div class="stat-number">1</div><div class="stat-label">Foreign Catalog</div></div>
+</div>
+
+</div>
+</body>
+</html>

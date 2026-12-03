@@ -1,0 +1,496 @@
+[
+  {
+    "customer_id": "CUST-100241",
+    "customer_name": "Rachel Whitfield",
+    "scenario": 1,
+    "vulnerability_flag": false,
+    "products": [
+      {
+        "product_id": "NB-EXP",
+        "product_name": "Excess Protection",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold excess protection",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.6,
+        "propensity_signals": [
+          "paying GBP 250 excess on current claim"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-AD-BLD",
+        "product_name": "Buildings Accidental Damage",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold buildings accidental damage",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.55,
+        "propensity_signals": [
+          "holds contents accidental damage but not buildings"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-HEM",
+        "product_name": "Home Emergency Cover",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold home emergency"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-LEG",
+        "product_name": "Family Legal Expenses",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold legal expenses"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-CU",
+        "product_name": "Contents Sum Insured Upgrade",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold contents upgrade"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-SPEC",
+        "product_name": "Specified Items & Valuables Extension",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold specified items"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-BOIL",
+        "product_name": "Boiler & Heating Service Plan",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold boiler cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-GARD",
+        "product_name": "Garden & Outbuildings Cover",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold garden cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      }
+    ]
+  },
+  {
+    "customer_id": "CUST-100118",
+    "customer_name": "Alan Pritchard",
+    "scenario": 2,
+    "vulnerability_flag": false,
+    "products": [
+      {
+        "product_id": "NB-HEM",
+        "product_name": "Home Emergency Cover",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold home emergency"
+        ],
+        "propensity_score": 0.95,
+        "propensity_signals": [
+          "prior boiler breakdown not covered, paid privately",
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-EXP",
+        "product_name": "Excess Protection",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold excess protection",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.8,
+        "propensity_signals": [
+          "paying GBP 300 excess on current claim",
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-AD-BLD",
+        "product_name": "Buildings Accidental Damage",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold buildings accidental damage",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.75,
+        "propensity_signals": [
+          "holds contents accidental damage but not buildings",
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-LEG",
+        "product_name": "Family Legal Expenses",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold legal expenses"
+        ],
+        "propensity_score": 0.45,
+        "propensity_signals": [
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-CU",
+        "product_name": "Contents Sum Insured Upgrade",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold contents upgrade"
+        ],
+        "propensity_score": 0.45,
+        "propensity_signals": [
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-SPEC",
+        "product_name": "Specified Items & Valuables Extension",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold specified items"
+        ],
+        "propensity_score": 0.45,
+        "propensity_signals": [
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-BOIL",
+        "product_name": "Boiler & Heating Service Plan",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold boiler cover"
+        ],
+        "propensity_score": 0.45,
+        "propensity_signals": [
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-GARD",
+        "product_name": "Garden & Outbuildings Cover",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a combined policy",
+          "does not currently hold garden cover"
+        ],
+        "propensity_score": 0.45,
+        "propensity_signals": [
+          "long tenure (14.9y)",
+          "multi-policy customer"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      }
+    ]
+  },
+  {
+    "customer_id": "CUST-100377",
+    "customer_name": "Karen Docherty",
+    "scenario": 3,
+    "vulnerability_flag": true,
+    "products": [
+      {
+        "product_id": "NB-SPEC",
+        "product_name": "Specified Items & Valuables Extension",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold specified items"
+        ],
+        "propensity_score": 0.65,
+        "propensity_signals": [
+          "jewellery lost in a claim and not specified on the schedule"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-EXP",
+        "product_name": "Excess Protection",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold excess protection",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-LEG",
+        "product_name": "Family Legal Expenses",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold legal expenses"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-CU",
+        "product_name": "Contents Sum Insured Upgrade",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold contents upgrade"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-AD-BLD",
+        "product_name": "Buildings Accidental Damage",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold buildings accidental damage",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-HEM",
+        "product_name": "Home Emergency Cover",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold home emergency"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-BOIL",
+        "product_name": "Boiler & Heating Service Plan",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold boiler cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      },
+      {
+        "product_id": "NB-GARD",
+        "product_name": "Garden & Outbuildings Cover",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold garden cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": true
+      }
+    ]
+  },
+  {
+    "customer_id": "CUST-100492",
+    "customer_name": "Vincent Marsh",
+    "scenario": 4,
+    "vulnerability_flag": false,
+    "products": [
+      {
+        "product_id": "NB-SPEC",
+        "product_name": "Specified Items & Valuables Extension",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold specified items"
+        ],
+        "propensity_score": 0.98,
+        "propensity_signals": [
+          "previously enquired about specified items",
+          "jewellery lost in a claim and not specified on the schedule"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-EXP",
+        "product_name": "Excess Protection",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold excess protection",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.6,
+        "propensity_signals": [
+          "paying GBP 250 excess on current claim"
+        ],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-LEG",
+        "product_name": "Family Legal Expenses",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold legal expenses"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-CU",
+        "product_name": "Contents Sum Insured Upgrade",
+        "eligible": true,
+        "eligibility_reasons": [
+          "holds a contents policy",
+          "does not currently hold contents upgrade"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-AD-BLD",
+        "product_name": "Buildings Accidental Damage",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold buildings accidental damage",
+          "1 claim(s) in last 24m, within limit"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-HEM",
+        "product_name": "Home Emergency Cover",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold home emergency"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-BOIL",
+        "product_name": "Boiler & Heating Service Plan",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold boiler cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      },
+      {
+        "product_id": "NB-GARD",
+        "product_name": "Garden & Outbuildings Cover",
+        "eligible": false,
+        "eligibility_reasons": [
+          "requires buildings or combined cover",
+          "does not currently hold garden cover"
+        ],
+        "propensity_score": 0.25,
+        "propensity_signals": [],
+        "compliance_sensitive": true,
+        "requires_warning": false
+      }
+    ]
+  }
+]

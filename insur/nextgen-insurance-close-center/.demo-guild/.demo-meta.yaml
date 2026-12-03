@@ -1,0 +1,60 @@
+name: nextgen-insurance-close-center
+title: 'NextGen Life: AI-Powered Financial Close Acceleration'
+tagline: Accelerate the financial close cycle
+description: A full-stack demo showing how a life insurance carrier can compress its
+  financial close cycle from 15 days to 7 days using Databricks. It combines automated
+  Bronze-Silver-Gold Delta Live Tables pipelines for multi-source reconciliation,
+  a Mosaic AI agent that diagnoses reinsurance breaks in 60 seconds, LDTI/ASC 944
+  CSM roll-forward calculations, and a persona-driven Streamlit app with embedded
+  AI/BI dashboards and Genie natural-language Q&A.
+sub_industry: insurance
+use_cases:
+- Financial close automation
+- Reinsurance reconciliation
+- AI-powered exception management
+- LDTI/ASC 944 actuarial reporting
+- Insurance finance operations
+databricks_features:
+- Data Engineering (Lakeflow)
+- Mosaic AI / GenAI
+- Model Serving
+- AI/BI Dashboards
+- AI/BI Genie
+- Databricks Apps
+- Unity Catalog (Governance)
+- Delta Lake
+personas:
+- CFO
+- Controller / VP Finance
+- Reinsurance Analyst
+- Chief Actuary
+- Finance Engineering
+business_value: Life insurers spend 12–18 business days per quarter on manual spreadsheet-based
+  close processes, with senior analysts losing days hunting reinsurance breaks across
+  treaty PDFs and bordereaux emails. This demo shows a 53% reduction in close cycle
+  time (15 → 7 days), 40% of reconciliation breaks auto-resolved by AI, and LDTI calculations
+  accelerated from 72 hours to 4 hours—freeing finance teams for higher-value analysis
+  and delivering earlier board visibility every quarter.
+data: 'Fully synthetic life insurance data generated at runtime: policy transactions
+  across 6 product lines, SAP-style GL entries, AXIS-style actuarial reserves across
+  96 cohorts, reinsurance ceded claims and reinsurer bordereaux with intentional treaty
+  mapping and timing breaks, investment accruals with custodian gaps, and close workstream
+  status records. All data is seeded with realistic financial breaks to drive the
+  reconciliation narrative.'
+architecture: 'Synthetic source data is written to Delta Lake tables, then ingested
+  through a three-layer Delta Live Tables pipeline: Bronze (streaming ingestion with
+  data quality checks from 6 simulated source systems), Silver (declarative reconciliation
+  logic detecting breaks across reinsurance, investment, and GL/actuarial domains),
+  and Gold (aggregated close KPIs, CSM waterfall, and treaty variance tables). A Mosaic
+  AI agent with tool-calling queries Delta tables to diagnose breaks and draft resolution
+  memos via Model Serving. A Databricks App (Streamlit) serves persona-specific views
+  reading from Gold tables via SQL Warehouse, with an embedded AI/BI Dashboard and
+  Genie room for natural-language queries. Unity Catalog governs all assets with full
+  audit trail.'
+builders:
+- name: Oliver Koernig
+  handle: oliver.koernig@databricks.com
+owner: oliver.koernig@databricks.com
+repo_url: https://github.com/databricks-field-eng/next-gen-insurance-close-center
+app_url: ''
+dbdemos_tracker_id: fins-nextgen-insurance-close-center

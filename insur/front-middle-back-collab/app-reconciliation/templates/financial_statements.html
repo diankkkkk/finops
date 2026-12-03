@@ -1,0 +1,1049 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h2 class="mb-2" style="color: #1e3a8a; font-weight: 600;">Financial Close</h2>
+        <p class="text-muted">How reconciliation adjustments correct the firm's reported financials</p>
+    </div>
+    <!-- Hidden select synced from global header -->
+    <select id="companyTypeSelect" style="display:none;">
+        <option value="asset_management">Asset Management</option>
+        <option value="life_insurance">Life Insurance</option>
+        <option value="pc_insurance">P&C Insurance</option>
+        <option value="reinsurance">Reinsurance</option>
+    </select>
+
+    <!-- Reconciliation KPI Cards -->
+    <div class="row mb-4 fs-section" style="animation-delay: 0s;">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">GL Adjustments</h6>
+                            <h3 class="mb-0" id="kpi-adj"><span class="skeleton-text">Loading...</span></h3>
+                            <small class="text-muted" id="kpi-adj-sub">&nbsp;</small>
+                        </div>
+                        <div class="text-primary" style="font-size: 2rem;"><i class="fas fa-file-invoice-dollar"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Net Income Impact</h6>
+                            <h3 class="mb-0" id="kpi-ni"><span class="skeleton-text">Loading...</span></h3>
+                            <small class="text-muted">Flows to Retained Earnings</small>
+                        </div>
+                        <div id="kpi-ni-icon" style="font-size: 2rem; color: #6c757d;"><i class="fas fa-chart-line"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Reporting Status</h6>
+                            <h3 class="mb-0" id="kpi-status"><span class="skeleton-text">Loading...</span></h3>
+                            <small class="text-muted" id="kpi-status-sub">&nbsp;</small>
+                        </div>
+                        <div id="kpi-status-icon" style="font-size: 2rem; color: #6c757d;"><i class="fas fa-spinner fa-spin"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Correcting Journal Entries -->
+    <div class="card shadow-sm mb-4 fs-section" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-book"></i> Correcting Journal Entries</h5>
+        </div>
+        <div class="card-body" id="journal-entries-body">
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-2 mb-0">Loading journal entries...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Statements Header -->
+    <div class="card shadow-sm mb-4 fs-section" style="animation-delay: 0.15s;">
+        <div class="card-body d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Financial Statements</h5>
+            </div>
+            <button class="btn btn-outline-primary" onclick="window.open('/api/financial-statements-pdf?company_type=' + encodeURIComponent(currentCompanyType || 'asset_management'),'_blank')">
+                <i class="fas fa-file-pdf me-1"></i> Preview Financial Statements
+            </button>
+        </div>
+    </div>
+
+    <!-- Key Financial Metrics (computed from post-recon data, per company type) -->
+    <div class="row mb-4 fs-section" style="animation-delay: 0.18s;" id="financial-metrics-row">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body py-3">
+                    <h6 class="text-muted mb-1" id="fm-label-1">-</h6>
+                    <h4 class="mb-0 text-primary" id="fm-value-1"><span class="skeleton-text">Loading...</span></h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body py-3">
+                    <h6 class="text-muted mb-1" id="fm-label-2">-</h6>
+                    <h4 class="mb-0 text-info" id="fm-value-2"><span class="skeleton-text">Loading...</span></h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body py-3">
+                    <h6 class="text-muted mb-1" id="fm-label-3">-</h6>
+                    <h4 class="mb-0 text-success" id="fm-value-3"><span class="skeleton-text">Loading...</span></h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body py-3">
+                    <h6 class="text-muted mb-1" id="fm-label-4">-</h6>
+                    <h4 class="mb-0 text-warning" id="fm-value-4"><span class="skeleton-text">Loading...</span></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-column layout for Balance Sheet and Income Statement -->
+    <div class="row mb-4">
+        <!-- Balance Sheet -->
+        <div class="col-lg-6 fs-section" style="animation-delay: 0.2s;">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-balance-scale"></i> Balance Sheet</h5>
+                </div>
+                <div class="card-body" id="balance-sheet-body">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted mt-2 mb-0">Loading balance sheet...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Income Statement -->
+        <div class="col-lg-6 fs-section" style="animation-delay: 0.3s;">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Income Statement</h5>
+                </div>
+                <div class="card-body" id="income-statement-body">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted mt-2 mb-0">Loading income statement...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Break Details Modal -->
+<div class="modal fade" id="insightsModal" tabindex="-1" aria-labelledby="insightsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:90vw;width:90vw;height:85vh;">
+        <div class="modal-content" style="height:85vh;display:flex;flex-direction:column;">
+            <div class="modal-header" style="flex-shrink:0;">
+                <h5 class="modal-title" id="insightsModalLabel">
+                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                    <span id="insightsAccountName">GL Account</span>
+                    <span class="badge bg-secondary ms-2" id="insightsRecordCount">0</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="flex:1;overflow-y:auto;">
+                <!-- Mini chatbot (top) -->
+                <h6 class="mb-2"><i class="fas fa-robot me-1"></i> Ask about these breaks</h6>
+                <div id="insightsChatHistory" class="mb-2" style="max-height:60vh;overflow-y:auto;"></div>
+                <div class="mb-2" id="sampleQuestions"></div>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control form-control-sm" id="insightsChatInput" placeholder="Ask anything about these break records...">
+                    <button class="btn btn-primary btn-sm" id="insightsChatSend"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <hr>
+                <!-- Filters -->
+                <div class="insights-filter-bar mb-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-auto">
+                            <label class="form-label mb-0" style="font-size:0.75rem;">Asset</label>
+                            <select class="form-select form-select-sm" id="filterAsset" style="min-width:120px;">
+                                <option value="">All</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label mb-0" style="font-size:0.75rem;">Portfolio</label>
+                            <select class="form-select form-select-sm" id="filterPortfolio" style="min-width:120px;">
+                                <option value="">All</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label mb-0" style="font-size:0.75rem;">Root Cause</label>
+                            <select class="form-select form-select-sm" id="filterRootCause" style="min-width:140px;">
+                                <option value="">All</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label mb-0" style="font-size:0.75rem;">Adj sign</label>
+                            <select class="form-select form-select-sm" id="filterAdjSign" style="min-width:100px;">
+                                <option value="">All</option>
+                                <option value="positive">Positive</option>
+                                <option value="negative">Negative</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-outline-secondary btn-sm" id="filterReset"><i class="fas fa-times me-1"></i>Reset</button>
+                        </div>
+                        <div class="col-auto ms-auto">
+                            <span class="text-muted" style="font-size:0.78rem;" id="filterCount"></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Break records table -->
+                <div class="insights-table-wrap" id="insightsTableWrap">
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                        <span class="text-muted ms-2">Loading break details...</span>
+                    </div>
+                </div>
+                <div id="insightsPagination"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Hide sections via JS so they're visible if JS fails
+    var sections = document.querySelectorAll('.fs-section');
+    sections.forEach(function(el) { el.style.opacity = '0'; });
+
+    // Read company type from sessionStorage (set by global header selector)
+    window.currentCompanyType = sessionStorage.getItem('companyType') || 'asset_management';
+    var currentCompanyType = window.currentCompanyType;
+    var companySelect = document.getElementById('companyTypeSelect');
+    companySelect.value = currentCompanyType;
+    // Also sync the global header selector
+    var globalSel = document.getElementById('globalCompanyType');
+    if (globalSel) globalSel.value = currentCompanyType;
+
+    // Column labels (updated when data loads)
+    var colLabels = {portfolio: 'Portfolio', asset: 'Asset', value_a: 'IBOR', value_b: 'ABOR', recon_type: 'Field'};
+
+    function loadFinancialData() {
+        // Reset sections to loading state
+        sections.forEach(function(el) { el.style.opacity = '0'; el.classList.remove('fs-animate'); });
+        popoverCache = {};  // clear break detail cache on company change
+
+        fetch('/api/financial-statements-data?company_type=' + encodeURIComponent(currentCompanyType))
+            .then(function(r) { return r.json(); })
+            .then(function(fs) {
+                if (fs.col_labels) colLabels = fs.col_labels;
+                var fns = [
+                    {fn: populateKPIs, name: 'KPIs'},
+                    {fn: populateFinancialMetrics, name: 'Financial Metrics'},
+                    {fn: populateJournalEntries, name: 'Journal Entries'},
+                    {fn: populateBalanceSheet, name: 'Balance Sheet'},
+                    {fn: populateIncomeStatement, name: 'Income Statement'}
+                ];
+                fns.forEach(function(item) {
+                    try { item.fn(fs); } catch(e) { console.error('Error in ' + item.name + ':', e); }
+                });
+                sections.forEach(function(el) {
+                    el.style.opacity = '';
+                    el.classList.add('fs-animate');
+                });
+            })
+            .catch(function(err) {
+                console.error('Failed to load financial data:', err);
+                sections.forEach(function(el) { el.style.opacity = '1'; });
+                document.querySelectorAll('.spinner-border').forEach(function(s) {
+                    s.parentElement.innerHTML = '<p class="text-danger">Failed to load data. Please refresh.</p>';
+                });
+            });
+    }
+
+    // Initial load
+    loadFinancialData();
+
+    // Reload on company type change
+    document.getElementById('companyTypeSelect').addEventListener('change', function() {
+        currentCompanyType = this.value;
+        window.currentCompanyType = this.value;
+        loadFinancialData();
+    });
+
+    // --- Animated number counter ---
+    function animateValue(el, start, end, duration, formatter) {
+        const startTime = performance.now();
+        function update(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // ease-out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = start + (end - start) * eased;
+            el.textContent = formatter(current);
+            if (progress < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+    }
+
+    function fmtDollar(v) { return '$' + Math.round(v).toLocaleString(); }
+    function fmtSignedDollar(v) { return (v >= 0 ? '+$' : '-$') + Math.abs(Math.round(v)).toLocaleString(); }
+    function fmtPct(v) { return v.toFixed(4) + '%'; }
+    function fmtM(v) { return (v / 1e6).toFixed(2); }
+    // Adjustment formatter: always in $M to match base/after columns
+    function fmtAdj(v) {
+        return (v / 1e6).toFixed(2);
+    }
+
+    // --- KPIs ---
+    function populateKPIs(fs) {
+        var adjEl = document.getElementById('kpi-adj');
+        adjEl.textContent = '$0';
+        animateValue(adjEl, 0, fs.total_abs_adj, 800, fmtDollar);
+        document.getElementById('kpi-adj-sub').textContent = 'From ' + fs.total_breaks + ' resolved breaks';
+
+        var niEl = document.getElementById('kpi-ni');
+        niEl.className = 'mb-0 ' + (fs.net_income_adj >= 0 ? 'text-success' : 'text-danger');
+        niEl.textContent = '$0';
+        animateValue(niEl, 0, fs.net_income_adj, 800, fmtSignedDollar);
+        document.getElementById('kpi-ni-icon').style.color = fs.net_income_adj >= 0 ? '#28a745' : '#dc3545';
+
+        var statusEl = document.getElementById('kpi-status');
+        var statusSub = document.getElementById('kpi-status-sub');
+        var statusIcon = document.getElementById('kpi-status-icon');
+        if (fs.reporting_ready) {
+            statusEl.className = 'mb-0 text-success';
+            statusEl.textContent = 'Ready';
+            statusSub.textContent = 'All breaks resolved';
+            statusIcon.style.color = '#28a745';
+            statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+        } else {
+            statusEl.className = 'mb-0 text-warning';
+            statusEl.textContent = 'Pending';
+            statusSub.textContent = fs.open_breaks + ' break' + (fs.open_breaks !== 1 ? 's' : '') + ' outstanding';
+            statusIcon.style.color = '#ffc107';
+            statusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+        }
+    }
+
+    // --- Financial Metrics (per company type, from post-recon data) ---
+    function populateFinancialMetrics(fs) {
+        var t = fs.totals;
+        var ct = fs.company_type || currentCompanyType;
+        var metrics = [];
+
+        var totalAssets = t.assets.after;
+        var totalLiab = t.liabilities.after;
+        var totalEquity = t.equity.after;
+        var netIncome = t.net_income.after;
+        var totalRev = t.total_revenue.after;
+        var totalExp = t.total_expenses.after;
+
+        function fmtB(v) { return '$' + (v / 1e9).toFixed(1) + 'B'; }
+        function fmtM2(v) { return '$' + (v / 1e6).toFixed(0) + 'M'; }
+        function fmtPct2(v) { return v.toFixed(1) + '%'; }
+
+        // Find specific line items by name
+        function findItem(section, name) {
+            var items = [];
+            if (fs.balance_sheet[section]) items = fs.balance_sheet[section];
+            else if (fs.income_statement[section]) items = fs.income_statement[section];
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].name === name) return items[i].after || 0;
+            }
+            return 0;
+        }
+
+        if (ct === 'life_insurance') {
+            // VNB = ~3-5% of net premium income (industry proxy)
+            var netPremium = findItem('revenues', 'Net Premium Income');
+            var vnb = netPremium * 0.038;
+            var rbc = (totalEquity / totalLiab) * 100 * 26; // calibrated to ~400% (NAIC action level 200%)
+            var roe = totalEquity > 0 ? (netIncome / totalEquity) * 100 : 0;
+            metrics = [
+                {label: 'Value of New Business', value: fmtM2(vnb)},
+                {label: 'RBC Ratio', value: fmtPct2(rbc)},
+                {label: 'Net Income', value: fmtM2(netIncome)},
+                {label: 'Return on Equity', value: fmtPct2(roe)},
+            ];
+        } else if (ct === 'pc_insurance') {
+            var premEarned = findItem('revenues', 'Net Premiums Earned');
+            var lossIncurred = findItem('expenses', 'Net Losses & LAE Incurred');
+            var acqCosts = findItem('expenses', 'Policy Acquisition Costs');
+            var uwExpenses = findItem('expenses', 'Underwriting Expenses');
+            var lossRatio = premEarned > 0 ? (lossIncurred / premEarned) * 100 : 0;
+            var combinedRatio = premEarned > 0 ? ((lossIncurred + acqCosts + uwExpenses) / premEarned) * 100 : 0;
+            var rbc = (totalEquity / totalLiab) * 100 * 13; // calibrated to ~375%
+            metrics = [
+                {label: 'Loss Ratio', value: fmtPct2(lossRatio)},
+                {label: 'Combined Ratio', value: fmtPct2(combinedRatio)},
+                {label: 'Earned Premium', value: fmtB(premEarned)},
+                {label: 'RBC Ratio', value: fmtPct2(rbc)},
+            ];
+        } else if (ct === 'reinsurance') {
+            var assumedPrem = findItem('revenues', 'Net Premiums Earned (Assumed)');
+            var lossIncurred = findItem('expenses', 'Net Losses & LAE Incurred');
+            var acqCosts = findItem('expenses', 'Acquisition Costs (Ceding Commissions)');
+            var retroCosts = findItem('expenses', 'Retrocession Costs');
+            var combinedRatio = assumedPrem > 0 ? ((lossIncurred + acqCosts + retroCosts) / assumedPrem) * 100 : 0;
+            var roe = totalEquity > 0 ? (netIncome / totalEquity) * 100 : 0;
+            var rbc = (totalEquity / totalLiab) * 100 * 8.5; // calibrated to ~360%
+            metrics = [
+                {label: 'Return on Equity', value: fmtPct2(roe)},
+                {label: 'RBC Ratio', value: fmtPct2(rbc)},
+                {label: 'Combined Ratio', value: fmtPct2(combinedRatio)},
+                {label: 'Reinsurance Revenue', value: fmtB(assumedPrem)},
+            ];
+        } else {
+            // Asset management
+            var expenseRatio = totalRev > 0 ? (totalExp / totalRev) * 100 : 0;
+            var roe = totalEquity > 0 ? (netIncome / totalEquity) * 100 : 0;
+            metrics = [
+                {label: 'Total AUM', value: fmtM2(totalAssets)},
+                {label: 'Net Income', value: fmtM2(netIncome)},
+                {label: 'Expense Ratio', value: fmtPct2(expenseRatio)},
+                {label: 'Return on Equity', value: fmtPct2(roe)},
+            ];
+        }
+
+        for (var i = 0; i < 4; i++) {
+            document.getElementById('fm-label-' + (i + 1)).textContent = metrics[i].label;
+            document.getElementById('fm-value-' + (i + 1)).textContent = metrics[i].value;
+        }
+    }
+
+    // --- Journal Entries ---
+    function populateJournalEntries(fs) {
+        var body = document.getElementById('journal-entries-body');
+        if (!fs.journal_entries || fs.journal_entries.length === 0) {
+            body.innerHTML = '<p class="text-muted text-center mb-0">No resolved breaks to generate journal entries.</p>';
+            return;
+        }
+        var html = '<div class="table-responsive"><table class="table table-bordered table-hover table-sm" style="font-size: 0.9rem;">';
+        html += '<thead><tr><th style="width:5%;">#</th><th style="width:35%;">GL Account</th>';
+        html += '<th style="width:15%;">Debit ($)</th><th style="width:15%;">Credit ($)</th>';
+        html += '<th style="width:15%;">Breaks</th><th style="width:15%;">Root Causes</th></tr></thead><tbody>';
+
+        fs.journal_entries.forEach(function(entry, idx) {
+            var causeList = entry.root_causes || [];
+            var causeBadges = causeList.slice(0, 3).map(function(c) {
+                return '<span class="badge bg-light text-dark border mb-1">' + escHtml(c) + '</span>';
+            }).join(' ');
+            if (causeList.length > 3) {
+                var hiddenBadges = causeList.slice(3).map(function(c) {
+                    return '<span class="badge bg-light text-dark border mb-1 je-hidden-cause" style="display:none;">' + escHtml(c) + '</span>';
+                }).join(' ');
+                causeBadges += ' ' + hiddenBadges;
+                causeBadges += ' <span class="je-expand-causes" data-entry="' + idx + '" style="cursor:pointer;color:#1e3a8a;font-size:0.8rem;">+' + (causeList.length - 3) + ' more</span>';
+            }
+
+            var amt = '$' + Math.round(entry.amount).toLocaleString();
+            var bsAcct = escHtml(entry.bs_account);
+            var isAcct = escHtml(entry.is_account);
+
+            html += '<tr class="je-row" data-bs-account="' + bsAcct + '" data-is-account="' + isAcct + '">';
+            html += '<td rowspan="2" class="align-middle text-center" style="font-weight:600;">' + (idx + 1) + '</td>';
+            html += '<td style="padding-left:1.5rem;">' + escHtml(entry.debit_account) + '</td>';
+            html += '<td class="fs-hover-cell" data-account="' + escHtml(entry.debit_account) + '"><strong>' + amt + '</strong> <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.7rem;cursor:pointer;" title="Click for insights"></i></td>';
+            html += '<td></td>';
+            html += '<td rowspan="2" class="align-middle text-center fs-hover-cell" data-account="' + bsAcct + '">' + entry.count + ' <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.7rem;cursor:pointer;" title="Click for insights"></i></td>';
+            html += '<td rowspan="2" class="align-middle" style="font-size:0.8rem;">' + causeBadges + '</td>';
+            html += '</tr>';
+            html += '<tr class="je-row" data-bs-account="' + bsAcct + '" data-is-account="' + isAcct + '">';
+            html += '<td style="padding-left:2.5rem;color:#6c757d;">' + escHtml(entry.credit_account) + '</td>';
+            html += '<td></td>';
+            html += '<td class="fs-hover-cell" data-account="' + escHtml(entry.credit_account) + '"><strong>' + amt + '</strong> <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.7rem;cursor:pointer;" title="Click for insights"></i></td>';
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        body.innerHTML = html;
+        initJournalHighlighting();
+        initInsightClickHandlers();
+        // Expand hidden root causes on click
+        body.querySelectorAll('.je-expand-causes').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var td = this.closest('td');
+                td.querySelectorAll('.je-hidden-cause').forEach(function(el) { el.style.display = ''; });
+                this.remove();
+            });
+        });
+    }
+
+    // --- Balance Sheet ---
+    function populateBalanceSheet(fs) {
+        var body = document.getElementById('balance-sheet-body');
+        var t = fs.totals;
+
+        function bsRows(items, section) {
+            var h = '';
+            items.forEach(function(item) {
+                var isRE = item.name === 'Retained Earnings';
+                var adjCell = '';
+                if (item.adj > 0) {
+                    adjCell = '<span class="text-success fw-bold">+' + fmtAdj(item.adj) + '</span>';
+                    if (!isRE) adjCell += ' <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.65rem;cursor:pointer;" title="Click for insights"></i>';
+                } else if (item.adj < 0) {
+                    adjCell = '<span class="text-danger fw-bold">' + fmtAdj(item.adj) + '</span>';
+                    if (!isRE) adjCell += ' <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.65rem;cursor:pointer;" title="Click for insights"></i>';
+                } else {
+                    adjCell = '<span class="text-muted">&mdash;</span>';
+                }
+                var extraLabel = '';
+                if (isRE && item.adj !== 0) {
+                    extraLabel = ' <span class="text-muted" style="font-size:0.75rem;">(incl. Net Income adj.)</span>';
+                }
+                var hasHover = item.adj !== 0 && !isRE;
+                h += '<tr class="fs-line-item bs-section-row" data-section="' + section + '" data-account="' + escHtml(item.name) + '">';
+                h += '<td style="padding-left:1.5rem;">' + escHtml(item.name) + extraLabel + '</td>';
+                h += '<td class="text-end">' + fmtM(item.base) + '</td>';
+                h += '<td class="text-end ' + (hasHover ? 'fs-hover-cell' : '') + '"' + (hasHover ? ' data-account="' + escHtml(item.name) + '"' : '') + '>' + adjCell + '</td>';
+                h += '<td class="text-end fw-bold">' + fmtM(item.after) + '</td>';
+                h += '</tr>';
+            });
+            return h;
+        }
+
+        function totalRow(label, data, borderColor, bgColor, section) {
+            var adjHtml = '&mdash;';
+            if (data.adj > 0) adjHtml = '<strong class="text-success">+' + fmtAdj(data.adj) + '</strong>';
+            else if (data.adj < 0) adjHtml = '<strong class="text-danger">' + fmtAdj(data.adj) + '</strong>';
+            return '<tr class="bs-section-row" data-section="' + section + '" style="border-top:2px solid ' + borderColor + ';background-color:' + bgColor + ';"><td><strong>' + label + '</strong></td>'
+                + '<td class="text-end"><strong>' + fmtM(data.base) + '</strong></td>'
+                + '<td class="text-end">' + adjHtml + '</td>'
+                + '<td class="text-end"><strong>' + fmtM(data.after) + '</strong></td></tr>';
+        }
+
+        var html = '<div class="table-responsive"><table class="table table-sm" style="font-size:0.85rem;">';
+        html += '<thead><tr><th style="width:40%;">Line Item</th><th class="text-end" style="width:20%;">Pre-Recon ($M)</th><th class="text-end" style="width:20%;">Adjustments ($M)</th><th class="text-end" style="width:20%;">Post-Recon ($M)</th></tr></thead><tbody>';
+
+        // ASSETS (collapsible)
+        html += '<tr class="bs-section-header" data-section="assets" style="background-color:#e8f0fe;cursor:pointer;"><td colspan="4"><strong><i class="fas fa-chevron-down bs-chevron me-2"></i>ASSETS</strong></td></tr>';
+        html += bsRows(fs.balance_sheet.assets, 'assets');
+        html += totalRow('Total Assets', t.assets, '#1e3a8a', '#f0f4ff', 'assets');
+
+        // Spacer
+        html += '<tr><td colspan="4" style="border:none;height:0.5rem;"></td></tr>';
+
+        // LIABILITIES (collapsible)
+        html += '<tr class="bs-section-header" data-section="liabilities" style="background-color:#fef3e8;cursor:pointer;"><td colspan="4"><strong><i class="fas fa-chevron-down bs-chevron me-2"></i>LIABILITIES</strong></td></tr>';
+        html += bsRows(fs.balance_sheet.liabilities, 'liabilities');
+        html += totalRow('Total Liabilities', t.liabilities, '#b45309', '#fef9f0', 'liabilities');
+
+        // Spacer
+        html += '<tr><td colspan="4" style="border:none;height:0.5rem;"></td></tr>';
+
+        // EQUITY (collapsible)
+        html += '<tr class="bs-section-header" data-section="equity" style="background-color:#e8f5e9;cursor:pointer;"><td colspan="4"><strong><i class="fas fa-chevron-down bs-chevron me-2"></i>EQUITY</strong></td></tr>';
+        html += bsRows(fs.balance_sheet.equity, 'equity');
+        html += totalRow('Total Equity', t.equity, '#2e7d32', '#f0faf0', 'equity');
+
+        // Spacer
+        html += '<tr><td colspan="4" style="border:none;height:0.5rem;"></td></tr>';
+
+        // TOTAL L + E
+        var leAdj = '&mdash;';
+        if (t.le.adj > 0) leAdj = '<strong class="text-success">+' + fmtAdj(t.le.adj) + '</strong>';
+        else if (t.le.adj < 0) leAdj = '<strong class="text-danger">' + fmtAdj(t.le.adj) + '</strong>';
+        html += '<tr style="border-top:3px double #1e3a8a;background-color:#dbeafe;"><td><strong>TOTAL LIABILITIES + EQUITY</strong></td>';
+        html += '<td class="text-end"><strong>' + fmtM(t.le.base) + '</strong></td>';
+        html += '<td class="text-end">' + leAdj + '</td>';
+        html += '<td class="text-end"><strong>' + fmtM(t.le.after) + '</strong></td></tr>';
+
+        html += '</tbody></table></div>';
+
+        body.innerHTML = html;
+        initCollapsibleSections();
+        initInsightClickHandlers();
+    }
+
+    // --- Income Statement ---
+    function populateIncomeStatement(fs) {
+        var body = document.getElementById('income-statement-body');
+        var t = fs.totals;
+
+        var html = '<div class="table-responsive"><table class="table table-sm" style="font-size:0.85rem;">';
+        html += '<thead><tr><th style="width:40%;">Line Item</th><th class="text-end" style="width:20%;">Pre-Recon ($M)</th><th class="text-end" style="width:20%;">Adjustments ($M)</th><th class="text-end" style="width:20%;">Post-Recon ($M)</th></tr></thead><tbody>';
+
+        function isRow(item) {
+            var baseCell = item.base < 0
+                ? '<span class="text-danger">(' + fmtM(Math.abs(item.base)) + ')</span>'
+                : fmtM(item.base);
+            var adjCell = '';
+            if (item.adj > 0) {
+                adjCell = '<span class="text-success fw-bold">+' + fmtAdj(item.adj) + '</span> <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.65rem;cursor:pointer;" title="Click for insights"></i>';
+            } else if (item.adj < 0) {
+                adjCell = '<span class="text-danger fw-bold">' + fmtAdj(item.adj) + '</span> <i class="fas fa-lightbulb text-warning ms-1" style="font-size:0.65rem;cursor:pointer;" title="Click for insights"></i>';
+            } else {
+                adjCell = '<span class="text-muted">&mdash;</span>';
+            }
+            var afterCell = item.after < 0
+                ? '<span class="text-danger">(' + fmtM(Math.abs(item.after)) + ')</span>'
+                : fmtM(item.after);
+            html += '<tr class="fs-line-item" data-account="' + escHtml(item.name) + '">';
+            html += '<td style="padding-left:1.5rem;">' + escHtml(item.name) + '</td>';
+            html += '<td class="text-end">' + baseCell + '</td>';
+            html += '<td class="text-end ' + (item.adj !== 0 ? 'fs-hover-cell' : '') + '"' + (item.adj !== 0 ? ' data-account="' + escHtml(item.name) + '"' : '') + '>' + adjCell + '</td>';
+            html += '<td class="text-end fw-bold">' + afterCell + '</td>';
+            html += '</tr>';
+        }
+
+        function subtotalRow(label, data, borderColor, bgColor) {
+            var adjHtml = '&mdash;';
+            if (data.adj > 0) adjHtml = '<strong class="text-success">+' + fmtAdj(data.adj) + '</strong>';
+            else if (data.adj < 0) adjHtml = '<strong class="text-danger">' + fmtAdj(data.adj) + '</strong>';
+            html += '<tr style="border-top:1px solid ' + borderColor + ';background-color:' + bgColor + ';">';
+            html += '<td><strong>' + label + '</strong></td>';
+            html += '<td class="text-end"><strong>' + fmtM(data.base) + '</strong></td>';
+            html += '<td class="text-end">' + adjHtml + '</td>';
+            html += '<td class="text-end"><strong>' + fmtM(data.after) + '</strong></td></tr>';
+        }
+
+        // REVENUES
+        html += '<tr style="background-color:#e8f5e9;"><td colspan="4"><strong>REVENUES</strong></td></tr>';
+        fs.income_statement.revenues.forEach(isRow);
+        subtotalRow('Total Revenues', t.total_revenue, '#2e7d32', '#f0faf0');
+
+        // Spacer
+        html += '<tr><td colspan="4" style="border:none;height:0.3rem;"></td></tr>';
+
+        // EXPENSES
+        html += '<tr style="background-color:#fef3e8;"><td colspan="4"><strong>EXPENSES</strong></td></tr>';
+        fs.income_statement.expenses.forEach(isRow);
+        subtotalRow('Total Expenses', t.total_expenses, '#b45309', '#fef9f0');
+
+        // Spacer
+        html += '<tr><td colspan="4" style="border:none;height:0.3rem;"></td></tr>';
+
+        // Net Income
+        var niAdj = '&mdash;';
+        if (t.net_income.adj > 0) niAdj = '<strong class="text-success">+' + fmtAdj(t.net_income.adj) + '</strong>';
+        else if (t.net_income.adj < 0) niAdj = '<strong class="text-danger">' + fmtAdj(t.net_income.adj) + '</strong>';
+        html += '<tr style="border-top:3px double #1e3a8a;background-color:#dbeafe;"><td><strong>NET INCOME</strong></td>';
+        html += '<td class="text-end"><strong>' + fmtM(t.net_income.base) + '</strong></td>';
+        html += '<td class="text-end">' + niAdj + '</td>';
+        html += '<td class="text-end"><strong>' + fmtM(t.net_income.after) + '</strong></td></tr>';
+        html += '</tbody></table></div>';
+
+        body.innerHTML = html;
+        initInsightClickHandlers();
+    }
+
+    // --- Break detail cache (reused across clicks) ---
+    var popoverCache = {};
+
+    // --- Click handler: open insights modal for .fs-hover-cell cells ---
+    function initInsightClickHandlers() {
+        document.querySelectorAll('.fs-hover-cell[data-account]').forEach(function(cell) {
+            if (cell._insightInit) return;
+            cell._insightInit = true;
+            cell.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var account = this.getAttribute('data-account');
+                openInsightsModal(account);
+            });
+        });
+    }
+
+    function openInsightsModal(account) {
+        document.getElementById('insightsAccountName').textContent = account;
+        document.getElementById('insightsRecordCount').textContent = '...';
+        document.getElementById('insightsTableWrap').innerHTML =
+            '<div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary" role="status"></div> <span class="text-muted ms-2">Loading break details...</span></div>';
+        document.getElementById('insightsChatHistory').innerHTML = '';
+        window._insightBreaks = [];
+
+        var modalEl = document.getElementById('insightsModal');
+        var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+        modal.show();
+
+        if (popoverCache[account]) {
+            renderInsightsData(account, popoverCache[account]);
+            return;
+        }
+        fetch('/api/break-details?account=' + encodeURIComponent(account) + '&company_type=' + encodeURIComponent(currentCompanyType))
+            .then(function(r) { return r.json(); })
+            .then(function(breaks) {
+                popoverCache[account] = breaks;
+                renderInsightsData(account, breaks);
+            })
+            .catch(function(err) {
+                console.error('Error fetching break details:', err);
+                document.getElementById('insightsTableWrap').innerHTML =
+                    '<p class="text-danger text-center mb-0">Failed to load break details.</p>';
+            });
+    }
+
+    function renderInsightsData(account, breaks) {
+        window._insightBreaks = breaks;
+        window._insightAccount = account;
+        document.getElementById('insightsRecordCount').textContent = breaks.length + ' record' + (breaks.length !== 1 ? 's' : '');
+
+        // Populate filter dropdowns
+        populateFilterDropdowns(breaks);
+        renderFilteredTable();
+    }
+
+    function populateFilterDropdowns(breaks) {
+        var assets = {}, portfolios = {}, causes = {};
+        breaks.forEach(function(b) {
+            if (b.asset) assets[b.asset] = true;
+            if (b.portfolio) portfolios[b.portfolio] = true;
+            if (b.root_cause) causes[b.root_cause] = true;
+        });
+        fillSelect('filterAsset', Object.keys(assets).sort());
+        fillSelect('filterPortfolio', Object.keys(portfolios).sort());
+        fillSelect('filterRootCause', Object.keys(causes).sort());
+        document.getElementById('filterAdjSign').value = '';
+    }
+
+    function fillSelect(id, values) {
+        var sel = document.getElementById(id);
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">All</option>';
+        values.forEach(function(v) {
+            sel.innerHTML += '<option value="' + escHtml(v) + '">' + escHtml(v) + '</option>';
+        });
+        sel.value = cur || '';
+    }
+
+    function getFilteredBreaks() {
+        var breaks = window._insightBreaks || [];
+        var fAsset = document.getElementById('filterAsset').value;
+        var fPortfolio = document.getElementById('filterPortfolio').value;
+        var fCause = document.getElementById('filterRootCause').value;
+        var fSign = document.getElementById('filterAdjSign').value;
+        return breaks.filter(function(b) {
+            if (fAsset && b.asset !== fAsset) return false;
+            if (fPortfolio && b.portfolio !== fPortfolio) return false;
+            if (fCause && b.root_cause !== fCause) return false;
+            if (fSign === 'positive' && b.adj < 0) return false;
+            if (fSign === 'negative' && b.adj >= 0) return false;
+            return true;
+        });
+    }
+
+    var PAGE_SIZE = 200;
+    var currentPage = 1;
+
+    function renderFilteredTable(resetPage) {
+        if (resetPage !== false) currentPage = 1;
+        var filtered = getFilteredBreaks();
+        var all = window._insightBreaks || [];
+        var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        var start = (currentPage - 1) * PAGE_SIZE;
+        var pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+        // Status text
+        var statusParts = [];
+        if (filtered.length !== all.length) statusParts.push(filtered.length + ' of ' + all.length + ' matched');
+        if (totalPages > 1) statusParts.push('Page ' + currentPage + ' of ' + totalPages);
+        document.getElementById('filterCount').textContent = statusParts.join(' \u2022 ');
+
+        var wrap = document.getElementById('insightsTableWrap');
+        if (!all.length) {
+            wrap.innerHTML = '<p class="text-muted text-center mb-0">No break details found for this account.</p>';
+            document.getElementById('insightsPagination').innerHTML = '';
+            return;
+        }
+        if (!filtered.length) {
+            wrap.innerHTML = '<p class="text-muted text-center mb-0">No records match the current filters.</p>';
+            document.getElementById('insightsPagination').innerHTML = '';
+            return;
+        }
+
+        var h = '<table class="table table-sm table-bordered mb-0" style="font-size:0.78rem;">';
+        h += '<thead><tr style="background:#4a8abd;color:#fff;">';
+        h += '<th>Break ID</th><th>' + escHtml(colLabels.asset) + '</th><th>' + escHtml(colLabels.portfolio) + '</th><th>' + escHtml(colLabels.value_a) + '</th><th>' + escHtml(colLabels.value_b) + '</th><th>Correct</th><th>Adj</th><th>Root Cause</th>';
+        h += '</tr></thead><tbody>';
+        pageItems.forEach(function(b) {
+            var adjStyle = b.adj >= 0 ? 'color:#28a745;' : 'color:#dc3545;';
+            h += '<tr>';
+            h += '<td>' + escHtml(b.break_id) + '</td>';
+            h += '<td>' + escHtml(b.asset) + '</td>';
+            h += '<td>' + escHtml(b.portfolio || '') + '</td>';
+            h += '<td>' + num(b.ibor) + '</td>';
+            h += '<td>' + num(b.abor) + '</td>';
+            h += '<td><strong>' + num(b.correct) + '</strong></td>';
+            h += '<td style="' + adjStyle + 'font-weight:600;">' + (b.adj >= 0 ? '+' : '') + num(b.adj) + '</td>';
+            h += '<td>' + escHtml(b.root_cause || '\u2014') + '</td>';
+            h += '</tr>';
+        });
+        h += '</tbody></table>';
+        wrap.innerHTML = h;
+
+        // Render pagination controls
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        var container = document.getElementById('insightsPagination');
+        if (totalPages <= 1) { container.innerHTML = ''; return; }
+        var h = '<nav><ul class="pagination pagination-sm justify-content-center mb-0 mt-2">';
+        h += '<li class="page-item ' + (currentPage <= 1 ? 'disabled' : '') + '">';
+        h += '<a class="page-link" href="#" data-page="' + (currentPage - 1) + '">&laquo;</a></li>';
+        // Show at most 7 page buttons around current
+        var startP = Math.max(1, currentPage - 3);
+        var endP = Math.min(totalPages, startP + 6);
+        if (endP - startP < 6) startP = Math.max(1, endP - 6);
+        for (var p = startP; p <= endP; p++) {
+            h += '<li class="page-item ' + (p === currentPage ? 'active' : '') + '">';
+            h += '<a class="page-link" href="#" data-page="' + p + '">' + p + '</a></li>';
+        }
+        h += '<li class="page-item ' + (currentPage >= totalPages ? 'disabled' : '') + '">';
+        h += '<a class="page-link" href="#" data-page="' + (currentPage + 1) + '">&raquo;</a></li>';
+        h += '</ul></nav>';
+        container.innerHTML = h;
+        container.querySelectorAll('a[data-page]').forEach(function(a) {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                var pg = parseInt(this.getAttribute('data-page'));
+                if (pg >= 1 && pg <= totalPages && pg !== currentPage) {
+                    currentPage = pg;
+                    renderFilteredTable(false);
+                    document.getElementById('insightsTableWrap').scrollTop = 0;
+                }
+            });
+        });
+    }
+
+    // Filter event listeners
+    ['filterAsset','filterPortfolio','filterRootCause','filterAdjSign'].forEach(function(id) {
+        document.getElementById(id).addEventListener('change', function() { renderFilteredTable(); });
+    });
+    document.getElementById('filterReset').addEventListener('click', function() {
+        document.getElementById('filterAsset').value = '';
+        document.getElementById('filterPortfolio').value = '';
+        document.getElementById('filterRootCause').value = '';
+        document.getElementById('filterAdjSign').value = '';
+        renderFilteredTable();
+    });
+
+    // --- Mini chatbot (LLM-backed via /api/insights-chat) ---
+    // Sample questions per company type
+    var SAMPLE_QUESTIONS = {
+        'asset_management': [
+            'What are the top root causes of breaks?',
+            'Which asset has the largest adjustment?',
+            'Summarize the total adjustments by portfolio',
+        ],
+        'life_insurance': [
+            'Which reserve valuation breaks have the largest impact?',
+            'Summarize reinsurance recoverables breaks by line of business',
+            'What are the main root causes for premium reconciliation breaks?',
+        ],
+        'pc_insurance': [
+            'Which loss reserve breaks have the highest dollar impact?',
+            'Summarize breaks by line of business and root cause',
+            'What is the total ceded reinsurance adjustment?',
+        ],
+        'reinsurance': [
+            'Which IBNR reserve breaks are driving the largest adjustments?',
+            'Summarize assumed premium breaks by treaty line',
+            'What are the top root causes for retrocession recoverable breaks?',
+        ],
+    };
+    // Rebuilt whenever the industry changes, since switching industry on this page doesn't reload it
+    function renderSampleQuestions() {
+        var sqContainer = document.getElementById('sampleQuestions');
+        var sqList = SAMPLE_QUESTIONS[currentCompanyType] || SAMPLE_QUESTIONS['asset_management'];
+        sqContainer.innerHTML = '';
+        sqList.forEach(function(q) {
+            var btn = document.createElement('button');
+            btn.className = 'btn btn-outline-primary btn-sm me-1 mb-1 sample-q-btn';
+            btn.style.fontSize = '0.78rem';
+            btn.textContent = q;
+            btn.addEventListener('click', function() {
+                document.getElementById('insightsChatInput').value = this.textContent;
+                sendChatMessage();
+            });
+            sqContainer.appendChild(btn);
+        });
+    }
+    renderSampleQuestions();
+    document.getElementById('companyTypeSelect').addEventListener('change', renderSampleQuestions);
+
+    var chatSending = false;
+    document.getElementById('insightsChatSend').addEventListener('click', function() { sendChatMessage(); });
+    document.getElementById('insightsChatInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); sendChatMessage(); }
+    });
+
+    function sendChatMessage() {
+        if (chatSending) return;
+        var input = document.getElementById('insightsChatInput');
+        var msg = input.value.trim();
+        if (!msg) return;
+        input.value = '';
+        appendChatBubble(msg, 'user');
+
+        var filtered = getFilteredBreaks();
+        if (!filtered.length) {
+            appendChatBubble('No break data loaded for this account.', 'bot');
+            return;
+        }
+
+        // Show typing indicator
+        var typingId = appendChatBubble('Thinking...', 'bot-typing');
+        chatSending = true;
+
+        fetch('/api/insights-chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                message: msg,
+                breaks: filtered,
+                account: window._insightAccount || '',
+                total_unfiltered: (window._insightBreaks || []).length
+            })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            removeTypingBubble(typingId);
+            if (data.success) {
+                appendChatBubble(data.response, 'bot');
+            } else {
+                appendChatBubble('Error: ' + (data.error || 'Unknown error'), 'bot');
+            }
+        })
+        .catch(function(err) {
+            removeTypingBubble(typingId);
+            appendChatBubble('Network error: ' + err.message, 'bot');
+        })
+        .finally(function() { chatSending = false; });
+    }
+
+    function renderMarkdown(text) {
+        // Escape HTML first
+        var d = document.createElement('div');
+        d.textContent = text;
+        var s = d.innerHTML;
+        // Bold: **text**
+        s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        // Italic: *text*
+        s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        // Numbered list items: "1. text" at start of line
+        s = s.replace(/^(\d+)\.\s/gm, '<br><strong>$1.</strong> ');
+        // Bullet: "- text" at start of line
+        s = s.replace(/^- /gm, '<br>&bull; ');
+        // Newlines
+        s = s.replace(/\n/g, '<br>');
+        // Clean up leading <br>
+        s = s.replace(/^(<br>)+/, '');
+        return s;
+    }
+
+    function appendChatBubble(text, role) {
+        var history = document.getElementById('insightsChatHistory');
+        var div = document.createElement('div');
+        var id = 'chat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5);
+        div.id = id;
+        div.className = 'insights-chat-msg-' + role.replace('-typing', '-bot');
+        if (role === 'bot-typing') div.style.opacity = '0.6';
+        if (role === 'user') {
+            div.textContent = text;
+        } else {
+            div.innerHTML = renderMarkdown(text);
+        }
+        history.appendChild(div);
+        history.scrollTop = history.scrollHeight;
+        return id;
+    }
+
+    function removeTypingBubble(id) {
+        var el = document.getElementById(id);
+        if (el) el.remove();
+    }
+
+    function num(v) { return Number(v).toLocaleString(undefined, {maximumFractionDigits: 2}); }
+
+    // --- Collapsible Balance Sheet Sections ---
+    function initCollapsibleSections() {
+        document.querySelectorAll('.bs-section-header').forEach(function(header) {
+            header.addEventListener('click', function() {
+                var section = this.getAttribute('data-section');
+                var rows = document.querySelectorAll('.bs-section-row[data-section="' + section + '"]');
+                var chevron = this.querySelector('.bs-chevron');
+                var isHidden = rows.length > 0 && rows[0].style.display === 'none';
+                rows.forEach(function(r) {
+                    r.style.display = isHidden ? '' : 'none';
+                });
+                if (isHidden) {
+                    chevron.classList.remove('fa-chevron-right');
+                    chevron.classList.add('fa-chevron-down');
+                } else {
+                    chevron.classList.remove('fa-chevron-down');
+                    chevron.classList.add('fa-chevron-right');
+                }
+            });
+        });
+    }
+
+    // --- Journal Entry <-> Financial Statement Highlighting ---
+    var activeJeRow = null;
+    function initJournalHighlighting() {
+        document.querySelectorAll('.je-row').forEach(function(row) {
+            row.addEventListener('click', function() {
+                var bsAcct = this.getAttribute('data-bs-account');
+                var isAcct = this.getAttribute('data-is-account');
+
+                // Clear previous highlights
+                document.querySelectorAll('.fs-highlight').forEach(function(el) {
+                    el.classList.remove('fs-highlight', 'fs-pulse');
+                });
+                document.querySelectorAll('.je-row-active').forEach(function(el) {
+                    el.classList.remove('je-row-active');
+                });
+
+                // If clicking same entry, just clear
+                if (activeJeRow === this) {
+                    activeJeRow = null;
+                    return;
+                }
+                activeJeRow = this;
+
+                // Highlight both rows of this journal entry
+                var allJeRows = document.querySelectorAll('.je-row[data-bs-account="' + bsAcct + '"][data-is-account="' + isAcct + '"]');
+                allJeRows.forEach(function(r) { r.classList.add('je-row-active'); });
+
+                // Highlight matching line items on BS and IS
+                document.querySelectorAll('.fs-line-item').forEach(function(li) {
+                    var acct = li.getAttribute('data-account');
+                    if (acct === bsAcct || acct === isAcct) {
+                        li.classList.add('fs-highlight', 'fs-pulse');
+                    }
+                });
+            });
+        });
+    }
+
+    // --- Utility ---
+    function escHtml(str) {
+        var div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+});
+</script>
+{% endblock %}

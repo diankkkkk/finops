@@ -1,0 +1,22 @@
+# deploy.config.example — copy to deploy.config.<cloud> and fill in.
+# Every workspace-specific value the tooling needs. NO SECRETS — IDs/names only.
+
+CLOUD=aws                         # aws | azure | gcp (selects cloud-specific behavior)
+DATABRICKS_PROFILE=               # CLI profile name (see DEPLOYMENT.md profile walkthrough)
+DATABRICKS_HOST=                  # workspace URL, e.g. https://dbc-xxxx.cloud.databricks.com
+WORKSPACE_ORG_ID=                 # numeric workspace/org id
+SQL_WAREHOUSE_ID=                 # serverless SQL warehouse id
+CATALOG=demo
+SCHEMA=awm
+VOLUME=files
+VOLUME_PATH=/Volumes/demo/awm/files
+LAKEBASE_BRANCH=                  # e.g. projects/lakebase-demo/branches/production
+LAKEBASE_DATABASE=                # full resource name of the database
+LAKEBASE_PG_DATABASE=awm_advisor  # postgres database name for psql
+VS_ENDPOINT=awm-vs-endpoint
+KA_NAME="AWM Advisor KA"
+GENIE_SPACE_NAME="AWM Advisor Genie"
+GENIE_SPACE_ID=                   # set by deploy step 10 (or paste from UI)
+MAS_ENDPOINT_NAME=                # set after MAS UI build (deploy step 11)
+OUTREACH_MODEL_ENDPOINT=databricks-claude-sonnet-4-5
+BUNDLE_TARGET=dev                 # databricks.yml target to deploy

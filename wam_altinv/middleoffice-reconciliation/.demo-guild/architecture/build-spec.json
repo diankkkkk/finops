@@ -1,0 +1,54 @@
+{
+  "solution_name": "middleoffice-reconciliation",
+  "title": "Middle-Office Trade Reconciliation \u2013 Live Streaming Dashboard",
+  "description": "A fully streaming middle-office reconciliation demo that ingests a synthetic 30,000-trade book and eight external feeds (settlement, custodian, NYFIX, nostro, margin, valuation, regulatory, accounting) through a continuous Lakeflow pipeline, reconciles each trade in real time, and surfaces breaks, KPIs, settlement readiness, and AI-generated next-best-action recommendations in a React/FastAPI app served via Databricks Apps. The demo shows how Lakehouse RT (Real-Time) warehouse, streaming Delta tables, Mosaic AI, and AI/BI Genie can replace a fragmented, batch-oriented middle-office stack with a single, sub-second-latency platform.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Real-time trade reconciliation",
+    "Break detection and remediation workflow",
+    "Settlement readiness monitoring",
+    "AI-assisted next-best-action for operations",
+    "Multi-manager pod risk distribution"
+  ],
+  "arch_slug": "arch_streaming_cdc",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze | Raw events / change records appended continuously | raw_events, cdc_changes |\n| Silver | Deduped, ordered, change-applied current state | current_accounts (SCD) |\n| Gold | Fresh aggregates / serving tables | live_metrics, rolling_kpis |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, lineage, quality gates across streaming tables |\n| Ingest | Auto Loader \u00b7 Structured Streaming \u00b7 Lakeflow Connect CDC | Continuous event/change ingestion |\n| Transform | Lakeflow Declarative Pipelines (continuous) | APPLY CHANGES / SCD + expectations |\n| Store | Delta Lake / UC streaming tables | Bronze/silver/gold, continuously updated |\n| Serve | Databricks SQL \u00b7 AI/BI \u00b7 Model/Feature Serving | Fresh queries, dashboards, features |\n| Orchestrate | Continuous pipelines / Workflows | Always-on or micro-batch scheduling |",
+  "waf_alignment_md": "- **Reliability** \u2014 exactly-once, checkpointed streams; expectations quarantine bad data.\n- **Performance Efficiency** \u2014 incremental processing avoids full rebuilds.\n- **Governance** \u2014 same UC governance as batch, applied to live data.\n- **Production gap-fill (for IGs):** real broker/CDC connectors, backpressure + monitoring,\n  schema-evolution handling, DR for checkpoints.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "middleoffice_reconciliation",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Data Engineering (Lakeflow)",
+    "Streaming",
+    "Delta Lake",
+    "Data Warehousing (Databricks SQL)",
+    "Mosaic AI / GenAI",
+    "AI/BI Genie",
+    "Databricks Apps",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

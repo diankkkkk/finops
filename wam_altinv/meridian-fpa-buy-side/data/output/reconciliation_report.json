@@ -1,0 +1,39 @@
+{
+  "reconciliation": {
+    "alloc_vs_gl_max_abs_diff_usd": 0.0,
+    "alloc_vs_gl_ties_out": true,
+    "comp_gl_vs_headcount_max_abs_diff_usd": 0.0,
+    "comp_ties_out": true,
+    "cloud_billing_vs_gl_max_abs_diff_usd": 0.0,
+    "cloud_ties_out": true,
+    "tech_initiative_vs_gl_max_abs_diff_usd": 0.0,
+    "tech_initiative_ties_out": true
+  },
+  "kpis": {
+    "aum_q1_2026_avg_usd": 189893265465.09,
+    "aum_q2_2026_avg_usd": 192946523613.57,
+    "opex_q1_2026_usd": 248141134.46,
+    "opex_q2_2026_usd": 260764580.04,
+    "expense_ratio_q1_2026_bps": 52.27,
+    "expense_ratio_q2_2026_bps": 54.06,
+    "expense_ratio_move_bps": 1.79,
+    "research_hires_2026": 45,
+    "research_cc_cloud_q1_usd": 5198360.7,
+    "research_cc_cloud_q2_usd": 6854658.35
+  },
+  "waterfall": {
+    "start_q1_bps": 52.27,
+    "aum_denominator_effect_bps": -0.83,
+    "cost_effects_bps": {
+      "Compensation": 1.0,
+      "Technology & Cloud": 0.89,
+      "Market Data": 0.09,
+      "Research": 0.2,
+      "Distribution": 0.23,
+      "Operations": 0.22
+    },
+    "end_q2_bps": 54.06,
+    "recomposed_end_bps": 54.06,
+    "waterfall_ties_out": true
+  }
+}

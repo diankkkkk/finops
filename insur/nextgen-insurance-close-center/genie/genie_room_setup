@@ -1,0 +1,98 @@
+# Genie Room Setup — "NextGen Life — CFO Close Assistant"
+
+## Room Configuration
+
+| Setting | Value |
+|---|---|
+| **Room name** | NextGen Life — CFO Close Assistant |
+| **Description** | AI-powered financial close assistant for the NextGen Life CFO. Ask questions in plain English about close status, reinsurance breaks, LDTI CSM, and workstream health. |
+| **Catalog** | `the-premiums_catalog` |
+| **Schema** | `close_demo` |
+| **Context instructions file** | `genie_context_instructions.md` (paste into room description) |
+
+---
+
+## Step-by-Step Setup
+
+### 1. Create the Genie Room
+1. Navigate to **Databricks workspace → Genie** (sidebar)
+2. Click **New Genie space**
+3. Name: `NextGen Life — CFO Close Assistant`
+4. Description: paste the content from `genie_context_instructions.md`
+
+### 2. Add Trusted Assets (Tables)
+Add the following tables as trusted assets in the Genie room:
+
+| Table | Description |
+|---|---|
+| `the-premiums_catalog.close_demo.recon_breaks` | All reconciliation breaks with root cause drafts and resolution status |
+| `the-premiums_catalog.close_demo.close_status` | Workstream status tracker with day targets vs. actuals |
+| `the-premiums_catalog.close_demo.csm_rollforward` | LDTI CSM roll-forward by cohort |
+| `the-premiums_catalog.close_demo.csm_rollforward_detailed` | Detailed CSM with P&L/OCI split |
+| `the-premiums_catalog.close_demo.gold_close_summary` | Top-level close KPIs |
+| `the-premiums_catalog.close_demo.gold_recon_breaks_by_type` | Break distribution by domain |
+| `the-premiums_catalog.close_demo.gold_workstream_health` | Workstream RAG indicators |
+| `the-premiums_catalog.close_demo.gold_csm_waterfall` | CSM waterfall by product |
+| `the-premiums_catalog.close_demo.gold_reinsurance_variance_by_treaty` | Treaty-level reinsurance variance |
+| `the-premiums_catalog.close_demo.reinsurance_ceded_claims` | Ceded claims ledger |
+| `the-premiums_catalog.close_demo.reinsurer_bordereaux` | Reinsurer settlement statements |
+| `the-premiums_catalog.close_demo.actuarial_reserves` | Actuarial reserve outputs by cohort |
+
+### 3. Configure Warehouse
+- Select a **SQL Warehouse** (Pro or Serverless recommended for demo)
+- Ensure the warehouse has access to the `the-premiums_catalog` catalog
+
+### 4. Set Permissions
+- Add the demo attendee (or `All Users`) as **Can Use** on the Genie space
+- Ensure the SQL warehouse is accessible to demo users
+
+---
+
+## Pre-loaded Sample CFO Questions
+
+Copy these into the **Sample questions** section of the Genie room for one-click demo access:
+
+### Close Status
+1. `What is our projected close date based on current workstream progress?`
+2. `Which workstreams are at risk of missing their day target?`
+3. `Show me a summary of where we are in the Q1 2026 close cycle`
+4. `How many business days ahead of our legacy close pace are we?`
+
+### Reinsurance Breaks
+5. `Show me the top 5 reinsurance breaks by dollar amount`
+6. `Which treaties are driving the ceded claims variance this period?`
+7. `What is the total dollar value of open reinsurance reconciliation breaks?`
+8. `What percentage of recon breaks have been auto-resolved by AI?`
+9. `Tell me about break BRK-0047 — what is the root cause?`
+
+### LDTI / CSM
+10. `How does our LDTI CSM balance compare to last quarter?`
+11. `Show me the CSM waterfall by product type`
+12. `Which cohorts have the largest assumption change impacts?`
+13. `What is the OCI vs P&L split of our CSM movement this quarter?`
+
+### Investment
+14. `Are there any investment accrual discrepancies with our custodians?`
+15. `What is the unresolved investment accrual gap?`
+
+---
+
+## Demo Flow for Genie (Section 6 of Demo Script)
+
+**Talking points when switching to Genie:**
+> "Your CFO doesn't need to open a BI tool or wait for a report. They type in plain English,
+> and Genie queries the live Delta tables — the same data our DLT pipeline just refreshed."
+
+**Recommended question sequence:**
+1. Start with: *"What is our projected close date?"* → shows Day 6 vs. Day 7 target
+2. Follow with: *"Which workstreams are at risk?"* → highlights Investment Accrual (RED)
+3. Drill in: *"Show me the reinsurance variance by treaty"* → reveals BRK-0047 treaty issue
+4. CFO pivot: *"How does our CSM compare to last quarter?"* → CSM waterfall
+5. Close: *"What percentage of exceptions were auto-resolved by AI?"* → AI resolution rate
+
+---
+
+## Branding Note
+The Genie room UI uses Databricks native styling. The room **name** and **description**
+(shown in the header) carry the NextGen Life brand. For live demos, consider opening
+the room in full-screen mode to maximize visual impact.

@@ -1,0 +1,166 @@
+bundle:
+  name: finance-hub
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Portable Databricks Asset Bundle for the Finance Intelligence Hub.
+#
+# Self-contained: the star-schema seed data ships in setup/seed_data/, so this
+# deploys into ANY workspace with no link back to a source workspace.
+#
+# Deploy (host + auth come from the CLI profile — nothing workspace-specific is
+# hardcoded here):
+#     databricks bundle deploy -t dev -p <your-profile>
+#
+# Then seed the data (creates catalog/schema, uploads parquet, derives tables):
+#     databricks bundle run seed_job -t dev -p <your-profile>
+#   …or locally:  see DEPLOY.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+variables:
+  catalog:
+    description: Unity Catalog to build the app's data in.
+    default: "real_estate_finance_hub"
+  schema:
+    description: Schema inside the catalog.
+    default: "finance"
+  warehouse_id:
+    description: Serverless SQL warehouse ID in the TARGET workspace (required).
+    default: ""
+  llm_endpoint:
+    description: Claude serving endpoint available in the target workspace.
+    default: "databricks-claude-sonnet-4-6"
+
+targets:
+  # Portable target. No host here on purpose — pass `-p <profile>` at deploy time
+  # and the bundle uses that profile's workspace host + auth.
+  dev:
+    default: true
+    mode: development
+
+resources:
+  apps:
+    finance_hub:
+      name: "real-estate-finance-hub"
+      description: "Finance Intelligence Hub — expense/revenue/forecast intelligence with six agents"
+      source_code_path: .
+
+  jobs:
+    # One-shot data build: catalog + schema + volume, upload bundled parquet,
+    # load the star schema, derive all app tables, then publish the dashboard.
+    seed_job:
+      name: "Finance Hub — seed data"
+      tasks:
+        - task_key: build_data
+          spark_python_task:
+            python_file: ./setup/01_build_data.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--warehouse-id"
+              - "${var.warehouse_id}"
+          environment_key: seed_env
+        - task_key: build_dashboard
+          depends_on:
+            - task_key: build_data
+          spark_python_task:
+            python_file: ./setup/02_build_dashboard.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--warehouse-id"
+              - "${var.warehouse_id}"
+          environment_key: seed_env
+      environments:
+        - environment_key: seed_env
+          spec:
+            client: "1"
+            dependencies:
+              - databricks-sql-connector==4.2.5
+              - databricks-sdk==0.90.0
+
+    # One-shot teardown: trash the dashboard, then DROP SCHEMA … CASCADE (all
+    # tables + the staging volume) and the catalog if empty. Idempotent — safe to
+    # run against an already-clean workspace. The app + scheduled jobs below are
+    # removed by `databricks bundle destroy`, not this job.
+    teardown_job:
+      name: "Finance Hub — teardown"
+      tasks:
+        - task_key: teardown
+          spark_python_task:
+            python_file: ./setup/teardown.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--warehouse-id"
+              - "${var.warehouse_id}"
+          environment_key: seed_env
+      environments:
+        - environment_key: seed_env
+          spec:
+            client: "1"
+            dependencies:
+              - databricks-sql-connector==4.2.5
+              - databricks-sdk==0.90.0
+
+    # ── Scheduled agent jobs. Paused on deploy so a fresh workspace doesn't fire
+    #    them before the data is seeded — unpause in the Jobs UI when ready. ──
+    property_data_sync_job:
+      name: "Finance Hub — Property data sync"
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      tasks:
+        - task_key: sync
+          notebook_task:
+            notebook_path: ./notebooks/property_sync/01_sync_erp.py
+
+    budget_watchdog_job:
+      name: "Finance Hub — Budget watchdog"
+      schedule:
+        quartz_cron_expression: "0 0 */6 * * ?"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      tasks:
+        - task_key: watch
+          notebook_task:
+            notebook_path: ./notebooks/budget_watchdog/01_pull_actuals.py
+
+    acquisition_screener_job:
+      name: "Finance Hub — Acquisition screener"
+      schedule:
+        quartz_cron_expression: "0 0 7 ? * MON"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      tasks:
+        - task_key: screen
+          notebook_task:
+            notebook_path: ./notebooks/acquisition_screener/01_pull_mls.py
+
+    report_narrator_job:
+      name: "Finance Hub — Report narrator"
+      schedule:
+        quartz_cron_expression: "0 0 8 ? * MON"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      tasks:
+        - task_key: narrate
+          notebook_task:
+            notebook_path: ./notebooks/report_narrator/01_gather_kpis.py
+
+    investor_reporting_job:
+      name: "Finance Hub — Investor reporting"
+      schedule:
+        quartz_cron_expression: "0 0 9 3 1,4,7,10 ?"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      tasks:
+        - task_key: report
+          notebook_task:
+            notebook_path: ./notebooks/investor_reporting/01_pull_financials.py

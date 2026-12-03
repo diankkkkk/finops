@@ -1,0 +1,1092 @@
+{
+  "datasets": [
+    {
+      "name": "0a4cf9ba",
+      "displayName": "Company NPS",
+      "queryLines": [
+        "WITH eligible_ratings AS (\n",
+        "  SELECT\n",
+        "    fr.request_id,\n",
+        "    dc.customer_id,\n",
+        "    dc.ratings AS score,\n",
+        "    dp.product_id,\n",
+        "    dp.product_type,\n",
+        "    dp.category,\n",
+        "    da.agent_id,\n",
+        "    da.agent_name,\n",
+        "    da.location,\n",
+        "    ds.supervisor_id,\n",
+        "    ds.supervisor_name,\n",
+        "    fr.region\n",
+        "  FROM\n",
+        "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+        "        ON fr.customer_id = dc.customer_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+        "        ON fr.product_id = dp.product_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+        "        ON fr.agent_id = da.agent_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+        "        ON da.supervisor_id = ds.supervisor_id\n",
+        "  WHERE\n",
+        "    fr.status = 'Closed'\n",
+        "    AND fr.conversion_flag = 1\n",
+        "    AND dc.ratings IS NOT NULL\n",
+        "  GROUP BY ALL\n",
+        ")\n",
+        "SELECT\n",
+        "  COUNT(*) AS total_responses,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score >= 9 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS promoters,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS passives,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS detractors,\n",
+        "  ROUND(\n",
+        "    (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score >= 9 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    )\n",
+        "    - (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    ),\n",
+        "    2\n",
+        "  ) AS nps_score\n",
+        "FROM\n",
+        "  eligible_ratings"
+      ]
+    },
+    {
+      "name": "5378ebe1",
+      "displayName": "Agent NPS",
+      "queryLines": [
+        "WITH eligible_ratings AS (\n",
+        "  SELECT\n",
+        "    fr.request_id,\n",
+        "    dc.customer_id,\n",
+        "    dc.ratings AS score,\n",
+        "    dp.product_id,\n",
+        "    dp.product_type,\n",
+        "    dp.category,\n",
+        "    da.agent_id,\n",
+        "    da.agent_name,\n",
+        "    da.location,\n",
+        "    ds.supervisor_id,\n",
+        "    ds.supervisor_name,\n",
+        "    fr.region\n",
+        "  FROM\n",
+        "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+        "        ON fr.customer_id = dc.customer_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+        "        ON fr.product_id = dp.product_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+        "        ON fr.agent_id = da.agent_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+        "        ON da.supervisor_id = ds.supervisor_id\n",
+        "  WHERE\n",
+        "    fr.status = 'Closed'\n",
+        "    AND fr.conversion_flag = 1\n",
+        "    AND dc.ratings IS NOT NULL\n",
+        "  GROUP BY ALL\n",
+        ")\n",
+        "SELECT\n",
+        "  agent_name,\n",
+        "  supervisor_name,\n",
+        "  location,\n",
+        "  COUNT(*) AS total_responses,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score >= 9 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS promoters,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS passives,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS detractors,\n",
+        "  ROUND(\n",
+        "    (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score >= 9 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    )\n",
+        "    - (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    ),\n",
+        "    2\n",
+        "  ) AS nps_score\n",
+        "FROM\n",
+        "  eligible_ratings\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "6052def2",
+      "displayName": "Product-Region NPS",
+      "queryLines": [
+        "WITH eligible_ratings AS (\n",
+        "  SELECT\n",
+        "    fr.request_id,\n",
+        "    dc.customer_id,\n",
+        "    dc.ratings AS score,\n",
+        "    dp.product_id,\n",
+        "    dp.product_type,\n",
+        "    dp.category,\n",
+        "    da.agent_id,\n",
+        "    da.agent_name,\n",
+        "    da.location,\n",
+        "    ds.supervisor_id,\n",
+        "    ds.supervisor_name,\n",
+        "    fr.region\n",
+        "  FROM\n",
+        "    financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}request fr\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}customer dc\n",
+        "        ON fr.customer_id = dc.customer_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}product dp\n",
+        "        ON fr.product_id = dp.product_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}agent da\n",
+        "        ON fr.agent_id = da.agent_id\n",
+        "      JOIN financial_services.insurance_distribution.{{TABLE_SUFFIX_ANCHOR}}supervisor ds\n",
+        "        ON da.supervisor_id = ds.supervisor_id\n",
+        "  WHERE\n",
+        "    fr.status = 'Closed'\n",
+        "    AND fr.conversion_flag = 1\n",
+        "    AND dc.ratings IS NOT NULL\n",
+        "  GROUP BY ALL\n",
+        "),\n",
+        "NPS AS (\n",
+        "SELECT\n",
+        "  product_type,\n",
+        "  region,\n",
+        "  location,\n",
+        "  COUNT(*) AS total_responses,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score >= 9 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS promoters,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 7 AND 8 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS passives,\n",
+        "  SUM(\n",
+        "    CASE\n",
+        "      WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "      ELSE 0\n",
+        "    END\n",
+        "  ) AS detractors,\n",
+        "  ROUND(\n",
+        "    (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score >= 9 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    )\n",
+        "    - (\n",
+        "      SUM(\n",
+        "        CASE\n",
+        "          WHEN score BETWEEN 0 AND 6 THEN 1\n",
+        "          ELSE 0\n",
+        "        END\n",
+        "      )\n",
+        "      * 100.0\n",
+        "      / COUNT(*)\n",
+        "    ),\n",
+        "    2\n",
+        "  ) AS nps_score\n",
+        "FROM\n",
+        "  eligible_ratings\n",
+        "GROUP BY ALL)\n",
+        "SELECT\n",
+        "  *\n",
+        "FROM NPS \n",
+        "WHERE "
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "80569eae",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "5db26be7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0a4cf9ba",
+                  "fields": [
+                    {
+                      "name": "nps_score",
+                      "expression": "`nps_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "nps_score",
+                  "displayName": "nps_score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Company NPS"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "870e7407",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0a4cf9ba",
+                  "fields": [
+                    {
+                      "name": "promoters",
+                      "expression": "`promoters`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "promoters",
+                  "displayName": "promoters"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Promoters"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cf47dc3b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0a4cf9ba",
+                  "fields": [
+                    {
+                      "name": "detractors",
+                      "expression": "`detractors`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "detractors",
+                  "displayName": "detractors"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Detractors"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "83baf472",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0a4cf9ba",
+                  "fields": [
+                    {
+                      "name": "total_responses",
+                      "expression": "`total_responses`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_responses",
+                  "displayName": "total_responses"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Responses"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "0e37bc62",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6052def2",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "avg(nps_score)",
+                      "expression": "AVG(`nps_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "product_type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Product"
+                },
+                "y": {
+                  "fieldName": "avg(nps_score)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "NPS"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "By Product"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "285e5bb7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "supervisor_name",
+                      "expression": "`supervisor_name`"
+                    },
+                    {
+                      "name": "avg(nps_score)",
+                      "expression": "AVG(`nps_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "supervisor_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Supervisor"
+                },
+                "y": {
+                  "fieldName": "avg(nps_score)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average nps_score"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "4b7869c7",
+            "queries": [
+              {
+                "name": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_agent_name",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "agent_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "agent_name",
+                    "displayName": "agent_name",
+                    "queryName": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_agent_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Agent"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b4065a72",
+            "queries": [
+              {
+                "name": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_supervisor_name",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "supervisor_name",
+                      "expression": "`supervisor_name`"
+                    },
+                    {
+                      "name": "supervisor_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "supervisor_name",
+                    "displayName": "supervisor_name",
+                    "queryName": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_supervisor_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Supervisor"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 8,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "29e5b28e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "location",
+                      "expression": "`location`"
+                    },
+                    {
+                      "name": "avg(nps_score)",
+                      "expression": "AVG(`nps_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "location",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Region"
+                },
+                "y": {
+                  "fieldName": "avg(nps_score)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average nps_score"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "e9215503",
+            "queries": [
+              {
+                "name": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_location",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "location",
+                      "expression": "`location`"
+                    },
+                    {
+                      "name": "location_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "location",
+                    "displayName": "location",
+                    "queryName": "dashboards/01f076ffa8601b1789b1662f6e3648dd/datasets/01f07700849d12bfa09c6d4e7689e310_location"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Region"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 8,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "121cc1fe",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5378ebe1",
+                  "fields": [
+                    {
+                      "name": "agent_name",
+                      "expression": "`agent_name`"
+                    },
+                    {
+                      "name": "supervisor_name",
+                      "expression": "`supervisor_name`"
+                    },
+                    {
+                      "name": "location",
+                      "expression": "`location`"
+                    },
+                    {
+                      "name": "nps_score",
+                      "expression": "`nps_score`"
+                    },
+                    {
+                      "name": "total_responses",
+                      "expression": "`total_responses`"
+                    },
+                    {
+                      "name": "promoters",
+                      "expression": "`promoters`"
+                    },
+                    {
+                      "name": "passives",
+                      "expression": "`passives`"
+                    },
+                    {
+                      "name": "detractors",
+                      "expression": "`detractors`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "agent_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 0,
+                    "title": "Agent",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "agent_name"
+                  },
+                  {
+                    "fieldName": "supervisor_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 1,
+                    "title": "Supervisor",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "supervisor_name"
+                  },
+                  {
+                    "fieldName": "location",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 2,
+                    "title": "Region",
+                    "allowSearch": false,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "location"
+                  },
+                  {
+                    "fieldName": "nps_score",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 3,
+                    "title": "NPS",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "nps_score"
+                  },
+                  {
+                    "fieldName": "total_responses",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 4,
+                    "title": "Total Responses",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "total_responses"
+                  },
+                  {
+                    "fieldName": "promoters",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 5,
+                    "title": "Promoters",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "promoters"
+                  },
+                  {
+                    "fieldName": "passives",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 6,
+                    "title": "passives",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "passives"
+                  },
+                  {
+                    "fieldName": "detractors",
+                    "numberFormat": "0",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 7,
+                    "title": "Detractors",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "detractors"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "0b27c2d2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6052def2",
+                  "fields": [
+                    {
+                      "name": "avg(nps_score)",
+                      "expression": "AVG(`nps_score`)"
+                    },
+                    {
+                      "name": "product_type",
+                      "expression": "`product_type`"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "product_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "product_type"
+                },
+                "y": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "location"
+                },
+                "color": {
+                  "fieldName": "avg(nps_score)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average nps_score"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "genieSpace": {
+      "isEnabled": false,
+      "enablementMode": "ENABLEMENT_MODE_UNSPECIFIED"
+    }
+  }
+}
+

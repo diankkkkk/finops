@@ -1,0 +1,56 @@
+// Archived from server/db/queries/findings.ts
+
+export type ActivityEvent = {
+  kind: 'decision' | 'escalation' | 'task';
+  findingId: string;
+  at: string;
+  by: string;
+  title: string;
+  notes: string | null;
+};
+
+export async function recentActivity(
+  db: AppDb,
+  limit = 20,
+): Promise<ActivityEvent[]> {
+  const res = await db.execute(sql`
+    SELECT * FROM (
+      SELECT
+        'decision' AS kind,
+        f.finding_id AS finding_id,
+        (d->>'at') AS at,
+        (d->>'by') AS by_email,
+        (d->>'action') AS title,
+        (d->>'notes') AS notes
+      FROM app.findings f, jsonb_array_elements(f.decision_log) AS d
+      UNION ALL
+      SELECT
+        'escalation' AS kind,
+        e.finding_id,
+        e.created_at::text AS at,
+        e.raised_by AS by_email,
+        ('Raised escalation to ' || e.client_name || ' — ' || e.sla_count || ' ' || COALESCE(e.priority, '') || ' SLA breaches remaining, ' || COALESCE(e.breach_window_days::text, '?') || '-day window') AS title,
+        e.priority AS notes
+      FROM app.escalations e
+      UNION ALL
+      SELECT
+        'task' AS kind,
+        t.finding_id,
+        t.created_at::text AS at,
+        t.created_by AS by_email,
+        ('Created remediation task: ' || t.title) AS title,
+        (t.owner || ' · ' || COALESCE(t.effort, '')) AS notes
+      FROM app.remediation_tasks t
+    ) sub
+    ORDER BY at DESC NULLS LAST
+    LIMIT ${limit}
+  `);
+  return (res.rows as Array<Record<string, unknown>>).map((r) => ({
+    kind: r.kind as 'decision' | 'escalation' | 'task',
+    findingId: r.finding_id as string,
+    at: String(r.at ?? ''),
+    by: (r.by_email as string) ?? '',
+    title: (r.title as string) ?? '',
+    notes: (r.notes as string | null) ?? null,
+  }));
+}

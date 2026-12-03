@@ -1,0 +1,68 @@
+name: office-of-cfo-data-providers
+title: Office of the CFO – Data Provider Edition (Beacon CFO Pulse)
+tagline: Office of the CFO demo for data providers
+description: A fully live, no-mock-data Databricks demo built for the data-provider
+  CFO archetype, where revenue is licensing and cost is content acquisition. It covers
+  four connected scenes—FP&A morning view, product P&L with TCO drill-down, usage/revenue
+  leakage detection, vendor cost scenario modeling, and client profitability with
+  pricing approvals—all reading from Unity Catalog Delta tables, Lakebase Postgres,
+  and three embedded Genie spaces. The demo also ships a bring-your-own-data guide
+  mapping Salesforce, NetSuite, ServiceNow, and Workday HCM Lakeflow Connect sources
+  to the canonical bronze schema so it can be re-run on a customer's own data.
+sub_industry: fintech_data
+use_cases:
+- Product P&L and TCO management
+- Revenue leakage and overage detection
+- Vendor cost scenario modeling
+- Client profitability and churn prediction
+- Pricing approval workflow
+databricks_features:
+- Data Engineering (Lakeflow)
+- Lakeflow Connect
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- AI/BI Dashboards
+- Machine Learning (MLflow)
+- Model Serving
+- Unity Catalog (Governance)
+personas:
+- CFO
+- VP Revenue Operations
+- Group Controller
+- Sales Engineer
+business_value: Data-provider finance teams lack a single governed view connecting
+  licensing revenue, content vendor costs, cloud spend, headcount, and client entitlement
+  usage—leading to revenue leakage from unbilled overages, margin surprises from vendor
+  re-pricing, and slow pricing approval cycles. This demo shows how Databricks unifies
+  all those signals into a live CFO command center with ML-flagged anomalies, what-if
+  scenario modeling, and a maker-checker approval workflow backed by Lakebase, reducing
+  leakage and accelerating renewal decisions.
+data: 'Synthetic data modeled after real Lakeflow Connect source schemas: Salesforce
+  CRM (accounts, contracts, entitlements), NetSuite GL and AP (revenue lines, invoices,
+  vendor bills, opex), ServiceNow incidents, and Workday HCM worker rosters. Cloud
+  billing is generated as provider-native file exports (AWS CUR parquet, Azure Cost
+  Management CSV, GCP billing JSON) ingested via Auto Loader. All data is generated
+  deterministically with Spark-native expressions and no Python row loops.'
+architecture: 'Source data flows through a medallion lakehouse: synthetic generators
+  and Lakeflow Connect conform notebooks land native-schema bronze tables in Unity
+  Catalog; a DLT pipeline builds silver views (multi-cloud cost unification, personnel
+  cost allocation, entitlement joins) and persists gold Delta tables (product P&L,
+  usage vs entitlement, client profitability, vendor margin attribution, FP&A expense).
+  Three ML models (IsolationForest overage detector, HistGradientBoosting vendor cost
+  forecaster, GradientBoosting churn propensity) are trained with MLflow and registered
+  in the UC Model Registry, writing score tables back to gold. Genie metric views
+  over gold power three AI/BI Genie spaces. A Lakebase Postgres instance holds sub-second
+  TCO serving tables and a read-write pricing approval workflow table. A Flask Databricks
+  App serves all scenes, reading gold via a SQL warehouse and Lakebase via short-lived
+  OAuth credentials, and proxying Genie questions under the user''s OBO token.'
+builders:
+- name: Lucas Depaula
+  handle: lucas.depaula@databricks.com
+- name: Sweta Kotha
+  handle: sweta.kotha@databricks.com
+- name: Alexander Terado
+  handle: alexander.terado@databricks.com
+owner: lucas.depaula@databricks.com
+repo_url: https://github.com/databricks-field-eng/office-cfo-data-providers
+app_url: ''
+dbdemos_tracker_id: fins-office-of-cfo-data-providers

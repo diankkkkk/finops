@@ -1,0 +1,119 @@
+{% extends "_layout.html" %}
+{% block title %}Client Profitability · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}04{% endblock %}
+{% block scene_title %}Client Profitability &amp; Renewal Strategy{% endblock %}
+{% block scene_sub %}TTM fully-loaded margin · ML churn propensity · {{ catalog }}.{{ gold }}.client_propensity_scores{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" id="kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Net-margin distribution</h3>
+      <span class="text-[10px] text-db-text-muted">Per-client TTM</span>
+    </div>
+    <div class="h-[280px]"><canvas id="margin-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Churn risk band breakdown</h3>
+      <span class="text-[10px] text-db-text-muted"><span class="font-mono">client_renewal_propensity</span></span>
+    </div>
+    <div class="h-[280px]"><canvas id="risk-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Highest churn-risk clients · top 25</h3>
+    <span class="text-[10px] text-db-text-muted">Hover row for MLflow run ID</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Client</th>
+        <th class="text-left p-2">Segment · Tier</th>
+        <th class="text-left p-2">AM</th>
+        <th class="text-right p-2">Rev (TTM)</th>
+        <th class="text-right p-2">Net margin %</th>
+        <th class="text-right p-2">Churn prob</th>
+        <th class="text-left p-2">Risk band</th>
+        <th class="text-left p-2">
+          <span class="inline-flex items-center gap-1">
+            <svg class="w-3 h-3 text-beacon-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Recommended action
+          </span>
+        </th>
+        <th class="text-right p-2">Submit</th>
+      </tr></thead>
+      <tbody id="propensity-body"><tr><td colspan="9"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-[11px] text-db-text-muted mt-3">
+    <span class="text-beacon-gold-soft">Propose</span> sends a pricing action straight into the Lakebase-backed
+    approval workflow — the CFO submits from here and it lands in <span class="font-mono">Approvals</span> for
+    maker-checker sign-off, no export or email round-trip.
+  </p>
+</section>
+
+<!-- Propose pricing action modal (writes a pending row to the Lakebase approval workflow) -->
+<div id="propose-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <div class="panel w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h3 class="text-lg font-bold">Propose pricing action</h3>
+        <p id="propose-client" class="text-xs text-db-text-muted mt-0.5">—</p>
+      </div>
+      <button id="propose-close" class="text-db-text-muted hover:text-db-text p-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-4 text-sm">
+      <div>
+        <label class="block text-[11px] uppercase tracking-widest text-db-text-muted mb-1">Proposed action</label>
+        <select id="propose-action" class="w-full bg-db-navy border border-db-border-strong rounded px-3 py-2 text-sm focus:outline-none focus:border-beacon-gold">
+          <option value="right_size">Right-size — downgrade to defend the relationship</option>
+          <option value="activation_push">Activation push — invest in CS + onboarding</option>
+          <option value="overage_credit">Overage credit — credit + uplift at renewal</option>
+          <option value="renew_at_list">Renew at list — healthy renewal, no intervention</option>
+          <option value="churn_acceptance">Accept churn — walk away, book forecast reduction</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-db-text-muted mb-1">Current ACV (USD)</label>
+          <input id="propose-current-acv" type="number" step="1000" class="w-full bg-db-navy border border-db-border-strong rounded px-3 py-2 text-sm focus:outline-none focus:border-beacon-gold" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-widest text-db-text-muted mb-1">Proposed ACV (USD)</label>
+          <input id="propose-proposed-acv" type="number" step="1000" class="w-full bg-db-navy border border-db-border-strong rounded px-3 py-2 text-sm focus:outline-none focus:border-beacon-gold" />
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-[11px] uppercase tracking-widest text-db-text-muted">Rationale</label>
+          <button id="propose-ai" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold text-beacon-gold hover:text-beacon-gold-soft">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Use AI to generate rationale
+          </button>
+        </div>
+        <textarea id="propose-rationale" rows="4" class="w-full bg-db-navy border border-db-border-strong rounded px-3 py-2 text-sm focus:outline-none focus:border-beacon-gold" placeholder="Why this action? Peer benchmarks, utilization, margin… or click ‘Use AI to generate rationale’."></textarea>
+      </div>
+      <div id="propose-error" class="hidden text-xs text-red-300"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="propose-cancel" class="px-4 py-2 rounded text-sm border border-db-border hover:bg-db-panel-2">Cancel</button>
+        <button id="propose-submit" class="px-5 py-2 rounded text-sm font-bold bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep">Submit for approval</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 right-6 bg-db-panel border border-beacon-gold rounded-lg px-5 py-4 shadow-2xl max-w-md text-sm z-50"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/scene4.js"></script>
+{% endblock %}

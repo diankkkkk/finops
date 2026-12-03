@@ -1,0 +1,37 @@
+%% Chargeback labels, two clocks (Spencer 2026-10-21). Render: docs/architecture/render.sh.
+%% Sourced: the 120-day fraud chargeback window. ASSUMPTION: lag lognormal (median 35, sigma 0.8), capture 1.0, 60/40 Visa/Mastercard.
+flowchart LR
+    AUTH(["Authorization<br/>transaction.authorization"])
+    DEC{"Routing v1<br/>decision"}
+    APPR["Approved"]
+    DECL["Declined or referred<br/>never settles"]
+    FC["fraud.fraud_case<br/>approved fraud"]
+    DSP[("dispute.dispute_case<br/>Visa 10.4 / 10.3 · Mastercard 4837<br/>filed 1 to 120 days later")]
+    GT["Ground truth<br/>fraud case or<br/>cardholder confirmation"]
+
+    subgraph CLK1["Clock 1 · training"]
+        direction TB
+        TRL["Train and validation rows<br/>approved: fraud if a chargeback was<br/>filed by day 75 (end of validation)<br/>later chargebacks not visible yet"]
+    end
+    subgraph CLK2["Clock 2 · T4 backtest"]
+        direction TB
+        T4L["Test window days 76 to 90<br/>labels as of history end + 120 days<br/>(matured; equals ground truth at capture 1.0)"]
+    end
+
+    AUTH --> DEC
+    DEC --> APPR
+    DEC --> DECL
+    APPR -->|"if fraud"| FC --> DSP
+    DSP --> TRL
+    DSP --> T4L
+    DECL --> GT
+    GT --> TRL
+    GT --> T4L
+    T4L --> FDR["False-decline rate<br/>always on ground truth"]
+
+    classDef hero fill:#FFE3DC,stroke:#FF3621,stroke-width:2px,color:#1B3139
+    classDef ext fill:#EEF1F2,stroke:#9AA6AC,color:#5F6B72
+    classDef store fill:#FFFFFF,stroke:#1B3139,color:#1B3139
+    class DSP hero
+    class DECL,GT ext
+    class AUTH,FC store

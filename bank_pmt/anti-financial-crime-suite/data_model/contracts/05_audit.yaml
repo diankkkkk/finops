@@ -1,0 +1,82 @@
+# Data contract — Audit domain: the suite's OWN compliance records — the compliance gate's pass/block
+# results and every human override. The suite (the KYC compliance node / review flow) writes these;
+# the ledger and reporting/investigations READ them. This is CONTROL.
+#
+# The Agent Ledger's OWN output tables (agent_summary, agent_steps, agent_decisions) are the ledger's
+# TRACE + EXPLAIN surface and live in the separate `agent_ledger` domain — see
+# contracts/08_agent_ledger.yaml (declared there as EXTERNAL/adopted). The KYC intake app's MLflow
+# exporter writes the raw `audit.kyc_<...>_otel_*` trace tables into THIS schema as the ledger's INPUT;
+# those are created lazily by MLflow 3 UC tracing, not modelled as contract tables.
+#
+# All tables append-only; history is rows — Delta time-travel is ops recovery, never the audit
+# mechanism. Machine result and human disposition are separate events on separate tables:
+# compliance_checks carries the machine gate result (check_result pass|block); override_records
+# carries the human disposition (overridden_by, justification) with an FK back to the check.
+domain: audit
+schema: audit
+version: 0.2.0
+owner: platform
+tables:
+  compliance_checks:
+    kind: event
+    writer: kyc
+    readers: [reporting, investigations, agent_ledger]
+    description: Compliance-checker guardrail results — before account creation, case approval, SAR filing. Written by the module running the gate (KYC today; a second module generalises the writer then). Dedup key (check_id).
+    columns:
+      - {name: check_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_id, type: STRING, fk: cases.case_id}
+      - {name: customer_id, type: STRING, fk: customers.customer_id}
+      - {name: policy_id, type: STRING, fk: policies.policy_id, comment: "The exact policy version row enforced. NULL while reference.policies holds a SUMMARY of the compliance policy rather than the text the gate judges against (GOV-007) — pinning a version that names the wrong string is worse than pinning none, because an auditor would then reconstruct the case against a policy it was never judged under. Becomes NOT NULL once the registry mirrors the enforced text"}
+      - {name: check_type, type: STRING, not_null: true, enum: [account_creation, case_approval, sar_filing, output_gate]}
+      - {name: check_result, type: STRING, not_null: true, enum: [pass, block]}
+      - {name: block_reason, type: STRING}
+      - {name: checked_at, type: TIMESTAMP, not_null: true}
+
+  override_records:
+    kind: event
+    writer: kyc
+    readers: [reporting, investigations, agent_ledger]
+    description: Human overrides with full attribution. The human disposition of a machine result — a separate append-only event from the compliance_checks row it overrides, linked by check_id. Dedup key (check_id, event_ts). Every override is anchored — at least one of case_id, check_id, customer_id is set (enforced by CHECK).
+    checks:
+      - {name: anchored, expr: "case_id IS NOT NULL OR check_id IS NOT NULL OR customer_id IS NOT NULL"}
+    columns:
+      - {name: override_id, type: STRING, pk: true, comment: ULID}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, comment: "The customer the overridden decision concerns"}
+      - {name: case_id, type: STRING, fk: cases.case_id}
+      - {name: check_id, type: STRING, fk: compliance_checks.check_id, comment: "Set when overriding a guardrail block"}
+      - {name: original_decision, type: STRING, not_null: true, comment: "The agent/system recommendation being overridden"}
+      - {name: overridden_to, type: STRING, not_null: true, comment: "The human's replacement decision"}
+      - {name: overridden_by, type: STRING, not_null: true, comment: "Opaque identity string"}
+      - {name: override_justification, type: STRING, not_null: true, pii: true}
+      - {name: event_ts, type: TIMESTAMP, not_null: true}
+
+  bwra_narrative_drafts:
+    kind: event
+    writer: risk_engine
+    readers: [reporting, monitoring]
+    description: >-
+      Agent-drafted BWRA narrative traces — the MACHINE draft an LLM (ai_query) assembles from
+      one governance.bwra_assessments snapshot, BEFORE any human ratifies it. Append-only: every draft
+      run is a new row (what the agent produced is the model-governance record, kept distinct from what
+      the MLRO ultimately published in governance.bwra_publications). This is NOT a publication and never
+      goes effective — it is the raw agent output the human reviews. The agent grounds only what the
+      snapshot supports; the sections it CANNOT ground from book data (Union/National RA incorporation,
+      inventory-level product/channel risk, AMLR Art. 10(1) TFS/PF) are surfaced in flagged_gaps, never
+      fabricated (fail-loud honesty). Dedup key (draft_id).
+    columns:
+      - {name: draft_id, type: STRING, pk: true, comment: ULID}
+      - {name: bwra_assessment_id, type: STRING, fk: bwra_assessments.bwra_assessment_id, not_null: true, comment: "The computed snapshot this draft narrates"}
+      - {name: scope, type: STRING, not_null: true, enum: [entity, group], comment: "Denormalized from the assessment, so a reviewer sees what was assessed without a join"}
+      - {name: scope_entity_id, type: STRING, not_null: true}
+      - {name: narrative, type: STRING, comment: "The agent-assembled draft narrative — the groundable exposure story from the snapshot. The MLRO edits/extends this into bwra_publications.narrative; it is NOT authoritative until published"}
+      - {name: flagged_gaps, type: VARIANT, comment: "The sections the agent could NOT ground from book data (e.g. union_national_ra, inventory_product_channel, tfs_pf) — an explicit list the MLRO must complete at ratify, never fabricated by the model"}
+      - {name: model_endpoint, type: STRING, not_null: true, comment: "The ai_query serving endpoint that produced the draft — the drafting model is reconstructable"}
+      - {name: drafted_by, type: STRING, comment: "The job/service principal that ran the draft — NOT a human sign-off (that is bwra_publications.published_by)"}
+      - {name: drafted_at, type: TIMESTAMP, not_null: true}
+
+  # NOTE: NOT a contract table. Score-distribution drift, per-slice fairness,
+  # and calibration are produced NATIVELY by Databricks Lakehouse Monitoring (an InferenceLog monitor on
+  # gold.customer_risk_profiles), which writes its own `<table>_profile_metrics` / `<table>_drift_metrics`
+  # Delta tables + a dashboard — the platform capability, not a hand-rolled metrics table.
+  # The monitor is created in the risk_engine setup, not modelled here.
+  # See modules/risk_engine/docs/risk_engine_next.md §6.

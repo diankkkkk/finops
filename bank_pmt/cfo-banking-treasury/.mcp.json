@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "treasury-genie": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "exec python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/genie_mcp_proxy.py\""
+      ]
+    }
+  }
+}

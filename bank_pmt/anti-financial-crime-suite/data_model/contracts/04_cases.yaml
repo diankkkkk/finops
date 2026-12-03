@@ -1,0 +1,124 @@
+# Data contract — Cases domain. HANDSHAKE: alerts.case_id is THE single link (cases
+# workstream may UPDATE exactly that one column — write exception #1). "Promoted" is
+# derived (case_id IS NOT NULL), never written. v_case_alerts is the derived view.
+domain: cases
+schema: gold
+version: 0.1.0
+owner: investigations
+tables:
+  alerts:
+    kind: state
+    writer: [screening, monitoring, kyc]
+    readers: [investigations]
+    description: System-generated alerts. Three writers by alert_type — all inserting through ONE shared create-alert routine (single code path, never per-module inserters); alert_status has a single writer (the alert's creator, for triage); case_id is cases-owned. The monotonic timestamps (created_at/triaged_at/closed_at) are the one-way lifecycle history.
+    cdf: true
+    cluster_by: [created_at, customer_id]
+    checks:
+      - {name: subject_present, expr: "customer_id IS NOT NULL OR transaction_id IS NOT NULL"}
+    columns:
+      - {name: alert_id, type: STRING, pk: true, comment: ULID}
+      - {name: alert_type, type: STRING, not_null: true, enum: [screening, monitoring, kyc], comment: "Which module raised it; kyc = CDD-refusal suspicious-transaction-report (STR) assessment trigger"}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, comment: "NULL when the alert concerns a non-customer transaction party; transaction_id is then mandatory"}
+      - {name: transaction_id, type: STRING, fk: transactions.transaction_id, comment: "NULL for kyc/behavioural alerts"}
+      - {name: screening_id, type: STRING, fk: screening_checks.screening_id, comment: "The screening hit that raised this alert; populated when alert_type = screening — keeps the evidence chain walkable from case to list entry"}
+      - {name: alert_score, type: "DECIMAL(5,4)", comment: "ML prioritisation score"}
+      - {name: typology_version_id, type: STRING, fk: typologies.typology_version_id, comment: "The exact typology version the alert fired against — pins the definition so the alert stays explainable after re-tuning"}
+      - {name: model_version, type: STRING, comment: "Model version tracking"}
+      - {name: alert_status, type: STRING, not_null: true, enum: [open, triaged, closed], comment: "Triage lifecycle only; promotion is derived from case_id"}
+      - {name: case_id, type: STRING, fk: cases.case_id, comment: "Cases-owned column (write exception #1). NOT NULL = promoted"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}
+      - {name: triaged_at, type: TIMESTAMP, comment: "Monotonic lifecycle timestamps — alert processing speed is an AMLA RTS metric"}
+      - {name: closed_at, type: TIMESTAMP}
+      - {name: updated_at, type: TIMESTAMP, not_null: true}
+
+  monitoring_detections:
+    kind: event
+    writer: monitoring
+    readers: [investigations]
+    description: Immutable relationship-level monitoring model output linked to the operational alert. Stores the exact observation window, feature snapshot, model version, peer cohort and explanation used when the alert was raised. Dedup key alert_id.
+    columns:
+      - {name: monitoring_detection_id, type: STRING, pk: true, comment: ULID}
+      - {name: alert_id, type: STRING, fk: alerts.alert_id, not_null: true}
+      - {name: subject_customer_ids, type: "ARRAY<STRING>", not_null: true, comment: "Customers included in the relationship graph evaluated by the model"}
+      - {name: observation_started_at, type: TIMESTAMP, not_null: true}
+      - {name: observation_ended_at, type: TIMESTAMP, not_null: true}
+      - {name: feature_snapshot_id, type: STRING, not_null: true}
+      - {name: model_version, type: STRING, not_null: true}
+      - {name: peer_group, type: STRING, not_null: true}
+      - {name: feature_values, type: STRING, not_null: true, comment: "Canonical JSON object of named model inputs"}
+      - {name: feature_attributions, type: STRING, not_null: true, comment: "Canonical JSON object of SHAP attributions; absolute displayed contributions sum to one"}
+      - {name: detected_at, type: TIMESTAMP, not_null: true}
+
+  monitoring_alert_dispositions:
+    kind: event
+    writer: monitoring
+    readers: [investigations]
+    description: Human monitoring analyst judgement of a machine-generated alert. Append-only and separate from monitoring_detections; an amended judgement is a new row. Dedup key (alert_id, decided_at).
+    columns:
+      - {name: monitoring_disposition_id, type: STRING, pk: true, comment: ULID}
+      - {name: alert_id, type: STRING, fk: alerts.alert_id, not_null: true}
+      - {name: disposition_decision, type: STRING, not_null: true, enum: [false_positive, escalate]}
+      - {name: disposition_rationale, type: STRING, not_null: true, pii: true}
+      - {name: policy_id, type: STRING, fk: policies.policy_id, not_null: true, comment: "Exact monitoring disposition policy version applied"}
+      - {name: decided_by, type: STRING, not_null: true, comment: "Opaque analyst identity"}
+      - {name: decided_at, type: TIMESTAMP, not_null: true}
+
+  cases:
+    kind: state
+    writer: investigations
+    readers: [reporting, risk_engine]
+    description: Investigation cases — case_status is the O(1) current value; every transition is a case_actions row carrying new_case_status. Alert membership is read from alerts.case_id.
+    cdf: true
+    columns:
+      - {name: case_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_type, type: STRING, not_null: true, enum: [screening_hit, monitoring_pattern, kyc_refusal, manual]}
+      - {name: customer_id, type: STRING, fk: customers.customer_id, comment: "NULL only for counterparty investigations (suspicious party is not a customer); such a case must contain at least one promoted alert carrying transaction_id — asserted by validation"}
+      - {name: case_priority, type: STRING, enum: [low, medium, high, critical]}
+      - {name: case_status, type: STRING, not_null: true, enum: [open, assigned, investigating, under_review, disposed], comment: "Written in the same transaction as the case_actions row carrying new_case_status; validation asserts it equals the latest such action"}
+      - {name: assigned_to, type: STRING, comment: "Opaque identity string"}
+      - {name: created_at, type: TIMESTAMP, not_null: true}
+      - {name: updated_at, type: TIMESTAMP, not_null: true}
+
+  case_evidence:
+    kind: event
+    writer: investigations
+    readers: [reporting]
+    description: Evidence items with provenance (chain of custody). Immutable. Dedup key (case_id, content_reference).
+    columns:
+      - {name: evidence_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_id, type: STRING, fk: cases.case_id, not_null: true}
+      - {name: evidence_type, type: STRING, not_null: true, enum: [document, data_extract, screening_result, agent_finding, external_source]}
+      - {name: evidence_source, type: STRING, enum: [internal_system, external_provider, agent_tool, human_input], comment: "Provenance of the evidence item"}
+      - {name: content_reference, type: STRING, comment: "Pointer (document_id, screening_id, volume path…), not the content itself"}
+      - {name: collected_by, type: STRING, not_null: true, enum: [agent, human]}
+      - {name: collected_at,type: TIMESTAMP, not_null: true}
+
+  case_actions:
+    kind: event
+    writer: investigations
+    readers: [reporting]
+    description: Case audit trail — every action, decision, override. Immutable; a status transition is an action row carrying new_case_status. Dedup key (case_id, performed_at, action_type).
+    columns:
+      - {name: action_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_id, type: STRING, fk: cases.case_id, not_null: true}
+      - {name: action_type, type: STRING, not_null: true, comment: "Open vocabulary by design (audit trail must accept new action kinds without a schema change) — e.g. assigned, evidence_added, escalated, disposition_proposed, status_change"}
+      - {name: new_case_status, type: STRING, enum: [open, assigned, investigating, under_review, disposed], comment: "Set when this action changed the case status — the status the case transitioned TO; the rows where this is set are the case lifecycle history"}
+      - {name: performed_by, type: STRING, not_null: true, comment: "Opaque identity string"}
+      - {name: performed_at, type: TIMESTAMP, not_null: true}
+      - {name: action_details, type: STRING, pii: true}
+      - {name: override_justification, type: STRING, pii: true, comment: "Set when the action overrides an agent recommendation"}
+
+  case_dispositions:
+    kind: event
+    writer: investigations
+    readers: [reporting, risk_engine]
+    description: Case outcomes, four-eyes reviewed — APPEND-ONLY; a row is written only when the disposition is approved (reviews complete), and an amended disposition is a new row superseding the prior (latest approved_at wins). Proposals in flight live in case_actions. Dedup key (case_id, approved_at).
+    columns:
+      - {name: disposition_id, type: STRING, pk: true, comment: ULID}
+      - {name: case_id, type: STRING, fk: cases.case_id, not_null: true}
+      - {name: disposition_outcome, type: STRING, not_null: true, enum: [no_action, monitor, file_sar, exit_relationship], comment: "file_sar hands off to Module 5 reporting; exit_relationship starts off-boarding"}
+      - {name: policy_id, type: STRING, fk: policies.policy_id, not_null: true, comment: "The approval-rules policy version row in force when this disposition was approved — pinned fact, never derived from timestamps"}
+      - {name: rationale, type: STRING, not_null: true, pii: true}
+      - {name: reviewer_1, type: STRING, not_null: true, comment: "First reviewer; four-eyes: reviewer_2 is mandatory for SAR-candidate and high-risk dispositions"}
+      - {name: reviewer_2, type: STRING, comment: "Mandatory for SAR-candidate and high-risk dispositions (four-eyes)"}
+      - {name: approved_at, type: TIMESTAMP, not_null: true}

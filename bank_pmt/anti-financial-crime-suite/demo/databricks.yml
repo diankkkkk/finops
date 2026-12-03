@@ -1,0 +1,90 @@
+bundle:
+  name: afc-demo
+
+include:
+  - resources/*.yml
+  - payment_network/resources/*.yml
+
+sync:
+  paths:
+    - .
+    - ../data_model
+    - ../libs
+    - ../modules/kyc
+    - ../modules/risk_engine
+    - ../modules/monitoring
+    - ../modules/agent_ledger
+
+variables:
+  catalog:
+    description: Dedicated catalog for the AFC narrative demo.
+    default: afc_demo
+  schema_mode:
+    description: "multi (a UC schema per logical schema) | single (all tables in ONE schema, logical schema folded into a table-name prefix)."
+    default: multi
+  demo_schema:
+    description: The single physical schema used when schema_mode=single (every table lands here, prefixed).
+    default: ""
+  app_name:
+    description: The Databricks App resource name for this target.
+    default: afc-demo
+  dataset_schema:
+    description: Physical schema the Insights dashboard's datasets resolve unqualified table names against.
+    default: reporting
+  transcription_endpoint_name:
+    description: Physical name of the bundle-managed Whisper endpoint for this target.
+    default: afc-demo-whisper
+  payment_network_app_name:
+    description: Existing Payment Network backend whose JSON API serves the consolidated local UI.
+    default: afc-payment-network
+  insights_dashboard_name:
+    description: Display name of the AI/BI Insights dashboard; the app resolves its id by this name.
+    default: AFC Insights
+  investigation_genie_space_id:
+    description: Genie space id for "Ask the Ledger" over the investigation schema (per workspace).
+    default: 01f1b1d45b981f9ab368cac310e37eda
+  screening_genie_space_id:
+    description: Genie space id for "Ask the Data" over the screening payment_messages (per workspace).
+    default: 01f1b1d9b072159ea588c63002b0e931
+
+artifacts:
+  demo_onboarding:
+    type: whl
+    path: .
+    build: uv build --wheel
+  demo_agent_framework:
+    type: whl
+    path: ../libs
+    build: uv build --wheel
+  demo_kyc:
+    type: whl
+    path: ../modules/kyc
+    build: uv build --wheel
+  demo_risk_engine:
+    type: whl
+    path: ../modules/risk_engine
+    build: uv build --wheel
+  demo_monitoring:
+    type: whl
+    path: ../modules/monitoring
+    build: uv build --wheel
+
+targets:
+  fins-demo:
+    # The only target. An FSI SME provisions ONE writable schema (bank_pmt.anti_financial_crime_suite)
+    # and forbids creating more; schema_mode=single folds every logical schema into it via a table-name
+    # prefix. The app already exists (created by the FINS Demo Gateway), so it is bound, not created:
+    #   databricks bundle deployment bind afc_demo_onboarding anti-financial-crime-suite -t fins-demo
+    default: true
+    mode: production
+    workspace:
+      host: https://fevm-fins-demo.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: bank_pmt
+      schema_mode: single
+      demo_schema: anti_financial_crime_suite
+      app_name: anti-financial-crime-suite
+      dataset_schema: anti_financial_crime_suite
+      # Genie space created in this workspace by demo/investigation/seed/setup_genie.py.
+      investigation_genie_space_id: 01f1b51a312119b5869a810af04a00b1

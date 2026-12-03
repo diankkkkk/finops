@@ -1,0 +1,17 @@
+command:
+  - uvicorn
+  - backend.app:app
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8000"
+
+env:
+  - name: HUB_CATALOG
+    value: wam_altinv
+  - name: HUB_SCHEMA
+    value: buy_side_cfo_hub
+  # The SQL warehouse is attached as an app resource named "sql-warehouse"; valueFrom injects
+  # its id at runtime.
+  - name: HUB_WAREHOUSE_ID
+    valueFrom: sql-warehouse

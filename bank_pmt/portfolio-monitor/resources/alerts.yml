@@ -1,0 +1,114 @@
+resources:
+  alerts:
+    covenant_breach_alert:
+      display_name: "Ironshore — Covenant Breach Alert"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        SELECT COUNT(*) AS breach_count
+        FROM ${var.catalog}.gold.covenant_compliance
+        WHERE compliance_status = 'Breach'
+          AND quarter = (SELECT MAX(quarter) FROM ${var.catalog}.gold.covenant_compliance)
+      custom_summary: "CRITICAL: Covenant Breach Detected"
+      custom_description: "A covenant breach has been detected in the latest quarter. Please review the Portfolio Monitor Hub for details."
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: breach_count
+          display: breach_count
+        threshold:
+          value:
+            double_value: 0
+        notification:
+          notify_on_ok: false
+          retrigger_seconds: 1
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_schedule: "0 0 * * * ?"
+        timezone_id: America/New_York
+
+    covenant_headroom_alert:
+      display_name: "Ironshore — Covenant Headroom Warning"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        SELECT COUNT(*) AS headroom_warning_count
+        FROM ${var.catalog}.gold.covenant_compliance
+        WHERE headroom < 0.5
+          AND covenant_type = 'Maintenance'
+          AND quarter = (SELECT MAX(quarter) FROM ${var.catalog}.gold.covenant_compliance)
+      custom_summary: "WARNING: Covenant Headroom < 0.5x"
+      custom_description: "A portfolio company is approaching a covenant breach. Please review the Covenant Modeling tab."
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: headroom_warning_count
+          display: headroom_warning_count
+        threshold:
+          value:
+            double_value: 0
+        notification:
+          notify_on_ok: false
+          retrigger_seconds: 1
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_schedule: "0 0 * * * ?"
+        timezone_id: America/New_York
+
+    extraction_confidence_alert:
+      display_name: "Ironshore — Low Extraction Confidence Alert"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        SELECT COUNT(*) AS low_confidence_count
+        FROM ${var.catalog}.gold.document_ingestion_log
+        WHERE extraction_confidence < 0.85
+          AND quarter = (SELECT MAX(quarter) FROM ${var.catalog}.gold.document_ingestion_log)
+      custom_summary: "REVIEW REQUIRED: Low Confidence Extraction"
+      custom_description: "A document was parsed with < 85% confidence and requires human review."
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: low_confidence_count
+          display: low_confidence_count
+        threshold:
+          value:
+            double_value: 0
+        notification:
+          notify_on_ok: false
+          retrigger_seconds: 1
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_schedule: "0 0 * * * ?"
+        timezone_id: America/New_York
+
+    high_risk_score_alert:
+      display_name: "Ironshore — High Risk Score Alert"
+      warehouse_id: ${var.warehouse_id}
+      query_text: |
+        SELECT COUNT(*) AS high_risk_count
+        FROM ${var.catalog}.ml.credit_risk_predictions
+        WHERE risk_score > 0.75
+          AND quarter = (SELECT MAX(quarter) FROM ${var.catalog}.ml.credit_risk_predictions)
+      custom_summary: "ACTION REQUIRED: High Credit Risk Predicted"
+      custom_description: "The Systematic Credit Risk model predicts a >75% probability of deterioration for one or more portfolio companies."
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: high_risk_count
+          display: high_risk_count
+        threshold:
+          value:
+            double_value: 0
+        notification:
+          notify_on_ok: false
+          retrigger_seconds: 1
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_schedule: "0 0 * * * ?"
+        timezone_id: America/New_York

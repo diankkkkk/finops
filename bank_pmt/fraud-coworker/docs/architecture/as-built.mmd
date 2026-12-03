@@ -1,0 +1,80 @@
+%% Fraud false-decline demo, as built in fevm-disputes-demo (2026-10-22). Render: docs/architecture/render.sh.
+%% Solid = live in the workspace today. Dashed = built in git, not yet live, or outside Databricks.
+%% Hero (orange) = the scoring path. Gray = issuer-owned or simulated.
+flowchart LR
+    subgraph SRC["Sources · synthetic, IDM shape"]
+        direction TB
+        HIST(["Card authorizations<br/>5M · 90 days<br/>50,000 cardholders"])
+        VEND(["Network · consortium · bureau<br/>scores, SIMULATED"])
+    end
+
+    subgraph GOV["Unity Catalog · one metastore"]
+        direction TB
+        FC[("Fraud catalog<br/>transaction · cardholder<br/>fraud · dispute · idm_ext<br/>ml · fraud_ops.gate_run")]
+        RV[("fraud.rule_version<br/>MODIFY: fraud-demo-approvers<br/>no service principals")]
+        DC[("Disputes catalog · idm_*<br/>read-only here")]
+    end
+
+    subgraph BUILD["Build and prove · serverless"]
+        direction TB
+        DER["derive_chargebacks<br/>IDM dispute_case<br/>from approved fraud"]
+        AIR["AI Runtime · GPU<br/>Ray XGBoost<br/>19 first-party features"]
+        REG{{"UC model<br/>@champion<br/>scoring service v5"}}
+        GATE["Gates T1 · T2 · T4 · T5 · T7<br/>plant first, then real<br/>results in fraud_ops.gate_run"]
+    end
+
+    subgraph LIVE["Live jobs · serverless"]
+        direction TB
+        SIM["feed_simulator<br/>plays the auth host<br/>to fraud_ops.feed_event"]
+        SME["segment_metrics_eval<br/>fraud.segment_metrics"]
+        INJ["injector_pick<br/>hero authorization<br/>saved under today's routing"]
+    end
+
+    subgraph SERVE["Serve"]
+        direction TB
+        LB[("Lakebase<br/>card features<br/>vendor signals<br/>active routing row")]
+        MS["Model Serving<br/>four scores<br/>TreeSHAP reasons<br/>recommendation"]
+    end
+
+    subgraph ACT["Act"]
+        direction TB
+        AGT["Portfolio agent · agent SP<br/>LangGraph · 3 read-only UC tools<br/>AI Gateway · Claude"]
+        APP["Databricks App · live mode<br/>OBO reads · kit exact approval"]
+        GEN["Genie G1 Ask panel · OBO<br/>fraud + disputes on IDM keys"]
+        GEN23["Genie G2 explain this decline<br/>G3 analyst chat<br/>built, not merged"]
+    end
+
+    PER(["Approver<br/>fraud-demo-approvers"])
+    HOST["Issuer authorization host<br/>owns approve / decline"]
+
+    HIST --> FC
+    VEND --> FC
+    FC --> DER
+    FC --> AIR --> REG --> MS
+    FC -->|"seed"| LB
+    LB -->|"read-only SP"| MS
+    SIM -->|"score request"| MS
+    MS -->|"score + recommendation"| HOST
+    SIM --> FC
+    FC --> SME --> FC
+    INJ --> FC
+    FC -->|"matrix, metrics"| AGT
+    AGT -->|"proposal"| FC
+    FC -->|"OBO reads"| APP
+    PER -->|"approve, own identity"| APP
+    APP -->|"N+1, approver OBO token"| RV
+    APP -.->|"active row, approver OBO role<br/>pending g2-gov"| LB
+    APP --- GEN
+    APP -.- GEN23
+    DC --> GEN
+    FC --> GEN
+    GATE -.->|"T5: direct writes by<br/>agent SP and app SP"| RV
+
+    classDef hero fill:#FFE3DC,stroke:#FF3621,stroke-width:2px,color:#1B3139
+    classDef ext fill:#EEF1F2,stroke:#9AA6AC,stroke-dasharray:5 4,color:#5F6B72
+    classDef pending fill:#FFFFFF,stroke:#9AA6AC,stroke-dasharray:5 4,color:#1B3139
+    classDef store fill:#FFFFFF,stroke:#1B3139,color:#1B3139
+    class MS,LB hero
+    class HOST,VEND ext
+    class GEN23 pending
+    class FC,RV,DC,REG store

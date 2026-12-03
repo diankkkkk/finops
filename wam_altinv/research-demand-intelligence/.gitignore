@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Databricks app local state
+.databricks/
+
+# OS
+.DS_Store
+
+# Local env / secrets (none expected in repo)
+.env
+*.local
+
+# Screenshots / scratch
+**/screenshots_*.png
+screenshots/
+
+# scratch verification artifacts
+_verify/
+_review/

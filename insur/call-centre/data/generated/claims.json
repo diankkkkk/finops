@@ -1,0 +1,88 @@
+[
+  {
+    "claim_reference": "HC-88214",
+    "policy_number": "NBH-2291045",
+    "claim_type": "escape_of_water",
+    "description": "Burst pipe under kitchen sink; damage to units, laminate flooring and decoration",
+    "incident_date": "2026-03-02",
+    "date_reported": "2026-03-03",
+    "value_estimate": 6400,
+    "excess": 250,
+    "status": "logged_awaiting_surveyor_allocation",
+    "sla_breach": true,
+    "sla_breach_days": 5,
+    "open": true,
+    "customer_id": "CUST-100241"
+  },
+  {
+    "claim_reference": "HC-91633",
+    "policy_number": "NBH-1804772",
+    "claim_type": "storm_damage",
+    "description": "Storm dislodged 6-7 roof tiles; felt exposed on rear slope; damp patch to rear bedroom ceiling",
+    "incident_date": "2026-03-07",
+    "date_reported": "2026-03-09",
+    "value_estimate": 3200,
+    "excess": 300,
+    "status": "logged_contractor_to_be_appointed",
+    "sla_breach": false,
+    "open": true,
+    "customer_id": "CUST-100118"
+  },
+  {
+    "claim_reference": "HC-87401",
+    "policy_number": "NBH-2610338",
+    "claim_type": "theft",
+    "description": "Break-in; laptop, jewellery and television stolen",
+    "incident_date": "2026-02-11",
+    "date_reported": "2026-02-12",
+    "value_estimate": 1990,
+    "excess": 150,
+    "settlement_authorised": 1840,
+    "status": "authorised_held_in_bank_validation_queue",
+    "queue_entry_date": "2026-03-05",
+    "sla_breach": true,
+    "sla_breach_days": 2,
+    "open": true,
+    "coverage_issue": "Stolen jewellery was not specified on the schedule, so settlement was capped at the GBP 2,000 single article limit (THF 2.3). A genuine cover gap the customer has now felt.",
+    "customer_id": "CUST-100377"
+  },
+  {
+    "claim_reference": "HC-92087",
+    "policy_number": "NBH-2455190",
+    "claim_type": "theft",
+    "description": "Break-in claimed; 2 laptops (MacBook Pro, gaming laptop), 75in television, inherited jewellery",
+    "incident_date": "2026-03-03",
+    "date_reported": "2026-03-09",
+    "value_estimate": 22500,
+    "excess": 250,
+    "status": "logged_referred_to_loss_adjuster",
+    "adjuster_referral_reason": "value_exceeds_10000",
+    "sla_breach": false,
+    "open": true,
+    "fraud_referral": true,
+    "fraud_indicators": [
+      {
+        "category": "payment_account",
+        "detail": "Requested change of settlement bank account early in call, before claim detail taken and before identity verification complete; repeated request twice after process explained.",
+        "weight": "high"
+      },
+      {
+        "category": "narrative_inconsistency",
+        "detail": "Police reporting stated as 'next morning' then corrected to 'that evening'. Property last secure stated as 'Sunday' then corrected to 'Friday' — material to unoccupancy assessment.",
+        "weight": "high"
+      },
+      {
+        "category": "proof_provenance",
+        "detail": "No receipt, packaging or photographs for 75in television (stated gift, place of purchase unknown). Jewellery inherited, not specified on schedule, no valuation.",
+        "weight": "moderate"
+      },
+      {
+        "category": "behavioural_pressure",
+        "detail": "Stated need for payment 'this week' on three occasions; requested partial interim payment for laptops ahead of assessment; resistant to loss adjuster process.",
+        "weight": "moderate"
+      }
+    ],
+    "coverage_issue": "Inherited jewellery exceeds £2,000 single article limit and is not specified on the schedule. This is a legitimate coverage limitation, not a fraud indicator.",
+    "customer_id": "CUST-100492"
+  }
+]

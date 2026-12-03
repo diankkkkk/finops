@@ -1,0 +1,363 @@
+# Meridian Advisory — Firm Knowledge Copilot — Databricks Asset Bundle
+#
+# Deploy:  databricks bundle deploy --var="catalog=proserv" --var="schema=knowledge_intelligence_hub" --var="warehouse_id=d9cffc17706c30bc"
+# Run:     databricks bundle run firm_knowledge_setup
+#
+# Single-file bundle. See dab_instructions.md for the full cold-start sequence
+# (synthetic data + visual assets are generated locally before the job runs,
+# and Lakebase is wrapped by app/scripts/* around bundle deploy).
+#
+# NOTE: the SDP pipeline reads raw parquet from hardcoded volume paths
+# (/Volumes/<catalog>/<schema>/raw_data/...). The variable DEFAULTS below match
+# those paths, so deploying to a different catalog/schema also requires
+# regenerating the raw data into that volume (see dab_instructions.md).
+
+bundle:
+  name: knowledge-intelligence-hub
+
+# ──────────────────────────────────────────────────────────────────────────
+# ARTIFACTS — local build hook for the Databricks App (runs before sync).
+# Installs dev deps, builds dist/server.js + client/dist/, and rewrites the
+# package-lock proxy URLs so the App container's npm install can resolve.
+# ──────────────────────────────────────────────────────────────────────────
+artifacts:
+  default:
+    build: ./app/scripts/build-app.sh
+
+# ──────────────────────────────────────────────────────────────────────────
+# SYNC — whitelist source + the app's gitignored build outputs.
+# ──────────────────────────────────────────────────────────────────────────
+sync:
+  exclude:
+    # node_modules is rebuilt locally by the build-app.sh artifact hook, but must NOT be
+    # uploaded — the App container installs its own production deps. Shipping the 859MB tree
+    # hangs "Preparing source code" indefinitely.
+    - "app/node_modules/**"
+    - "**/node_modules/**"
+    - ".venv-datagen/**"
+  include:
+    - "pipeline/**"
+    - "ml/**"
+    - "src/**"
+    - "genie/**"
+    - "app/dist/**"
+    - "app/client/dist/**"
+
+variables:
+  app_service_principal:
+    description: "App service principal (gets CAN_QUERY on the triage endpoint)"
+    default: "9bb78f61-b6ca-450c-98d2-c63f2e68a780"
+  triage_endpoint_name:
+    description: "Model Serving endpoint for real-time triage"
+    default: "kih-triage-classifier"
+  catalog:
+    description: "Unity Catalog for demo resources"
+    default: "proserv"
+  schema:
+    description: "Schema within the catalog"
+    default: "knowledge_intelligence_hub"
+  warehouse_id:
+    description: "SQL Warehouse ID (Genie space, metric view, AI Functions, app)"
+    default: "d9cffc17706c30bc"
+
+  # ── Databricks App + Lakebase ──
+  app_name:
+    description: "Workspace app name (unique per workspace)"
+    default: "knowledge-intelligence-hub"
+  genie_space_id:
+    description: "Genie Space ID bound into the app (run deploy_genie to mint a fresh one per target)"
+    default: "01f1d473be131496bbd518db2d9a2e84"
+  vs_endpoint_name:
+    description: "Vector Search endpoint name for semantic discovery"
+    default: "kih-vs"
+  # Lakebase: created out-of-band by app/scripts/lakebase_setup_db.sh (see
+  # dab_instructions.md). v2 uses its OWN dedicated project/db so it never
+  # writes into the current demo's Lakebase.
+  lakebase_project_id:
+    description: "Lakebase project id"
+    default: "knowledge-intelligence-hub"
+  lakebase_branch_id:
+    description: "Lakebase branch"
+    default: "production"
+  lakebase_database_id:
+    description: "Lakebase database resource id (db- + db name, underscores → hyphens)"
+    default: "db-knowledge-intelligence-hub"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    resources:
+      pipelines:
+        firm_knowledge_pipeline:
+          development: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    # Shared root path is intentional for a demo bundle any internal user can
+    # deploy; acknowledge the shared write access explicitly.
+    permissions:
+      - level: CAN_MANAGE
+        group_name: "users"
+    resources:
+      pipelines:
+        firm_knowledge_pipeline:
+          development: false
+
+# ============================================================================
+# RESOURCES
+# ============================================================================
+resources:
+  # NOTE: the schema + raw_data volume are pre-created by data_generation/generate_data.py
+  # (which holds the synthetic parquet), so they are intentionally NOT bundle-managed here.
+  # This also avoids dev-mode name prefixing and the UC "users" group-grant (not an
+  # account-level principal in this workspace).
+
+  # --------------------------------------------------------------------------
+  # SDP pipeline — Bronze → Silver → Gold (raw .sql files)
+  # --------------------------------------------------------------------------
+  pipelines:
+    firm_knowledge_pipeline:
+      name: "[${bundle.target}] Meridian Firm Knowledge v2"
+      catalog: ${var.catalog}
+      target: ${var.schema}
+      libraries:
+        - file:
+            path: ./pipeline/01_bronze.sql
+        - file:
+            path: ./pipeline/02_silver.sql
+        - file:
+            path: ./pipeline/03_gold.sql
+      serverless: true
+      continuous: false
+      channel: current
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+
+  # --------------------------------------------------------------------------
+  # Setup workflow — pipeline → metric view → ML train/score → Genie space
+  # (synthetic data is generated locally first; see dab_instructions.md)
+  # --------------------------------------------------------------------------
+  jobs:
+    firm_knowledge_setup:
+      name: "[${bundle.target}] Firm Knowledge Setup v2"
+      description: "Runs the pipeline, builds the metric view, trains the triage model, and deploys the Genie space."
+
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.firm_knowledge_pipeline.id}
+
+        - task_key: create_metric_view
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ./src/deploy/create_metric_view.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              warehouse_id: ${var.warehouse_id}
+          environment_key: sdk_latest
+
+        - task_key: train_triage_model
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ./ml/triage_train_score.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              endpoint_name: ${var.triage_endpoint_name}
+              app_sp: ${var.app_service_principal}
+          environment_key: ml_env
+
+        - task_key: deploy_genie
+          depends_on:
+            - task_key: create_metric_view
+            - task_key: train_triage_model
+          notebook_task:
+            notebook_path: ./src/deploy/deploy_genie.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              warehouse_id: ${var.warehouse_id}
+          environment_key: sdk_latest
+
+        - task_key: deploy_vector_search
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ./src/deploy/deploy_vector_search.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              endpoint_name: ${var.vs_endpoint_name}
+          environment_key: vs_env
+
+      environments:
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"
+        - environment_key: vs_env
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-vectorsearch"
+              - "databricks-sdk>=0.114.0"
+        - environment_key: ml_env
+          spec:
+            client: "4"
+            dependencies:
+              - "xgboost"
+              - "optuna"
+              - "scikit-learn"
+              - "mlflow>=2.20"
+              - "databricks-sdk>=0.114.0"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+
+    # ------------------------------------------------------------------------
+    # Continuous improvement — retrain the triage model weekly on human-confirmed
+    # labels (triage_labels), promote only if at least as safe, redeploy the
+    # real-time endpoint. Does NOT touch the pipeline, Genie or Vector Search.
+    # ------------------------------------------------------------------------
+    triage_retrain:
+      name: "[${bundle.target}] Triage model retrain (weekly)"
+      description: "Retrains the sanitization triage classifier on approved labels from the app, gates promotion on dual-review recall, and updates the serving endpoint."
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * SUN"   # Sundays 06:00 UTC
+        timezone_id: "UTC"
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: retrain_triage_model
+          notebook_task:
+            notebook_path: ./ml/triage_train_score.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              endpoint_name: ${var.triage_endpoint_name}
+              app_sp: ${var.app_service_principal}
+          environment_key: ml_env
+      environments:
+        - environment_key: ml_env
+          spec:
+            client: "4"
+            dependencies:
+              - "xgboost"
+              - "optuna"
+              - "scikit-learn"
+              - "mlflow>=2.20"
+              - "databricks-sdk>=0.114.0"
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+
+    # ------------------------------------------------------------------------
+    # Sanitization quality / validation — DQ on detected entities, redaction
+    # coverage + leakage proxy (primary vs 2nd-pass), and VS index self-heal.
+    # Schedule is PAUSED by default (no recurring demo cost); unpause to run nightly.
+    # ------------------------------------------------------------------------
+    firm_knowledge_sanitization_validation:
+      name: "[${bundle.target}] Firm Knowledge Sanitization Validation"
+      description: "Validates detected-entity DQ, logs sanitization-quality/leakage metrics, and keeps the Discover VS index converged."
+
+      schedule:
+        quartz_cron_expression: "0 0 8 * * ?"   # 08:00 daily
+        timezone_id: "UTC"
+        pause_status: PAUSED
+
+      tasks:
+        - task_key: validate_entities
+          notebook_task:
+            notebook_path: ./src/validate/validate_entities.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+          environment_key: sdk_latest
+
+        - task_key: coverage_metrics
+          depends_on:
+            - task_key: validate_entities
+          notebook_task:
+            notebook_path: ./src/measure/coverage_metrics.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+          environment_key: sdk_latest
+
+        - task_key: validate_vs_sync
+          notebook_task:
+            notebook_path: ./src/validate/validate_vs_sync.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              endpoint_name: ${var.vs_endpoint_name}
+          environment_key: vs_env
+
+      environments:
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"
+        - environment_key: vs_env
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-vectorsearch"
+              - "databricks-sdk>=0.114.0"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+
+  # --------------------------------------------------------------------------
+  # Databricks App — Firm Knowledge Copilot
+  # Lakebase project/branch/endpoint/database are created out-of-band by
+  # app/scripts/lakebase_setup_db.sh (no postgres_* resources here).
+  # --------------------------------------------------------------------------
+  apps:
+    firm_knowledge_app:
+      name: ${var.app_name}
+      description: "Firm Knowledge Copilot — sanitize, discover, enrich, measure. Powered by Genie + SQL warehouse + Lakebase."
+      source_code_path: ./app
+
+      lifecycle:
+        prevent_destroy: true
+
+      # On-behalf-of-user OAuth scopes the app may request. Without these the
+      # forwarded user token (x-forwarded-access-token) defaults to only the
+      # iam.* identity scopes, so any OBO call to model serving 403s with
+      # "Provided OAuth token does not have required scopes: model-serving".
+      # The agent + MAS + sanitize AI functions call /serving-endpoints/* (→
+      # `model-serving`), and the ask_genie tool calls the Genie API (→ `genie`,
+      # which runs SQL on a warehouse → `sql`). Use the current short scope
+      # names; the iam.* defaults are auto-assigned and must not be listed.
+      user_api_scopes:
+        - model-serving
+        - genie
+        - sql
+
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+
+
+        - name: genie-space
+          genie_space:
+            name: "Meridian Firm Knowledge v2 — Leadership Analytics"
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: postgres
+          postgres:
+            branch: projects/${var.lakebase_project_id}/branches/${var.lakebase_branch_id}
+            database: projects/${var.lakebase_project_id}/branches/${var.lakebase_branch_id}/databases/${var.lakebase_database_id}
+            permission: CAN_CONNECT_AND_CREATE

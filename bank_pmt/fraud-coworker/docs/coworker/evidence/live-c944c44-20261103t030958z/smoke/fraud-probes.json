@@ -1,0 +1,22 @@
+{
+  "comparison.hero_segments": {
+    "detail": "status 200, hero ['T3MXTRV', 'T3OXTRV', 'T3PXTRV'], 288 segment rows",
+    "passed": true
+  },
+  "me.data_mode": {
+    "detail": "status 200, data_mode live",
+    "passed": true
+  },
+  "proposals.hashed": {
+    "detail": "status 200, 1 proposals",
+    "passed": true
+  },
+  "scoring.ready": {
+    "detail": "state READY",
+    "passed": true
+  },
+  "source_matrix.t4": {
+    "detail": "status 200, source fraud_ops.t4_source_matrix, 32 rows, winners in 3 of 3 hero segments",
+    "passed": true
+  }
+}

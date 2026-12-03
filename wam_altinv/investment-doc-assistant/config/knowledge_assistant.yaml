@@ -1,0 +1,32 @@
+# Knowledge Assistant Configuration
+# This documents the agent setup for reproducibility
+
+name: loan_knowledge_assistant
+description: RAG-based assistant for distressed credit document analysis
+
+# LLM Configuration
+model: databricks-meta-llama-3-1-405b-instruct  # or best available model
+
+# Knowledge Sources
+knowledge_sources:
+  - type: vector_search_index
+    # Note: Users should replace with their catalog/schema names
+    index: ${CATALOG}.${SCHEMA}.loan_chunks_index
+    doc_uri_column: source_file
+    text_column: chunk_text
+    name: loan_documents
+    description: |
+      Loan documents including credit agreements, amendments, and financial 
+      covenants for distressed credit analysis. Contains sections about interest 
+      rates, leverage ratios, maturity dates, lender information, and covenant 
+      terms. Includes both original agreements and subsequent amendments with dates.
+
+# Instructions are stored in system_prompt.txt
+instructions_file: config/system_prompt.txt
+
+# Notes for reproduction:
+# 1. Create Vector Search Index first (Component 2)
+# 2. Use Databricks UI: Agents → Agent Bricks → Knowledge Assistant
+# 3. Configure knowledge source with above settings
+# 4. Paste instructions from system_prompt.txt
+# 5. Deploy agent and copy endpoint URL to .env

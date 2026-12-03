@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal stub for the IC-ISM (Intelligence Community security-marking) namespace.
+     The full IC-ISM schema is a 17-file DoD classification-markup tree ORTHOGONAL to SAR content;
+     the FinCEN base schema references only these 3 constructs, for optional classification attributes
+     on the batch envelope. Stubbing them keeps 100% of the real FinCEN BSA/SAR schema intact while
+     avoiding a security-marking dependency that has nothing to do with AML filing structure. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ism="urn:us:gov:ic:ism"
+  targetNamespace="urn:us:gov:ic:ism" elementFormDefault="qualified" attributeFormDefault="qualified">
+  <xsd:attributeGroup name="ISMRootNodeAttributeOptionGroup">
+    <xsd:attribute name="DESVersion" type="xsd:string" use="optional"/>
+  </xsd:attributeGroup>
+  <xsd:attributeGroup name="ResourceNodeAttributeOptionGroup">
+    <xsd:attribute name="classification" type="xsd:string" use="optional"/>
+    <xsd:attribute name="ownerProducer" type="xsd:string" use="optional"/>
+  </xsd:attributeGroup>
+  <xsd:element name="Notice" type="xsd:string"/>
+</xsd:schema>

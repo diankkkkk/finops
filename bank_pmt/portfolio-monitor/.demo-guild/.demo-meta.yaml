@@ -1,0 +1,64 @@
+name: portfolio-monitor
+title: Private Equity Portfolio Monitor — Databricks Lakehouse Demo
+tagline: Platform demo for buy side capital markets firms
+description: A fully deployed private equity portfolio monitoring platform built on
+  Databricks, demonstrating medallion lakehouse ingestion from 8 source systems, AI-powered
+  extraction of KPIs and covenants from 210 quarterly PDF packages, ML credit-risk
+  early warning, a multi-agent supervisor, and a React/FastAPI Databricks App — all
+  governed by Unity Catalog. The demo shows how covenant breaches are detected automatically
+  within hours of data landing, replacing days of manual analyst work.
+sub_industry: wam_altinv
+use_cases:
+- Portfolio Monitoring
+- Document Intelligence
+- Credit Risk Early Warning
+- Covenant Compliance Automation
+- Legacy Data Warehouse Modernization
+databricks_features:
+- Data Engineering (Lakeflow)
+- Lakebase
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Machine Learning (MLflow)
+- Unity Catalog (Governance)
+personas:
+- Portfolio Monitoring Analyst
+- PE Credit Manager
+- Head of Data / Data Engineering
+- Quantitative Analyst
+- Chief Investment Officer
+business_value: 'PE credit firms spend 2+ analyst-days per quarter manually re-keying
+  KPIs from PDF reporting packages into spreadsheets, causing covenant breaches to
+  go undetected until quarterly review meetings. This demo shows that pain eliminated:
+  210 PDFs parsed automatically with AI functions, covenant headroom monitored continuously
+  with SQL alerts firing within the hour data lands, and an ML model flagging deterioration
+  risk a quarter before breach — all from a single governed Databricks platform replacing
+  two legacy Oracle data warehouses.'
+data: Synthetic but realistically-shaped data from 8 simulated PE source systems (SEI
+  fund accounting, Bloomberg reference/pricing, Charles River positions/orders/compliance,
+  GoldenSource securities master, Addepar portfolios, Salesforce CRM) plus 210 generated
+  quarterly PDF packages (financial statements, compliance certificates, management
+  letters, credit agreements, investment memos) and two legacy data warehouse tables
+  for Lakehouse Federation. All data is generated locally via Python scripts and uploaded
+  to Unity Catalog Volumes.
+architecture: Parquet files and PDFs land in Unity Catalog Volumes; Auto Loader streams
+  14 bronze tables via a Lakeflow Declarative Pipeline; silver layer applies SCD Type
+  2, cross-source enrichment (GoldenSource as canonical join hub), and quality expectations;
+  gold layer produces 9 materialized views powering the app. AI functions (ai_parse_document,
+  ai_extract, ai_classify, ai_gen) run inside the pipeline for document intelligence.
+  A LightGBM credit-risk model is trained with MLflow, registered in Unity Catalog,
+  and served via a scale-to-zero Model Serving endpoint. A LangGraph supervisor agent
+  routes queries between a Genie Space (NL-to-SQL over gold tables) and document search.
+  A React + FastAPI Databricks App with 9 tabs surfaces all analytics. Lakehouse Federation
+  connects two legacy PostgreSQL (Lakebase) tables. SQL Alerts fire on covenant breach,
+  headroom compression, low extraction confidence, and high risk scores. Unity Catalog
+  enforces lineage, column masking, and access control throughout.
+builders:
+- name: George Theodosopoulos
+  handle: george.theodosopoulos@databricks.com
+owner: george.theodosopoulos@databricks.com
+repo_url: https://github.com/databricks-field-eng/portfoliomonitordemo
+app_url: ''
+dbdemos_tracker_id: fins-portfolio-monitor

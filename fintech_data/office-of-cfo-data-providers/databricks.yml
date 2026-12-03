@@ -1,0 +1,33 @@
+bundle:
+  name: beacon-cfo-pulse
+  # Direct deployment engine (required for genie_space resources; default for CLI >= 1.3.0).
+  engine: direct
+
+variables:
+  catalog:
+    default: fintech_data
+  bronze_schema:
+    default: office_of_cfo_data_providers
+  silver_schema:
+    default: office_of_cfo_data_providers
+  gold_schema:
+    default: office_of_cfo_data_providers
+  audit_schema:
+    default: office_of_cfo_data_providers
+  warehouse_id:
+    default: d5080ca821238922
+  lakebase_instance_name:
+    default: beacon-cfo-pulse-db
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # Workspace host is intentionally NOT hardcoded here. Provide it per environment via your
+    # Databricks CLI profile (`--profile <name>` / DATABRICKS_CONFIG_PROFILE) or the DATABRICKS_HOST
+    # env var, e.g.  databricks bundle deploy --profile <your-workspace-profile>
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

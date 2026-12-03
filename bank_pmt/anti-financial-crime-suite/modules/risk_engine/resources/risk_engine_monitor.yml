@@ -1,0 +1,37 @@
+# AFC Suite — Risk Engine model monitoring, declared NATIVELY as a DABs quality_monitor
+# resource (not an SDK notebook — the platform manages create/update/refresh + dashboard). An
+# InferenceLog monitor on gold.customer_risk_profiles: the platform computes score-distribution DRIFT
+# (PSI/KS/JS/χ²), per-slice FAIRNESS (via slicing_exprs on residence/segment/PEP — geography is a
+# nationality proxy, MONITORED not scored), and CALIBRATION/classification metrics (when a label
+# column has realized outcomes) — native platform metrics, not hand-rolled statistics. Metric tables
+# (<table>_profile_metrics / _drift_metrics) + a dashboard land in the `audit` schema.
+#
+# The source table (gold.customer_risk_profiles) must exist first (afc_data_model_setup) and hold champion
+# scores (afc_risk_engine_batch) before the first refresh produces meaningful metrics.
+resources:
+  quality_monitors:
+    afc_risk_engine_monitor:
+      table_name: ${var.catalog}.gold.customer_risk_profiles
+      output_schema_name: ${var.catalog}.audit
+      assets_dir: /Workspace/Shared/lakehouse_monitoring/${var.catalog}/customer_risk_profiles
+      # Fairness / disparate-impact slices — the population cuts a supervisor asks about. Geography
+      # (residence) is a legitimate factor but a nationality proxy: monitored here, never a scoring input.
+      slicing_exprs:
+        - country_of_residence_scored
+        - segment_scored
+        - pep_status_scored
+      inference_log:
+        # customer_risk_profiles IS an inference log: one row per (re)score.
+        timestamp_col: scored_at
+        granularities: ["1 day"]
+        model_id_col: scoring_model_version
+        prediction_col: risk_classification
+        problem_type: PROBLEM_TYPE_CLASSIFICATION
+        # label_col OMITTED in v1 — no realized outcomes yet. Drift + fairness need no labels;
+        # calibration/accuracy light up when a labelled column is added (the deferred back-test gate).
+      schedule:
+        # Refresh cadence. NOTE: this Databricks TF provider marks schedule.pause_status read-only for
+        # quality_monitors (it cannot be declared here), so the monitor ships on this cadence rather
+        # than paused; pause via the API/UI if the model isn't live yet. Off :00/:30.
+        quartz_cron_expression: "0 17 3 * * ?"
+        timezone_id: UTC

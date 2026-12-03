@@ -1,0 +1,39 @@
+// Archived from server/routes/config.ts (GET /api/warehouse — no client caller)
+
+  // GET /api/warehouse — name + state for the warehouse the analytics
+  // plugin uses. Cached for 30s: the ID never changes at runtime but
+  // `state` (RUNNING / STOPPED / STARTING) does, so a forever-cache would
+  // lie after a warehouse pause/resume mid-session.
+  const WAREHOUSE_CACHE_TTL_MS = 30_000;
+  let warehouseCache:
+    | { id: string; name: string; state: string; expiresAt: number }
+    | null = null;
+  app.get('/api/warehouse', async (_req, res) => {
+    const id = process.env.DATABRICKS_WAREHOUSE_ID;
+    if (!id) {
+      res.json({ id: null, name: null, state: null });
+      return;
+    }
+    const now = Date.now();
+    if (
+      warehouseCache &&
+      warehouseCache.id === id &&
+      warehouseCache.expiresAt > now
+    ) {
+      const { expiresAt: _e, ...payload } = warehouseCache;
+      void _e;
+      res.json(payload);
+      return;
+    }
+    const { client } = getExecutionContext();
+    const w = await client.warehouses.get({ id });
+    warehouseCache = {
+      id,
+      name: w.name ?? id,
+      state: (w.state as string | undefined) ?? 'UNKNOWN',
+      expiresAt: now + WAREHOUSE_CACHE_TTL_MS,
+    };
+    const { expiresAt: _e, ...payload } = warehouseCache;
+    void _e;
+    res.json(payload);
+  });

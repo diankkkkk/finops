@@ -1,0 +1,41 @@
+# AFC Suite — Risk Engine: batch-score the world, then verify (fail-loud gate).
+# Scores every seeded customer into gold.customer_risk_profiles (append-only), then runs the
+# fail-loud verification (valid tiers, pinned recipe, residual formula, append-only re-score,
+# fail-closed on a missing country tier). Run after afc_data_model_setup + afc_synthetic_seed + afc_data_model_seed_reference. A red verify
+# task means a broken engine — same convention as the seed job's final validate.
+resources:
+  jobs:
+    afc_risk_engine_batch:
+      name: "[${bundle.target}] AFC Suite — Risk Engine batch score + verify"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+
+      environments:
+        - environment_key: risk_env
+          spec:
+            client: "5"
+            dependencies:
+              # afc-risk-engine + afc-agent-framework wheels (DABs artifacts:) provide the
+              # risk_engine + agent_framework packages the notebooks import — no sys.path shim.
+              # Paths are relative to this yaml's dir (modules/risk_engine/resources/).
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+
+      tasks:
+        - task_key: batch_score
+          notebook_task:
+            notebook_path: ../notebooks/batch_score.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}"}
+          environment_key: risk_env
+
+        - task_key: verify
+          depends_on: [{task_key: batch_score}]
+          notebook_task:
+            notebook_path: ../notebooks/verify.py
+            base_parameters: {catalog: "{{job.parameters.catalog}}"}
+          environment_key: risk_env

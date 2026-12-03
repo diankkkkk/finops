@@ -1,0 +1,4 @@
+fastapi==0.141.1
+uvicorn==0.52.4
+pyyaml==6.0.3
+dbdemos-tracker==0.1.11

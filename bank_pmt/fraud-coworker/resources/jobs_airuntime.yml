@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    train_xgb_airuntime:
+      name: fraud-demo train_xgb_airuntime
+      max_concurrent_runs: 1
+      timeout_seconds: 2700
+      environments:
+        - environment_key: training
+          spec:
+            environment_version: "5"
+            dependencies:
+              - databricks-sdk==0.154.0
+              - xgboost==3.4.1
+              - pyyaml==6.0.3
+              - ray[default]==2.56.1
+      tasks:
+        - task_key: train_xgb_airuntime
+          environment_key: training
+          ai_runtime_task:
+            experiment: fraud-demo-airuntime-spike
+            # The deployed commit reaches the trainer through the run name: AI Runtime sets no GIT_SHA and its
+            # deployment spec takes no env or args (train_xgb_air.resolve_git_sha).
+            mlflow_run: train-xgb-${bundle.git.commit}
+            code_source_path: ./dist/air_training_code.tgz
+            deployments:
+              - command_path: ${workspace.file_path}/scripts/run_xgb_air.sh
+                compute:
+                  accelerator_type: GPU_1xA10
+                  accelerator_count: 1
+      tags:
+        project: fraud-false-decline-demo

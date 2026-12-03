@@ -1,0 +1,68 @@
+{
+  "_note": "Export of the CFO Treasury Command Center Genie space. Restore via PATCH /api/2.0/genie/spaces/{space_id} with title, warehouse_id and serialized_space (re-stringified); data_sources.tables must stay sorted by identifier.",
+  "exported_at": "2026-08-03T20:15:17Z",
+  "title": "CFO Treasury Command Center",
+  "warehouse_id": "d5080ca821238922",
+  "serialized_space": {
+    "version": 2,
+    "data_sources": {
+      "tables": [
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.alco_decisions"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.alco_limits"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.ccar_projection"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.deposit_balances_daily"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.deposit_relationship_flows"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.deposit_stability"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.fed_settlement_events"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.funding_mix"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.hedge_positions"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.liquidity_metrics_daily"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.loan_portfolio"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.nii_sensitivity"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.reg_capital_metrics"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.rwa_by_type"
+        },
+        {
+          "identifier": "bank_pmt.cfo_banking_treasury.top_depositors"
+        }
+      ]
+    },
+    "instructions": {
+      "text_instructions": [
+        {
+          "id": "9b4dd02f556c4c1b8a1d5db4f30eb051",
+          "content": [
+            "This space answers treasury questions for Databank, a ~$70B US super-regional bank. Use reg_capital_metrics for headline ratios: LCR (130.9%), NSFR (114.5%), CET1 (13.9%), Tier 1, Total Capital, Leverage, RWA density, uninsured deposit % (40.6% vs the 40% policy ceiling), HQLA ($13.8B), NIM (3.27%), NII ($2.06B). All balances are in $ billions; ratios in percent. loan_portfolio = loans by type; rwa_by_type = risk-weighted assets; ccar_projection = 9-quarter CET1 by supervisory scenario (Baseline / Adverse / Severely Adverse - the severely-adverse trough is 9.9% in Q5); alco_limits = limit utilization with RAG status and owner; funding_mix = funding sources; nii_sensitivity = 12M NII by rate shock (the book is asset-sensitive: rate cuts reduce NII); deposit_stability = insured/uninsured/core mix. top_depositors = the 20 largest institutional depositor relationships (~1% of total deposits; balance_m is in $ millions) with the rate we pay vs the market benchmark for the same product. 'Overpriced relative to market' means spread_vs_market_bps > 0 (rate_paid_pct above market_benchmark_pct). Exactly three relationships are overpriced and rotating out - Meridian Health Systems, Cascade Freight & Logistics, Harbor Point Capital - the same three flagged by the uninsured-deposit alert and covered by the ALCO retention-pricing decision. When asked 'where is CET1 headed', use ccar_projection and highlight the Severely Adverse trough. Report the latest row from reg_capital_metrics for current ratios.History and story tables: deposit_balances_daily holds 90 days of daily deposit closes (total/insured/uninsured $B, uninsured_pct, and the 40% policy ceiling as uninsured_ceiling_pct). For questions like 'when did we cross the ceiling' or 'when did uninsured deposits breach 40%', answer with MIN(as_of_date) WHERE uninsured_pct >= uninsured_ceiling_pct and describe the path (it crept up over the prior three weeks, driven by the three rotating-out relationships). liquidity_metrics_daily holds 90 days of LCR / NSFR / HQLA closes for trend questions. fed_settlement_events is today's real-time settlement stream on the Fed master account (Fedwire / FedNow / RTP / ACH); its row count equals the Command Center 'events today' counter, per-rail counts and gross values match the payment-rails panel, and the latest row is the last settlement event; use it for 'largest wires today' or 'volume by rail'. deposit_relationship_flows holds 8 weeks of net deposit flows per top-20 relationship (latest week_ending equals top_depositors.wow_change_m) \u2014 use it for 'who is driving the uninsured increase / who is leaving'. hedge_positions is the interest-rate hedge book, including the $1.5B 5Y received-fixed overlay (trades SWP-2201/02/03, decision DEC-118). alco_decisions is the governance decision log \u2014 DEC-117 is the retention-pricing action on Meridian Health Systems, Cascade Freight & Logistics and Harbor Point Capital, taken in response to the uninsured ceiling breach. All dollar amounts in *_b columns are $ billions and *_m columns are $ millions.Per-tab demo questions and how to answer them: 'What defends NIM if the Fed starts cutting?' -> hedge_positions: the $1.5B 5Y received-fixed swap overlay (SWP-2201/02/03, approved today as DEC-118) plus the purchased 3.50% SOFR floor (FLR-2105); the book is asset-sensitive so cuts reduce NII (see nii_sensitivity: about -$0.08B per -100bp). 'What is the binding liquidity constraint right now?' -> alco_limits: the binding constraint is the uninsured-deposit ceiling - 40.6% against the 40% board ceiling, 102% utilization, status breach, owned by the Head of Liquidity; LCR (130.9%) and NSFR (114.5%) are comfortably above their 100% floors, so they do not bind. 'Are we CCAR-safe under severely adverse?' -> ccar_projection: the Severely Adverse CET1 trough is 9.9% in Q5 versus the 7.0% regulatory minimum including buffers - yes, about 290bp of headroom at the trough; current CET1 is 13.9%. 'Summarize this quarter for the board' -> combine reg_capital_metrics (LCR 130.9%, NSFR 114.5%, CET1 13.9% - all above floors), alco_limits (one breach: uninsured deposits 40.6% vs the 40% ceiling; deposit beta near-limit at 92%), and alco_decisions (retention pricing on the three rotating-out relationships DEC-117; $1.5B received-fixed overlay DEC-118); NII $2.06B is tracking ~$50M under plan on faster deposit-beta repricing."
+          ]
+        }
+      ]
+    }
+  }
+}

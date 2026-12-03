@@ -1,0 +1,59 @@
+name: research-demand-intelligence
+title: Investment Research & Demand Intelligence Workspace
+tagline: See the whole book. Then ask it anything.
+description: A governed, model-agnostic AI workspace that turns a firm's executed
+  trading flow and public SEC filings into forward demand signals, ranked cross-sell
+  opportunities, and citation-grounded research notes. It features a natural-language
+  research agent, a Brief Studio for persisting governed demand briefs to Unity Catalog,
+  and side-by-side Unity Catalog governance demonstration with real column masking
+  and row-level filtering.
+sub_industry: wam_altinv
+use_cases:
+- Demand & flow intelligence
+- Cross-sell whitespace identification
+- AI-generated research notes and outreach drafts
+- Natural language analytics over trade data
+- Unity Catalog governance demonstration
+databricks_features:
+- Databricks Apps
+- AI/BI Genie
+- Mosaic AI / GenAI
+- Model Serving
+- Vector Search
+- Unity Catalog (Governance)
+- Delta Lake
+- Machine Learning (MLflow)
+personas:
+- Research Analyst
+- Coverage Rep / Relationship Manager
+- Chief Data Officer
+- Sales Leadership
+- Trading Desk Head
+business_value: Research and coverage teams sit on executed client flow data but rarely
+  convert it into forward signal—demand shifts go unnoticed, cross-sell whitespace
+  is invisible, and research notes take hours to draft. This demo delivers a rolling
+  90-day demand picture with AI-forecast curves, AI-ranked cross-sell opportunities
+  with propensity scores and estimated dollar opportunity, and first-draft research
+  notes grounded in SEC filings in seconds, all governed end-to-end by Unity Catalog.
+data: Synthetic UDP-style executed client flow star schema (trades, positions, revenue,
+  account, instrument, and exchange dimensions); real SEC 10-K and 10-Q filings downloaded
+  from EDGAR and chunked for vector retrieval; AI-derived tables including demand
+  forecasts, cross-sell propensity scores, and coverage scorecards; house-style research
+  note examples used for tone steering.
+architecture: A Databricks Asset Bundle deploys a React and FastAPI Databricks App
+  alongside two serverless Lakeflow jobs. The app queries a serverless SQL warehouse
+  over a Unity Catalog medallion lakehouse. SEC filings are chunked and indexed in
+  Vector Search for citation-grounded retrieval. AI Functions run ai_query, ai_analyze_sentiment,
+  and ai_forecast in SQL to produce scorecards and demand forecasts. Live note and
+  brief generation routes through any allowlisted Model Serving endpoint via AI Gateway.
+  An AI/BI Genie space over the flow star schema powers natural-language analytics.
+  Unity Catalog enforces column masking and row-level filtering for the governance
+  demonstration. Governed briefs are persisted as markdown files to a Unity Catalog
+  Volume and catalogued in a brief_library table.
+builders:
+- name: Ray Rosalez
+  handle: ray.rosalez@databricks.com
+owner: ray.rosalez@databricks.com
+repo_url: https://github.com/databricks-field-eng/market-intelligence
+app_url: ''
+dbdemos_tracker_id: fins-research-demand-intelligence

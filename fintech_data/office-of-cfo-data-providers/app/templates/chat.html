@@ -1,0 +1,53 @@
+{% extends "_layout.html" %}
+{% block title %}Conversation · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}AI{% endblock %}
+{% block scene_title %}Conversation · Genie{% endblock %}
+{% block scene_sub %}Ask any of three governed Genie spaces · Each answer ships the SQL it ran + the data it returned{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[calc(100vh-180px)]">
+  <!-- Space selector + history -->
+  <aside class="panel p-4 flex flex-col gap-4 lg:col-span-1">
+    <div>
+      <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">Genie space</div>
+      <div class="space-y-2" id="space-picker">
+        <button data-space="product_pl" class="space-btn w-full text-left px-3 py-2 rounded-lg border border-db-border">
+          <div class="font-bold text-sm">Product P&amp;L</div>
+          <div class="text-[11px] text-db-text-muted">Margin, vendor cost, product economics</div>
+        </button>
+        <button data-space="usage" class="space-btn w-full text-left px-3 py-2 rounded-lg border border-db-border">
+          <div class="font-bold text-sm">Usage &amp; Leakage</div>
+          <div class="text-[11px] text-db-text-muted">Entitlement, overage, ML anomalies</div>
+        </button>
+        <button data-space="renewal" class="space-btn w-full text-left px-3 py-2 rounded-lg border border-db-border">
+          <div class="font-bold text-sm">Renewal Strategy</div>
+          <div class="text-[11px] text-db-text-muted">Profitability, propensity, actions</div>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto">
+      <div class="text-[10px] uppercase tracking-widest text-db-text-muted mb-2">Suggested questions</div>
+      <div id="suggestions" class="space-y-2"></div>
+    </div>
+  </aside>
+
+  <!-- Conversation -->
+  <section class="panel flex flex-col lg:col-span-3 min-h-0">
+    <div id="chat-stream" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <div class="text-center text-db-text-muted text-sm py-12">
+        Pick a Genie space and ask a question — your conversation will appear here.
+      </div>
+    </div>
+    <div class="border-t border-db-border p-4 flex gap-2">
+      <input id="chat-input" type="text" class="flex-1 bg-db-navy border border-db-border-strong rounded px-4 py-3 text-sm focus:outline-none focus:border-beacon-gold"
+             placeholder="Ask Genie…" />
+      <button id="chat-send" class="bg-beacon-gold hover:bg-beacon-gold-soft text-db-navy-deep px-5 py-3 rounded text-sm font-bold tracking-wide">Send</button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>const INITIAL_SPACE = "{{ initial_space }}";</script>
+<script src="/static/chat.js"></script>
+{% endblock %}

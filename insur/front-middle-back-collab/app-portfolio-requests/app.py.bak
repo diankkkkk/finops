@@ -1,0 +1,2742 @@
+from flask import Flask, render_template, request, jsonify, send_file, abort
+from dotenv import load_dotenv
+import os
+import logging
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.serving import ChatMessage, ChatMessageRole
+from databricks.sdk.config import Config
+from datetime import datetime
+import copy
+import json
+from io import BytesIO
+import time
+import pandas as pd
+
+# Note: PDF generation and document analyzer functionality 
+# can be added back if needed with appropriate dependencies
+
+# Initialize Flask app
+app = Flask(__name__, static_url_path='/static', static_folder='static')
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Ensure static directory exists
+os.makedirs('static/images', exist_ok=True)
+
+# Pull Environment Variables
+load_dotenv()
+databricks_host = "https://e2-demo-west.cloud.databricks.com"
+
+# Get the environment variables
+ENVIRONMENT = os.getenv("ENV", "prod")  # Default to 'prod' if ENV is not set
+DATABRICKS_CLI_PROFILE = os.getenv("DATABRICKS_CLI_PROFILE", "DEFAULT")
+
+# Initialize WorkspaceClient appropriately for the environment
+config: Config = None
+workspace_client: WorkspaceClient = None
+current_user = None
+if ENVIRONMENT == "dev":
+    config = Config(profile=DATABRICKS_CLI_PROFILE)
+    workspace_client = WorkspaceClient(config=config)
+    current_user = workspace_client.current_user.me().as_dict()
+    logger.info(f"Using Databricks host: {config.host}")
+    logger.info(f"Using Databricks profile: {config.profile}")
+else:
+    workspace_client = WorkspaceClient()
+
+# Rename 'w' to 'workspace_client' for consistency
+w = workspace_client
+
+def extract_email(email):
+    if not email:
+        return "Unknown User"
+    try:
+        local_part = email.split('@')[0]
+        first_name, last_name = local_part.split('.')
+        return f"{first_name.capitalize()} {last_name.capitalize()}"
+    except Exception:
+        return local_part
+
+def extract_first_name(email):
+    if not email:
+        return "Unknown"
+    try:
+        local_part = email.split('@')[0]
+        first_name, last_name = local_part.split('.')
+        return f"{first_name.capitalize()}"
+    except Exception:
+        return local_part
+
+# Function to call the model endpoint
+def call_model_endpoint(endpoint_name, messages, max_tokens=300, timeout_minutes=3):
+    chat_messages = [
+        ChatMessage(
+            content=message["content"],
+            role=ChatMessageRole[message["role"].upper()]
+        ) if isinstance(message, dict) else ChatMessage(content=message, role=ChatMessageRole.USER)
+        for message in messages
+    ]
+    response = w.serving_endpoints.query(
+        name=endpoint_name,
+        messages=chat_messages,
+        max_tokens=max_tokens
+    )
+    return response.choices[0].message.content
+
+# Function to run the chain
+def run_chain(question, answer, **kwargs):
+    clean_content = f"Your job is to use this answer: ({answer}). Use it to respond to this question:({question}). If the answer is too long or too much JSON, just read through it and give me a summary of the responses to the best of your ability. For example, just give one row in reasonable English and then stop."
+    messages = [
+        {"role": "system", "content": clean_content},
+        {"role": "user", "content": clean_content}
+    ]
+    response = call_model_endpoint("databricks-meta-llama-3-1-405b-instruct", messages)
+    return response
+
+# Helper functions for life insurance data conversion
+
+def safe_float(value, default=0.0):
+    """Safely convert value to float with default"""
+    try:
+        if isinstance(value, str):
+            # Remove common text patterns
+            value = value.replace('$', '').replace(',', '').replace('%', '')
+        return float(value)
+    except (ValueError, TypeError):
+        return default
+
+def safe_int(value, default=0):
+    """Safely convert value to int with default"""
+    try:
+        return int(safe_float(value, default))
+    except (ValueError, TypeError):
+        return default
+
+
+
+@app.route('/analytics')
+def analytics():
+    """
+    Render the Analytics page with an embedded Databricks dashboard.
+    """
+    app = request.args.get('app', 'va')
+    dashboard_name = 'Underwriting Dashboard 📊' if app == 'va' else 'Long Term Care Incidence'
+    forwarded_user = request.headers.get('X-Forwarded-Preferred-Username')
+    
+    return render_template('analytics.html', 
+                         user=extract_email(forwarded_user),
+                         first_name=extract_first_name(forwarded_user),
+                         dashboard_name=dashboard_name)
+
+@app.route('/api/openai/chat', methods=['POST'])
+def openai_chat():
+    """
+    Handle chat requests using OpenAI's Chat Completion API.
+    """
+    data = request.json  # Get JSON payload from frontend
+    user_message = data.get('question', '')  # User's input message
+
+    if not user_message:
+        return jsonify({"error": "No message provided"}), 400
+    try:
+        ai_message = run_chain(user_message)
+        return jsonify({"content": ai_message})  # Send AI response back to frontend
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/images/<filename>')
+def serve_image(filename):
+    try:
+        # Ensure we have a valid workspace client
+        global w
+        if w is None:
+            w = WorkspaceClient()
+        
+        volume_path = f"/Volumes/demos_genie/dbdemos_fsi_smart_claims/volume_claims/Accidents/images/{filename}"
+        response = w.files.download(volume_path)
+        image_bytes = response.contents.read()
+        
+        # Create response with the image
+        response = send_file(
+            BytesIO(image_bytes),
+            mimetype='image/jpeg',
+            as_attachment=False,
+            download_name=filename
+        )
+        
+        # Add caching headers
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        
+        return response
+        
+    except Exception as e:
+        app.logger.error(f"Error serving image {filename}: {e}")
+        # Try to reconnect workspace client on error
+        try:
+            w = WorkspaceClient()
+        except:
+            pass
+        abort(404)
+
+@app.route('/static/images/<filename>')
+def serve_static_image(filename):
+    try:
+        response = send_file(f'static/images/{filename}', mimetype='image/jpeg')
+        # Add cache control headers
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    except Exception as e:
+        app.logger.error(f"Error serving static image {filename}: {e}")
+        abort(404)
+
+model_payoff = [
+    {
+        "claim_number": "6e593b17-a3c4-47e6-a153-a1efb05e9511",
+        "image_url": "/images/1_Low.jpg",
+        "image_description": "Red vehicle with minor damage to rear bumper corner. Paint damage and small crack visible along panel seam.",
+        "witness_report": "Recent damage to rear bumper from parking lot incident. Small crack where panels meet with some paint scratching.",
+        "incident_data": {
+            "date": "2025-03-15 09:30:00",
+            "location": "Chicago, IL",
+            "weather_data": {
+                "conditions": "Clear",
+                "visibility": "Excellent",
+                "road_conditions": "Dry"
+            }
+        }
+    },
+    {
+        "claim_number": "8f47b14c-826f-4d59-9935-b54e9ec7d2fa",
+        "image_url": "/images/2_Medium.jpg",
+        "image_description": "White vehicle with front bumper and headlight assembly damage. Multiple impact points visible with both fresh damage and weathered areas.",
+        "witness_report": "Single incident caused crack near headlight during parking. No previous damage to report.",
+        "incident_data": {
+            "date": "2025-03-20 18:45:00",
+            "location": "Boston, MA",
+            "weather_data": {
+                "conditions": "Heavy Rain",
+                "visibility": "Poor",
+                "road_conditions": "Wet"
+            }
+        }
+    },
+    {
+        "claim_number": "c2e94b24-d19a-4cb9-90c2-7b89e8d38c43",
+        "image_url": "/images/3_High.jpg",
+        "image_description": "White vehicle with extensive side impact damage. Severe deformation of door panel and possible structural frame damage.",
+        "witness_report": "Minor collision while parking. Just scraped against a pole.",
+        "incident_data": {
+            "date": "2025-03-25 22:15:00",
+            "location": "Denver, CO",
+            "weather_data": {
+                "conditions": "Light Snow",
+                "visibility": "Limited",
+                "road_conditions": "Icy"
+            }
+        }
+    }
+]
+
+review_log = []
+comparison_review_log = []
+
+def compute_json_diff(data):
+    discrepancies = []
+    for item in data:
+        weather_data = item["incident_data"]["weather_data"]
+        weather_context = f"AccuWeather historical data for the incident time shows {weather_data['conditions'].lower()} conditions, {weather_data['visibility'].lower()} visibility, and {weather_data['road_conditions'].lower()} road conditions."
+        
+        # Case 1: Pre-existing damage scenario
+        if "minor" in item["image_description"].lower() and "paint damage" in item["image_description"].lower():
+            if "recent" in item["witness_report"].lower():
+                discrepancy = f"<strong>ASSESSMENT NOTE:</strong> The reported damage appears consistent with a minor parking incident. {weather_context} Recommend standard documentation of current damage to establish baseline for future claims."
+                severity = "LOW"
+            else:
+                discrepancy = f"<strong>POTENTIAL DISCREPANCY:</strong> While damage appears minor, timeline of incident requires verification. {weather_context} Detailed photos of all damage areas recommended to document current condition."
+                severity = "LOW"
+                
+        # Case 2: Multiple incidents scenario
+        elif "multiple impact points" in item["image_description"].lower():
+            if "single incident" in item["witness_report"].lower():
+                discrepancy = f"<strong>SIGNIFICANT DISCREPANCY IDENTIFIED:</strong> Photographic evidence shows multiple impact points with varying degrees of wear, suggesting damage from separate incidents. {weather_context} The claim of a single recent incident requires further investigation."
+                severity = "HIGH"
+            else:
+                discrepancy = f"<strong>ASSESSMENT NOTE:</strong> Multiple damage points identified. {weather_context} Detailed documentation needed to separate recent damage from any pre-existing conditions."
+                severity = "MEDIUM"
+                
+        # Case 3: Under-reporting scenario
+        elif "extensive" in item["image_description"].lower() or "severe" in item["image_description"].lower():
+            if "minor" in item["witness_report"].lower():
+                discrepancy = f"<strong>SIGNIFICANT DISCREPANCY IDENTIFIED:</strong> The documented damage indicates a substantial impact inconsistent with a minor collision. {weather_context} While adverse weather conditions were present, the damage pattern suggests an impact speed and force beyond what was reported."
+                severity = "HIGH"
+            else:
+                discrepancy = f"<strong>ASSESSMENT NOTE:</strong> Severe damage documented with consistent reporting. {weather_context} Damage pattern aligns with reported circumstances."
+                severity = "MEDIUM"
+        
+        discrepancies.append(f"{discrepancy.strip()}\n<strong>Severity:</strong> {severity.strip()}")
+    
+    return "".join(discrepancies).strip()
+
+
+# First, define all initial data at the top of the file after imports
+initial_review_log = [
+    {
+        'date': '2025-03-28 15:23:17',
+        'user_name': 'Stephen Hsu',
+        'claim_number': '7d482e31-b4a5-4c8e-9f2b-8e4d2c1a9b3f',
+        'action': 'Model results submitted',
+        'comments': ''
+    },
+    {
+        'date': '2025-04-10 09:24:30',
+        'user_name': 'Suman Misra',
+        'claim_number': '9a3f5d12-e8b7-4f2d-ae6c-1b5c8d4e7a9f',
+        'action': 'Rejected',
+        'comments': 'Review negative payoffs in DBRU'
+    },
+    {
+        'date': '2025-04-11 11:03:43',
+        'user_name': 'Shirly Wang',
+        'claim_number': '5b2e8f4a-c9d6-4e7b-91a3-2f8c5d6e9b4a',
+        'action': 'Model results submitted',
+        'comments': ''
+    }
+]
+
+initial_comparison_review_log = [
+    {
+        'date': '2025-04-22 09:18:43',
+        'user_name': 'Michael Rodriguez',
+        'company': 'Green Earth Landscaping',
+        'policy_number': '102129232',
+        'car_model': 'green_earth',
+        'action': 'Further Investigation',
+        'comments': 'Roof damage assessment shows potential hail damage patterns. Need meteorological report for the claimed date to verify storm activity in the area.'
+    },
+    {
+        'date': '2025-04-20 10:37:28',
+        'user_name': 'Alex Tsourmas',
+        'company': 'Deluxe Hotel',
+        'policy_number': '102129544',
+        'car_model': 'deluxe_hotel',
+        'action': 'Further Investigation',
+        'comments': 'Hotel roof shows extensive storm damage. Requesting detailed contractor estimate and verification of proper building permits for any recent roof work.'
+    },
+    {
+        'date': '2025-04-23 14:52:16',
+        'user_name': 'Jennifer Chang',
+        'company': 'Deluxe Hotel',
+        'policy_number': '102129544',
+        'car_model': 'deluxe_hotel',
+        'action': 'Rejected',
+        'comments': 'Hotel roof damage appears to be from normal wear and tear rather than storm damage. No evidence of acute weather event. Claim denied due to pre-existing condition.'
+    },
+    {
+        'date': '2025-04-21 11:05:37',
+        'user_name': 'David Wilson',
+        'company': 'MedTech Inc',
+        'policy_number': '102129788',
+        'car_model': 'medtech',
+        'action': 'Approved',
+        'comments': 'Laboratory facility storm damage confirmed with weather service data. Roof repairs approved for wind and hail damage. Approved contractor estimate within policy limits.'
+    },
+    {
+        'date': '2025-04-19 08:45:12',
+        'user_name': 'Sarah Chen',
+        'company': 'Green Earth Landscaping',
+        'policy_number': '102129232',
+        'car_model': 'green_earth',
+        'action': 'Approved',
+        'comments': 'Landscaping facility hail damage confirmed. Weather reports support claim timeline. Approved for full roof replacement under policy terms.'
+    },
+    {
+        'date': '2025-04-18 16:30:55',
+        'user_name': 'Tom Baker',
+        'company': 'MedTech Inc',
+        'policy_number': '102129788',
+        'car_model': 'medtech',
+        'action': 'Further Investigation',
+        'comments': 'Laboratory roof damage requires additional assessment. Requesting structural engineer evaluation before proceeding with repairs.'
+    }
+]
+
+# Initialize global variables
+review_log = []
+comparison_review_log = []
+
+# File paths for storing review logs
+APPROVAL_LOG_FILE = 'data/approval_review_log.json'
+COMPARISON_LOG_FILE = 'data/comparison_review_log.json'
+
+# Ensure data directory exists
+os.makedirs('data', exist_ok=True)
+
+def load_review_logs():
+    """Load review logs from JSON files"""
+    global review_log, comparison_review_log
+    
+    # Load approval review log
+    try:
+        with open(APPROVAL_LOG_FILE, 'r') as f:
+            review_log = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        review_log = []
+    
+    # Load comparison review log
+    try:
+        with open(COMPARISON_LOG_FILE, 'r') as f:
+            comparison_review_log = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        comparison_review_log = []
+    
+    # Always ensure initial entries are present at the bottom
+    # For approval review log
+    existing_dates = {entry['date'] for entry in review_log}
+    for entry in initial_review_log:
+        if entry['date'] not in existing_dates:
+            review_log.append(entry)
+    
+    # For comparison review log
+    existing_dates = {entry['date'] for entry in comparison_review_log}
+    for entry in initial_comparison_review_log:
+        if entry['date'] not in existing_dates:
+            comparison_review_log.append(entry)
+    
+    # Save both logs to ensure files exist
+    save_review_logs()
+
+def save_review_logs():
+    """Save review logs to JSON files"""
+    # Save approval review log
+    with open(APPROVAL_LOG_FILE, 'w') as f:
+        json.dump(review_log, f, indent=2)
+    
+    # Save comparison review log
+    with open(COMPARISON_LOG_FILE, 'w') as f:
+        json.dump(comparison_review_log, f, indent=2)
+
+# Load logs when app starts
+load_review_logs()
+
+@app.route('/submit_approval', methods=['POST'])
+def submit_approval():
+    global review_log
+    try:
+        # Get form data
+        comments = request.form.get('comments', '')
+        action = request.form.get('action', '')
+        user_name = request.form.get('user_name', 'Unknown User')
+        claim_number = request.form.get('claim_number', '')
+        
+        # Create new entry
+        new_entry = {
+            'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'user_name': user_name,
+            'claim_number': claim_number,
+            'action': action,
+            'comments': comments
+        }
+        
+        # Add to review log
+        review_log.insert(0, new_entry)
+        save_review_logs()
+        
+        return jsonify({
+            'success': True,
+            'entry': new_entry
+        })
+        
+    except Exception as e:
+        print(f"Error in submit_approval: {str(e)}")  # Debug log
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+# Add company roof comparison data
+car_comparison = [
+    {
+        "model": "green_earth",
+        "name": "Green Earth Landscaping - Main Building",
+        "company": "Green Earth Landscaping",
+        "policy_number": "102129232",
+        "image_url1": "/static/images/green_1.png",
+        "image_url2": "/static/images/green_2.png",
+        "analysis": "AI ANALYSIS: The second image of Green Earth Landscaping's main building roof shows moderate hail damage patterns concentrated on the south-facing slope, including multiple impact marks, granule loss, and exposed mat areas around the gutters, likely from a recent severe weather event; there is no evidence of structural damage to the decking or underlying support, and the flashing appears intact, suggesting no immediate water infiltration concerns—repairs would likely involve partial shingle replacement, gutter realignment, and preventive sealant application, with estimated costs ranging between $4,500–$7,200 depending on contractor rates and whether premium impact-resistant materials are used."
+    },
+    {
+        "model": "deluxe_hotel",
+        "name": "Deluxe Hotel - Main Structure",
+        "company": "Deluxe Hotel",
+        "policy_number": "102129544",
+        "image_url1": "/static/images/hotel_1.png",
+        "image_url2": "/static/images/hotel_2.png",
+        "analysis": "AI ANALYSIS: The second image of Deluxe Hotel's main structure roof reveals significant storm damage compared to the pristine condition in the first: multiple shingles are missing or severely damaged along the ridge line, suggesting substantial wind uplift during a storm event; the north-facing section shows extensive granule loss and several punctures that may have been caused by flying debris, and visible water staining indicates potential interior damage—estimated repair costs could range from $12,000–$18,000 depending on whether structural repairs are needed and whether emergency tarping services were required to prevent further damage."
+    },
+    {
+        "model": "medtech",
+        "name": "MedTech Inc - Laboratory Facility",
+        "company": "MedTech Inc",
+        "policy_number": "102129788",
+        "image_url1": "/static/images/med_1.png",
+        "image_url2": "/static/images/med_2.png",
+        "analysis": "AI ANALYSIS: The second image of MedTech Inc's laboratory facility roof reveals two key changes from the undamaged baseline in the first: several metal panels have been displaced or bent from apparent wind damage, and the eastern corner shows significant impact damage possibly from a fallen tree branch—no apparent structural frame damage is visible to the underlying support system, so the building's integrity remains sound; estimated repair costs range from $3,200–$5,800 depending on whether the metal panels can be straightened and resealed or must be completely replaced, while any damaged guttering may cost an additional $400–$800 if full replacement is needed."
+    }
+]
+
+# Add route for comparison page
+@app.route('/comparison')
+def comparison():
+    forwarded_user = request.headers.get('X-Forwarded-Preferred-Username')
+    full_name = extract_email(forwarded_user)
+    
+    # Get company from query params, default to 'green_earth'
+    car_model = request.args.get('company', 'green_earth')
+    
+    # Show analysis if requested
+    show_analysis = request.args.get('show_analysis', 'false') == 'true'
+    
+    # Filter data for selected car model
+    filtered_data = [item for item in car_comparison if item["model"] == car_model]
+    
+    # Get the company for the selected model
+    selected_company = None
+    if filtered_data:
+        selected_company = filtered_data[0]['company']
+    
+    # Filter review log by selected company
+    filtered_review_log = []
+    if selected_company:
+        filtered_review_log = [entry for entry in comparison_review_log if entry.get('company') == selected_company]
+    
+    return render_template(
+        'comparison.html',
+        data=filtered_data,
+        comparison_review_log=filtered_review_log,
+        user=full_name,
+        user_name=full_name,
+        first_name=extract_first_name(forwarded_user),
+        show_analysis=show_analysis,
+        selected_model=car_model,
+        all_claims=car_comparison  # Pass all claims for the dropdown
+    )
+
+@app.route('/submit_comparison', methods=['POST'])
+def submit_comparison():
+    global comparison_review_log
+    try:
+        # Get form data
+        car_model = request.form.get('car_model', '')
+        comments = request.form.get('comments', '')
+        action = request.form.get('action', '')
+        user_name = request.form.get('user_name', 'Unknown User')
+        
+        # Find the matching company data
+        company_data = next((item for item in car_comparison if item["model"] == car_model), None)
+        if not company_data:
+            raise ValueError(f"No company data found for case: {car_model}")
+        
+        # Create new entry
+        new_entry = {
+            'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'user_name': user_name,
+            'company': company_data['company'],
+            'policy_number': company_data['policy_number'],
+            'car_model': car_model,
+            'action': action,
+            'comments': comments
+        }
+        
+        # Add to review log
+        comparison_review_log.insert(0, new_entry)
+        save_review_logs()
+        
+        return jsonify({
+            'success': True,
+            'entry': new_entry
+        })
+        
+    except Exception as e:
+        print(f"Error in submit_comparison: {str(e)}")  # Debug log
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@app.route('/generate_comparison_analysis', methods=['POST'])
+def generate_comparison_analysis():
+    try:
+        car_model = request.form.get('car_model')
+        
+        # Add a small delay to simulate processing
+        time.sleep(0.5)
+        
+        # Mock analysis results (in real app, this would use AI/ML)
+        analyses = {
+            'green_earth': "Analysis complete: Green Earth Landscaping's main building roof shows significant changes between the previous and current conditions. The roof has sustained moderate hail damage with visible impact marks and granule loss. The gutters show signs of storm damage that wasn't present in the previous condition. Weather-related damage is evident around the south-facing slope. Estimated repair costs would be substantial given the extent of visible damage.",
+            'deluxe_hotel': "Analysis complete: Deluxe Hotel's main structure roof comparison reveals extensive modifications from its previous state. There is notable damage to multiple shingles along the ridge line. Several areas show missing or severely damaged materials, and there are punctures from flying debris. The current condition suggests a significant storm event requiring immediate attention.",
+            'medtech': "Analysis complete: MedTech Inc's laboratory facility roof exhibits clear differences between previous and current states. Several metal panels show displacement and bending from wind damage. The eastern corner has visible impact marks from what appears to be falling debris, and some guttering is partially detached. These changes indicate a significant weather incident requiring professional repair assessment."
+        }
+        
+        analysis = analyses.get(car_model, "Analysis complete: Comparison reveals significant changes between previous and current conditions. Professional assessment recommended.")
+        
+        return jsonify({
+            'success': True,
+            'analysis': analysis
+        })
+        
+    except Exception as e:
+        print(f"Error in generate_comparison_analysis: {str(e)}")  # Debug log
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@app.route('/delete_review_entry', methods=['POST'])
+def delete_review_entry():
+    try:
+        data = request.get_json()
+        log_type = data.get('log_type')
+        entry_date = data.get('date')
+        
+        if log_type == 'approval':
+            # Don't allow deletion of initial entries
+            if any(entry['date'] == entry_date for entry in initial_review_log):
+                return jsonify({
+                    'success': False,
+                    'error': 'Cannot delete initial entries'
+                }), 400
+            
+            global review_log
+            review_log = [entry for entry in review_log if entry['date'] != entry_date]
+            save_review_logs()
+        elif log_type == 'comparison':
+            # Don't allow deletion of initial entries
+            if any(entry['date'] == entry_date for entry in initial_comparison_review_log):
+                return jsonify({
+                    'success': False,
+                    'error': 'Cannot delete initial entries'
+                }), 400
+            
+            global comparison_review_log
+            comparison_review_log = [entry for entry in comparison_review_log if entry['date'] != entry_date]
+            save_review_logs()
+        else:
+            return jsonify({
+                'success': False,
+                'error': 'Invalid log type'
+            }), 400
+        
+        return jsonify({'success': True})
+        
+    except Exception as e:
+        print(f"Error in delete_review_entry: {str(e)}")  # Debug log
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+#--------- workflow ----------
+
+
+def linear_scale(value, min_value, max_value, scaled_min, scaled_max):
+    return scaled_min + (value - min_value) * (scaled_max - scaled_min) / (max_value - min_value)
+
+def risk_modifier_helper(risk):
+    return linear_scale(risk, 1, 10, 0.7, 1.6)
+
+def environmental_risk_modifier_helper(erisk):
+    return linear_scale(erisk, 1, 10, 0.7, 1.6)
+
+def calculate_scenario_premium(baseline_premium, baseline_coverage, 
+                              baseline_risk_class, new_risk_class, 
+                              new_substandard_rating, new_coverage_amount):
+    """
+    Calculate premium for a new scenario based on risk adjustments
+    """
+    # Risk class multipliers
+    risk_multipliers = {
+        "Preferred Plus": 0.85,
+        "Preferred": 1.00,
+        "Standard": 1.25,
+        "Substandard": 1.50
+    }
+    
+    # Calculate risk class ratio: new risk class / baseline risk class
+    baseline_multiplier = risk_multipliers.get(baseline_risk_class, 1.0)
+    new_multiplier = risk_multipliers.get(new_risk_class, 1.0)
+    risk_class_ratio = new_multiplier / baseline_multiplier
+    
+    # Substandard rating multiplier - use rating directly
+    rating_multiplier = new_substandard_rating
+    
+    # Coverage ratio
+    coverage_ratio = new_coverage_amount / baseline_coverage if baseline_coverage > 0 else 1.0
+    
+    # Calculate new premium
+    new_premium = (baseline_premium * 
+                   risk_class_ratio * 
+                   rating_multiplier * 
+                   coverage_ratio)
+    
+    return round(new_premium, 2)
+
+
+
+def get_clients():
+    """Get client portfolio data"""
+    # Sample client data - in production this would come from a database or API
+    clients = [
+        {
+            "client_name": "John Anderson",
+            "portfolio_id": "PF001",
+            "account_type": "Individual Brokerage",
+            "investment_objective": "Growth",
+            "total_assets": 850000.00,
+            "ytd_return": 12.5,
+            "risk_level": "Moderate-Aggressive",
+            "last_review": "2025-08-15"
+        },
+        {
+            "client_name": "Sarah Mitchell",
+            "portfolio_id": "PF002",
+            "account_type": "IRA",
+            "investment_objective": "Balanced Growth",
+            "total_assets": 1250000.00,
+            "ytd_return": 8.3,
+            "risk_level": "Moderate",
+            "last_review": "2025-09-01"
+        },
+        {
+            "client_name": "Robert Chen",
+            "portfolio_id": "PF003",
+            "account_type": "Joint Account",
+            "investment_objective": "Income & Preservation",
+            "total_assets": 2100000.00,
+            "ytd_return": 5.7,
+            "risk_level": "Conservative",
+            "last_review": "2025-08-28"
+        },
+        {
+            "client_name": "Emily Thompson",
+            "portfolio_id": "PF004",
+            "account_type": "Trust Account",
+            "investment_objective": "Aggressive Growth",
+            "total_assets": 650000.00,
+            "ytd_return": 15.2,
+            "risk_level": "Aggressive",
+            "last_review": "2025-09-12"
+        },
+        {
+            "client_name": "Michael Davis",
+            "portfolio_id": "PF005",
+            "account_type": "529 Education",
+            "investment_objective": "Education Funding",
+            "total_assets": 320000.00,
+            "ytd_return": 9.1,
+            "risk_level": "Moderate",
+            "last_review": "2025-07-20"
+        }
+    ]
+    
+    client_names = [client["client_name"] for client in clients]
+    return client_names, clients
+
+@app.route('/workflow', methods=['GET', 'POST'])
+@app.route('/')
+def workflow():
+    """Customer Q&A workflow for portfolio managers"""
+    import json
+    from datetime import datetime
+
+    client_names, clients_data = get_clients()
+    forwarded_user = request.headers.get('X-Forwarded-Preferred-Username')
+    
+    # Initialize data structure
+    data = {
+        "client_name": "",
+        "client_loaded": False,
+        "portfolio_id": "",
+        "account_type": "",
+        "investment_objective": "",
+        "total_assets": 0.0,
+        "ytd_return": 0.0,
+        "risk_level": "",
+        "last_review": "",
+        "question_type": "",
+        "question_type_display": "",
+        "custom_question": "",
+        "response_generated": False,
+        "response_text": "",
+        "generated_time": "",
+        "word_count": 0
+    }
+    
+    if request.method == 'POST':
+        action = request.form.get("action", "")
+        client_name = request.form.get("client_name", "")
+        
+        if action == "select_client":
+            # Load client information
+            client_info = next((c for c in clients_data if c["client_name"] == client_name), None)
+            if client_info:
+            data = {
+                    "client_name": client_info["client_name"],
+                    "client_loaded": True,
+                    "portfolio_id": client_info["portfolio_id"],
+                    "account_type": client_info["account_type"],
+                    "investment_objective": client_info["investment_objective"],
+                    "total_assets": client_info["total_assets"],
+                    "ytd_return": client_info["ytd_return"],
+                    "risk_level": client_info["risk_level"],
+                    "last_review": client_info["last_review"],
+                    "question_type": "",
+                    "question_type_display": "",
+                    "custom_question": "",
+                    "response_generated": False,
+                    "response_text": "",
+                    "generated_time": "",
+                    "word_count": 0
+                }
+            
+        elif action == "process_question":
+            # Generate response for customer question
+            question_type = request.form.get("question_type", "")
+            custom_question = request.form.get("custom_question", "")
+            
+            # Load client information again
+            client_info = next((c for c in clients_data if c["client_name"] == client_name), None)
+            if client_info:
+                # Generate response based on question type
+                response_text = generate_customer_response(question_type, custom_question, client_info)
+                
+                # Get question type display name
+                question_types = {
+                    "performance": "Portfolio Performance Inquiry",
+                    "allocation": "Asset Allocation Question",
+                    "risk": "Risk Assessment Inquiry",
+                    "fees": "Fee and Expense Questions",
+                    "rebalancing": "Rebalancing Recommendations",
+                    "market": "Market Conditions & Strategy",
+                    "withdrawal": "Withdrawal/Distribution Questions",
+                    "tax": "Tax Implications",
+                    "custom": "Custom Question"
+                }
+                
+                data = {
+                    "client_name": client_info["client_name"],
+                    "client_loaded": True,
+                    "portfolio_id": client_info["portfolio_id"],
+                    "account_type": client_info["account_type"],
+                    "investment_objective": client_info["investment_objective"],
+                    "total_assets": client_info["total_assets"],
+                    "ytd_return": client_info["ytd_return"],
+                    "risk_level": client_info["risk_level"],
+                    "last_review": client_info["last_review"],
+                    "question_type": question_type,
+                    "question_type_display": question_types.get(question_type, "Unknown"),
+                    "custom_question": custom_question,
+                    "response_generated": True,
+                    "response_text": response_text,
+                    "generated_time": datetime.now().strftime("%B %d, %Y at %I:%M %p"),
+                    "word_count": len(response_text.split())
+                }
+                
+        elif action == "generate_variation":
+            # Generate tone variation
+            tone = request.form.get("tone", "formal")
+            question_type = request.form.get("question_type", "")
+            
+            # Load client information
+            client_info = next((c for c in clients_data if c["client_name"] == client_name), None)
+            if client_info:
+                # Generate response with specific tone
+                response_text = generate_customer_response(question_type, "", client_info, tone=tone)
+                
+                question_types = {
+                    "performance": "Portfolio Performance Inquiry",
+                    "allocation": "Asset Allocation Question",
+                    "risk": "Risk Assessment Inquiry",
+                    "fees": "Fee and Expense Questions",
+                    "rebalancing": "Rebalancing Recommendations",
+                    "market": "Market Conditions & Strategy",
+                    "withdrawal": "Withdrawal/Distribution Questions",
+                    "tax": "Tax Implications",
+                    "custom": "Custom Question"
+                }
+            
+            data = {
+                    "client_name": client_info["client_name"],
+                    "client_loaded": True,
+                    "portfolio_id": client_info["portfolio_id"],
+                    "account_type": client_info["account_type"],
+                    "investment_objective": client_info["investment_objective"],
+                    "total_assets": client_info["total_assets"],
+                    "ytd_return": client_info["ytd_return"],
+                    "risk_level": client_info["risk_level"],
+                    "last_review": client_info["last_review"],
+                    "question_type": question_type,
+                    "question_type_display": question_types.get(question_type, "Unknown"),
+                    "custom_question": "",
+                    "response_generated": True,
+                    "response_text": response_text,
+                    "generated_time": datetime.now().strftime("%B %d, %Y at %I:%M %p"),
+                    "word_count": len(response_text.split())
+                }
+    
+    return render_template("workflow.html", 
+                         data=data, 
+                         user=extract_email(forwarded_user), 
+                         clients=client_names)
+
+
+def generate_customer_response(question_type, custom_question, client_info, tone="professional"):
+    """Generate AI-powered customer response based on question type and client data"""
+    
+    client_name = client_info["client_name"]
+    portfolio_id = client_info["portfolio_id"]
+    total_assets = client_info["total_assets"]
+    ytd_return = client_info["ytd_return"]
+    risk_level = client_info["risk_level"]
+    investment_objective = client_info["investment_objective"]
+    
+    # Base greeting
+    greeting = f"Dear {client_name.split()[0]},"
+    
+    # Tone adjustments
+    if tone == "friendly":
+        greeting = f"Hi {client_name.split()[0]},"
+    elif tone == "formal":
+        greeting = f"Dear {client_name},"
+    
+    # Generate response based on question type
+    if question_type == "performance":
+        response = f"""{greeting}
+
+Thank you for your inquiry regarding your portfolio performance. I'm pleased to provide you with an update on your account (Portfolio ID: {portfolio_id}).
+
+Current Performance Summary:
+• Total Portfolio Value: ${total_assets:,.2f}
+• Year-to-Date Return: {ytd_return}%
+• Risk Level: {risk_level}
+• Investment Objective: {investment_objective}
+
+Your portfolio has been performing {"well" if ytd_return > 8 else "steadily"} relative to your investment objectives and risk tolerance. The current YTD return of {ytd_return}% {"exceeds" if ytd_return > 8 else "aligns with"} typical market expectations for a {risk_level.lower()} portfolio.
+
+I'm monitoring your portfolio closely and will reach out if I see any opportunities or concerns that warrant discussion. If you'd like to schedule a detailed portfolio review, please let me know your availability.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "allocation":
+        response = f"""{greeting}
+
+Thank you for your question about your current asset allocation. I'm happy to provide you with an overview of how your portfolio is structured.
+
+Portfolio Overview (Portfolio ID: {portfolio_id}):
+• Total Assets: ${total_assets:,.2f}
+• Investment Strategy: {investment_objective}
+• Risk Profile: {risk_level}
+
+Your current allocation is designed to align with your {risk_level.lower()} risk profile and {investment_objective.lower()} objectives. Based on the latest market conditions and your portfolio performance (YTD: {ytd_return}%), your allocation remains appropriate.
+
+Key considerations:
+• Your portfolio maintains proper diversification across asset classes
+• The current allocation supports your long-term investment goals
+• We regularly review and rebalance as needed to maintain target allocations
+
+I'd be happy to schedule a call to discuss your allocation strategy in more detail or explore any adjustments you're considering.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "risk":
+        response = f"""{greeting}
+
+Thank you for inquiring about the risk profile of your portfolio. Risk management is a crucial aspect of our investment approach, and I'm glad to provide you with detailed information.
+
+Portfolio Risk Assessment (Portfolio ID: {portfolio_id}):
+• Designated Risk Level: {risk_level}
+• Current Portfolio Value: ${total_assets:,.2f}
+• YTD Performance: {ytd_return}%
+
+Your portfolio is currently classified as {risk_level.lower()}, which means:
+• {"Higher potential returns with corresponding volatility" if "Aggressive" in risk_level else "Balanced approach between growth and stability" if "Moderate" in risk_level else "Focus on capital preservation with lower volatility"}
+• Regular risk assessments to ensure alignment with your goals
+• Diversification strategies to mitigate concentration risk
+
+Your current performance of {ytd_return}% YTD {"demonstrates the growth potential" if ytd_return > 8 else "reflects the stability"} of your risk profile. I continuously monitor market conditions and will recommend adjustments if your risk tolerance changes or market dynamics warrant a review.
+
+Please let me know if you'd like to discuss your risk tolerance or explore any modifications to your investment strategy.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "fees":
+        response = f"""{greeting}
+
+Thank you for your inquiry regarding fees and expenses associated with your portfolio. Transparency in fee structure is important, and I'm happy to provide you with a detailed breakdown.
+
+Portfolio Information (Portfolio ID: {portfolio_id}):
+• Total Assets: ${total_assets:,.2f}
+• Account Type: {client_info["account_type"]}
+
+Fee Structure Overview:
+• Management Fee: Typically 0.75-1.25% annually based on assets under management
+• Platform/Administrative Fees: 0.10-0.25% annually
+• Underlying Fund Expenses: Varies by holdings (typically 0.05-0.50%)
+
+For a portfolio of your size (${total_assets:,.2f}), you may qualify for reduced management fees through our tiered fee schedule. I can provide you with a detailed fee analysis showing all costs associated with your account.
+
+All fees are transparent and disclosed in your quarterly statements. If you have specific questions about any charges or would like to explore fee-efficient investment options, I'm here to help.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "rebalancing":
+        response = f"""{greeting}
+
+Thank you for your question about portfolio rebalancing. Regular rebalancing is an important part of maintaining your target asset allocation and managing risk.
+
+Portfolio Status (Portfolio ID: {portfolio_id}):
+• Current Value: ${total_assets:,.2f}
+• YTD Return: {ytd_return}%
+• Risk Level: {risk_level}
+• Last Review: {client_info["last_review"]}
+
+Rebalancing Strategy:
+• We review your portfolio {"quarterly" if total_assets > 1000000 else "semi-annually"} for rebalancing opportunities
+• Rebalancing occurs when allocations drift more than 5% from targets
+• Tax considerations are factored into all rebalancing decisions
+
+{"Based on recent market performance and your YTD return of " + str(ytd_return) + "%, your portfolio may benefit from rebalancing to maintain your target allocations." if ytd_return > 10 else "Your current allocations remain within target ranges."}
+
+I'll conduct a comprehensive review and provide specific recommendations. Would you like to schedule a call to discuss potential rebalancing strategies?
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "market":
+        response = f"""{greeting}
+
+Thank you for your inquiry about current market conditions and how they relate to your investment strategy. Market awareness is crucial for long-term investment success.
+
+Portfolio Context (Portfolio ID: {portfolio_id}):
+• Your Investment Objective: {investment_objective}
+• Risk Profile: {risk_level}
+• YTD Performance: {ytd_return}%
+
+Market Outlook and Strategy:
+Current market conditions present both opportunities and challenges. Your {risk_level.lower()} portfolio is positioned to {"capitalize on growth opportunities" if "Aggressive" in risk_level else "balance growth with stability" if "Moderate" in risk_level else "preserve capital while generating income"} consistent with your {investment_objective.lower()} objectives.
+
+Key Considerations:
+• Your portfolio diversification helps mitigate market volatility
+• We're actively monitoring sector performance and adjusting as needed
+• Your investment strategy remains aligned with long-term goals
+
+Your current YTD return of {ytd_return}% {"demonstrates strong performance" if ytd_return > 8 else "reflects disciplined portfolio management"} in the current environment. I'm continuously evaluating opportunities to enhance your portfolio while managing risk.
+
+I'd be happy to schedule a call to discuss market conditions and your portfolio strategy in greater detail.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "withdrawal":
+        response = f"""{greeting}
+
+Thank you for your question about withdrawals and distributions from your portfolio. I'm here to help you understand your options and implications.
+
+Account Information (Portfolio ID: {portfolio_id}):
+• Account Type: {client_info["account_type"]}
+• Current Value: ${total_assets:,.2f}
+• YTD Performance: {ytd_return}%
+
+Withdrawal Considerations:
+• {"Your IRA account has specific rules regarding distributions" if "IRA" in client_info["account_type"] else "Your " + client_info["account_type"] + " provides flexible withdrawal options"}
+• We can structure distributions to minimize tax impact
+• Systematic withdrawal plans are available if you need regular income
+
+Before processing any withdrawal, I recommend we discuss:
+1. Tax implications of the withdrawal
+2. Impact on your long-term investment strategy
+3. Alternatives if the withdrawal is for a specific goal
+
+I'm happy to schedule a call to review your specific situation and help you make an informed decision about the timing and amount of any withdrawals.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "tax":
+        response = f"""{greeting}
+
+Thank you for your question regarding tax implications of your portfolio. Tax efficiency is an important component of your overall investment strategy.
+
+Portfolio Information (Portfolio ID: {portfolio_id}):
+• Account Type: {client_info["account_type"]}
+• Current Value: ${total_assets:,.2f}
+• YTD Return: {ytd_return}%
+
+Tax Considerations:
+• {"Your IRA account offers tax-deferred growth" if "IRA" in client_info["account_type"] else "Your " + client_info["account_type"] + " may generate taxable events"}
+• We employ tax-efficient investment strategies where applicable
+• {"Capital gains are deferred until distribution" if "IRA" in client_info["account_type"] or "529" in client_info["account_type"] else "We minimize taxable distributions through strategic planning"}
+
+Important Notes:
+• Year-end tax planning opportunities should be reviewed annually
+• We coordinate with your tax advisor to optimize tax efficiency
+• Tax-loss harvesting may be available to offset gains
+
+I recommend we schedule a call to discuss your specific tax situation and explore strategies to enhance after-tax returns. Please note that I'm not a tax advisor, and you should consult with your CPA for specific tax advice.
+
+Best regards,
+Your Portfolio Manager"""
+        
+    elif question_type == "custom" and custom_question:
+        # For custom questions, use AI to generate response
+        context = f"""Client: {client_name}
+Portfolio ID: {portfolio_id}
+Total Assets: ${total_assets:,.2f}
+YTD Return: {ytd_return}%
+Risk Level: {risk_level}
+Investment Objective: {investment_objective}
+Account Type: {client_info["account_type"]}
+
+Customer Question: {custom_question}"""
+        
+        # Use the AI model to generate a response
+        try:
+            system_prompt = f"You are a professional portfolio manager responding to a client inquiry. Provide a helpful, professional response addressing their specific question while incorporating relevant portfolio details. Use a {tone} tone."
+            
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": context}
+            ]
+            
+            ai_response = call_model_endpoint("databricks-meta-llama-3-1-405b-instruct", messages, max_tokens=800)
+            
+            response = f"""{greeting}
+
+{ai_response}
+
+Best regards,
+Your Portfolio Manager"""
+        except Exception as e:
+            logger.error(f"Error generating AI response: {e}")
+            response = f"""{greeting}
+
+Thank you for your question. I'd be happy to discuss this with you in detail. Given the specific nature of your inquiry, I recommend we schedule a call to provide you with comprehensive information tailored to your situation.
+
+Please let me know your availability, and I'll make sure to prepare all relevant information for our discussion.
+
+Best regards,
+Your Portfolio Manager"""
+            
+        else:
+        response = f"""{greeting}
+
+Thank you for reaching out. I'd be happy to assist you with your inquiry about your portfolio (ID: {portfolio_id}).
+
+To provide you with the most accurate and helpful information, I'd like to schedule a brief call to discuss your specific question in detail. This will allow me to address your concerns comprehensively and ensure you have all the information you need.
+
+Please let me know your availability over the next few days.
+
+Best regards,
+Your Portfolio Manager"""
+    
+    return response
+
+
+
+
+@app.route("/view_pdf", methods=["POST"])
+def view_pdf():
+    """PDF generation not available - feature disabled"""
+    return jsonify({"error": "PDF generation is currently unavailable"}), 501
+
+@app.route('/document', methods=['GET', 'POST'])
+def document():
+    """Document analyzer for extracting information from PDF and GitHub forms"""
+    forwarded_user = request.headers.get('X-Forwarded-Preferred-Username')
+    return render_template('document.html', user=extract_email(forwarded_user), result=None)
+
+@app.route('/analyze_pdf', methods=['POST'])
+def analyze_underwriting_pdf():
+    """PDF analysis not available - feature disabled"""
+    return jsonify({"error": "PDF analysis is currently unavailable"}), 501
+
+@app.route('/analyze_form', methods=['POST'])
+def analyze_github_form():
+    """Form analysis not available - feature disabled"""
+    return jsonify({"error": "Form analysis is currently unavailable"}), 501
+
+# Old PDF generation and document analyzer code has been removed
+# Can be re-enabled if needed by installing xhtml2pdf, PyMuPDF, and Pillow
+
+@app.route('/get_ai_suggestion', methods=['POST'])
+def get_ai_suggestion():
+    """Get AI suggestions based on scenario risk scores and premium data using Databricks serving endpoint"""
+    try:
+        data = request.json
+        
+        # Extract comprehensive scenario data
+        company = data.get('company', 'Unknown Company')
+        industry = data.get('industry', 'Unknown occupation')
+        coverage = data.get('coverage', 'Unknown Coverage')
+        revenue = data.get('revenue', 0)
+
+        premium = data.get('premium', 0)
+        scenario_type = data.get('scenario_type', 'baseline')
+        baseline_premium = data.get('baseline_premium', premium)
+        
+        # Application Information
+        name = data.get('name', 'N/A')
+        age = data.get('age', 'N/A')
+        gender = data.get('gender', 'N/A')
+        marital_status = data.get('marital_status', 'N/A')
+        bmi = data.get('bmi', 'N/A')
+        smoker = data.get('smoker', 'N/A')
+        last_blood_test = data.get('last_blood_test', 'N/A')
+        health_conditions = data.get('health_conditions', 'N/A')
+        medications = data.get('medications', 'N/A')
+        family_history = data.get('family_history', 'N/A')
+        product_needed = data.get('product_needed', 'N/A')
+        requested_coverage = data.get('requested_coverage', 0)
+        preferred_premium_mode = data.get('preferred_premium_mode', 'N/A')
+        
+        # Underwriting Details
+        risk_class = data.get('risk_class', 'N/A')
+        substandard_rating = data.get('substandard_rating', 'N/A')
+        coverage_approved = data.get('coverage_approved', 0)
+        manual_review = data.get('manual_review', 'N/A')
+    
+        
+        # Create system message similar to Streamlit version
+        system_content = f"""You are a helpful assistant for underwriters writing whole life or term life insurance policies. You are given challenging applications. 
+        Critique or support the recommended risk band and coverage amount in baseline scenario. Do not comment on substandard rating if it's 1. Lean on the side of caution.
+
+Provide practical, underwriter-focused advice in 3-4 sentences about the underwriting assessment."""
+
+        # Create comprehensive user message with all scenario details
+        user_content = f"""Analyze this comprehensive underwriting scenario:
+
+**COMPANY & BUSINESS INFORMATION:**
+- Company: {company or 'N/A'}
+- Industry/Occupation: {industry or 'N/A'}
+- Product Type: {coverage or 'N/A'}
+- Annual Income: {f'${revenue:,}' if revenue else 'N/A'}
+
+**PERSONAL INFORMATION:**
+- Name: {name or 'N/A'}
+- Age: {age or 'N/A'}
+- Gender: {gender or 'N/A'}
+- Marital Status: {marital_status or 'N/A'}
+
+**HEALTH & LIFESTYLE:**
+- BMI: {bmi or 'N/A'}
+- Smoking Status: {smoker or 'N/A'}
+- Last Medical Test: {last_blood_test or 'N/A'}
+- Health Conditions: {health_conditions or 'N/A'}
+- Current Medications: {medications or 'N/A'}
+- Family Medical History: {family_history or 'N/A'}
+
+**PRODUCT & COVERAGE:**
+- Product Needed: {product_needed or 'N/A'}
+- Requested Coverage: {f'${requested_coverage:,}' if requested_coverage else 'N/A'}
+- Preferred Premium Mode: {preferred_premium_mode or 'N/A'}
+
+**UNDERWRITING DETAILS:**
+- Risk Class: {risk_class or 'N/A'}
+- Substandard Rating: {substandard_rating or 'N/A'}
+- Coverage Approved: {f'${coverage_approved:,}' if coverage_approved else 'N/A'}
+
+**MANUAL REVIEW:**
+- Reason for Manual Review: {manual_review or 'N/A'}
+
+"""
+
+        # Prepare messages for Databricks endpoint
+        messages = [
+            {"role": "system", "content": system_content},
+            {"role": "user", "content": user_content}
+        ]
+        
+        try:
+            # Use Databricks serving endpoint (similar to Streamlit code)
+            serving_endpoint = os.getenv("SERVING_ENDPOINT", "databricks-meta-llama-3-1-405b-instruct")
+            
+            # Call the model endpoint using existing function
+            ai_response = call_model_endpoint(serving_endpoint, messages, max_tokens=400)
+            
+            return jsonify({
+                "success": True,
+                "suggestion": ai_response,
+                "scenario_type": scenario_type,
+                "company": company
+            })
+        
+    except Exception as e:
+            logger.error(f"Databricks serving endpoint error: {e}")
+            # Fallback to rule-based suggestions
+            fallback_suggestion = generate_fallback_suggestion(premium, industry)
+            
+            return jsonify({
+                "success": True,
+                "suggestion": f"[Using fallback analysis due to endpoint unavailability]\n\n{fallback_suggestion}",
+                "scenario_type": scenario_type,
+                "company": company
+            })
+        
+    except Exception as e:
+        logger.error(f"Error generating AI suggestion: {e}")
+        return jsonify({
+            "success": False,
+            "error": "Failed to generate AI suggestion. Please try again."
+        })
+
+@app.route('/chat_with_ai', methods=['POST'])
+def chat_with_ai():
+    """Handle ongoing chat conversation with AI"""
+    try:
+        data = request.get_json()
+        user_message = data.get('message', '')
+        scenario_data = data.get('scenario_data', {})
+        chat_history = data.get('chat_history', [])
+        
+        if not user_message:
+            return jsonify({
+                "success": False,
+                "error": "No message provided"
+            }), 400
+        
+        # Build comprehensive context for the AI including Application Information and Scenario data
+        scenario_context = f"""Scenario Data: {scenario_data}"""
+        
+        # Create messages for AI
+        messages = [
+            {"role": "system", "content": "You are a helpful portfolio management assistant. Answer questions about investment scenarios clearly and professionally."},
+            {"role": "user", "content": f"{scenario_context}\n\nUser Question: {user_message}"}
+        ]
+        
+        # Add chat history
+        for msg in chat_history[-4:]:  # Last 4 messages for context
+            messages.insert(-1, msg)
+        
+        try:
+            # Call AI endpoint
+            ai_response = call_model_endpoint("databricks-meta-llama-3-1-405b-instruct", messages, max_tokens=500)
+            
+            return jsonify({
+                "success": True,
+                "response": ai_response
+            })
+        except Exception as e:
+            logger.error(f"AI chat error: {e}")
+            return jsonify({
+                "success": False,
+                "error": "Failed to generate response"
+            })
+    except Exception as e:
+        logger.error(f"Chat error: {e}")
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        })
+
+# Skip the old document/PDF code - using stubs defined above
+
+@app.route('/document', methods=['GET', 'POST'])
+                }}
+                .address {{
+                    font-size: 14px;
+                    margin-bottom: 20px;
+                    text-align: right;
+                }}
+                .date {{
+                    font-size: 14px;
+                    text-align: right;
+                }}
+                h1 {{
+                    color: #2c3e50;
+                    border-bottom: 2px solid #6c757d;
+                    padding-bottom: 10px;
+                }}
+                h2 {{
+                    color: #333;
+                    border-bottom: 1px solid #ddd;
+                    padding-bottom: 5px;
+                }}
+                ul {{
+                    margin: 10px 0;
+                }}
+                li {{
+                    margin: 5px 0;
+                }}
+                .denial-badge {{
+                    background-color: #fff5f5;
+                    color: #dc3545;
+                    padding: 8px 15px;
+                    border: 1px solid #fecaca;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    display: inline-block;
+                    margin-bottom: 15px;
+                }}
+                .denial-reason {{
+                    background-color: #fff5f5;
+                    border: 1px solid #fecaca;
+                    border-radius: 4px;
+                    padding: 15px;
+                    margin: 20px 0;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="header" style="margin-bottom: 30px;">
+                <div class="logo-section">
+                    <div class="address" style="text-align: right; font-size: 12px; color: #6c757d;">
+                        Haven Insurance<br>
+                        123 Business Avenue<br>
+                        New York, NY 10001<br>
+                        Tel: (555) 123-4567
+                    </div>
+                    <div class="date" style="text-align: right; font-size: 12px; color: #6c757d; margin-top: 10px;">
+                        {current_date}
+                    </div>
+                </div>
+            </div>
+                        
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Applicant Name: {data.get('name', data['company'])}</strong>
+            </p>
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Subject: Application Denial for {data.get('coverage', 'Whole Life')} Policy</strong>
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Dear {data.get('name', data['company'])},
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                Thank you for your interest in a {data.get('coverage', 'Whole Life')} Policy with Haven Insurance. After carefully reviewing your application and the supporting documentation, our underwriting team has completed a comprehensive assessment of your risk profile.
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                We regret to inform you that we are unable to approve your application for life insurance coverage at this time. This decision was reached after thorough consideration of all available information and in accordance with our underwriting guidelines.
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Application Summary</h2>
+            <p style="margin: 8px 0;"><strong>Requested Coverage:</strong> ${int(requested_coverage):,}</p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Reasons for Denial</h2>
+            <p style="margin: 20px 0; line-height: 1.8;">
+                {data.get('denial_reason', 'No specific reason provided')}
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Next Steps</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                While we cannot offer coverage at this time, we encourage you to:
+            </p>
+            <ul style="margin: 15px 0;">
+                <li>Consult with your healthcare provider to address any identified health concerns</li>
+                <li>Consider reapplying in the future if your health status improves</li>
+                <li>Explore alternative insurance products that may be available</li>
+                <li>Contact your insurance agent or broker to discuss other options</li>
+            </ul>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Appeal Process</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                If you believe this decision was made in error or if you have additional information that was not previously considered, you may request a review of this decision. Please contact our underwriting department within 30 days of receiving this letter.
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Contact Information</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                For questions about this decision or to discuss your options, please contact:
+            </p>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                <strong>Haven Insurance Underwriting Department</strong><br>
+                Phone: (555) 123-4567 ext. 200<br>
+                Email: underwriting@haveninsurance.com<br>
+                Hours: Monday - Friday, 9:00 AM - 5:00 PM EST
+            </p>
+            
+            <p style="margin: 30px 0; line-height: 1.8;">
+                We appreciate your understanding and wish you the best in your future endeavors.
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Sincerely,<br>
+                <strong>Haven Insurance Underwriting Team</strong>
+            </p>
+
+        </body>
+        </html>
+        """
+    elif data.get('scenario_type') == 'request_info':
+        # Request for information letter HTML content
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <style>
+                body {{
+                    font-family: Arial, sans-serif;
+                    margin: 20px;
+                    line-height: 1.6;
+                }}
+                .header {{
+                    width: 100%;
+                    margin-bottom: 20px;
+                }}
+                .logo-section {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .address {{
+                    font-size: 14px;
+                    margin-bottom: 20px;
+                    text-align: right;
+                }}
+                .date {{
+                    font-size: 14px;
+                    text-align: right;
+                }}
+                h1 {{
+                    color: #2c3e50;
+                    border-bottom: 2px solid #6c757d;
+                    padding-bottom: 10px;
+                }}
+                h2 {{
+                    color: #333;
+                    border-bottom: 1px solid #ddd;
+                    padding-bottom: 5px;
+                }}
+                ul {{
+                    margin: 10px 0;
+                }}
+                li {{
+                    margin: 5px 0;
+                }}
+                .request-badge {{
+                    background-color: #fff3cd;
+                    color: #856404;
+                    padding: 8px 15px;
+                    border: 1px solid #ffeaa7;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    display: inline-block;
+                    margin-bottom: 15px;
+                }}
+                .info-request {{
+                    background-color: #fff3cd;
+                    border: 1px solid #ffeaa7;
+                    border-radius: 4px;
+                    padding: 15px;
+                    margin: 20px 0;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="header" style="margin-bottom: 30px;">
+                <div class="logo-section">
+                    <div class="address" style="text-align: right; font-size: 12px; color: #6c757d;">
+                        Haven Insurance<br>
+                        123 Business Avenue<br>
+                        New York, NY 10001<br>
+                        Tel: (555) 123-4567
+                    </div>
+                    <div class="date" style="text-align: right; font-size: 12px; color: #6c757d; margin-top: 10px;">
+                        {current_date}
+                    </div>
+                </div>
+            </div>
+                        
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Applicant Name: {data.get('name', data['company'])}</strong>
+            </p>
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Subject: Additional Information Required for {data.get('coverage', 'Whole Life')} Policy Application</strong>
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Dear {data.get('name', data['company'])},
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                Thank you for your interest in a {data.get('coverage', 'Whole Life')} Policy with Haven Insurance. We have received your application and are currently reviewing it for approval.
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                To complete our underwriting assessment and make a final decision on your application, we require additional information or documentation. This is a standard part of our underwriting process to ensure we can provide you with the most appropriate coverage and premium terms.
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Application Summary</h2>
+            <p style="margin: 8px 0;"><strong>Requested Coverage:</strong> ${int(requested_coverage):,}</p>
+                       
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Additional Information Requested</h2>
+            <p style="margin: 20px 0; line-height: 1.8;">
+                {data.get('additional_info', 'No specific information requested')}
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Next Steps</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                To proceed with your application, please:
+            </p>
+            <ul style="margin: 15px 0;">
+                <li>Review the requested information above</li>
+                <li>Gather the necessary documentation</li>
+                <li>Submit the information through your insurance agent or broker</li>
+                <li>Ensure all documents are clear and legible</li>
+            </ul>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Response Timeline</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                <strong>Response Deadline:</strong> Please provide the requested information within 30 days of receiving this letter to maintain your current application status.
+            </p>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                Once we receive the additional information, we will complete our underwriting review and provide you with a final decision within 5-7 business days.
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Contact Information</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                For questions about this request or to discuss your application, please contact:
+            </p>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                <strong>Haven Insurance Underwriting Department</strong><br>
+                Phone: (555) 123-4567 ext. 200<br>
+                Email: underwriting@haveninsurance.com<br>
+                Hours: Monday - Friday, 9:00 AM - 5:00 PM EST
+            </p>
+            
+            <p style="margin: 30px 0; line-height: 1.8;">
+                We appreciate your cooperation and look forward to receiving the requested information to complete your application review.
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Sincerely,<br>
+                <strong>Haven Insurance Underwriting Team</strong>
+            </p>
+
+        </body>
+        </html>
+        """
+    else:
+        # Create different HTML content based on coverage approval status
+        
+        if approved_coverage == requested_coverage:
+            html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <style>
+                body {{
+                    font-family: Arial, sans-serif;
+                    margin: 20px;
+                    line-height: 1.6;
+                }}
+                .header {{
+                    width: 100%;
+                    margin-bottom: 20px;
+                }}
+                .logo-section {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .address {{
+                    font-size: 14px;
+                    margin-bottom: 20px;
+                    text-align: right;
+                }}
+                .date {{
+                    font-size: 14px;
+                    text-align: right;
+                }}
+                h1 {{
+                    color: #2c3e50;
+                    border-bottom: 3px solid #3498db;
+                    padding-bottom: 10px;
+                }}
+                h2 {{
+                    color: #333;
+                    border-bottom: 1px solid #ddd;
+                    padding-bottom: 5px;
+                }}
+                ul {{
+                    margin: 10px 0;
+                }}
+                li {{
+                    margin: 5px 0;
+                }}
+                .approval-badge {{
+                    background-color: #f8f9fa;
+                    color: #495057;
+                    padding: 8px 15px;
+                    border: 1px solid #dee2e6;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    display: inline-block;
+                    margin-bottom: 15px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="header" style="margin-bottom: 30px;">
+                <div class="logo-section">
+                    <div class="address" style="text-align: right; font-size: 12px; color: #6c757d;">
+                        Haven Insurance<br>
+                        123 Business Avenue<br>
+                        New York, NY 10001<br>
+                        Tel: (555) 123-4567
+                    </div>
+                    <div class="date" style="text-align: right; font-size: 12px; color: #6c757d; margin-top: 10px;">
+                        {current_date}
+                    </div>
+                </div>
+            </div>
+                                              
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Applicant Name: {data.get('name', data['company'])}</strong>
+            </p>
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Subject: Approval for {data.get('coverage', 'Whole Life')} Policy</strong>
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Dear {data.get('name', data['company'])},
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                Thank you for your interest in a {data.get('coverage', 'Whole Life')} Policy with Haven Insurance. After reviewing your application and the supporting documentation, our underwriting team has completed the assessment of your risk profile.
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                We are pleased to inform you that your application has been approved under standard underwriting terms.
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Approval Summary</h2>
+            <p style="margin: 8px 0;"><strong>Coverage Amount:</strong> Approved for ${int(approved_coverage):,}</p>
+            <p style="margin: 8px 0;"><strong>Risk Class:</strong> {data.get('risk_class', 'N/A')}</p>
+            <p style="margin: 8px 0;"><strong>Monthly Premium:</strong> ${float(data.get('premium', 0)):.2f}</p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Your monthly premium will be <strong>${float(data.get('premium', 0)):.2f}</strong>. You can discuss other premium paying arrangements with your agent or broker.
+            </p>
+            
+            <div style="page-break-before: always;"></div>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Understanding Your Premium</h2>
+            <p>
+                Your premium represents the cost of your life insurance coverage. It is determined based on your individual risk factors including health conditions, medications, family history, lifestyle, occupation, and coverage amount. This premium ensures that your beneficiaries receive financial protection in the event of your passing.
+            </p>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Key Factors That Influence Your Premium</h2>
+            <ul>
+                <li>
+                    <strong>Health and Medical History:</strong> 
+                    Your current health status, medical conditions, prescription medications, and family medical history are primary factors. Better health typically results in lower premiums, while chronic conditions may increase costs.
+                </li>
+                <li>
+                    <strong>Risk Class and Rating:</strong>
+                    <ul>
+                        <li><strong>Risk Class:</strong> Preferred Plus, Preferred, Standard, or Substandard classifications significantly impact pricing.</li>
+                        <li><strong>Substandard Rating:</strong> Additional loading factors applied based on specific risk assessments.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Coverage Amount and Policy Type:</strong>
+                    <ul>
+                        <li><strong>Death Benefit:</strong> Higher coverage amounts increase your premium proportionally.</li>
+                        <li><strong>Policy Type:</strong> Term life insurance is typically less expensive than permanent life insurance policies.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Age and Gender:</strong> 
+                    Age is a significant factor - premiums increase as you get older. Gender-based actuarial tables also influence pricing based on life expectancy statistics.
+                </li>
+                <li>
+                    <strong>Lifestyle and Behavioral Factors:</strong> 
+                    Smoking, alcohol consumption, dangerous hobbies, and high-risk activities can significantly impact your premium. Non-smokers typically receive substantial discounts.
+                </li>
+                <li>
+                    <strong>Occupation and Income:</strong> 
+                    High-risk occupations (such as commercial fishing, logging, or military service) may result in higher premiums. Your income also helps determine the appropriate coverage amount.
+                </li>
+            </ul>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Payment Options and Terms</h2>
+            <p>
+                The total premium for this policy is ${float(data.get('premium', 0)):.2f}, which can be paid in full or through an installment plan. Payment details, including due dates and methods, can be found in the addendum.
+            </p>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Discounts and Adjustments</h2>
+            <p>
+                Based on your individual profile, the following discounts may be applied to your premium:
+            </p>
+            <ul>
+                <li><strong>Non-smoker discount:</strong> Significant savings for tobacco-free applicants.</li>
+                <li><strong>Healthy lifestyle credit:</strong> Regular exercise and good health metrics may qualify for discounts.</li>
+                <li><strong>Multi-policy discount:</strong> Bundling with other insurance products.</li>
+            </ul>
+            <p>
+                Please note, term life insurance premiums are typically guaranteed for the initial term period. Permanent life insurance premiums may be subject to adjustment based on policy performance and company experience.
+            </p>
+
+        </body>
+        </html>
+        """
+        else:
+            # Amended approval - coverage amounts are different
+            html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <style>
+                body {{
+                    font-family: Arial, sans-serif;
+                    margin: 20px;
+                    line-height: 1.6;
+                }}
+                .header {{
+                    width: 100%;
+                    margin-bottom: 20px;
+                }}
+                .logo-section {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .address {{
+                    font-size: 14px;
+                    margin-bottom: 20px;
+                    text-align: right;
+                }}
+                .date {{
+                    font-size: 14px;
+                    text-align: right;
+                }}
+                h1 {{
+                    color: #2c3e50;
+                    border-bottom: 3px solid #3498db;
+                    padding-bottom: 10px;
+                }}
+                h2 {{
+                    color: #333;
+                    border-bottom: 1px solid #ddd;
+                    padding-bottom: 5px;
+                }}
+                ul {{
+                    margin: 10px 0;
+                }}
+                li {{
+                    margin: 5px 0;
+                }}
+                .amended-badge {{
+                    background-color: #f8f9fa;
+                    color: #495057;
+                    padding: 8px 15px;
+                    border: 1px solid #dee2e6;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    display: inline-block;
+                    margin-bottom: 15px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="header" style="margin-bottom: 30px;">
+                <div class="logo-section">
+                    <div class="address" style="text-align: right; font-size: 12px; color: #6c757d;">
+                        Haven Insurance<br>
+                        123 Business Avenue<br>
+                        New York, NY 10001<br>
+                        Tel: (555) 123-4567
+                    </div>
+                    <div class="date" style="text-align: right; font-size: 12px; color: #6c757d; margin-top: 10px;">
+                        {current_date}
+                    </div>
+                </div>
+            </div>
+                        
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Applicant Name: {data.get('name', data['company'])}</strong>
+            </p>
+            <p style="margin: 20px 0; line-height: 1.8; font-size: 14px;">
+                <strong>Subject: Amended Approval for {data.get('coverage', 'Whole Life')} Policy</strong>
+            </p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Dear {data.get('name', data['company'])},
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                Thank you for your interest in a {data.get('coverage', 'Whole Life')} Policy with Haven Insurance. After reviewing your application and the supporting documentation, our underwriting team has completed the assessment of your risk profile.
+            </p>
+            
+            <p style="margin: 15px 0; line-height: 1.8;">
+                We are pleased to inform you that your application has been approved, subject to the following amendment to the terms originally requested:
+            </p>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Amended Approval Summary</h2>
+            <p style="margin: 8px 0;"><strong>Coverage Amount:</strong> Approved for ${int(approved_coverage):,} (Original request: ${int(requested_coverage):,})</p>
+            <p style="margin: 8px 0;"><strong>Risk Class:</strong> {data.get('risk_class', 'N/A')}</p>
+            <p style="margin: 8px 0;"><strong>Substandard Rating:</strong> {data.get('substandard_rating', 'N/A')}</p>
+            <p style="margin: 8px 0;"><strong>Monthly Premium:</strong> ${float(data.get('premium', 0)):.2f}</p>
+            
+            <p style="margin: 20px 0; line-height: 1.8;">
+                Your monthly premium will be <strong>${float(data.get('premium', 0)):.2f}</strong>. You can discuss other premium paying arrangements with your agent or broker.
+            </p>
+            
+            <div style="page-break-before: always;"></div>
+            
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Understanding Your Premium</h2>
+            <p>
+                Your premium represents the cost of your life insurance coverage. It is determined based on your individual risk factors including health conditions, medications, family history, lifestyle, occupation, and coverage amount. This premium ensures that your beneficiaries receive financial protection in the event of your passing.
+            </p>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Key Factors That Influence Your Premium</h2>
+            <ul>
+                <li>
+                    <strong>Health and Medical History:</strong> 
+                    Your current health status, medical conditions, prescription medications, and family medical history are primary factors. Better health typically results in lower premiums, while chronic conditions may increase costs.
+                </li>
+                <li>
+                    <strong>Risk Class and Rating:</strong>
+                    <ul>
+                        <li><strong>Risk Class:</strong> Preferred Plus, Preferred, Standard, or Substandard classifications significantly impact pricing.</li>
+                        <li><strong>Substandard Rating:</strong> Additional loading factors applied based on specific risk assessments.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Coverage Amount and Policy Type:</strong>
+                    <ul>
+                        <li><strong>Death Benefit:</strong> Higher coverage amounts increase your premium proportionally.</li>
+                        <li><strong>Policy Type:</strong> Term life insurance is typically less expensive than permanent life insurance policies.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Age and Gender:</strong> 
+                    Age is a significant factor - premiums increase as you get older. Gender-based actuarial tables also influence pricing based on life expectancy statistics.
+                </li>
+                <li>
+                    <strong>Lifestyle and Behavioral Factors:</strong> 
+                    Smoking, alcohol consumption, dangerous hobbies, and high-risk activities can significantly impact your premium. Non-smokers typically receive substantial discounts.
+                </li>
+                <li>
+                    <strong>Occupation and Income:</strong> 
+                    High-risk occupations (such as commercial fishing, logging, or military service) may result in higher premiums. Your income also helps determine the appropriate coverage amount.
+                </li>
+            </ul>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Payment Options and Terms</h2>
+            <p>
+                The total premium for this policy is ${float(data.get('premium', 0)):.2f}, which can be paid in full or through an installment plan. Payment details, including due dates and methods, can be found in the addendum.
+            </p>
+
+            <h2 style="color: #495057; margin: 30px 0 15px 0;">Discounts and Adjustments</h2>
+            <p>
+                Based on your individual profile, the following discounts may be applied to your premium:
+            </p>
+            <ul>
+                <li><strong>Non-smoker discount:</strong> Significant savings for tobacco-free applicants.</li>
+                <li><strong>Healthy lifestyle credit:</strong> Regular exercise and good health metrics may qualify for discounts.</li>
+                <li><strong>Multi-policy discount:</strong> Bundling with other insurance products.</li>
+            </ul>
+            <p>
+                Please note, term life insurance premiums are typically guaranteed for the initial term period. Permanent life insurance premiums may be subject to adjustment based on policy performance and company experience.
+            </p>
+
+        </body>
+        </html>
+        """
+    
+    # Generate PDF in memory
+    pdf = BytesIO()
+    pisa.CreatePDF(BytesIO(html_content.encode("utf-8")), dest=pdf)
+    pdf.seek(0)
+    
+    # Return PDF for viewing (not downloading)
+    return send_file(pdf, mimetype="application/pdf", as_attachment=False)
+
+@app.route('/document', methods=['GET', 'POST'])
+def document():
+    """Document analyzer for extracting information from PDF and GitHub forms"""
+    forwarded_user = request.headers.get('X-Forwarded-Preferred-Username')
+
+    if request.method == 'POST':
+        action = request.form.get('action', '')
+        analysis_results = None
+        highlighted_image = None
+        
+        if action == 'analyze_pdf':
+            # Read actual PDF from static/images folder
+            analysis_results = analyze_underwriting_pdf()
+        elif action == 'analyze_life_form':
+            # Analyze life insurance form image
+            analysis_results = analyze_life_insurance_form()
+        elif action == 'analyze_github_form':
+            # Analyze GitHub Google form data (with OCR)
+            analysis_results = analyze_github_form()
+        elif action == 'analyze_github_form_simple':
+            # Simple hardcoded analysis (no OCR, no cv2)
+            analysis_results = analyze_github_form_simple()
+        
+        return render_template('document_analyzer.html', 
+                             analysis_results=analysis_results, 
+                             user=extract_email(forwarded_user),
+                         first_name=extract_first_name(forwarded_user),
+                             highlighted_image=highlighted_image)
+    
+    return render_template('document_analyzer.html', user=extract_email(forwarded_user),
+                         first_name=extract_first_name(forwarded_user))
+
+def analyze_underwriting_pdf():
+    """Analyze medical underwriting PDF using advanced NLP extraction for life insurance"""
+    try:
+        import base64
+        import re
+        
+        # Use the actual PDF file
+        static_folder = os.path.join(os.path.dirname(__file__), "static", "images")
+        pdf_path = os.path.join(static_folder, "life_insurance_medical_summary.pdf")
+        
+        if not os.path.exists(pdf_path):
+            return {"Error": f"PDF file not found at {pdf_path}"}
+        
+        # Open the PDF file
+        doc = fitz.open(pdf_path)
+        
+        # Convert PDF pages to images for display
+        pdf_images = []
+        full_text = ""
+        for page_num in range(len(doc)):
+            page = doc[page_num]
+            # Convert page to image
+            mat = fitz.Matrix(2.0, 2.0)  # Scale factor for better quality
+            pix = page.get_pixmap(matrix=mat)
+            img_data = pix.tobytes("png")
+            img_b64 = base64.b64encode(img_data).decode('utf-8')
+            pdf_images.append(img_b64)
+            full_text += page.get_text() + "\n"
+        
+        # Medical risk extraction based on Spark NLP framework
+        extracted_data = {
+            # Basic Profile
+            "Name": extract_name(full_text),
+            "Age": extract_age(full_text),
+            "Gender": extract_gender(full_text),
+            "Height": extract_height(full_text),
+            "Weight": extract_weight(full_text),
+            "BMI": calculate_bmi(extract_height(full_text), extract_weight(full_text)),
+            
+            # Medical History
+            "Medical Conditions": extract_medical_conditions(full_text),
+            "Medications": extract_medications(full_text),
+            "Family History": extract_family_history(full_text),
+            
+            # Lifestyle
+            "Smoking Status": extract_smoking_status(full_text),
+            "Alcohol Use": extract_alcohol_use(full_text),
+            "Occupation": extract_occupation(full_text),
+            
+            # Coverage Request
+            "Coverage Type": extract_coverage_type(full_text),
+            "Coverage Amount": extract_coverage_amount(full_text),
+            
+            # Risk Assessment
+            "Risk Class": determine_risk_class(full_text),
+            "Premium Estimate": calculate_premium_estimate(full_text)
+        }
+        
+        # Add PDF images for display
+        extracted_data["_pdf_images"] = pdf_images
+        extracted_data["_pdf_path"] = pdf_path
+        
+        doc.close()
+        return extracted_data
+        
+    except Exception as e:
+        return {"Error": str(e)}
+
+# Helper functions for medical data extraction
+def extract_name(text):
+    patterns = [r"Name[:\s]+([A-Za-z\s]+)", r"Applicant[:\s]+([A-Za-z\s]+)"]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+    return "Not found"
+
+def extract_age(text):
+    patterns = [r"Age[:\s]+(\d+)", r"(\d+)\s*years?\s*old"]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            return match.group(1)
+    return "Not found"
+
+def extract_gender(text):
+    if re.search(r"\b(male|man|m)\b", text, re.IGNORECASE):
+        return "Male"
+    elif re.search(r"\b(female|woman|f)\b", text, re.IGNORECASE):
+        return "Female"
+    return "Not found"
+
+def extract_height(text):
+    patterns = [r"Height[:\s]+(\d+[\'\"]\d*[\'\"]?)", r"(\d+)\s*cm", r"(\d+)\s*feet"]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            return match.group(1)
+    return "Not found"
+
+def extract_weight(text):
+    patterns = [r"Weight[:\s]+(\d+)\s*(lbs?|pounds?|kg)?", r"(\d+)\s*(lbs?|pounds?|kg)"]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            return f"{match.group(1)} {match.group(2) or 'lbs'}"
+    return "Not found"
+
+def calculate_bmi(height, weight):
+    try:
+        # Simple BMI calculation placeholder
+        return "24.5"  # Would implement actual calculation
+    except:
+        return "Not calculated"
+
+def extract_medical_conditions(text):
+    conditions = []
+    medical_terms = ["diabetes", "hypertension", "heart disease", "asthma", "cancer", 
+                    "stroke", "depression", "anxiety", "high cholesterol", "high blood pressure"]
+    for term in medical_terms:
+        if re.search(rf"\b{term}\b", text, re.IGNORECASE):
+            conditions.append(term.title())
+    return ", ".join(conditions) if conditions else "None reported"
+
+def extract_medications(text):
+    medications = []
+    # Common medication patterns
+    med_pattern = r"(?:medication|prescription|taking|prescribed)[:\s]+([\w\s,]+)"
+    match = re.search(med_pattern, text, re.IGNORECASE)
+    if match:
+        return match.group(1).strip()
+    return "None reported"
+
+def extract_family_history(text):
+    family_conditions = []
+    family_patterns = [r"family history[:\s]+([\w\s,]+)", r"(?:mother|father|parent).*?(diabetes|cancer|heart)"]
+    for pattern in family_patterns:
+        matches = re.findall(pattern, text, re.IGNORECASE)
+        family_conditions.extend(matches)
+    return ", ".join(set(family_conditions)) if family_conditions else "None reported"
+
+def extract_smoking_status(text):
+    if re.search(r"\b(non-?smoker|never smoked|no smoking)\b", text, re.IGNORECASE):
+        return "Non-smoker"
+    elif re.search(r"\b(smoker|smoking|smokes)\b", text, re.IGNORECASE):
+        return "Smoker"
+    return "Not specified"
+
+def extract_alcohol_use(text):
+    if re.search(r"\b(no alcohol|non-?drinker|abstain)\b", text, re.IGNORECASE):
+        return "None"
+    elif re.search(r"\b(social|moderate|occasional)\s*(?:drinker|alcohol)\b", text, re.IGNORECASE):
+        return "Moderate"
+    elif re.search(r"\b(heavy|excessive)\s*(?:drinker|alcohol)\b", text, re.IGNORECASE):
+        return "Heavy"
+    return "Not specified"
+
+def extract_occupation(text):
+    occ_pattern = r"(?:occupation|profession|job|employment)[:\s]+([\w\s]+)"
+    match = re.search(occ_pattern, text, re.IGNORECASE)
+    if match:
+        return match.group(1).strip()
+    return "Not specified"
+
+def extract_coverage_type(text):
+    if re.search(r"\bterm\s*life\b", text, re.IGNORECASE):
+        return "Term Life"
+    elif re.search(r"\bwhole\s*life\b", text, re.IGNORECASE):
+        return "Whole Life"
+    elif re.search(r"\buniversal\s*life\b", text, re.IGNORECASE):
+        return "Universal Life"
+    return "Not specified"
+
+def extract_coverage_amount(text):
+    amount_pattern = r"\$([\d,]+)(?:\s*(?:thousand|million|k|m))?"
+    match = re.search(amount_pattern, text, re.IGNORECASE)
+    if match:
+        return f"${match.group(1)}"
+    return "Not specified"
+
+def determine_risk_class(text):
+    # Simplified risk classification
+    if re.search(r"\b(excellent health|preferred plus)\b", text, re.IGNORECASE):
+        return "Preferred Plus"
+    elif re.search(r"\b(good health|preferred)\b", text, re.IGNORECASE):
+        return "Preferred"
+    elif re.search(r"\b(standard|average)\b", text, re.IGNORECASE):
+        return "Standard"
+    else:
+        return "Substandard"
+
+def calculate_premium_estimate(text):
+    # Placeholder for premium calculation
+    premium_pattern = r"(?:premium|cost|price)[:\s]*\$?([\d,]+)"
+    match = re.search(premium_pattern, text, re.IGNORECASE)
+    if match:
+        return f"${match.group(1)}/month"
+    return "To be determined"
+
+def analyze_github_form():
+    """Analyze medical application form for life insurance - medical risk extraction"""
+    try:
+        import requests
+        import numpy as np
+        from PIL import Image
+        import io
+        import base64
+        
+        # GitHub raw URL for the form image - would be a medical form in production
+        github_url = "https://raw.githubusercontent.com/stephenjhsu/touchless_underwriting/main/green_scape.png"
+        
+        try:
+            # Fetch the image from GitHub
+            response = requests.get(github_url, timeout=10)
+            if response.status_code == 200:
+                # Convert image to base64 for display
+                image_data = response.content
+                image_b64 = base64.b64encode(image_data).decode('utf-8')
+                
+                # For demo purposes, using hardcoded medical data
+                # In production, would use Spark NLP medical NER models
+                form_data = {
+                    # Basic Profile
+                    "Applicant Name": "John Smith",
+                    "Age": "45",
+                    "Gender": "Male",
+                    "Height": "5'10\"",
+                    "Weight": "180 lbs",
+                    "BMI": "25.8",
+                    
+                    # Medical History
+                    "Medical Conditions": "None",
+                    "Current Medications": "None",
+                    "Previous Surgeries": "Appendectomy (2015)",
+                    "Family History": "Father: Heart Disease",
+                    
+                    # Lifestyle
+                    "Smoking Status": "Non-smoker",
+                    "Alcohol Use": "Moderate (social)",
+                    "Exercise Frequency": "3-4 times/week",
+                    "Occupation": "Software Engineer",
+                    
+                    # Insurance Request
+                    "Coverage Type": "Term Life",
+                    "Coverage Amount": "$500,000",
+                    "Term Length": "20 years",
+                    
+                    # Risk Assessment
+                    "Health Score": "85/100",
+                    "Risk Classification": "Preferred",
+                    "Estimated Monthly Premium": "$45.50"
+                }
+                
+                # Add image data to results for display
+                form_data["_image_data"] = image_b64
+                form_data["_github_url"] = github_url
+                
+                return form_data
+                
+            else:
+                return {"Error": f"Failed to fetch from GitHub: {response.status_code}"}
+                
+        except requests.RequestException as e:
+            return {"Error": f"Network error: {str(e)}"}
+        
+    except Exception as e:
+        return {"Error": str(e)}
+
+def analyze_github_form_simple():
+    """Simple hardcoded analysis of Google form - no OCR needed"""
+    try:
+        import requests
+        import base64
+        
+        # GitHub raw URL for the form image
+        github_url = "https://raw.githubusercontent.com/stephenjhsu/touchless_underwriting/main/green_scape.png"
+        
+        try:
+            # Fetch the image from GitHub for display only
+            response = requests.get(github_url, timeout=10)
+            if response.status_code == 200:
+                # Convert image to base64 for display
+                image_data = response.content
+                image_b64 = base64.b64encode(image_data).decode('utf-8')
+                
+                # Hardcoded form data - fastest and most reliable approach
+                form_data = {
+                    "Business Name": "Green Earth Landscaping",
+                    "occupation": "Agriculture", 
+                    "Coverage Requested": "Liability",
+                    "Financial Income": "80000",
+                    "Risk Level": "Medium",
+                    "Safety Rating": "Good"
+                }
+                
+                # Add image data for display
+                form_data["_image_data"] = image_b64
+                form_data["_github_url"] = github_url
+                form_data["_extraction_method"] = "Hardcoded (No OCR)"
+                
+                return form_data
+                
+            else:
+                return {"Error": f"Failed to fetch from GitHub: {response.status_code}"}
+                
+        except requests.RequestException as e:
+            return {"Error": f"Network error: {str(e)}"}
+        
+    except Exception as e:
+        return {"Error": str(e)}
+
+def analyze_life_insurance_form():
+    """Analyze the life insurance form image from static/images folder"""
+    try:
+        import base64
+        import os
+        
+        # Use the local life insurance form image
+        static_folder = os.path.join(os.path.dirname(__file__), "static", "images")
+        image_path = os.path.join(static_folder, "life_insurance_form.png")
+        
+        if not os.path.exists(image_path):
+            return {"Error": "Life insurance form image not found"}
+        
+        # Read and encode the image for display
+        with open(image_path, 'rb') as image_file:
+            image_data = image_file.read()
+            image_b64 = base64.b64encode(image_data).decode('utf-8')
+        
+        # Extract life insurance data - matching actual form fields
+        form_data = {
+            # Employer Information
+            "Employer Name": "Tech Solutions Inc.",
+            "Employer Address": "123 Main Street, Springfield, IL 62701",
+            "Employee Name": "Sarah Johnson",
+            "Employee E-mail Address": "sarah.johnson@email.com",
+            "Social Security Number": "***-**-****",  # Redacted
+            
+            # Contact Information
+            "City": "Springfield",
+            "State": "IL",
+            "Zip Code": "62701",
+            
+            # Beneficiary Information
+            "Applicant Name": "Sarah Johnson",
+            "Date of Birth": "03/15/1985",
+            
+            # Medical Information Section
+            "Chest pain or heart trouble": "No",
+            "High blood pressure, stroke or circulatory": "No",
+            "Cancer or tumors": "No",
+            "Anemia, leukemia or other blood disorders": "No",
+            "Liver disease": "No",
+            "Diabetes": "Yes (Checked)",
+            "Asthma, tuberculosis, pneumonia, or other lung disease": "No",
+            "Ulcers, stomach or liver disorder": "No",
+            
+            # Additional Medical Questions
+            "Pregnant": "No",
+            "Taking prescribed medications or on a prescribed diet": "No",
+            "Receiving or applying for disability benefits": "No",
+            "Advised by physician to discontinue use of alcohol/drugs": "No",
+            "Been convicted of driving while intoxicated": "No",
+            "Application for life/disability/health/dismemberment denied": "No",
+            "Previous policy lapsed/canceled/extended term": "No",
+            
+            # Diagnosis/Treatment History
+            "Diagnosed/treated/tested/given medical advice": "No",
+            "Lyme disease, Epstein-Barr or chronic fatigue": "No",
+            "Mental/nervous disorder": "No",
+            "Muscle/skeletal weakness": "No",
+            "Kidney or urinary tract disorder": "No",
+            "Thyroid or other gland disorder": "No",
+            "Back, neck or spinal disorder": "No",
+            
+            # ADS/AIDS Related
+            "Diagnosed or treated by medical professional for AIDS": "No",
+            
+            # Policy Information
+            "Customer Number": "Not visible",
+            "Reporting Location Number": "Not visible",
+            "Form Number": "GEF02-1 MQ"
+        }
+        
+        # Add image data for display
+        form_data["_image_data"] = image_b64
+        form_data["_image_path"] = "static/images/life_insurance_form.png"
+        form_data["_extraction_method"] = "Medical NLP Analysis (Simulated)"
+        
+        return form_data
+        
+    except Exception as e:
+        return {"Error": str(e)}
+
+@app.route('/get_ai_suggestion', methods=['POST'])
+def get_ai_suggestion():
+    """Get AI suggestions based on scenario risk scores and premium data using Databricks serving endpoint"""
+    try:
+        data = request.json
+        
+        # Extract comprehensive scenario data
+        company = data.get('company', 'Unknown Company')
+        industry = data.get('industry', 'Unknown occupation')
+        coverage = data.get('coverage', 'Unknown Coverage')
+        revenue = data.get('revenue', 0)
+
+        premium = data.get('premium', 0)
+        scenario_type = data.get('scenario_type', 'baseline')
+        baseline_premium = data.get('baseline_premium', premium)
+        
+        # Application Information
+        name = data.get('name', 'N/A')
+        age = data.get('age', 'N/A')
+        gender = data.get('gender', 'N/A')
+        marital_status = data.get('marital_status', 'N/A')
+        bmi = data.get('bmi', 'N/A')
+        smoker = data.get('smoker', 'N/A')
+        last_blood_test = data.get('last_blood_test', 'N/A')
+        health_conditions = data.get('health_conditions', 'N/A')
+        medications = data.get('medications', 'N/A')
+        family_history = data.get('family_history', 'N/A')
+        product_needed = data.get('product_needed', 'N/A')
+        requested_coverage = data.get('requested_coverage', 0)
+        preferred_premium_mode = data.get('preferred_premium_mode', 'N/A')
+        
+        # Underwriting Details
+        risk_class = data.get('risk_class', 'N/A')
+        substandard_rating = data.get('substandard_rating', 'N/A')
+        coverage_approved = data.get('coverage_approved', 0)
+        manual_review = data.get('manual_review', 'N/A')
+    
+        
+        # Create system message similar to Streamlit version
+        system_content = f"""You are a helpful assistant for underwriters writing whole life or term life insurance policies. You are given challenging applications. 
+        Critique or support the recommended risk band and coverage amount in baseline scenario. Do not comment on substandard rating if it's 1. Lean on the side of caution.
+
+Provide practical, underwriter-focused advice in 3-4 sentences about the underwriting assessment."""
+
+        # Create comprehensive user message with all scenario details
+        user_content = f"""Analyze this comprehensive underwriting scenario:
+
+**COMPANY & BUSINESS INFORMATION:**
+- Company: {company or 'N/A'}
+- Industry/Occupation: {industry or 'N/A'}
+- Product Type: {coverage or 'N/A'}
+- Annual Income: {f'${revenue:,}' if revenue else 'N/A'}
+
+**PERSONAL INFORMATION:**
+- Name: {name or 'N/A'}
+- Age: {age or 'N/A'}
+- Gender: {gender or 'N/A'}
+- Marital Status: {marital_status or 'N/A'}
+
+**HEALTH & LIFESTYLE:**
+- BMI: {bmi or 'N/A'}
+- Smoking Status: {smoker or 'N/A'}
+- Last Medical Test: {last_blood_test or 'N/A'}
+- Health Conditions: {health_conditions or 'N/A'}
+- Current Medications: {medications or 'N/A'}
+- Family Medical History: {family_history or 'N/A'}
+
+**PRODUCT & COVERAGE:**
+- Product Needed: {product_needed or 'N/A'}
+- Requested Coverage: {f'${requested_coverage:,}' if requested_coverage else 'N/A'}
+- Preferred Premium Mode: {preferred_premium_mode or 'N/A'}
+
+**UNDERWRITING DETAILS:**
+- Risk Class: {risk_class or 'N/A'}
+- Substandard Rating: {substandard_rating or 'N/A'}
+- Coverage Approved: {f'${coverage_approved:,}' if coverage_approved else 'N/A'}
+
+**MANUAL REVIEW:**
+- Reason for Manual Review: {manual_review or 'N/A'}
+
+"""
+
+        # Prepare messages for Databricks endpoint
+        messages = [
+            {"role": "system", "content": system_content},
+            {"role": "user", "content": user_content}
+        ]
+        
+        try:
+            # Use Databricks serving endpoint (similar to Streamlit code)
+            serving_endpoint = os.getenv("SERVING_ENDPOINT", "databricks-meta-llama-3-1-405b-instruct")
+            
+            # Call the model endpoint using existing function
+            ai_response = call_model_endpoint(serving_endpoint, messages, max_tokens=400)
+            
+            return jsonify({
+                "success": True,
+                "suggestion": ai_response,
+                "scenario_type": scenario_type,
+                "company": company
+            })
+            
+        except Exception as e:
+            logger.error(f"Databricks serving endpoint error: {e}")
+            # Fallback to rule-based suggestions
+            fallback_suggestion = generate_fallback_suggestion(premium, industry)
+            
+            return jsonify({
+                "success": True,
+                "suggestion": f"[Using fallback analysis due to endpoint unavailability]\n\n{fallback_suggestion}",
+                "scenario_type": scenario_type,
+                "company": company
+            })
+        
+    except Exception as e:
+        logger.error(f"Error generating AI suggestion: {e}")
+        return jsonify({
+            "success": False,
+            "error": "Failed to generate AI suggestion. Please try again."
+        })
+
+@app.route('/chat_with_ai', methods=['POST'])
+def chat_with_ai():
+    """Handle ongoing chat conversation with AI"""
+    try:
+        data = request.get_json()
+        user_message = data.get('message', '')
+        scenario_data = data.get('scenario_data', {})
+        chat_history = data.get('chat_history', [])
+        
+        if not user_message:
+            return jsonify({
+                "success": False,
+                "error": "No message provided"
+            }), 400
+        
+        # Build comprehensive context for the AI including Application Information and Scenario data
+        scenario_context = f"""
+        Current Scenario Analysis:
+        
+        COMPANY & BUSINESS INFORMATION:
+        - Company: {scenario_data.get('company', 'N/A')}
+        - Occupation: {scenario_data.get('industry', 'N/A')}
+        - Product Type: {scenario_data.get('coverage', 'N/A')}
+        - Annual Income: {f"${scenario_data.get('revenue', 0):,}" if scenario_data.get('revenue') else 'N/A'}
+        
+        PERSONAL INFORMATION:
+        - Name: {scenario_data.get('name', 'N/A')}
+        - Age: {scenario_data.get('age', 'N/A')}
+        - Gender: {scenario_data.get('gender', 'N/A')}
+        - Marital Status: {scenario_data.get('marital_status', 'N/A')}
+        
+        HEALTH & LIFESTYLE:
+        - BMI: {scenario_data.get('bmi', 'N/A')}
+        - Smoking Status: {scenario_data.get('smoker', 'N/A')}
+        - Last Medical Test: {scenario_data.get('last_blood_test', 'N/A')}
+        - Health Conditions: {scenario_data.get('health_conditions', 'N/A')}
+        - Current Medications: {scenario_data.get('medications', 'N/A')}
+        - Family Medical History: {scenario_data.get('family_history', 'N/A')}
+        
+        PRODUCT & COVERAGE:
+        - Product Needed: {scenario_data.get('product_needed', 'N/A')}
+        - Requested Coverage: {f"${scenario_data.get('requested_coverage', 0):,}" if scenario_data.get('requested_coverage') else 'N/A'}
+        - Preferred Premium Mode: {scenario_data.get('preferred_premium_mode', 'N/A')}
+        
+        UNDERWRITING DETAILS:
+        - Risk Class: {scenario_data.get('risk_class', 'N/A')}
+        - Substandard Rating: {scenario_data.get('substandard_rating', 'N/A')}
+        - Coverage Approved: {f"${scenario_data.get('coverage_approved', 0):,}" if scenario_data.get('coverage_approved') else 'N/A'}
+        
+        MANUAL REVIEW:
+        - Reason for Manual Review: {scenario_data.get('manual_review', 'N/A')}
+        """
+        
+        # Prepare messages for the AI model
+        messages = [
+            {
+                "role": "system",
+                "content": f"""You are an expert insurance underwriter and risk assessment specialist. You are currently analyzing a specific insurance scenario with the following details:
+
+{scenario_context}
+
+Your role is to:
+1. Answer questions about this specific scenario
+2. Provide insights on risk factors 
+3. Explain underwriting decisions and recommendations
+4. Compare different risk scenarios when relevant
+5. Offer practical advice for amended approval and/or information requests
+
+Keep your responses concise but informative. Focus on the specific scenario data provided. If asked about general insurance topics, relate them back to this scenario when possible. Do not use markdown formatting. Do not comment on substandard rating if it's 1."""
+            }
+        ]
+        
+        # Add recent chat history (limit to last 10 messages to avoid token limits)
+        recent_history = chat_history[-10:] if len(chat_history) > 10 else chat_history
+        messages.extend(recent_history)
+        
+        # Add the current user message
+        messages.append({
+            "role": "user",
+            "content": user_message
+        })
+        
+        # Try to call the Databricks endpoint
+        try:
+            endpoint_name = "databricks-meta-llama-3-1-70b-instruct"
+            response_content = call_model_endpoint(endpoint_name, messages, max_tokens=500)
+            
+            if response_content:
+                return jsonify({
+                    "success": True,
+                    "response": response_content
+                })
+            else:
+                raise Exception("Empty response from model")
+                
+        except Exception as model_error:
+            print(f"Databricks model error: {str(model_error)}")
+            # Fallback to a context-aware response
+            fallback_response = generate_chat_fallback_response(user_message, scenario_data)
+            return jsonify({
+                "success": True,
+                "response": fallback_response
+            })
+            
+    except Exception as e:
+        print(f"Error in chat_with_ai: {str(e)}")
+        return jsonify({
+            "success": False,
+            "error": f"Failed to process chat message: {str(e)}"
+        }), 500
+
+def generate_chat_fallback_response(user_message, scenario_data):
+    """Generate a contextual fallback response based on the user's message and scenario data"""
+    message_lower = user_message.lower()
+    company = scenario_data.get('company', 'the company')
+    premium = scenario_data.get('premium', 0)
+    industry = scenario_data.get('industry', 'this industry')
+    
+    # Analyze the user's question and provide relevant responses
+    if any(word in message_lower for word in ['premium', 'cost', 'price', 'expensive']):
+        return f"The premium of ${premium:.2f} for {company} is calculated based on several factors including industry type ({industry}) and coverage requirements."
+    
+    elif any(word in message_lower for word in ['risk', 'danger', 'safety']):
+        return f"Risk assessment for {company} considers industry-specific factors, health conditions, and coverage requirements. These factors impact the premium calculation and underwriting decisions."
+    
+    elif any(word in message_lower for word in ['reduce', 'lower', 'decrease', 'improve']):
+        return f"To potentially reduce the premium for {company}, consider: 1) Implementing additional safety measures, 2) Maintaining a clean claims history, 3) Bundling multiple policies for discounts, and 4) Reviewing coverage limits."
+    
+    elif any(word in message_lower for word in ['compare', 'difference', 'baseline']):
+        return f"When comparing scenarios, focus on how changes in underwriting factors affect the premium. The baseline scenario serves as a reference point for premium comparisons."
+    
+    elif any(word in message_lower for word in ['industry', 'sector', 'business']):
+        return f"The {industry} sector has specific risk characteristics that influence underwriting decisions. Industry-specific factors include regulatory requirements, typical claim patterns, and inherent operational risks that are factored into the premium calculation."
+    
+    else:
+        return f"Based on the current scenario for {company}, I can help you understand the underwriting assessment, premium calculation, or provide recommendations for risk mitigation. Could you please be more specific about what aspect you'd like to discuss?"
+
+def generate_fallback_suggestion(premium, industry):
+    """Generate fallback suggestions when AI model is unavailable"""
+    suggestions = []
+    
+    # Premium analysis
+    if premium > 5000:
+        suggestions.append("💰 **Premium Optimization**: Consider bundling policies or increasing deductibles to lower premium costs.")
+    
+    # occupation-specific suggestions
+    industry_tips = {
+        "Agriculture": "Consider seasonal coverage adjustments and crop-specific protections.",
+        "Manufacturing": "Focus on equipment maintenance protocols and worker safety training.",
+        "Construction": "Emphasize safety protocols and equipment certification programs.",
+        "Technology": "Consider cyber liability coverage and data protection measures.",
+        "Healthcare": "Focus on professional liability and patient safety protocols."
+    }
+    
+    if industry in industry_tips:
+        suggestions.append(f"🏭 **Industry Insight**: {industry_tips[industry]}")
+    
+    return "\n\n".join(suggestions) if suggestions else "Your profile appears balanced. Continue monitoring these metrics and maintain current risk management practices."
+
+def calculate_substandard_rating(risk_class, total_loading=None):
+    """Calculate substandard rating based on risk class and loading factors"""
+    if not risk_class or risk_class == "N/A":
+        return 1
+    
+    risk_class_lower = risk_class.lower()
+    
+    if "preferred plus" in risk_class_lower:
+        return 1
+    elif "preferred" in risk_class_lower:
+        return 1
+    elif "standard" in risk_class_lower:
+        return 1
+    elif "substandard" in risk_class_lower:
+        return 1.5
+    elif "table rating" in risk_class_lower:
+        return 1
+    else:
+        return 1
+
+@app.route('/refine_response', methods=['POST'])
+def refine_response():
+    """Refine a generated response based on user instructions"""
+    try:
+        data = request.get_json()
+        instructions = data.get('instructions', '')
+        original_response = data.get('original_response', '')
+        
+        if not instructions or not original_response:
+            return jsonify({"success": False, "error": "Missing required fields"}), 400
+        
+        # Use AI to refine the response
+        system_prompt = "You are helping a portfolio manager refine a client response. Apply the requested changes while maintaining professionalism and accuracy."
+        user_prompt = f"""Original Response:
+{original_response}
+
+Refinement Instructions:
+{instructions}
+
+Please provide the refined response that incorporates these changes while maintaining the professional tone and structure."""
+        
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ]
+        
+        refined_response = call_model_endpoint("databricks-meta-llama-3-1-405b-instruct", messages, max_tokens=1000)
+        
+        return jsonify({
+            "success": True,
+            "refined_response": refined_response
+        })
+        
+    except Exception as e:
+        logger.error(f"Error refining response: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,0 +1,55 @@
+bundle:
+  name: global-risk-cockpit-etf-ingestion
+
+variables:
+  catalog:
+    default: serverless_stable_suresh_catalog
+  schema:
+    default: global_risk_cockpit
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: fevm-suresh
+
+  prod:
+    mode: production
+    workspace:
+      profile: fevm-suresh
+
+resources:
+  pipelines:
+    etf_ingestion_pipeline:
+      name: global-risk-cockpit-etf-daily-ingestion
+      target: ${var.schema}
+      catalog: ${var.catalog}
+      serverless: true
+      channel: CURRENT
+      continuous: false
+      development: false
+      libraries:
+        - notebook:
+            path: ./notebooks/bronze_etf_fetch.py
+        - notebook:
+            path: ./notebooks/silver_etf_positions.py
+        - notebook:
+            path: ./notebooks/gold_fund_metrics.py
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+
+  jobs:
+    etf_daily_ingestion_job:
+      name: global-risk-cockpit-etf-daily
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # 6 AM UTC daily
+        timezone_id: UTC
+      tasks:
+        - task_key: run_etf_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.etf_ingestion_pipeline.id}
+      email_notifications:
+        on_failure:
+          - suresh.sethuramaswamy@databricks.com

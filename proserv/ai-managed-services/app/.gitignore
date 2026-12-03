@@ -1,0 +1,28 @@
+node_modules/
+.venv/
+# Build outputs. Bundle (DAB) deploys build them IN the Apps container
+# (`npm run build`); app/scripts/deploy.sh pre-builds them locally.
+dist/
+client/dist/
+.env
+.env.local
+.env.*
+!.env.example
+!.env.template
+.DS_Store
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Per-project Databricks auth file written by the Demo Prompt Generator
+# at runtime (deployed mode). Contains a user PAT — never commit or
+# ship with a template snapshot. See backend/AUTH.md in the generator.
+.databrickscfg
+
+# AppKit typegen output (shared/appkit-types/) IS committed: the Apps container
+# build can't run typegen (it introspects the queries against the warehouse).
+
+# Drizzle migrations (drizzle/) ARE committed. The migrator applies any migration newer than the last one recorded in drizzle.__drizzle_migrations, so regenerating them on every build re-runs CREATE TABLE. After editing server/db/schema.ts run npm run db:generate locally and commit the new migration.
+
+# Runtime PID file written by start.sh (preview process group) — never commit.
+.preview.pgid

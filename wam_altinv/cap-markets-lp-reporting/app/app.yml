@@ -1,0 +1,11 @@
+# Databricks App runtime config.
+#
+# NB: the DAB `${var.x}` templating only resolves under `databricks bundle
+# deploy`. This app is deployed directly (`databricks apps deploy`), so we do NOT
+# put ${var...} here. Instead the app reads config/demo_config.py, whose defaults
+# are the build-workspace values. The Demo Guild re-point sets LPR_CATALOG etc.
+# as real env values at submission (one place, still a config change).
+command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - name: PYTHONPATH
+    value: "."

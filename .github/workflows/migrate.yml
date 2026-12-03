@@ -1,0 +1,243 @@
+# =============================================================================
+# Gold-repo migrator — runs IN the gold repo (databricks-field-eng/fins-demo).
+# =============================================================================
+# This file lives here in the gateway repo for source control, but it must be
+# COPIED INTO THE GOLD REPO at  .github/workflows/migrate.yml  to run.
+#
+# Why this exists: the EMU IP allow-list blocks git + the GitHub REST API from
+# Databricks serverless egress (proven by spike — even `git ls-remote` 403s), so
+# the gateway can't push branches itself. GitHub Actions runners are INSIDE
+# GitHub's trusted network and exempt from the allow-list, so the write runs here:
+# this workflow polls the gateway for approved-but-unmigrated demos, creates each
+# `demo/<slug>` branch with the demo's SOURCE + its `.demo-guild/` files, and reports back.
+#
+# READ -> WRITE in one pass: since submitted demos now live in the databricks-field-eng
+# ORG (same org as this gold repo), the migrator clones the submitted repo with the
+# Reader App's org-wide-read token and copies its tree (or, for a monorepo submission, just
+# its repoSubpath subtree) into <sub-vertical>/<demo>/,
+# then overlays the gateway-generated `.demo-guild/` files. No Lakebase snapshot detour.
+#
+# SOURCE IS MANDATORY: a migrated demo must ALWAYS carry its app code, never just `.demo-guild/`.
+# If the Reader App secrets are absent (or the clone fails), the migrator FAILS that demo instead
+# of pushing a docs-only branch — it stays pending for a source-capable writer (the local poller,
+# ops/migrate_local.py). Attach the Reader App to let this GHA path copy source itself.
+#
+# ------------------------------------------------------------------------------
+# ONE-TIME SETUP (in the GOLD repo's Settings -> Secrets and variables -> Actions):
+#   GATEWAY_URL              the gateway app URL, e.g. https://fins-demo-gateway-XXXX.aws.databricksapps.com
+#   DATABRICKS_HOST          https://fevm-fins-demo.cloud.databricks.com
+#   DATABRICKS_CLIENT_ID     OAuth client id of a service principal that has CAN_USE on the gateway app
+#   DATABRICKS_CLIENT_SECRET that SP's OAuth secret
+#   MIGRATION_TOKEN          same random value stored as the `migration_token` demo-guild secret
+#   READER_APP_ID            (optional) Reader GitHub App id — enables copying the demo's SOURCE
+#   READER_APP_PRIVATE_KEY   (optional) Reader GitHub App private key (PEM)
+# Without the two READER_* secrets, the migrator copies only `.demo-guild/`.
+# ------------------------------------------------------------------------------
+name: Migrate approved demos
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # every 5 minutes
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+# Never let two migration runs race on the same branches.
+concurrency:
+  group: gold-repo-migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create demo/* branches + commit (NOT main — main is protected)
+
+jobs:
+  migrate:
+    # Hardened runner group (H1): GitHub-hosted, exempt from the EMU allow-list, reaches github.com.
+    runs-on:
+      group: databricks-field-eng-protected-runner-group
+      labels: [linux-ubuntu-latest]
+    env:
+      # Surfaced so step `if:`s can gate on presence without touching the secret context.
+      READER_APP_ID: ${{ secrets.READER_APP_ID }}
+    steps:
+      - name: Checkout gold repo (full history, authenticated for push)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2 (M1: pinned to SHA)
+        with:
+          fetch-depth: 0
+
+      # Mint an org-wide-read token for the Reader App so the source clone can reach any
+      # databricks-field-eng repo. Skipped cleanly when the Reader App isn't configured yet.
+      - name: Mint Reader App token (source read)
+        id: reader
+        if: ${{ env.READER_APP_ID != '' }}
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v1 (org policy: pin to SHA)
+        with:
+          app-id: ${{ secrets.READER_APP_ID }}
+          private-key: ${{ secrets.READER_APP_PRIVATE_KEY }}
+          owner: databricks-field-eng
+
+      - name: Create branches for approved demos
+        env:
+          GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          MIGRATION_TOKEN: ${{ secrets.MIGRATION_TOKEN }}
+          # Empty when the mint step was skipped -> source copy is skipped (legacy behavior).
+          READER_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, shutil, subprocess, sys, tempfile, urllib.parse, urllib.request
+
+          GATEWAY = os.environ["GATEWAY_URL"].rstrip("/")
+          HOST = os.environ["DATABRICKS_HOST"].rstrip("/")
+          CID = os.environ["DATABRICKS_CLIENT_ID"]
+          CSEC = os.environ["DATABRICKS_CLIENT_SECRET"]
+          MTOK = os.environ["MIGRATION_TOKEN"]
+          READER_TOKEN = os.environ.get("READER_TOKEN", "").strip()
+
+          def http(url, *, method="GET", headers=None, data=None):
+              req = urllib.request.Request(url, method=method, headers=headers or {}, data=data)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return r.status, r.read().decode()
+
+          # 1. Mint a Databricks OAuth token (M2M) — the app sits behind the Databricks auth proxy.
+          import base64
+          basic = base64.b64encode(f"{CID}:{CSEC}".encode()).decode()
+          body = urllib.parse.urlencode({"grant_type": "client_credentials", "scope": "all-apis"}).encode()
+          st, txt = http(f"{HOST}/oidc/v1/token", method="POST",
+                         headers={"Authorization": f"Basic {basic}",
+                                  "Content-Type": "application/x-www-form-urlencoded"}, data=body)
+          if st != 200:
+              print(f"::error::OAuth token mint failed ({st}): {txt[:300]}"); sys.exit(1)
+          access = json.loads(txt)["access_token"]
+          AUTH = {"Authorization": f"Bearer {access}", "X-Migration-Token": MTOK}
+
+          # 2. Pull the pending list.
+          st, txt = http(f"{GATEWAY}/api/migrations/pending", headers=AUTH)
+          if st != 200:
+              print(f"::error::pending fetch failed ({st}): {txt[:300]}"); sys.exit(1)
+          pending = json.loads(txt).get("pending", [])
+          print(f"{len(pending)} demo(s) pending migration; source-copy {'ON' if READER_TOKEN else 'OFF (no Reader App)'}")
+          if not pending:
+              sys.exit(0)
+
+          def git(*args, check=True, cwd=None):
+              r = subprocess.run(["git", *args], capture_output=True, text=True, cwd=cwd)
+              if check and r.returncode != 0:
+                  raise RuntimeError(f"git {' '.join(args)} failed: {r.stderr.strip()}")
+              return r
+
+          git("config", "user.name", "github-actions[bot]")
+          git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+          git("fetch", "origin", "main")
+
+          def complete(sub_id, status, branch=None, commit=None, error=None):
+              payload = json.dumps({"status": status, "branch": branch,
+                                    "commit": commit, "error": error}).encode()
+              try:
+                  cst, ctxt = http(f"{GATEWAY}/api/migrations/{sub_id}/complete", method="POST",
+                                   headers={**AUTH, "Content-Type": "application/json"}, data=payload)
+                  print(f"  complete({status}) -> {cst}")
+              except Exception as e:
+                  print(f"::warning::complete callback failed for {sub_id}: {e}")
+
+          def clone_source(repo_url, source_commit):
+              """Clone the submitted org repo (Reader App token), pinned to source_commit or HEAD.
+              Returns the clone dir (caller removes it)."""
+              m = re.search(r"github\.com[/:]([^/]+)/([^/#?]+)", repo_url.replace(".git", ""))
+              if not m:
+                  raise RuntimeError(f"could not parse repo from {repo_url!r}")
+              owner, repo = m.group(1), m.group(2)
+              tmp = tempfile.mkdtemp()
+              auth_url = f"https://x-access-token:{READER_TOKEN}@github.com/{owner}/{repo}.git"
+              git("clone", auth_url, tmp)  # full clone so an arbitrary scored SHA can be checked out
+              if source_commit:
+                  cr = git("checkout", source_commit, cwd=tmp, check=False)
+                  if cr.returncode != 0:
+                      print(f"::warning::scored commit {source_commit[:8]} not found — using HEAD")
+              return tmp
+
+          def copy_tree(src_dir, dest_rel):
+              """Copy src_dir's tree (minus .git) into dest_rel; stage it."""
+              dest = os.path.join(os.getcwd(), dest_rel)
+              os.makedirs(dest, exist_ok=True)
+              for item in os.listdir(src_dir):
+                  if item == ".git":
+                      continue
+                  src = os.path.join(src_dir, item)
+                  dst = os.path.join(dest, item)
+                  if os.path.isdir(src):
+                      shutil.copytree(src, dst, dirs_exist_ok=True)
+                  else:
+                      shutil.copy2(src, dst)
+              git("add", "--", dest_rel)
+
+          # NOTE: the architecture bundle is produced by the gateway (jobs/check_engine.py gen-docs pass)
+          # and arrives in each demo's `files` under `.demo-guild/architecture/*` — so it is written by
+          # the generic overlay loop below, with NO build step here. (The former in-migrator `ig` run was
+          # removed; see plans/ARCH_GEN_MIGRATION_PLAN.md.) This workflow is a thin git courier.
+
+          failures = 0
+          for d in pending:
+              sub_id, branch, name = d["submissionId"], d["branch"], d["demoName"]
+              print(f"== {name} -> {branch}")
+              try:
+                  # Idempotent + non-destructive: if the branch already exists on the remote,
+                  # the SA may already be working on it — never clobber. Just mark it migrated.
+                  ls = git("ls-remote", "--heads", "origin", branch, check=False)
+                  if ls.stdout.strip():
+                      existing = ls.stdout.split()[0]
+                      print(f"  branch already exists ({existing[:8]}) — marking migrated, not overwriting")
+                      complete(sub_id, "committed", branch=branch, commit=existing)
+                      continue
+
+                  git("checkout", "-B", branch, "origin/main")
+                  demo_dir = None
+                  # 1) copy the demo's SOURCE into <path>/ — MANDATORY. A migrated demo must ALWAYS carry
+                  # the app code, never just .demo-guild. If the source can't be obtained (Reader App not
+                  # configured, no repoUrl, or the clone fails), FAIL this demo (it stays pending for a
+                  # source-capable writer, e.g. the local poller) rather than push a .demo-guild-only branch.
+                  if not d.get("repoUrl"):
+                      raise RuntimeError("no repoUrl — cannot copy demo source; refusing a docs-only migration")
+                  if not READER_TOKEN:
+                      # Can't obtain source without the Reader App — DEFER (don't fail, don't push docs-only).
+                      # Leave it pending (no complete callback) so the source-capable poller migrates it.
+                      print(f"  deferring {name}: Reader App not configured, source copy unavailable")
+                      continue
+                  demo_dir = clone_source(d["repoUrl"], d.get("sourceCommit"))
+                  # Monorepo submissions carry a repo-relative subfolder (repoSubpath): copy ONLY that
+                  # subtree so the migrated demo holds just its own files, not the whole repo. Empty =
+                  # whole repo (the common single-demo-repo case). Mirrors the check engine's scoping.
+                  subpath = (d.get("repoSubpath") or "").strip().strip("/")
+                  src_root = demo_dir
+                  if subpath:
+                      src_root = os.path.join(demo_dir, *subpath.split("/"))
+                      if not os.path.isdir(src_root):
+                          raise RuntimeError(
+                              f"repoSubpath {subpath!r} not found in {d['repoUrl']} "
+                              "— refusing to migrate the whole repo")
+                  copy_tree(src_root, d["path"])
+                  print(f"  copied source{' [' + subpath + ']' if subpath else ''} -> {d['path']}/")
+                  # 2) overlay the gateway-generated .demo-guild/ files (these win over any in source).
+                  for relpath, content in d["files"].items():
+                      full = os.path.join(os.getcwd(), relpath)
+                      os.makedirs(os.path.dirname(full), exist_ok=True)
+                      with open(full, "w") as fh:
+                          fh.write(content)
+                      git("add", "--", relpath)
+                  # 3) clean up the source clone (the arch bundle rode in via the overlay above).
+                  if demo_dir:
+                      shutil.rmtree(demo_dir, ignore_errors=True)
+                  git("commit", "-m", d.get("commitMessage", f"Migrate demo: {name}"))
+                  sha = git("rev-parse", "HEAD").stdout.strip()
+                  git("push", "origin", branch)
+                  print(f"  pushed {sha[:8]}")
+                  complete(sub_id, "committed", branch=branch, commit=sha)
+              except Exception as e:
+                  failures += 1
+                  print(f"::error::migration failed for {name}: {e}")
+                  complete(sub_id, "failed", branch=branch, error=str(e))
+                  git("checkout", "main", check=False)
+
+          if failures:
+              sys.exit(1)
+          PY

@@ -1,0 +1,8 @@
+# The demo schema. If it already exists (the FINS gateway provisions it), scripts/setup.sh binds it to
+# this bundle instead of creating it.
+resources:
+  schemas:
+    helix_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "Helix data-provider demo: market data, research, governance, metric views. Managed by the helix-data-provider bundle + scripts/setup.sh."

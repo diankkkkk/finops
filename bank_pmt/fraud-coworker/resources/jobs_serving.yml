@@ -1,0 +1,26 @@
+# Re-log fraud_scoring_service on serverless (fevm-disputes-demo, 2026-10-21). The classic version runs inside
+# build_features_and_train under targets.demo. Pins match fraud_scoring_service v4's requirements.txt, so a
+# re-log changes code (online lane: replay_ref, P2), not dependencies. requirements() writes psycopg[binary]
+# into the model for the serving container; the job itself and its uv pre-deploy check use pure psycopg.
+resources:
+  jobs:
+    log_scoring_model:
+      name: fraud-demo log_scoring_model
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow==3.12.0", "xgboost==3.2.0", "numpy==2.3.4", "pandas==2.3.3", "pyyaml==6.0.3",
+                           "psycopg==3.3.6", "psycopg-pool==3.3.3", "databricks-sdk==0.108.0", "uv==0.9.18"]
+      tasks:
+        - task_key: log_scoring_model
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/serving/log_scoring_model.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --git-sha, "${bundle.git.commit}"]
+      tags:
+        project: fraud-false-decline-demo

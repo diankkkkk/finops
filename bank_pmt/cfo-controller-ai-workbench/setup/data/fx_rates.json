@@ -1,0 +1,46 @@
+{
+"columns": [
+"currency",
+"rate_date",
+"rate_to_gbp",
+"source",
+"updated_by"
+],
+"types": [
+"STRING",
+"STRING",
+"DOUBLE",
+"STRING",
+"STRING"
+],
+"rows": [
+[
+"EUR",
+"2026-04-10",
+"0.8573",
+"ECB COB fixing",
+"seed"
+],
+[
+"GBP",
+"2026-04-10",
+"1.0",
+"ECB COB fixing",
+"seed"
+],
+[
+"JPY",
+"2026-04-10",
+"0.005234",
+"ECB COB fixing",
+"seed"
+],
+[
+"USD",
+"2026-04-10",
+"0.7892",
+"ECB COB fixing",
+"seed"
+]
+]
+}

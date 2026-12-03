@@ -1,0 +1,24 @@
+resources:
+  jobs:
+    beacon_teardown:
+      name: beacon_cfo_pulse_teardown
+      description: "Drops all data-plane objects the setup job creates (beacon_* UC schemas CASCADE + the Lakebase beacon_cfo schema). Idempotent. Run `databricks bundle destroy` separately to remove the job/pipeline/app."
+      environments:
+        - environment_key: lite_env
+          spec:
+            client: "3"
+            dependencies:
+              - "psycopg[binary]"
+              - "databricks-sdk>=0.81.0"
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ../setup/teardown.py
+            base_parameters:
+              catalog: ${var.catalog}
+              bronze_schema: ${var.bronze_schema}
+              silver_schema: ${var.silver_schema}
+              gold_schema: ${var.gold_schema}
+              audit_schema: ${var.audit_schema}
+              lakebase_instance: ${var.lakebase_instance_name}
+          environment_key: lite_env

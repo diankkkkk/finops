@@ -1,0 +1,7 @@
+command: ['python', 'app.py']
+
+resources:
+  - name: risk-cockpit-lakebase
+    database:
+      instance: risk-cockpit-db
+      permission: CAN_CONNECT

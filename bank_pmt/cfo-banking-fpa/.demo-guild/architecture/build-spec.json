@@ -1,0 +1,54 @@
+{
+  "solution_name": "cfo-banking-fpa",
+  "title": "Modern FP&A Banking Demo \u2014 Assumption Governance & AI-Augmented Forecast Cockpit",
+  "description": "A full-stack Databricks App (FastAPI + React) that demonstrates a modern FP&A operating model for a credit-card banking P&L. It shows governed assumption management (who submitted what, rationale, lock state, audit trail), real-time performance vs. forecast with waterfall bridge analysis, and AI-generated variance explanations and recommended actions \u2014 all grounded in Unity Catalog gold tables and powered by Foundation Model API and Genie.",
+  "sub_industry": "banking_payments",
+  "use_cases": [
+    "FP&A assumption governance",
+    "P&L variance analysis",
+    "AI-augmented financial forecasting",
+    "Credit card portfolio performance monitoring",
+    "Channel acquisition analytics"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "bank_pmt",
+  "schema": "cfo_banking_fpa",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Unity Catalog (Governance)",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "Streaming"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# fpa-bank-demo-v2 (staging)\n\n> **v2 staging clone of `fpa-bank-demo`.** Original lives at `../fpa-bank-demo/` and remains live and untouched at `https://fpa-bank-demo-3036928383961086.aws.databricksapps.com`.\n> This v2 branch carries the top-5 FP&A consultant fixes (P&L math tied, single as-of date, vocabulary fixes, real Genie + FMAPI wired in, waterfall bridge) and a demo/live toggle. Catalog: `fpa_demo_v2` (isolated). Promote with `swap_strategy_option_A` from the scoping doc when ready.\n\nDatabricks App (**FastAPI + React**) for an **FP&A banking demo**: assumption accountability (who submitted what, rationale, lock state and timestamps) and real-time-style performance vs forecast with downstream impact callouts.\n\nPersonas: P&amp;L owners, LoB CFOs, FP&amp;A, Marketing / Treasury / Product contributors, technical and non-technical users.\n\n### Unity Catalog (`fpa_demo`) \u2014 medallion layout\n\nAll curated assets live under catalog **`fpa_demo`**:\n\n| Schema | Role |\n|--------|------|\n| **bronze** | Synthetic raw extracts (processor spend, GL/P&amp;L bridge, channel acquisition, macro rates). |\n| **silver** | Conformed views over bronze (typing / light cleansing). |\n| **gold** | Application tables: `assumption_register`, `performance_vs_forecast`, `forecast_output_kpis`, `pnl_actuals_vs_plan`, `key_assumption_bridge`, `channel_funnel`, `channel_alerts`, `app_interaction_log` (audit). |\n\n**Bootstrap (after `databricks auth login` to your workspace):**\n\nThe fastest path is the one-command, idempotent **[`setup/`](setup/README.md)** flow, which\nbuilds the UC catalog/tables/seed **and** trains + deploys the 5 forecast models + agent, and\nhas a matching **teardown** (a clean workspace can run setup \u2192 teardown \u2192 setup with no manual steps):\n\n```bash\nuv run --group training python setup/setup.py --warehouse-id <WAREHOUSE_ID>\n# ...or just the UC catalog/tables/seed (no training deps):\nuv run python scripts/bootstrap_uc_assets.py <WAREHOUSE_ID>\n```\n\n`scripts/bootstrap_uc_assets.py` still runs the SQL files in `infra/fpa_demo/` in numeric order\n(`01_` \u2026 `11_`) on its own if you only want the medallion assets. To remove everything, see\n[`setup/README.md`](setup/README.md) (`setup/teardown.py` + `databricks bundle destroy`).\n\nGrant read/write on `fpa_demo.gold.assumption_register` and `fpa_demo.gold.app_interaction_log` to the app service principal if you want locks/creates and audit persistence from UC.\n\n### Runtime configuration\n\n| Env var | Purpose |\n|---------|---------|\n| `FPA_BANK_DEMO_USE_UC` | `true` to read/write gold tables via SQL warehouse. |\n| `FPA_BANK_DEMO_WAREHOUSE_ID` | Warehouse GUID for Statement Execution API. |\n| `FPA_BANK_DEMO_UC_CATALOG` | Defaults to `fpa_demo`. |\n| `FPA_BANK_DEMO_UC_FALLBACK_TO_MEMORY` | Default `true` \u2014 if UC fails, fall back to `demo_store` + offline fixtures. |\n\nWhen UC is off or unset, the UI still works using **in-memory assumptions** (`demo_store.py`) and **offline fixtures** (`offline_fixtures.py`) aligned with the seeded SQL.\n\n### PRD & wireframe\n\nProduct narrative follows **PRD: Modern FP&A for Banking and Payments** (Google Doc). UI modules match **Module 1 \u2014 Assumption workspace**, **Module 2 \u2014 Performance vs forecast** (Full P&amp;L + vs key assumptions), **Module 3 \u2014 Channel performance**. Local wireframe reference: `fpna_mockup_v2.html` (user Desktop copy).\n\n## \ud83d\udee0\ufe0f Tech Stack\n\nThis application leverages a powerful, modern tech stack:\n\n- **Backend** \ud83d\udc0d Python + [FastAPI](https://fastapi.tiangolo.com/)\n- **Frontend** \u269b\ufe0f React + [shadcn/ui](https://ui.shadcn.com/)\n- **API Client** \ud83d\udd04 Auto-generated TypeScript client from OpenAPI schema\n\n## \ud83d\ude80 Quick Start\n\n### Development Mode\n\nStart all development servers (backend, frontend, and OpenAPI watcher) in detached mode:\n\n```bash\napx dev start\n```\n\nThis will start an apx development server, which in it's turn runs backend, frontend and OpenAPI watcher.\nAll servers run in the background, with logs kept in-memory of the apx dev server.\n\n### \ud83d\udcca Monitoring & Logs\n\n```bash\n# View all logs\napx dev logs\n\n# Stream logs in real-time\napx dev logs -f\n\n# Check server status\napx dev status\n\n# Stop all servers\napx dev stop\n```\n\n## \u2705 Code Quality\n\nRun type checking and linting for both TypeScript and Python:\n\n```bash\napx dev check\n```\n\n## \ud83d\udce6 Build\n\nCreate a production-ready build:\n\n```bash\napx build\n```\n\n## \ud83d\udea2 Deployment\n\nBuild, sync files to the workspace, **then push code to the running App** (two steps \u2014 [bundle deploy alone does not update app compute](https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial)):\n\n```bash\napx build\ndatabricks bundle deploy -p <your-profile>\ndatabricks bundle run fpa-bank-demo-app -p <your-profile>\n```\n\nThe `bundle run` step deploys the app source to compute. Without it, the public app URL can keep serving an older build even though `.bundle/...` was updated.\n\nAfter deploy, set **Databricks App** environment variables so reads/writes hit Unity Catalog (not only in-memory fallback):\n\n- `FPA_BANK_DEMO_USE_UC=true`\n- `FPA_BANK_DEMO_WAREHOUSE_ID=<serverless SQL warehouse id>` (same ID used for `bootstrap_uc_assets.py`)\n\nOptional: `FPA_BANK_DEMO_UC_FALLBACK_TO_MEMORY=false` in production if you want hard failures when UC is unavailable.\n\n**Audit trail:** assumption **create**, **lock**, and **unlock** append rows to `fpa_demo.gold.app_interaction_log` (JSON `payload` column). List via API: `GET /api/fpa/interaction_log?limit=200`, or query the table in a notebook.\n\n---\n\n<p align=\"center\">Built with \u2764\ufe0f using <a href=\"https://github.com/databricks-solutions/apx\">apx</a></p>\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

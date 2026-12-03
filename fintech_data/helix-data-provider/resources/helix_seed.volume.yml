@@ -1,0 +1,9 @@
+# Staging volume for seed parquet (scripts/setup.sh) and data refresh files (scripts/refresh-data.sh).
+resources:
+  volumes:
+    helix_seed:
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      name: seed
+      volume_type: MANAGED
+      comment: "Staging for seed parquet (setup.sh) and data refresh files (scripts/refresh-data.sh)."

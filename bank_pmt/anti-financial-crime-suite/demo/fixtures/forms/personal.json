@@ -1,0 +1,20 @@
+{
+  "application_id": "PERS-8841",
+  "customer_id": "CUST-US-4471902",
+  "full_name": "Walter Hartwell White",
+  "date_of_birth": "1958-09-07",
+  "address": "308 Negra Arroyo Lane, Albuquerque, NM 87104",
+  "nationality": "US",
+  "country_of_residence": "US",
+  "occupation": "High school chemistry teacher",
+  "product": "Personal checking",
+  "channel": "mobile",
+  "risk_inputs": {
+    "product_risk_input": 1.35,
+    "cash_intensity": 0.05,
+    "trade_finance": false,
+    "correspondent_banking": false,
+    "non_face_to_face": true,
+    "third_party_introduced": false
+  }
+}

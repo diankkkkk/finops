@@ -1,0 +1,28 @@
+# The shared agent_framework package is NOT listed here — its wheel path is per-target (it lives in the
+# deploying bank's OWN catalog, ${CATALOG}.gold.artifacts) and a requirements.txt wheel path must be a
+# LITERAL string (no ${var}/env interpolation). boot.py fetches + installs it at startup instead (Files
+# API — Databricks Apps don't FUSE-mount /Volumes at runtime). databricks-sdk below is what boot.py uses
+# to do that, and pip installs requirements.txt BEFORE the boot command runs, so it's available in time.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+psycopg[binary]==3.3.4
+psycopg-pool==3.3.1
+pydantic==2.13.4
+databricks-sdk==0.133.0
+# langgraph >=1.1 is required: langgraph-prebuilt (ToolNode) imports ExecutionInfo/ServerInfo from
+# langgraph.runtime, which only exists in langgraph >=1.1. An older 1.0.x with a newer prebuilt raises
+# ImportError at startup, so the version is pinned to a known-good 1.x line.
+langgraph==1.2.11
+langgraph-prebuilt==1.1.0
+langgraph-checkpoint-postgres==3.0.5
+langchain-core==1.6.0
+databricks-langchain==0.20.0
+python-multipart==0.0.32
+# MLflow 3 UC-backed tracing (the Agent Ledger's basis): mlflow.langchain.autolog writes each
+# conversational turn's spans to Delta trace tables the Agent Ledger app extracts. Pinned to the 3.11.x
+# line: agent_framework/mlflow_tracing.py monkeypatches mlflow internals (Span.to_otel_proto,
+# _set_otel_proto_anyvalue, the SDK _perform BytesIO workaround) that ONLY line up on 3.11.x. A newer
+# line (e.g. 3.14) uses a v4 trace flow the patches don't match, so the UC trace table
+# (audit.kyc_otel_spans) is never created and traces silently stop.
+mlflow[databricks]==3.11.1
+dbdemos-tracker==0.1.11

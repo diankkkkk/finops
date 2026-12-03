@@ -1,0 +1,56 @@
+# Scene 2 — Payment Network: the live RTM streaming job, as code.
+#
+# Was created by hand in the workspace (job 267630084866173) and drifted (spot instances, which
+# break an RTM stream). This is the reproducible definition — on-demand is baked in so it cannot
+# regress. Deploying it creates a bundle-managed job named "[<target>] AFC Demo — Payment Network
+# live stream (RTM)"; see the note in the PR before adopting it over the hand-created one on a
+# shared workspace (a fresh deploy makes a new job id rather than editing the existing one).
+resources:
+  jobs:
+    afc_demo_payment_network_rtm:
+      name: "[${bundle.target}] AFC Demo — Payment Network live stream (RTM)"
+      tags: {project: afc_demo, module: screening, layer: payment_network}
+      max_concurrent_runs: 1
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: rows_per_second, default: "40"}
+        - {name: num_partitions, default: "2"}
+        - {name: batch_duration, default: "1 minute"}
+        - {name: lakebase_endpoint, default: "afc-screening-rt.production"}
+        - {name: lakebase_database, default: "afc_demo"}
+        - {name: lakebase_table, default: "payments_live"}
+        - {name: screening_endpoint, default: "afc-name-screening"}
+        - {name: secret_scope, default: "afc_screening"}
+        - {name: checkpoint_path, default: "/Volumes/${var.catalog}/silver/_checkpoints/payment_network/payments_live"}
+        - {name: schema_mode, default: "${var.schema_mode}"}
+        - {name: demo_schema, default: "${var.demo_schema}"}
+      tasks:
+        - task_key: payment_network_rtm
+          notebook_task:
+            notebook_path: ../pipeline.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              rows_per_second: "{{job.parameters.rows_per_second}}"
+              num_partitions: "{{job.parameters.num_partitions}}"
+              batch_duration: "{{job.parameters.batch_duration}}"
+              lakebase_endpoint: "{{job.parameters.lakebase_endpoint}}"
+              lakebase_database: "{{job.parameters.lakebase_database}}"
+              lakebase_table: "{{job.parameters.lakebase_table}}"
+              screening_endpoint: "{{job.parameters.screening_endpoint}}"
+              secret_scope: "{{job.parameters.secret_scope}}"
+              checkpoint_path: "{{job.parameters.checkpoint_path}}"
+              schema_mode: "{{job.parameters.schema_mode}}"
+              demo_schema: "{{job.parameters.demo_schema}}"
+          new_cluster:
+            spark_version: "19.x-scala2.13"   # DBR 19: RTM + native postgresql Lakebase sink
+            node_type_id: "m5d.2xlarge"
+            num_workers: 1
+            data_security_mode: SINGLE_USER
+            runtime_engine: STANDARD          # Photon OFF — incompatible with RTM
+            enable_elastic_disk: false
+            aws_attributes:
+              availability: ON_DEMAND         # RTM requires on-demand — spot interruptions break the stream
+              first_on_demand: 2              # driver + the 1 worker both on-demand
+            spark_conf:
+              spark.databricks.streaming.realTimeMode.enabled: "true"
+              spark.sql.shuffle.partitions: "2"

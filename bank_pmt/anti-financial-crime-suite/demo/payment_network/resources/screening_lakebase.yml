@@ -1,0 +1,12 @@
+# Lakebase project backing the Screening (Payment Network) scene's live payments_live feed.
+# The RTM job writes payments_live here; the shell app reads it via payment_network.db (per-connection
+# OAuth as the app service principal). setup_lakebase.py creates the `afc_demo` database + tables inside
+# this project; seed_subject.py fills the subject/reference rows.
+resources:
+  database_instances:
+    demo_screening_rt_db:
+      name: afc-screening-rt
+      capacity: CU_1
+      custom_tags:
+        - {key: project, value: afc_demo}
+        - {key: layer, value: screening}

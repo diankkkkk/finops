@@ -1,0 +1,113 @@
+{
+ "absent": [
+  "consumer: Package-boundary tests and the unchanged domain evaluations through the kit adapter (fins_coworker.consumer_acceptance) are not run by this stream.",
+  "deployed: Deployed checks run only after the parent deploys: scripts/kit_live.sh <deployed sha>. Its read-only scope is obo.valid, obo.missing and obo.invalid; the other kit smoke checks are declared out_of_read_only_scope."
+ ],
+ "checks": [
+  {
+   "artifact_reference": ".",
+   "command": "git status --porcelain -- app src tests resources databricks.yml",
+   "detail": "no uncommitted change in the build paths",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.clean-tree",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:21Z"
+  },
+  {
+   "artifact_reference": "app/vendor/fins-coworker-kit.lock.json",
+   "command": "certification/certify.py run --level static",
+   "detail": "kit 1.3.0.dev6 at 710d955e2690, wheel sha256:cc985498f824 in lock, uv.lock, venv",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.kit-lock",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:21Z"
+  },
+  {
+   "artifact_reference": "app/certification/conformance-profile-v1.yaml",
+   "command": "git -C <kit root> show <lock revision>:conformance/profile-v1.yaml",
+   "detail": "profile-v1 and 2 skills present at kit 710d955e2690",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.kit-sources",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:21Z"
+  },
+  {
+   "artifact_reference": "app/certification/smoke_actors.json",
+   "command": "certification/certify.py run --level static",
+   "detail": "actor and prerequisite aliases cover every kit smoke definition",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.smoke-config",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:22Z"
+  },
+  {
+   "artifact_reference": "docs/coworker/evidence/live-3c4c1f1-20261027t003907z/manifest-3c4c1f1.json",
+   "command": "certification/generate_manifests.py verify",
+   "detail": "verified 2 checks at 3c4c1f19246a, result passed",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.manifest",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:22Z"
+  },
+  {
+   "artifact_reference": "docs/coworker/field-enablement-brief.md",
+   "command": "certification/publish_docs.py check",
+   "detail": "AssertionError: refused: manifest.generated_at cannot be in the future",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.docs",
+   "result": "failed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:22Z"
+  },
+  {
+   "artifact_reference": "docs/coworker",
+   "command": "certification/certify.py run --level static",
+   "detail": "250 files: no em dash, every document labeled synthetic",
+   "environment_reference": "local/darwin-py3.12",
+   "evidence_class": "static",
+   "limitation": "Static agreement of committed files; proves no runtime behavior.",
+   "name": "static.writing",
+   "result": "passed",
+   "revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+   "timestamp": "2026-10-27T00:39:22Z"
+  }
+ ],
+ "consumer_revision": "3c4c1f19246ae1bf770d2ea43c2559be00621804",
+ "decision": "failed",
+ "failed_checks": [
+  "static.docs"
+ ],
+ "generated_at": "2026-10-27T00:39:22Z",
+ "kit_revision": "710d955e26904e9a767459c1b7f51e9763d2e1a5",
+ "level_reached": "none",
+ "levels": {
+  "consumer": "not_run",
+  "deployed": "not_run",
+  "local": "not_run",
+  "static": "failed"
+ },
+ "limitations": [
+  "All transactions, cardholders, merchants and labels are synthetic. No customer data.",
+  "Local run on synthetic data and the mock approval path; not consumer or deployed evidence."
+ ],
+ "requested_level": "deployed",
+ "schema": "fraud-tile-certify/1",
+ "skill": "certify-coworker"
+}

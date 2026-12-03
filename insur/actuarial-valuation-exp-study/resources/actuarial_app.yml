@@ -1,0 +1,26 @@
+resources:
+  apps:
+    actuarial_app:
+      name: actuarial-valuation-exp-study
+      description: "Actuarial Valuation & Experience Study App"
+      source_code_path: ../app
+      # Access the app's service principal needs; granted on deploy. The Genie spaces, Knowledge Assistants and
+      # supervisors don't exist until demo_setup creates them, so setup grants those (setup/agents.py).
+      resources:
+        - name: llm-endpoint
+          serving_endpoint:
+            name: ${var.llm_endpoint}
+            permission: CAN_QUERY
+      config:
+        command: ["flask", "--app", "app.py", "run"]
+        env:
+          - name: VA_DASHBOARD_ID
+            value: ${resources.dashboards.va_dashboard.id}
+          - name: LTC_DASHBOARD_ID
+            value: ${resources.dashboards.ltc_dashboard.id}
+          - name: DATABRICKS_DASHBOARD_ID
+            value: ${resources.dashboards.va_dashboard.id}
+          - name: LLM_ENDPOINT
+            value: ${var.llm_endpoint}
+          - name: APP_CONFIG_PATH
+            value: /Volumes/${var.catalog}/${var.schema}/app_config/agents.json

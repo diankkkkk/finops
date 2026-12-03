@@ -1,0 +1,125 @@
+{% extends "_layout.html" %}
+{% block title %}Product P&L · Beacon CFO Pulse{% endblock %}
+{% block scene_num %}01{% endblock %}
+{% block scene_title %}Product P&amp;L Command Center{% endblock %}
+{% block scene_sub %}Real-time product margin across the Beacon Data Group catalog · {{ catalog }}.{{ gold }}.product_pl_monthly{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3" id="kpi-grid"></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+  <div class="panel p-5 lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Total cost of ownership · TTM waterfall</h3>
+      <span class="text-[10px] text-db-text-muted">Content + cloud (AWS/Azure/GCP) + Workday personnel → operating margin</span>
+    </div>
+    <div class="h-[280px]"><canvas id="tco-waterfall"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Cloud provider mix · TTM</h3>
+      <span class="text-[10px] font-mono text-db-text-muted">3 native billing feeds</span>
+    </div>
+    <div class="h-[190px]"><canvas id="cloud-mix-chart"></canvas></div>
+    <div id="fte-stat" class="mt-4 text-center"></div>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Revenue &amp; gross margin · 24 mo</h3>
+      <span class="text-[10px] font-mono text-db-text-muted">product_pl_monthly</span>
+    </div>
+    <div class="h-[280px]"><canvas id="trend-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Content vendor cost stack</h3>
+      <span class="text-[10px] text-db-text-muted">GlobalMarket +15% from 2025-Q3</span>
+    </div>
+    <div class="h-[280px]"><canvas id="vendor-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Revenue by product · TTM</h3>
+      <span class="text-[10px] text-db-text-muted">Bar color = gross margin %</span>
+    </div>
+    <div class="h-[340px]"><canvas id="product-revenue-chart"></canvas></div>
+  </div>
+  <div class="panel p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">TCO decomposition · TTM</h3>
+      <span class="text-[10px] text-db-text-muted">Content + cloud + personnel + operating margin per product</span>
+    </div>
+    <div class="h-[340px]"><canvas id="product-decomp-chart"></canvas></div>
+  </div>
+</section>
+
+<section class="panel p-5 mb-8">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">Product P&amp;L · TTM by product</h3>
+    <span class="text-[10px] text-db-text-muted">3-mo Δ compares last 3 months vs prior 3 months · smooths edge-month volatility</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Product</th>
+        <th class="text-left p-2">Family</th>
+        <th class="text-right p-2">Revenue (TTM)</th>
+        <th class="text-right p-2">3-mo Δ</th>
+        <th class="text-right p-2">Content</th>
+        <th class="text-right p-2">Cloud</th>
+        <th class="text-right p-2">Personnel</th>
+        <th class="text-right p-2">Gross %</th>
+        <th class="text-right p-2">Op margin %</th>
+      </tr></thead>
+      <tbody id="product-pl-body"><tr><td colspan="9"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel p-5">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-sm uppercase tracking-wide text-db-text-muted">ML-flagged client anomalies · current month</h3>
+    <span class="text-[10px] text-db-text-muted">Top 10 by anomaly score · <span class="font-mono">overage_anomaly_detector</span></span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="data-table w-full text-sm">
+      <thead><tr>
+        <th class="text-left p-2">Client</th>
+        <th class="text-left p-2">Segment · Tier</th>
+        <th class="text-left p-2">Product</th>
+        <th class="text-left p-2">Status</th>
+        <th class="text-right p-2">Utilization</th>
+        <th class="text-left p-2">Renewal</th>
+        <th class="text-right p-2">ML score</th>
+      </tr></thead>
+      <tbody id="anomaly-body"><tr><td colspan="7"><div class="skeleton h-10"></div></td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-[11px] text-db-text-muted mt-3">
+    The ML model flags both <span class="text-beacon-gold">over-users</span> (revenue leakage risk) and
+    <span class="text-beacon-gold">under-users</span> (churn / right-size risk). In the product strategy team's PRD both
+    are explicit pain points for a data-provider CFO.
+  </p>
+</section>
+
+<!-- TCO drill-down modal (opened by clicking a product row or bar) -->
+<div id="tco-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="tco-modal-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+  <div class="panel relative w-full max-w-5xl max-h-[90vh] overflow-y-auto p-6">
+    <button id="tco-modal-close" class="absolute top-4 right-4 text-db-text-muted hover:text-white text-2xl leading-none">&times;</button>
+    <div id="tco-modal-body"><div class="skeleton h-40"></div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/app.js"></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+From: onboarding@meridian.example
+To: walter.white@a1acarwash.example
+Subject: Documents required for A1A Car Wash LLC
+
+Mr White,
+
+To complete the A1A Car Wash LLC application, please reply with the Articles of Organization, operating agreement including the member schedule, and identity evidence for each controlling member.
+
+---
+
+From: walter.white@a1acarwash.example
+To: onboarding@meridian.example
+Subject: Re: Documents required for A1A Car Wash LLC
+
+Everything is attached. I am the sole member and manager. Let me know if you need anything else.
+
+Attachments: articles-of-organization.pdf; operating-agreement.pdf; walter-white-member-id.pdf

@@ -1,0 +1,89 @@
+<!-- NextGen Life / Databricks Branded Header — include in notebook %md cells -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --db-red:       #FF3621;
+    --db-dark:      #1B2133;
+    --db-green:     #00A972;
+    --db-amber:     #FF9E1B;
+    --db-white:     #FFFFFF;
+    --db-gray-100:  #F5F5F5;
+    --db-gray-300:  #C4C4C4;
+    --db-gray-700:  #3B3B3B;
+    --font-main:    'DM Sans', 'Inter', sans-serif;
+  }
+  .ngl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--db-dark);
+    padding: 16px 28px;
+    border-bottom: 3px solid var(--db-red);
+    border-radius: 6px 6px 0 0;
+    font-family: var(--font-main);
+  }
+  .ngl-header .logo-block {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .ngl-header img.db-logo {
+    height: 28px;
+  }
+  .ngl-header .divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,255,255,0.25);
+  }
+  .ngl-header .carrier-name {
+    color: var(--db-white);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .ngl-header .tagline {
+    color: var(--db-gray-300);
+    font-size: 13px;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .ngl-header .badge {
+    background: var(--db-red);
+    color: var(--db-white);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+  /* Section headings */
+  .ngl-section {
+    font-family: var(--font-main);
+    background: var(--db-dark);
+    color: var(--db-white);
+    padding: 10px 20px;
+    border-left: 4px solid var(--db-red);
+    margin: 16px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 0 4px 4px 0;
+  }
+  /* Status pills */
+  .pill-green  { background:#00A972; color:#fff; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+  .pill-amber  { background:#FF9E1B; color:#fff; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+  .pill-red    { background:#FF3621; color:#fff; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+  .pill-gray   { background:#6E6E6E; color:#fff; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+</style>
+
+<div class="ngl-header">
+  <div class="logo-block">
+    <img class="db-logo" src="https://www.databricks.com/wp-content/uploads/2021/10/DB_logo_white.png" alt="Databricks"/>
+    <div class="divider"></div>
+    <div>
+      <div class="carrier-name">NextGen Life Insurance Co.</div>
+      <div class="tagline">Protecting futures, powered by data</div>
+    </div>
+  </div>
+  <div class="badge">Financial Close · Q1 2026</div>
+</div>

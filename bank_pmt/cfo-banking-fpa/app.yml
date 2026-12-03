@@ -1,0 +1,18 @@
+command: ["uvicorn", "fpa_bank_demo.backend.app:app", "--workers", "2"]
+
+env:
+  - name: FPA_BANK_DEMO_USE_UC
+    value: "true"
+  - name: FPA_BANK_DEMO_UC_CATALOG
+    value: "fpa_demo_v2"
+  - name: FPA_BANK_DEMO_UC_FALLBACK_TO_MEMORY
+    value: "true"
+  - name: FPA_BANK_DEMO_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+
+resources:
+  - name: sql-warehouse
+    description: Serverless SQL warehouse for fpa_demo catalog reads/writes
+    sql_warehouse:
+      id: 25af9f5d0284e416
+      permission: CAN_USE

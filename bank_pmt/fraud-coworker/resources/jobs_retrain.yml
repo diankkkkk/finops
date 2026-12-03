@@ -1,0 +1,104 @@
+# Chargeback-label retrain on serverless (docs/RETRAIN-PLAN.md, D2 and D4). A candidate is scored apart from the
+# champion and judged by gate_t4 --candidate-version before promote_candidate may touch fraud.score_event.
+resources:
+  jobs:
+    batch_score_candidate:
+      # Step 2: score fraud_ml.issuer_inhouse_xgb version N into fraud_ml.candidate_score_event (validation and test only).
+      name: fraud-demo batch_score_candidate
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - {name: model_version, default: ""}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow==3.17.1", "xgboost==3.4.1", "pyyaml==6.0.3"]
+      tasks:
+        - task_key: batch_score_candidate
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/model/batch_score.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --target, candidate, --model-version, "{{job.parameters.model_version}}"]
+      tags:
+        project: fraud-false-decline-demo
+
+    batch_score_champion:
+      # Fresh-workspace step (deploy/setup.sh): score @champion into fraud.score_event, the same write promote_candidate's
+      # rescore task makes, without promoting. The app, the T4 baseline and the source matrix read those rows.
+      name: fraud-demo batch_score_champion
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow==3.17.1", "xgboost==3.4.1", "pyyaml==6.0.3"]
+      tasks:
+        - task_key: batch_score_champion
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/model/batch_score.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --target, champion]
+      tags:
+        project: fraud-false-decline-demo
+
+    promote_candidate:
+      # Step 4: only on gate rows at this deployed SHA (src/model/promote_candidate.py). The promote task refuses
+      # (and the job stops) unless T4 on the candidate, T2, T1 and T7 passed, the hero cut is at least the
+      # champion's on the same labels, and the matrix has a non-issuer winner. Afterwards set the bundle variable
+      # scoring_service_version to the version the report task prints, deploy, and re-run gate_t2, gate_t1, gate_t7.
+      name: fraud-demo promote_candidate
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      parameters:
+        - {name: model_version, default: ""}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow==3.17.1", "xgboost==3.4.1", "pyyaml==6.0.3"]
+        - environment_key: serving
+          spec:
+            # Same pins as log_scoring_model in jobs_serving.yml (a unit test keeps them equal).
+            environment_version: "4"
+            dependencies: ["mlflow==3.12.0", "xgboost==3.2.0", "numpy==2.3.4", "pandas==2.3.3", "pyyaml==6.0.3",
+                           "psycopg==3.3.6", "psycopg-pool==3.3.3", "databricks-sdk==0.108.0", "uv==0.9.18"]
+      tasks:
+        - task_key: promote
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/model/promote_candidate.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --git-sha, "${bundle.git.commit}", --model-version, "{{job.parameters.model_version}}"]
+        - task_key: rescore_score_event
+          depends_on: [{task_key: promote}]
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/model/batch_score.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --target, champion, --model-version, "{{job.parameters.model_version}}"]
+        - task_key: log_scoring_model
+          depends_on: [{task_key: rescore_score_event}]
+          max_retries: 0
+          environment_key: serving
+          spark_python_task:
+            python_file: ../src/serving/log_scoring_model.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --git-sha, "${bundle.git.commit}"]
+        - task_key: report_serving_version
+          depends_on: [{task_key: log_scoring_model}]
+          max_retries: 0
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/model/promote_candidate.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --git-sha, "${bundle.git.commit}", --report]
+      tags:
+        project: fraud-false-decline-demo

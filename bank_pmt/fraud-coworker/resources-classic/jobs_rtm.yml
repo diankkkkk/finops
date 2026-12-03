@@ -1,0 +1,92 @@
+# NOT in the default include (Demo PRD Rev 3: F4 and T6 are cut; serverless-only workspaces such as fevm-disputes-demo
+# refuse classic jobs, which failed every deploy from 10/21 to 10/26). On a workspace with classic compute, add
+# `resources-classic/*.yml` to `include:` in databricks.yml to deploy them.
+# F4 and T6 (prd_f4.md): Spark Real-Time Mode on DBR 19.9 classic into the Lakebase online store.
+# RTM needs classic compute: fixed size (no autoscale), Photon off, on-demand (no spot), dedicated
+# access mode and the realTimeMode conf. 3 workers x 4 vCPU = 12 slots for the 4 Rate partitions
+# plus the sink stage. No schedule: each job runs only when started, and the stream stops itself.
+# The native postgresql sink authenticates as the run's identity (the deployer, owner of
+# features.card_features); no secret is read unless P6a is given a Confluent bootstrap URL.
+resources:
+  jobs:
+    rtm_proof:
+      name: fraud-demo rtm_proof
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      parameters:
+        - {name: kafka_bootstrap, default: ""}
+      job_clusters:
+        - job_cluster_key: rtm
+          new_cluster: &rtm_cluster
+            spark_version: ${var.dbr_spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 3
+            data_security_mode: SINGLE_USER
+            single_user_name: ${workspace.current_user.userName}
+            runtime_engine: STANDARD
+            spark_conf:
+              spark.databricks.streaming.realTimeMode.enabled: "true"
+              spark.sql.execution.sortBeforeRepartition: "false"
+            custom_tags:
+              project: fraud-false-decline-demo
+            aws_attributes:
+              availability: ON_DEMAND
+              first_on_demand: 1
+      tasks:
+        - task_key: p6_proof
+          job_cluster_key: rtm
+          spark_python_task:
+            python_file: ../src/features/stream_proof.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --kafka-bootstrap, "{{job.parameters.kafka_bootstrap}}",
+                         --secret-scope, "${var.confluent_secret_scope}"]
+          libraries:
+            - pypi: {package: "pyyaml==6.0.3"}
+            - pypi: {package: "psycopg[binary]==3.3.6"}
+      tags:
+        project: fraud-false-decline-demo
+
+    rtm_stream_features:
+      name: fraud-demo rtm_stream_features
+      max_concurrent_runs: 1
+      timeout_seconds: 2400
+      parameters:
+        - {name: max_minutes, default: "30"}
+      job_clusters:
+        - job_cluster_key: rtm
+          new_cluster: *rtm_cluster
+      tasks:
+        - task_key: stream_features
+          job_cluster_key: rtm
+          spark_python_task:
+            python_file: ../src/features/stream_features.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --source, rate,
+                         --max-minutes, "{{job.parameters.max_minutes}}"]
+          libraries:
+            - pypi: {package: "pyyaml==6.0.3"}
+      tags:
+        project: fraud-false-decline-demo
+
+    gate_t6:
+      name: fraud-demo gate_t6
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - {name: plant, default: none}
+      job_clusters:
+        - job_cluster_key: rtm
+          new_cluster: *rtm_cluster
+      tasks:
+        - task_key: t6_freshness_check
+          job_cluster_key: rtm
+          spark_python_task:
+            python_file: ../src/features/stream_t6.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --plant, "{{job.parameters.plant}}", --git-sha, "${bundle.git.commit}", --run-id, "{{job.run_id}}",
+                         --lakebase-project, "${var.lakebase_project_id}"]
+          libraries:
+            - pypi: {package: "pyyaml==6.0.3"}
+            - pypi: {package: "psycopg[binary]==3.3.6"}
+      tags:
+        project: fraud-false-decline-demo

@@ -1,0 +1,10 @@
+# Pinned for reproducible deploys (FINS Demo Gateway standard #6).
+# Bump deliberately; do not loosen to unpinned ranges.
+flask==3.1.0
+python-dotenv==1.0.1
+databricks-sdk==0.44.0
+pandas==2.2.3
+PyYAML==6.0.2
+requests==2.32.3
+psycopg2-binary==2.9.10
+dbdemos-tracker==0.1.11

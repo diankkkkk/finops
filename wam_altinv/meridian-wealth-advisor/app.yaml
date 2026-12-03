@@ -1,0 +1,43 @@
+command: ['npm', 'run', 'start']
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: DATABRICKS_VOLUME_FILES
+    valueFrom: files
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
+  - name: DATABRICKS_GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: MAS_ENDPOINT_NAME
+    valueFrom: serving-endpoint
+  - name: OUTREACH_MODEL_ENDPOINT
+    valueFrom: outreach-model
+  - name: AWM_SCHEMA_FQN
+    value: "{{SCHEMA_FQN}}"
+  # Tech Stack deep-links. These VITE_* values are read by the client at build
+  # time (the on-compute `npm run build`) and baked into the bundle. Committed
+  # source keeps only {{TOKENS}} — no real workspace URL or resource ID is
+  # checked in; deploy.sh substitutes them from deploy.config.* at deploy time
+  # (see materialize_schema.py) and the git-checkout trap restores the tokens
+  # afterward. Empty substitutions render inert links (the client falls back to
+  # '#'), so targets a given instance lacks simply stay non-clickable.
+  - name: VITE_DATABRICKS_WORKSPACE_URL
+    value: "{{TECHSTACK_WORKSPACE_URL}}"
+  - name: VITE_DATABRICKS_ORG_ID
+    value: "{{TECHSTACK_ORG_ID}}"
+  - name: VITE_TECHSTACK_JOB_ID
+    value: "{{TECHSTACK_JOB_ID}}"
+  - name: VITE_TECHSTACK_MAS_AGENT_ID
+    value: "{{TECHSTACK_MAS_AGENT_ID}}"
+  - name: VITE_TECHSTACK_KA_AGENT_ID
+    value: "{{TECHSTACK_KA_AGENT_ID}}"
+  - name: VITE_TECHSTACK_EXPERIMENT_ID
+    value: "{{TECHSTACK_EXPERIMENT_ID}}"
+  - name: VITE_TECHSTACK_GENIE_SPACE_ID
+    value: "{{TECHSTACK_GENIE_SPACE_ID}}"
+  - name: VITE_TECHSTACK_LINEAGE_CATALOG
+    value: "{{TECHSTACK_LINEAGE_CATALOG}}"
+  - name: VITE_TECHSTACK_LINEAGE_SCHEMA
+    value: "{{TECHSTACK_LINEAGE_SCHEMA}}"
+  - name: VITE_TECHSTACK_LINEAGE_TABLE
+    value: "{{TECHSTACK_LINEAGE_TABLE}}"

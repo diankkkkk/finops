@@ -1,0 +1,163 @@
+digraph Ironshore_Platform {
+    rankdir=TB;
+    splines=true;
+    nodesep=0.7;
+    ranksep=1.0;
+    pad=0.5;
+    fontname="Helvetica";
+    label=<<FONT FACE="Helvetica Bold" POINT-SIZE="26" COLOR="#3C3C3C">Ironshore Capital Partners</FONT><BR/><FONT FACE="Helvetica" POINT-SIZE="16" COLOR="#666666">Portfolio Intelligence Platform on Databricks</FONT>>;
+    labelloc=t;
+    bgcolor="white";
+    compound=true;
+    newrank=true;
+
+    node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=11, penwidth=1.2, height=0.75, width=2.4];
+    edge [penwidth=1.4, arrowsize=0.7, fontname="Helvetica", fontsize=10];
+
+    // ── DATA SOURCES ──
+    subgraph cluster_sources {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#795548">DATA SOURCES</FONT>>;
+        style="rounded,dashed"; bgcolor="#FFFDE7"; pencolor="#BCAAA4"; margin=15;
+
+        pdfs        [label="Quarterly Packages\n208 PDFs + Live Docs", fillcolor="#FFF9C4", pencolor="#F9A825"];
+        structured  [label="Structured Feeds\n(SEI, Bloomberg, Addepar, CRM)", fillcolor="#FFF9C4", pencolor="#F9A825"];
+        oracle      [label="Oracle Data Warehouses\nLegacy DW #1 & DW #2", fillcolor="#FFE0B2", pencolor="#EF6C00", shape=cylinder];
+    }
+
+    // ── OPERATIONS ──
+    subgraph cluster_ops {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#424242">OPERATIONS</FONT>>;
+        style="rounded"; bgcolor="#F5F5F5"; pencolor="#9E9E9E"; margin=15;
+
+        jobs       [label="Lakeflow Jobs & DABs\nCI/CD, Orchestration", fillcolor="#E0E0E0", pencolor="#616161"];
+        sys_tables [label="System Tables\nBilling, Audit, Monitoring", fillcolor="#E0E0E0", pencolor="#616161"];
+    }
+
+    // ── DATABRICKS LAKEHOUSE ──
+    subgraph cluster_lakehouse {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#1565C0">DATABRICKS LAKEHOUSE</FONT>>;
+        style="rounded"; bgcolor="#E8EAF6"; pencolor="#5C6BC0"; margin=15;
+
+        uc_volumes    [label="Unity Catalog Volumes\nDocument Landing Zone", fillcolor="#BBDEFB", pencolor="#1976D2"];
+        dlt           [label="Lakeflow Declarative Pipelines\n34 Tables | Bronze > Silver > Gold", fillcolor="#C5CAE9", pencolor="#3949AB"];
+        federation    [label="Lakehouse Federation\nForeign Catalog to Oracle", fillcolor="#BBDEFB", pencolor="#1976D2"];
+        feature_store [label="Feature Store\nManaged Features", fillcolor="#B2EBF2", pencolor="#00838F"];
+        uc            [label="Unity Catalog (ironshore_capital)\nGovernance, Lineage, RLS", fillcolor="#B2EBF2", pencolor="#00838F", penwidth=2.5];
+    }
+
+    // ── CREDIT LIFECYCLE ──
+    subgraph cluster_credit {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#BF360C">CREDIT LIFECYCLE  (Lakeflow Jobs)</FONT>>;
+        style="rounded,dashed"; bgcolor="#FBE9E7"; pencolor="#E64A19"; margin=15;
+
+        batch_scoring  [label="Batch Credit Risk Scoring\nLightGBM Champion Model\n(Scheduled Job)", fillcolor="#FFCCBC", pencolor="#BF360C"];
+        predictions    [label="ml.credit_risk_predictions\nRisk Scores & Bands\n(Red / Yellow / Green)", fillcolor="#FFE0B2", pencolor="#E65100", shape=cylinder];
+        quant_analytics [label="Quant Analytics &\nRisk Assessment\n(Scheduled Job)", fillcolor="#FFCCBC", pencolor="#BF360C"];
+        quant_summary  [label="ml.quant_analytics_summary\nStress Tests, Attribution,\nQoQ Comparison", fillcolor="#FFE0B2", pencolor="#E65100", shape=cylinder];
+    }
+
+    // ── MOSAIC AI + ANALYTICS ──
+    subgraph cluster_ai {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#6A1B9A">MOSAIC AI + ANALYTICS</FONT>>;
+        style="rounded"; bgcolor="#F3E5F5"; pencolor="#AB47BC"; margin=15;
+
+        subgraph cluster_agents {
+            label=<<FONT FACE="Helvetica Bold" POINT-SIZE="10" COLOR="#8E24AA">Agentic Workflows</FONT>>;
+            style="rounded,dashed"; bgcolor="#FAFAFA"; pencolor="#CE93D8"; margin=12;
+
+            supervisor [label="Multi-Agent Supervisor\nLangGraph Orchestrator", fillcolor="#CE93D8", pencolor="#6A1B9A", penwidth=2.5, fontsize=12];
+            ka         [label="Document Research\n(RAG / Vector Search)", fillcolor="#E1BEE7", pencolor="#8E24AA"];
+            genie      [label="Portfolio Data Agent\n(Genie Space NL-to-SQL)", fillcolor="#E1BEE7", pencolor="#8E24AA"];
+            covenant   [label="Covenant Monitoring\nAgent", fillcolor="#E1BEE7", pencolor="#8E24AA"];
+        }
+
+        model     [label="Model Serving\nCredit Risk Scorer\n(Real-Time Endpoint)", fillcolor="#E1BEE7", pencolor="#8E24AA"];
+        dashboard [label="AI/BI Dashboard\nPortfolio Health Scorecard", fillcolor="#E1BEE7", pencolor="#8E24AA"];
+    }
+
+    // ── DATABRICKS APP ──
+    subgraph cluster_app {
+        label=<<FONT FACE="Helvetica Bold" POINT-SIZE="11" COLOR="#01579B">DATABRICKS APP</FONT>>;
+        style="rounded"; bgcolor="#E1F5FE"; pencolor="#0288D1"; margin=15;
+
+        app [label="Portfolio Monitor Hub  |  React + FastAPI\nDashboard | Covenants | Credit Risk | Agent Chat | Operations", fillcolor="#B3E5FC", pencolor="#0277BD", penwidth=2.5, width=6.0, fontsize=12];
+    }
+
+    // ═══════ RANK CONSTRAINTS ═══════
+    // Row 1: sources + ops
+    {rank=same; pdfs; structured; oracle; jobs; sys_tables}
+    // Row 2a: lakehouse upper
+    {rank=same; uc_volumes; dlt; federation}
+    // Row 2b: lakehouse lower
+    {rank=same; feature_store; uc}
+    // Row 3: credit lifecycle
+    {rank=same; batch_scoring; predictions; quant_analytics; quant_summary}
+    // Row 4a: supervisor + model + dashboard
+    {rank=same; supervisor; model; dashboard}
+    // Row 4b: sub-agents
+    {rank=same; ka; genie; covenant}
+    // Row 5: app (naturally last)
+
+    // ═══════ EDGES ═══════
+
+    // --- Data ingest vertical spines ---
+    pdfs -> uc_volumes        [color="#E65100", weight=10];
+    structured -> dlt         [color="#E65100", label="  Auto Loader / API", weight=10];
+    oracle -> federation      [color="#EF6C00", style=dashed, label="  Federated Query", weight=10];
+
+    // --- Lakehouse horizontal ---
+    uc_volumes -> dlt         [color="#E65100", label="  Mosaic AI Parse", constraint=false];
+
+    // --- Lakehouse vertical ---
+    dlt -> feature_store      [color="#1565C0", weight=8];
+    dlt -> uc                 [color="#1565C0", weight=5];
+    federation -> uc          [color="#1565C0", weight=8];
+
+    // --- Lakehouse to Credit Lifecycle ---
+    dlt -> batch_scoring            [color="#BF360C", style=dashed, weight=3];
+    dlt -> quant_analytics          [color="#BF360C", label="  Gold Tables\n  (KPIs, Covenants)", style=dashed, weight=3];
+    feature_store -> batch_scoring  [color="#BF360C", label="  45 Features", weight=8];
+    batch_scoring -> predictions    [color="#BF360C", label="  Score & Band", weight=10];
+    predictions -> quant_analytics  [color="#BF360C", label="  Risk Inputs", weight=10];
+    quant_analytics -> quant_summary [color="#BF360C", label="  Stress / Attribution / QoQ", weight=10];
+
+    // --- Credit Lifecycle to AI & App ---
+    predictions -> model      [color="#7B1FA2", label="  Real-Time\n  Scoring", weight=5];
+    predictions -> dashboard  [color="#7B1FA2", weight=5];
+    quant_summary -> app      [color="#01579B", label="  Analytics\n  Feed", weight=5];
+    predictions -> app        [color="#01579B", label="  Risk\n  Feed", weight=5];
+
+    // --- Lakehouse to AI ---
+    feature_store -> model    [color="#7B1FA2", label="  Auto-lookup", weight=5, style=dashed];
+    uc -> dashboard           [color="#7B1FA2", weight=8];
+    uc -> supervisor          [color="#7B1FA2", weight=5];
+
+    // --- Operations orchestrates Credit Lifecycle ---
+    jobs -> batch_scoring     [color="#616161", style=dashed, label="  Triggers", constraint=false];
+    jobs -> quant_analytics   [color="#616161", style=dashed, constraint=false];
+
+    // --- RAG diagonal ---
+    uc_volumes -> ka          [color="#7B1FA2", style=dashed, label="  Indexed by Vector Search", constraint=false];
+
+    // --- Multi-Agent routing ---
+    supervisor -> ka          [color="#8E24AA", style=dashed, dir=both, weight=8];
+    supervisor -> genie       [color="#8E24AA", style=dashed, dir=both, weight=8];
+    supervisor -> covenant    [color="#8E24AA", style=dashed, dir=both, weight=8];
+
+    // --- AI to App ---
+    supervisor -> app         [color="#01579B", weight=3, constraint=false];
+    model -> app              [color="#01579B", weight=8];
+    dashboard -> app          [color="#01579B", weight=8];
+
+    // --- Operations ---
+    dlt -> jobs               [color="#9E9E9E", style=dashed, constraint=false];
+    sys_tables -> app         [color="#9E9E9E", style=dashed, constraint=false];
+
+    // --- Invisible ordering within rows ---
+    pdfs -> structured -> oracle -> jobs -> sys_tables [style=invis, weight=20];
+    uc_volumes -> dlt -> federation                    [style=invis, weight=20];
+    feature_store -> uc                                [style=invis, weight=20];
+    batch_scoring -> predictions -> quant_analytics -> quant_summary [style=invis, weight=20];
+    supervisor -> model -> dashboard                   [style=invis, weight=20];
+    ka -> genie -> covenant                            [style=invis, weight=20];
+}

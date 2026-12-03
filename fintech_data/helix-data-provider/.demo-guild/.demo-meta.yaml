@@ -1,0 +1,68 @@
+name: helix-data-provider
+title: 'Helix: AI-Native Financial Data Provider on Databricks'
+tagline: AI-ready data products, built on Databricks
+description: Helix is a reference implementation of a fictional financial data provider
+  (market data, indexes, research, analytics) built end-to-end on Databricks. It demonstrates
+  how a data publisher can govern a single copy of data in Unity Catalog and serve
+  it simultaneously through SQL, natural-language Genie spaces, embedded AI/BI dashboards,
+  Vector Search over research notes, and an AI assistant—all with one consistent metric
+  definition and a full audit trail. The demo is designed for FinTech/data-provider
+  accounts and the FINS SAs who sell to them.
+sub_industry: fintech_data
+use_cases:
+- Financial data distribution and monetization
+- Governed metric views as single source of truth
+- Natural-language analytics over market and research data
+- AI-assisted index construction and product publishing
+- Subscriber-facing AI assistant with audit trail
+databricks_features:
+- Unity Catalog (Governance)
+- AI/BI Genie
+- AI/BI Dashboards
+- Vector Search
+- Model Serving
+- Lakebase
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+personas:
+- Financial Data Provider / Index Vendor (Product Executive)
+- Asset Manager / Analyst (Subscriber)
+- Financial Services Solutions Architect (SA)
+business_value: 'Data publishers today ship the same data through many channels—feeds,
+  portals, AI agents—each with its own copy, its own metric definitions, and its own
+  entitlement logic. Helix shows one governed copy in Unity Catalog serving all channels
+  with identical metric definitions, natural-language access via Genie, semantic search
+  over research, embedded dashboards, and a persistent AI assistant, while logging
+  every data read and AI turn for compliance. The outcome is platform velocity: each
+  new dataset becomes AI-addressable on day one without per-dataset engineering, and
+  every governed metric resolves identically across SQL, Genie, dashboards, and external
+  AI agents.'
+data: Real market data (S&P 500 daily OHLCV for ~500 equities, 20 bond ETFs, 29 FRED
+  macro series, quarterly financials for 25 US banks, earnings for 40 large-caps)
+  sourced from Yahoo Finance and FRED and committed as Parquet snapshots. Synthetic
+  data (463 mid-cap fundamentals, analyst research notes, news events, audit events,
+  persona portfolios/watchlists) generated deterministically and date-shifted on each
+  refresh. All data is loaded into Unity Catalog Delta tables via a seed pipeline
+  and topped up with real values before each demo.
+architecture: A Next.js 15 app deployed on Databricks Apps authenticates as a service
+  principal and queries Unity Catalog Delta tables and six UC Metric Views via Databricks
+  SQL Serverless. Four curated AI/BI Genie spaces (Bond Risk, Equity Markets, Stress
+  Testing, Research) are exposed through the Genie Conversation API. Two Vector Search
+  indexes (research notes and a unified search corpus) power semantic search. Four
+  AI/BI dashboards are embedded via iframe with workspace SSO. An 'Ask Helix' AI assistant
+  calls a Claude foundation model on Model Serving for page-aware answers and typed
+  action proposals. Chat history and live AI-turn audit records are stored in Lakebase
+  (managed Postgres). A Databricks Asset Bundle manages the UC schema and seed volume;
+  setup scripts handle data seeding, metric view DDL, Genie space creation, Vector
+  Search provisioning, dashboard publishing, and UC grants.
+builders:
+- name: Emily Liu
+  handle: emily.liu@databricks.com
+- name: Amit Vaswani
+  handle: amit.vaswani@databricks.com
+- name: Henry Hai
+  handle: henry.hai@databricks.com
+owner: emily.liu@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-fe
+app_url: ''
+dbdemos_tracker_id: fins-helix-data-provider

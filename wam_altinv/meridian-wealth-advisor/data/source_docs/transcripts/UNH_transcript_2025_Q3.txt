@@ -1,0 +1,59 @@
+UnitedHealth Group Incorporated (NYSE: UNH)
+Third Quarter 2025 Earnings Conference Call
+October 28, 2025
+
+[SYNTHETIC TRANSCRIPT — CREATED FOR DEMONSTRATION PURPOSES ONLY]
+
+=========================================================
+PREPARED REMARKS
+=========================================================
+
+OPERATOR:
+Good morning and welcome to the UnitedHealth Group third quarter 2025 earnings conference call. Following prepared remarks, we will open the line for questions. I will now turn the call over to the Chief Executive Officer.
+
+CHIEF EXECUTIVE OFFICER:
+Thank you, and good morning, everyone. I will be direct: this was a deeply disappointing quarter, and the results do not meet the standard we hold ourselves to. Diluted earnings per share fell 60% year over year to $2.59, down from $6.51 in the third quarter of last year. Consolidated earnings from operations declined 50%, to approximately $4.3 billion.
+
+The central driver was medical cost pressure. Our consolidated medical care ratio increased 470 basis points to 89.9%. This was not confined to a single product. We saw elevated utilization across Medicare Advantage, across Medicaid, and across our exchange products. These are broad-based trends, and we are treating them as structural rather than as a one-time event.
+
+I want to be equally candid about Optum Health, where earnings collapsed 88% in the quarter. That is the most severe single contributor to our shortfall. The pressure there reflects member acuity, funding dynamics from prior-year rate notices, and care delivery costs. Correcting it will take more than one quarter.
+
+Because of all of this, we are changing our guidance for the full year. I know that is not what investors want to hear, and I take responsibility for it.
+
+CHIEF FINANCIAL OFFICER:
+Thank you. Let me add detail to the numbers. Total revenues grew to approximately $113 billion, but that growth was overwhelmed by medical costs. The 470 basis point increase in the medical care ratio to 89.9% is the story of the quarter. In Medicare Advantage, inpatient admissions and outpatient procedure volumes ran well above our pricing assumptions. In Medicaid, redetermination cycles left us with a higher-acuity membership than the rates contemplated. In exchange products, morbidity came in less favorable following membership growth.
+
+Earnings from operations of $4.3 billion, down 50%, and diluted EPS of $2.59, down 60%, reflect these pressures flowing through the income statement. Optum Health earnings down 88% compounded the impact. We are revising full-year guidance downward, and I want to set expectations clearly: we expect the elevated medical care ratio and the Optum Health margin pressure to persist into 2026. We are taking pricing actions in our 2026 bids and tightening medical management, but these are multi-quarter fixes.
+
+=========================================================
+QUESTION AND ANSWER
+=========================================================
+
+ANALYST 1:
+Thank you for taking the question. You've used the word "structural" several times. Can you help us understand why this is structural and not a normal seasonal utilization spike that reverses next quarter?
+
+CHIEF EXECUTIVE OFFICER:
+It's a fair challenge, and I want to be honest rather than reassuring. If this were seasonal, we would expect it in one or two products. Instead, the 470 basis point increase to an 89.9% medical care ratio is showing up across Medicare Advantage, Medicaid, and exchange simultaneously. And the Optum Health earnings decline of 88% is a margin issue tied to member mix and funding, not to timing. That combination is why we are calling it structural and why we changed guidance.
+
+ANALYST 2:
+On the EPS decline — going from $6.51 to $2.59 is a 60% drop. How much of that do you view as recoverable in 2026 versus a permanent reset of the earnings base?
+
+CHIEF FINANCIAL OFFICER:
+I won't sugarcoat it. Some of the $2.59 versus $6.51 gap is repricing that we can recover through 2026 bids and medical management. But a portion represents a reset in the Optum Health earnings base, given the 88% decline there. We are not prepared today to tell you we return to prior EPS levels in a single year. That is why our revised guidance is deliberately cautious.
+
+ANALYST 3:
+Given the 50% decline in operating earnings and the guidance change, how should we think about capital allocation — specifically the dividend and buyback?
+
+CHIEF FINANCIAL OFFICER:
+We remain committed to the dividend. We are moderating the pace of share repurchases to preserve capital flexibility while we work through this period. With earnings from operations at $4.3 billion this quarter, down 50%, prudence is the right posture.
+
+ANALYST 4:
+Last one. What gives you confidence the medical care ratio doesn't get worse from 89.9% before it gets better?
+
+CHIEF EXECUTIVE OFFICER:
+Honestly, I can't promise you it doesn't tick higher in the near term. The trends we saw this quarter carried momentum. What I can tell you is that our 2026 pricing actions are designed to rebuild margin against this elevated 89.9% baseline. But near term, I would rather under-promise. This is a tough environment and we are treating it that way.
+
+OPERATOR:
+That concludes today's question and answer session and the call. Thank you.
+
+[END OF SYNTHETIC TRANSCRIPT]

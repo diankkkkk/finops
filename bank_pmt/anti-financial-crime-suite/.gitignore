@@ -1,0 +1,28 @@
+.DS_Store
+__pycache__/
+*.pyc
+.databricks/
+.venv/
+
+# local-only working material, kept on disk but out of git.
+# NOTE: gitignore has no inline comments — a trailing `# ...` becomes part of the pattern.
+IMPLEMENTATION_PLAN.md
+docs/sync meetings/
+docs/reviews/
+.isaac/
+.claude/
+# transient KYC walk-in proof reports — produced by internal/test_scenarios/kyc, not tracked
+internal/test_scenarios/kyc/reports/
+
+# Python build artifacts — wheels are built by `bundle deploy` (the DABs artifacts: step),
+# never committed. A committed wheel goes stale + churns binary diffs (a leftover 0.1.1 once
+# masked the real 0.1.0). Build fresh; do not track.
+**/dist/
+**/build/
+*.egg-info/
+mlflow.db
+internal/test_scenarios/risk_engine/reports/
+.gstack/
+node_modules/
+test-results/
+**/test-results/

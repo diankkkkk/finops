@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    life_ins_setup:
+      name: "[${bundle.target}] life-ins-hyper-personalization setup"
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../setup/setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+
+    life_ins_teardown:
+      name: "[${bundle.target}] life-ins-hyper-personalization teardown"
+      tasks:
+        - task_key: teardown
+          notebook_task:
+            notebook_path: ../setup/teardown.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              drop_catalog: "false"

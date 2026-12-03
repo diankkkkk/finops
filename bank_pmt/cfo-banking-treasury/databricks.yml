@@ -1,0 +1,82 @@
+# Databricks Asset Bundle — CFO Treasury Command Center demo.
+#
+#   databricks bundle validate -t prod
+#   databricks bundle deploy   -t prod            # upload source + create/update resources
+#   databricks bundle run cfo_treasury -t prod    # deploy & start the app
+#   databricks bundle run frontend_build -t prod  # rebuild the React bundle on serverless
+#   databricks bundle run demo_setup -t prod      # seed all governed demo data (idempotent)
+#
+# Nothing here is pinned to one workspace: the target comes from your CLI
+# profile (`-p <profile>`) or DATABRICKS_HOST, and catalog/schema/warehouse
+# are variables — override with `--var="catalog=…"` or `BUNDLE_VAR_*` env vars.
+#
+# An app that predates this bundle can be adopted (instead of creating a
+# duplicate) with a one-time:
+#   databricks bundle deployment bind cfo_treasury cfo-treasury -t prod
+bundle:
+  name: cfo-treasury
+
+variables:
+  catalog:
+    description: Unity Catalog catalog holding the demo data
+    default: treasury_catalog
+  schema:
+    description: Schema holding all demo tables, views and the build volume
+    default: treasury_cc
+  warehouse_id:
+    description: SQL warehouse for seeding + Genie (empty = first available)
+    default: ""
+
+# Everything the app needs at runtime lives in this repo; keep local tooling,
+# build inputs and VCS state out of the uploaded source.
+sync:
+  exclude:
+    - .git
+    - .codex-tmp
+    - .databricks
+    - .mcp.json
+    - .venv
+    - venv
+    - "**/__pycache__"
+    - "*.pyc"
+    - "*.log"
+    - node_modules
+    - frontend/node_modules
+    - frontend/dist
+    - .env
+    - .env.*
+
+resources:
+# --- App deployed out-of-band via `databricks apps deploy` (see DEPLOY.md) ---
+#  apps:
+#    cfo_treasury:
+#      name: cfo-treasury
+#      description: "CFO Treasury Command Center — day-in-the-life-of-a-Treasurer demo: Flask + React over governed Unity Catalog tables with embedded Genie"
+#      source_code_path: ./
+  jobs:
+    frontend_build:
+      name: cfo-treasury-frontend-build
+      tasks:
+        - task_key: build
+          notebook_task:
+            notebook_path: ./scripts/fe_build_notebook.py
+
+    demo_setup:
+      name: cfo-treasury-demo-setup
+      tasks:
+        - task_key: seed
+          notebook_task:
+            notebook_path: ./setup/setup_data_notebook.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              warehouse_id: ${var.warehouse_id}
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod

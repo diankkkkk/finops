@@ -1,0 +1,2049 @@
+{
+  "solution_name": "agentic-aml",
+  "title": "SherlockAML: Agentic Anti-Money Laundering Investigation Platform",
+  "description": "SherlockAML is a full-stack AML investigation workspace that collapses 10+ siloed compliance systems into a single Databricks-native application. It deploys a Supervisor Agent over three Knowledge Assistants, two Genie Spaces, and an optional web-search MCP server to automate data gathering, pattern analysis, and SAR narrative drafting\u2014reducing case processing from 3\u20136 hours to ~10\u201320 minutes. The solution includes synthetic data generation, automated agent provisioning, an executive AI/BI dashboard, a graph explorer, and a React/FastAPI app deployed as a Databricks App.",
+  "sub_industry": "banking_payments",
+  "use_cases": [
+    "AML alert triage and false-positive reduction",
+    "Automated SAR narrative generation",
+    "Customer risk graph exploration",
+    "Regulatory compliance reporting",
+    "AML investigator workflow automation"
+  ],
+  "arch_slug": "arch_rag_agentic",
+  "arch_confidence": "HIGH",
+  "arch_decision": "bind",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze | Raw documents + context landed as-is | raw_docs, source_tables |\n| Silver | Parsed, chunked, cleaned text + metadata | doc_chunks |\n| Gold | Vector index + retrieval-ready views; eval sets | vs_index, eval_questions |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 AI Gateway | Corpus + endpoint governance; model policy, rate limits, safety |\n| Ingest | Auto Loader \u00b7 parsing/chunking | Documents + context into Volumes/tables |\n| Index | Mosaic AI Vector Search | Embedding index over chunks |\n| Intelligence | Model Serving \u00b7 FMAPI \u00b7 Agent Bricks | Retrieval-augmented generation; agents + tools |\n| Experience | Databricks Apps | Chat / copilot / agent UI |\n| Orchestrate | Workflows | Corpus refresh + index rebuild jobs |",
+  "waf_alignment_md": "- **Governance / Security** \u2014 governed corpus + AI-Gateway-mediated model access; no direct external LLM.\n- **Reliability** \u2014 model failover and rate limits live in the gateway, not the app.\n- **Performance Efficiency** \u2014 serverless retrieval + serving scale with demand.\n- **Production gap-fill (for IGs):** real corpus + refresh, retrieval + answer evals, guardrails,\n  human feedback loop, cost/telemetry monitoring.",
+  "arch_deviations": [],
+  "catalog": "bank_pmt",
+  "schema": "agentic_aml",
+  "target_schema": [
+    {
+      "name": "accounts",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "account_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "account_number",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "account_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "average_balance",
+          "data_type": "double",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "branch_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "close_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "currency",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "current_balance",
+          "data_type": "double",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "open_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "status",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        }
+      ]
+    },
+    {
+      "name": "alerts",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "alert_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "customer_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "account_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "scenario_code",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "scenario_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "alert_score",
+          "data_type": "int",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "alert_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "priority",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "assigned_analyst",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "created_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "due_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "resolution",
+          "data_type": "string",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "resolution_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "related_transactions",
+          "data_type": "array<string>",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "total_amount",
+          "data_type": "double",
+          "comment": "",
+          "position": 15
+        },
+        {
+          "name": "assigned_date",
+          "data_type": "date",
+          "comment": "",
+          "position": 16
+        },
+        {
+          "name": "days_in_queue",
+          "data_type": "int",
+          "comment": "",
+          "position": 17
+        }
+      ]
+    },
+    {
+      "name": "case_audit_log",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "action",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "action_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "case_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "log_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "new_value",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "notes",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "old_value",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "performed_by",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "name": "cases",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "account_action",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "alert_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "assigned_analyst",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "case_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "case_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "case_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "close_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "disposition",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "disposition_reason",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "open_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "priority",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "sar_required",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "supervisor",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "investigation_time_hours",
+          "data_type": "double",
+          "comment": "",
+          "position": 15
+        },
+        {
+          "name": "evidence_transaction_ids",
+          "data_type": "array<bigint>",
+          "comment": "",
+          "position": 16
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "address_city",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "address_country",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "address_line1",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "address_state",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "address_zip",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "annual_income",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "business_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "customer_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "date_of_birth",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "email",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "employer",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "first_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "kyc_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "kyc_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "last_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 15
+        },
+        {
+          "name": "occupation",
+          "data_type": "string",
+          "comment": "",
+          "position": 16
+        },
+        {
+          "name": "onboarding_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 17
+        },
+        {
+          "name": "pep_flag",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 18
+        },
+        {
+          "name": "pep_relationship",
+          "data_type": "string",
+          "comment": "",
+          "position": 19
+        },
+        {
+          "name": "phone",
+          "data_type": "string",
+          "comment": "",
+          "position": 20
+        },
+        {
+          "name": "relationship_manager",
+          "data_type": "string",
+          "comment": "",
+          "position": 21
+        },
+        {
+          "name": "risk_rating",
+          "data_type": "string",
+          "comment": "",
+          "position": 22
+        },
+        {
+          "name": "risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 23
+        },
+        {
+          "name": "source_of_wealth",
+          "data_type": "string",
+          "comment": "",
+          "position": 24
+        },
+        {
+          "name": "ssn_hash",
+          "data_type": "string",
+          "comment": "",
+          "position": 25
+        }
+      ]
+    },
+    {
+      "name": "graph_edges",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "source_node_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "source_node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "target_node_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "target_node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "edge_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "weight",
+          "data_type": "double",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "properties",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "edge_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "name": "graph_node_embeddings",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "node_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "node_label",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "risk_category",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "properties",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "text_description",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "embedding",
+          "data_type": "array<double>",
+          "comment": "",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "name": "graph_node_embeddings_index",
+      "table_type": "FOREIGN",
+      "comment": "Managed Vector Index with Delta Sync",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "node_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "node_label",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "risk_category",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "properties",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "text_description",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "embedding",
+          "data_type": "array<double>",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "__db_text_description_vector",
+          "data_type": "array<float>",
+          "comment": "",
+          "position": 8
+        }
+      ]
+    },
+    {
+      "name": "graph_nodes",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "node_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "node_label",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "risk_category",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "properties",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "name": "sar_filings",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "sar_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "case_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "customer_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "filing_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "filing_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "fincen_dcn",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "bsa_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "activity_start",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "activity_end",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "activity_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "amount_involved",
+          "data_type": "double",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "instrument_types",
+          "data_type": "array<string>",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "law_enforcement_contact",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "narrative",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "prior_sar_dcn",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "account_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "amount",
+          "data_type": "double",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "branch_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "channel",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "counterparty_account",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "counterparty_bank",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "counterparty_country",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "counterparty_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "currency",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "device_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "ip_address",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "location_city",
+          "data_type": "string",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "location_country",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "location_state",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "posted_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 15
+        },
+        {
+          "name": "teller_id",
+          "data_type": "string",
+          "comment": "",
+          "position": 16
+        },
+        {
+          "name": "third_party_flag",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 17
+        },
+        {
+          "name": "third_party_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 18
+        },
+        {
+          "name": "transaction_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 19
+        },
+        {
+          "name": "transaction_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 20
+        },
+        {
+          "name": "transaction_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 21
+        },
+        {
+          "name": "memo",
+          "data_type": "string",
+          "comment": "",
+          "position": 22
+        }
+      ]
+    },
+    {
+      "name": "v_alert_backlog_by_scenario",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "scenario_code",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "scenario_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "total_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "open_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "high_priority_open",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "avg_days_in_queue",
+          "data_type": "double",
+          "comment": "",
+          "position": 6
+        }
+      ]
+    },
+    {
+      "name": "v_analyst_performance",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "assigned_analyst",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "total_assigned",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "closed_count",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "open_count",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "avg_investigation_hours",
+          "data_type": "double",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "sars_filed",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "sar_rate_pct",
+          "data_type": "decimal(26,1)",
+          "comment": "",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "name": "v_analyst_queue",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "alert_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "assigned_analyst",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "customer_id",
+          "data_type": "int",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "customer_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "scenario_code",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "scenario_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "alert_score",
+          "data_type": "int",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "priority",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "alert_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "created_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "due_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "days_in_queue",
+          "data_type": "int",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "total_amount",
+          "data_type": "double",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "customer_risk_rating",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "pep_flag",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 15
+        }
+      ]
+    },
+    {
+      "name": "v_customer_360",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "address_city",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "address_country",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "address_line1",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "address_state",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "address_zip",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "annual_income",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "business_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "customer_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "date_of_birth",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "email",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "employer",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "first_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "kyc_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        },
+        {
+          "name": "kyc_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 14
+        },
+        {
+          "name": "last_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 15
+        },
+        {
+          "name": "occupation",
+          "data_type": "string",
+          "comment": "",
+          "position": 16
+        },
+        {
+          "name": "onboarding_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 17
+        },
+        {
+          "name": "pep_flag",
+          "data_type": "boolean",
+          "comment": "",
+          "position": 18
+        },
+        {
+          "name": "pep_relationship",
+          "data_type": "string",
+          "comment": "",
+          "position": 19
+        },
+        {
+          "name": "phone",
+          "data_type": "string",
+          "comment": "",
+          "position": 20
+        },
+        {
+          "name": "relationship_manager",
+          "data_type": "string",
+          "comment": "",
+          "position": 21
+        },
+        {
+          "name": "risk_rating",
+          "data_type": "string",
+          "comment": "",
+          "position": 22
+        },
+        {
+          "name": "risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 23
+        },
+        {
+          "name": "source_of_wealth",
+          "data_type": "string",
+          "comment": "",
+          "position": 24
+        },
+        {
+          "name": "ssn_hash",
+          "data_type": "string",
+          "comment": "",
+          "position": 25
+        },
+        {
+          "name": "total_accounts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 26
+        },
+        {
+          "name": "total_balance",
+          "data_type": "double",
+          "comment": "",
+          "position": 27
+        },
+        {
+          "name": "txn_count_90d",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 28
+        },
+        {
+          "name": "total_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 29
+        },
+        {
+          "name": "total_sars",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 30
+        }
+      ]
+    },
+    {
+      "name": "v_customer_network",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "edge_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "source_node_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "source_node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "source_label",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "source_risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "source_risk_category",
+          "data_type": "string",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "target_node_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "target_node_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "target_label",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "target_risk_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "target_risk_category",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "edge_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "weight",
+          "data_type": "double",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "properties",
+          "data_type": "string",
+          "comment": "",
+          "position": 13
+        }
+      ]
+    },
+    {
+      "name": "v_executive_kpis",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "total_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "open_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "closed_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "false_positive_rate_pct",
+          "data_type": "decimal(26,1)",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "sar_conversion_rate_pct",
+          "data_type": "decimal(26,1)",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "critical_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "high_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "alerts_past_sla",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 7
+        }
+      ]
+    },
+    {
+      "name": "v_team_performance",
+      "table_type": "VIEW",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "team_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "total_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "closed_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "open_alerts",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "false_positive_rate_pct",
+          "data_type": "decimal(26,1)",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "sar_conversion_rate_pct",
+          "data_type": "decimal(26,1)",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "high_priority_open",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "avg_days_in_queue",
+          "data_type": "double",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "analyst_count",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 8
+        }
+      ]
+    },
+    {
+      "name": "watchlist_screening",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "disposition",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "disposition_by",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "disposition_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "list_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "match_score",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "match_status",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "match_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "matched_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        },
+        {
+          "name": "notes",
+          "data_type": "string",
+          "comment": "",
+          "position": 9
+        },
+        {
+          "name": "screening_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 10
+        },
+        {
+          "name": "screening_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 11
+        },
+        {
+          "name": "screening_system",
+          "data_type": "string",
+          "comment": "",
+          "position": 12
+        },
+        {
+          "name": "watchlist_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 13
+        }
+      ]
+    },
+    {
+      "name": "watchlists",
+      "table_type": "MANAGED",
+      "comment": "",
+      "layer": "serving",
+      "columns": [
+        {
+          "name": "alias_names",
+          "data_type": "array<string>",
+          "comment": "",
+          "position": 0
+        },
+        {
+          "name": "country",
+          "data_type": "string",
+          "comment": "",
+          "position": 1
+        },
+        {
+          "name": "entity_name",
+          "data_type": "string",
+          "comment": "",
+          "position": 2
+        },
+        {
+          "name": "entity_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 3
+        },
+        {
+          "name": "entry_date",
+          "data_type": "string",
+          "comment": "",
+          "position": 4
+        },
+        {
+          "name": "list_id",
+          "data_type": "bigint",
+          "comment": "",
+          "position": 5
+        },
+        {
+          "name": "list_type",
+          "data_type": "string",
+          "comment": "",
+          "position": 6
+        },
+        {
+          "name": "program",
+          "data_type": "string",
+          "comment": "",
+          "position": 7
+        },
+        {
+          "name": "source_url",
+          "data_type": "string",
+          "comment": "",
+          "position": 8
+        }
+      ]
+    }
+  ],
+  "sources": [],
+  "databricks_features": [
+    "Mosaic AI / GenAI",
+    "Agent Bricks",
+    "Model Serving",
+    "Vector Search",
+    "AI/BI Dashboards",
+    "AI/BI Genie",
+    "Databricks Apps",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "<p align=\"center\">\n  <img src=\"assets/sherlock-logo.svg\" alt=\"SherlockAML\" width=\"100%\"/>\n</p>\n\n<p align=\"center\">\n  <strong>An agentic AML investigation workspace, built on the Databricks Data Intelligence Platform.</strong>\n</p>\n\n<div align=\"center\">\n\n[![Databricks](https://img.shields.io/badge/Databricks-Platform-FF3621?style=flat&logo=databricks)](https://databricks.com/)\n[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org/)\n[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com/)\n[![License](https://img.shields.io/badge/License-Databricks-FF3621)](LICENSE.md)\n\n</div>\n\n---\n\n## The story\n\nAnti-money-laundering is a $206B/year global compliance line item, and the people doing the work are drowning.\n\nA typical AML investigator opens an alert and then spends **3\u20136 hours** chasing it. They sign into ten or more separate systems \u2014 KYC, transaction monitoring, sanctions screening, credit bureau, case management \u2014 copy data out by hand, map relationships on a notepad, and finally hand-draft a SAR narrative from scratch. **Ninety percent of those alerts turn out to be false positives**, but every one of them gets the full 3\u20136 hour treatment because nothing connects the dots automatically. The backlog grows faster than they can clear it.\n\nTheir boss has a different problem. The Head of AML is trying to demonstrate program effectiveness to regulators with flat budgets, increasing scrutiny, and the board asking pointed questions. **Forty-two percent of their time goes to compliance reporting**, and most of the underlying evidence is stitched together from Excel exports.\n\nThe pain isn't one tool. It's that AML investigation is a *data and reasoning* problem trapped inside ten siloed *systems* \u2014 and the analyst is the integration layer.\n\n### Two personas, one workflow\n\n> **Sarah Chen \u2014 AML Investigator** *(first-line user)*\n> *\"I spend 3\u20136 hours per case manually gathering data across 10+ systems. 90% of alerts are false positives but still require full investigation. I'm writing the same SAR narratives from scratch every week. The backlog is growing faster than I can clear it.\"*\n>\n> **Top KPIs:** False Positive Rate \u00b7 Case Processing Time \u00b7 SAR Quality Score\n\n> **Marcus Johnson \u2014 AML Investigation Unit Lead** *(buyer)*\n> *\"It's hard to demonstrate AML program effectiveness to regulators while budgets stay flat. Forty-two percent of my time goes to compliance reporting. I'm afraid of enforcement actions and reputational damage. I need audit-ready documentation that shows our controls are working.\"*\n>\n> **Top KPIs:** Alert Backlog \u00b7 Regulatory Exam Readiness \u00b7 Detection Rate\n\n---\n\n## What SherlockAML changes\n\nThe Databricks Data Intelligence Platform collapses the ten siloed systems into one governed lakehouse, and lets a small set of AI agents do the data-gathering, pattern analysis, and narrative drafting that the human investigator used to do by hand. The human stays in the loop for judgment and sign-off \u2014 the agents do the busywork.\n\n<p align=\"center\">\n  <img src=\"assets/investigation-process-transformation.png\" alt=\"Investigation process transformation: from 3-6 hours of manual triage, data gathering, pattern analysis, and SAR drafting to ~10-20 minutes of agent-augmented review\" width=\"95%\"/>\n</p>\n\n| Investigation step | Before | After |\n|---|---|---|\n| Data gathering across 10+ systems | 60\u201390 min manual | <1 min via orchestrated data agents |\n| Triage & filtering (90\u201395% false positives) | 30\u201345 min manual | 5\u201310 min via cognitive agents that score and surface only high-risk cases |\n| Pattern analysis & link discovery | 60\u2013120 min manual | 5\u201310 min via Agent Bricks matching against thousands of crime typologies |\n| SAR narrative drafting | 60\u2013120 min manual | 2\u20135 min via the supervisor agent \u2192 regulator-ready draft for human sign-off |\n| **End-to-end** | **3\u20136 hours** | **~10\u201320 minutes** |\n\n**Expected outcomes for a large institution:** 8\u201310x faster case processing \u00b7 ~75% reduction in false positives \u00b7 $5\u201310M annual efficiency gain \u00b7 audit-ready SAR documentation by default.\n\n---\n\n## What's in this repo\n\nSherlockAML is a complete, partner-deployable reference solution:\n\n- **A FastAPI + React investigation app** \u2014 three surfaces (Executive Overview, Alert Investigation, Graph Explorer) backed by a Supervisor Agent over three Knowledge Assistants, two Genie Spaces, and an optional external web-search MCP server.\n- **A self-contained data bundle** \u2014 synthetic AML data (customers, transactions, alerts, cases, SAR filings) plus an executive dashboard. Generated fresh on every deploy.\n- **Automated agent provisioning** \u2014 the data bundle's pipeline ends by creating the full agent graph in the target workspace, so a partner gets the same investigator surface with no manual UI clicks.\n- **Optional Lakebase backend** \u2014 graph queries can be served from a managed Postgres instance for sub-10ms reads when the workload demands it.\n\n```\n.\n\u251c\u2500\u2500 README.md                           \u2190 you are here\n\u251c\u2500\u2500 LICENSE.md  NOTICE.md  CONTRIBUTING.md  SECURITY.md\n\u251c\u2500\u2500 assets/                             \u2190 logo, diagrams\n\u251c\u2500\u2500 fins-aml-app-bundle/                \u2190 the investigation app (FastAPI + React)\n\u2502   \u251c\u2500\u2500 app.yaml, databricks.yml        \u2190 bundle + Apps runtime config\n\u2502   \u251c\u2500\u2500 main.py\n\u2502   \u251c\u2500\u2500 backend/                        \u2190 FastAPI handlers\n\u2502   \u2502   \u251c\u2500\u2500 api/                        \u2190 chat, sar, investigation, graph endpoints\n\u2502   \u2502   \u2514\u2500\u2500 services/                   \u2190 Delta SQL + Lakebase clients, auth\n\u2502   \u2514\u2500\u2500 frontend/build/index.html       \u2190 single-file React app\n\u251c\u2500\u2500 fins-aml-data-bundle/               \u2190 synthetic data + agent provisioning\n\u2502   \u251c\u2500\u2500 databricks.yml\n\u2502   \u251c\u2500\u2500 notebooks/                      \u2190 01-04: data gen \u2192 screening \u2192 graph \u2192 KB docs\n\u2502   \u251c\u2500\u2500 export_agents.py                \u2190 read-only introspection of the agent graph\n\u2502   \u251c\u2500\u2500 provision_agents.py             \u2190 idempotent replay into any target workspace\n\u2502   \u2514\u2500\u2500 agents/                         \u2190 captured JSON specs (Supervisor Agent, KAs, Genies, MCP)\n\u2514\u2500\u2500 legacy/neo4j-integration/           \u2190 reference Neo4j graph backend (not active)\n```\n\n---\n\n## Deploy\n\nThe repo ships as two Databricks Asset Bundles. Deploy the data bundle first (it creates the tables, volumes, dashboard, **and** the agents the app calls), then the app bundle.\n\n### Prerequisites\n\n**Tooling on your laptop:**\n- Databricks CLI **v0.299.1 or newer** (`brew upgrade databricks` or [install instructions](https://docs.databricks.com/en/dev-tools/cli/install.html))\n- A configured CLI profile pointing at your target workspace (`databricks auth login --host https://<your-workspace>.cloud.databricks.com --profile <your-profile>`)\n\n**Workspace features that must be enabled** (your workspace admin can confirm):\n- Unity Catalog (any new workspace; verify via `databricks catalogs list`)\n- Serverless compute for jobs (the data bundle uses serverless exclusively)\n- Agent Bricks \u2014 Knowledge Assistants and Supervisor Agents must be available in the workspace UI under \"Agents\"\n- Genie Spaces (visible under \"Genie\" in the left nav)\n- Vector Search (Knowledge Assistants provision their own VS endpoints automatically; you only need the feature itself enabled)\n- *(Optional, only if you set `USE_LAKEBASE=true`)* Lakebase Autoscaling \u2014 verify with `databricks postgres list-projects --profile <your-profile>` returns a result, even if empty\n\n**Workspace permissions for whoever runs the deploy:**\n- CAN_USE on a SQL warehouse\n- CAN_MANAGE on (or ownership of) the catalog and schema you'll create \u2014 `deploy.sh` uses this to grant the app's service principal read access to the data\n- Permission to create Knowledge Assistants, Genie Spaces, and Supervisor Agents\n\n**Optional secret:**\n- A You.com API key from [you.com/developer](https://you.com/developer), if you want web-search as a 6th sub-agent\n\n### 1. Configure your target\n\nCopy the `example` target in `fins-aml-app-bundle/databricks.yml` and fill in the values you already have. **Leave `mas_endpoint_url`, `mas_endpoint_name`, and `dashboard_id` as placeholders for now** \u2014 they're outputs of step 2 and you'll backfill them in step 3. (To keep workspace-specific values out of the repo, you can instead put this target in a gitignored `databricks.local.yml` \u2014 it's picked up via the `include: [\"*.local.yml\"]` glob in `databricks.yml`.)\n\n```yaml\ntargets:\n  my-workspace:\n    mode: development\n    default: true\n    workspace:\n      host: https://<your-workspace>.cloud.databricks.com\n    variables:\n      databricks_hostname: \"<your-workspace>.cloud.databricks.com\"\n      workspace_id: \"<numeric-workspace-id>\"\n      warehouse_id: \"<sql-warehouse-id>\"\n      mas_endpoint_url: \"PLACEHOLDER-WILL-BACKFILL-AFTER-STEP-2\"\n      dashboard_id: \"PLACEHOLDER-WILL-BACKFILL-AFTER-STEP-2\"\n```\n\n### 2. Deploy and run the data bundle\n\nThe data bundle creates everything the app depends on: catalog tables, the synthetic knowledge-base volume, the Lakeview dashboard, and the full agent graph (3 KAs, 2 Genie Spaces, the Supervisor Agent, and optionally the You.com MCP).\n\n```bash\ncd fins-aml-data-bundle\n\n# (Optional) Set up the You.com MCP secret first if you want web search.\n# Without this, the Supervisor Agent comes up with 5 sub-agents instead of 6.\ndatabricks secrets create-scope youcom --profile <your-profile>\ndatabricks secrets put-secret youcom api_key --profile <your-profile>\n# Paste your you.com API key when prompted.\n\n# Deploy. deploy.sh renders the executive dashboard for your catalog/schema\n# (required before `bundle deploy` \u2014 the dashboard file is gitignored and\n# generated from the parametrized template), then runs `databricks bundle deploy`.\n# To enable the You.com MCP, prefix with the secret you created above:\n#   YOUCOM_SECRET_SCOPE=youcom YOUCOM_SECRET_KEY=api_key ./deploy.sh ...\n./deploy.sh <your-profile> <your-catalog> <your-schema> <your-warehouse-id> false\n\n# Run the pipeline. This generates data AND provisions the agent graph.\n# (The vars are required again here \u2014 they have no defaults.)\ndatabricks bundle run aml_data_generation_pipeline --profile <your-profile> \\\n  --var catalog=<your-catalog> \\\n  --var schema=<your-schema> \\\n  --var warehouse_id=<your-warehouse-id> \\\n  --var force_rebuild=false\n```\n\nThe pipeline runs six tasks in order: `process_dashboard_template \u2192 generate_base_data \u2192 watchlist_screening \u2192 graph_model \u2192 knowledge_base \u2192 provision_agents`. Expect **60\u2013120 minutes total**; the Knowledge Base notebook (LLM-generated SAR narratives, EDD memos, adverse-media reports) and the final Knowledge Assistant indexing inside `provision_agents` are the two longest steps. When it finishes you'll have:\n\n- All tables under `<catalog>.<schema>.*`\n- The `knowledge_base` volume populated with synthetic PDFs, SAR narratives, EDD memos, and adverse-media reports\n- The \"AML Executive Dashboard\" registered in the workspace\n- A working Supervisor Agent with 3 Knowledge Assistants, 2 Genie Spaces, and (if you set the You.com secret) 1 external MCP server \u2014 all ready for the app to call\n\nIf you set up the You.com MCP, the first time anyone uses one of its tools in the Databricks playground, they'll be prompted to approve it. This is a one-time per-workspace action.\n\n### 3. Backfill the Supervisor Agent endpoint and dashboard ID\n\nRead the two values produced by step 2 and update your target in `fins-aml-app-bundle/databricks.yml`.\n\n```bash\n# The Supervisor Agent endpoint name (it'll look like mas-xxxxxxxx-endpoint):\ndatabricks api get \"/api/2.0/tiles?tile_type=MAS\" --profile <your-profile> \\\n  | python3 -c \"import json,sys; \\\n    [print(t['serving_endpoint_name']) for t in json.load(sys.stdin)['tiles'] \\\n     if t['name']=='FIN-AML-mas']\"\n\n# The dashboard ID:\ndatabricks api get \"/api/2.0/lakeview/dashboards\" --profile <your-profile> \\\n  | python3 -c \"import json,sys; \\\n    [print(d['dashboard_id']) for d in json.load(sys.stdin)['dashboards'] \\\n     if d['display_name']=='AML Executive Dashboard']\"\n```\n\nPlug those into the target:\n```yaml\nmas_endpoint_url: \"https://<your-workspace>.cloud.databricks.com/serving-endpoints/<mas-endpoint-name>/invocations\"\nmas_endpoint_name: \"<mas-endpoint-name>\"\ndashboard_id: \"<dashboard-id>\"\n```\n\n### 4. Deploy the app\n\n```bash\ncd ../fins-aml-app-bundle\n./deploy.sh my-workspace <your-profile>\n```\n\n`deploy.sh` runs the whole sequence: validates and runs `databricks bundle deploy` (uploads code **and binds the app's SQL-warehouse + Supervisor Agent serving-endpoint resources** declared in `databricks.yml`), resolves the `${var.xxx}` references in `app.yaml` and uploads the resolved file, **starts the app and waits for it to be RUNNING** (newly created apps come up STOPPED), runs `databricks apps deploy`, and finally **grants the app's service principal read access** (`USE_CATALOG`/`USE_SCHEMA`/`SELECT`/`READ_VOLUME`) on your catalog/schema so it reads real data instead of demo fallback. The first deploy takes a few minutes; subsequent deploys are faster.\n\nThe app URL is printed at the end of the deploy. Open it, sign in with your Databricks identity, and you should see the Executive Overview load with the data the bundle generated.\n\n---\n\n## Optional: Lakebase as the graph backend\n\nFor graph-heavy use cases \u2014 the customer subgraph view, the Graph Explorer \u2014 the app can read from a Lakebase Postgres instance instead of the SQL warehouse. Postgres queries land in single-digit milliseconds vs warehouse queries that often take 500ms\u20132s.\n\nThe app's behaviour is identical either way; only the underlying read path changes. If Lakebase is ever unreachable mid-request, the app automatically falls back to the SQL warehouse and logs a warning. Flipping the flag on is reversible with a one-line change + redeploy.\n\n### Setup\n\nRun these commands once. They take ~10 minutes total (most of which is the project waiting for its endpoint to come online).\n\n```bash\nPROFILE=<your-profile>\nPROJECT=fins-aml-graph              # or your preferred name\nDATABASE=fins_aml_graph             # the database inside the project\n\n# 1. Provision the project. Auto-creates a production branch + primary endpoint.\ndatabricks postgres create-project $PROJECT \\\n  --json '{\"spec\": {\"display_name\": \"FINS AML Graph\"}}' \\\n  --profile $PROFILE\n\n# 2. Wait until the endpoint reports ACTIVE (usually 1-2 minutes).\nuntil [ \"$(databricks postgres list-endpoints projects/$PROJECT/branches/production \\\n    --profile $PROFILE -o json | python3 -c \\\n    'import json,sys; print(json.load(sys.stdin)[0][chr(34)+chr(115)+chr(116)+chr(97)+chr(116)+chr(117)+chr(115)+chr(34)][chr(34)+chr(99)+chr(117)+chr(114)+chr(114)+chr(101)+chr(110)+chr(116)+chr(95)+chr(115)+chr(116)+chr(97)+chr(116)+chr(101)+chr(34)])')\" = \"ACTIVE\" ]; do\n  sleep 5\ndone\n\n# 3. Capture connection details.\nHOST=$(databricks postgres list-endpoints projects/$PROJECT/branches/production \\\n  --profile $PROFILE -o json | python3 -c \\\n  \"import json,sys; print(json.load(sys.stdin)[0]['status']['hosts']['host'])\")\nTOKEN=$(databricks postgres generate-database-credential \\\n  projects/$PROJECT/branches/production/endpoints/primary \\\n  --profile $PROFILE -o json | python3 -c \\\n  \"import json,sys; print(json.load(sys.stdin)['token'])\")\nEMAIL=$(databricks current-user me --profile $PROFILE -o json | python3 -c \\\n  \"import json,sys; print(json.load(sys.stdin)['userName'])\")\nPG=\"host=$HOST port=5432 dbname=postgres user=$EMAIL sslmode=require\"\n\n# 4. Create the database, the graph schema, and grant read access to PUBLIC.\nPGPASSWORD=\"$TOKEN\" psql \"$PG\" -c \"CREATE DATABASE $DATABASE;\"\nPGPASSWORD=\"$TOKEN\" psql \"host=$HOST port=5432 dbname=$DATABASE user=$EMAIL sslmode=require\" <<'SQL'\nCREATE TABLE graph_nodes (\n    node_id        BIGINT NOT NULL,\n    node_type      TEXT   NOT NULL,\n    node_label     TEXT,\n    risk_score     BIGINT,\n    risk_category  TEXT,\n    properties     JSONB,\n    PRIMARY KEY (node_id, node_type)\n);\nCREATE TABLE graph_edges (\n    edge_id           BIGINT PRIMARY KEY,\n    source_node_id    BIGINT NOT NULL,\n    source_node_type  TEXT,\n    target_node_id    BIGINT NOT NULL,\n    target_node_type  TEXT,\n    edge_type         TEXT,\n    weight            DOUBLE PRECISION,\n    properties        JSONB\n);\nCREATE INDEX idx_edges_source ON graph_edges (source_node_id, source_node_type);\nCREATE INDEX idx_edges_target ON graph_edges (target_node_id, target_node_type);\nCREATE INDEX idx_edges_type   ON graph_edges (edge_type);\nCREATE INDEX idx_nodes_type   ON graph_nodes (node_type);\n\nGRANT USAGE  ON SCHEMA public            TO PUBLIC;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO PUBLIC;\nALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO PUBLIC;\nSQL\n\n# 5. Create a Postgres role for the app's service principal so it can connect\n#    via OAuth. Replace <app-sp-client-id> with the client_id from\n#    `databricks apps get fins-aml-platform --profile $PROFILE`.\ndatabricks postgres create-role projects/$PROJECT/branches/production \\\n  --json '{\"spec\":{\"postgres_role\":\"<app-sp-client-id>\",\"auth_method\":\"LAKEBASE_OAUTH_V1\",\"identity_type\":\"SERVICE_PRINCIPAL\"}}' \\\n  --profile $PROFILE\n```\n\nYou now have an empty Lakebase Postgres with the right schema and grants. Load your graph data into it \u2014 either as a one-shot copy from the UC `graph_nodes` / `graph_edges` tables (see `fins-aml-data-bundle/notebooks/` for a Python recipe), or via a UC \u2192 Lakebase synced table for ongoing sync.\n\n### Enable in the app\n\nSet these in your target in `fins-aml-app-bundle/databricks.yml`, then redeploy the app:\n\n```yaml\nuse_lakebase: \"true\"\nlakebase_host: \"ep-xxx.database.<region>.cloud.databricks.com\"   # from step 3 above ($HOST)\nlakebase_database: \"fins_aml_graph\"\nlakebase_endpoint_path: \"projects/fins-aml-graph/branches/production/endpoints/primary\"\n```\n\nVerify by loading the Graph Explorer \u2014 queries should return in tens of milliseconds, and the Lakebase user_table stats (`SELECT * FROM pg_stat_user_tables WHERE relname IN ('graph_nodes','graph_edges')`) will show index-scan counts climbing.\n\n---\n\n## Customization for partners\n\nThis repo is meant to be forked, cloned, or vendored. A partner taking this on:\n\n- **Replace the synthetic data**: keep the data bundle structure, swap the generation notebooks for your own data sources. The downstream agent prompts and the app's queries reference the table schemas, not the data content.\n- **Adjust the agent graph**: the Supervisor Agent, its three KAs, two Genie Spaces, and the MCP connection are all captured as JSON under `fins-aml-data-bundle/agents/`. Edit those files (descriptions, instructions, table/document references) before running `bundle deploy` and you get a different agent graph in the target workspace.\n- **Swap the graph backend**: a Neo4j reference implementation lives in [`legacy/neo4j-integration/`](legacy/neo4j-integration/README.md) for teams who'd prefer a labeled-property graph database over Delta/Lakebase.\n- **Restyle the frontend**: it's a single React file (`frontend/build/index.html`) with inline-styled components \u2014 no build pipeline, no bundler. Swap colors and typography directly.\n\n---\n\n## Architecture (one-line version)\n\nUser \u2192 React app \u2192 FastAPI \u2192 (Supervisor Agent over 3 KAs + 2 Genies + 1 MCP) and/or (Lakebase Postgres for graph reads) \u2192 Unity Catalog tables and volumes that the data bundle owns.\n\nThe agents are stateless; everything reproducible from the bundle.\n\n---\n\n## Support, contributing\n\n- **Issues / bugs**: open a GitHub issue on this repo\n- **Contributing**: see [CONTRIBUTING.md](CONTRIBUTING.md). Bricksters only per FE policy\n- **Security disclosures**: see [SECURITY.md](SECURITY.md)\n- **License**: [Databricks License](LICENSE.md)\n\n---\n\n## Credits\n\nBuilt by the Databricks FSI ProServ + AI Acceleration teams:\n**Emerson Bayuk** \u00b7 **Kateryna Savchyn** \u00b7 **Mimi Park** \u00b7 **Pavithra Rao**\n\nPowered by Databricks Apps, Unity Catalog, Agent Bricks (Knowledge Assistants, Genie Spaces, Supervisor Agents), Vector Search, AI Gateway, and Lakebase.\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": [
+        "accounts",
+        "alerts",
+        "case_audit_log",
+        "cases",
+        "customers",
+        "graph_edges",
+        "graph_node_embeddings",
+        "graph_node_embeddings_index",
+        "graph_nodes",
+        "sar_filings",
+        "transactions",
+        "v_alert_backlog_by_scenario",
+        "v_analyst_performance",
+        "v_analyst_queue",
+        "v_customer_360",
+        "v_customer_network",
+        "v_executive_kpis",
+        "v_team_performance",
+        "watchlist_screening",
+        "watchlists"
+      ]
+    }
+  },
+  "assets": {},
+  "data_contract": {
+    "accounts": {
+      "inputs": [
+        "synthetic data generator (notebook 01)"
+      ],
+      "readiness": "non-null account identifiers; referential integrity with customers and transactions",
+      "staged": true,
+      "comment": "Stores financial account records linked to entity profiles, used as a join anchor for transaction and alert enrichment",
+      "example_note": ""
+    },
+    "alerts": {
+      "inputs": [
+        "transactions",
+        "accounts",
+        "customers",
+        "synthetic screening logic (notebook 02)"
+      ],
+      "readiness": "alert status populated; scenario code present; linked to at least one account or transaction",
+      "staged": true,
+      "comment": "Holds transaction-monitoring alert records with scenario classification and disposition status, consumed by investigator triage workflows",
+      "example_note": ""
+    },
+    "case_audit_log": {
+      "inputs": [
+        "cases",
+        "alerts",
+        "sar_filings"
+      ],
+      "readiness": "every log entry has a timestamp, actor, and case reference; no orphaned case IDs",
+      "staged": true,
+      "comment": "Immutable append-only audit trail of all state changes and actions taken on investigation cases, supporting regulatory exam readiness",
+      "example_note": ""
+    },
+    "cases": {
+      "inputs": [
+        "alerts",
+        "customers",
+        "accounts"
+      ],
+      "readiness": "case status and assigned investigator populated; linked alerts present",
+      "staged": true,
+      "comment": "Tracks the lifecycle of an AML investigation from alert escalation through disposition, serving as the primary case-management record",
+      "example_note": ""
+    },
+    "customers": {
+      "inputs": [
+        "synthetic data generator (notebook 01)"
+      ],
+      "readiness": "non-null customer identifiers; KYC risk tier and onboarding date present",
+      "staged": true,
+      "comment": "Master entity profile table containing KYC attributes and risk classifications for subjects under investigation",
+      "example_note": ""
+    },
+    "graph_edges": {
+      "inputs": [
+        "transactions",
+        "accounts",
+        "customers",
+        "graph construction notebook (notebook 03)"
+      ],
+      "readiness": "source and target node IDs resolve to entries in graph_nodes; edge type and weight populated",
+      "staged": true,
+      "comment": "Encodes directed relationships between financial entities (e.g. fund flows, shared attributes) for link-analysis and network traversal",
+      "example_note": ""
+    },
+    "graph_node_embeddings": {
+      "inputs": [
+        "graph_nodes",
+        "graph_edges",
+        "embedding model (notebook 03)"
+      ],
+      "readiness": "embedding vector non-null and dimensionally consistent; node ID foreign key resolves in graph_nodes",
+      "staged": true,
+      "comment": "Stores dense vector representations of graph nodes to enable semantic similarity search and anomaly detection across the entity network",
+      "example_note": ""
+    },
+    "graph_node_embeddings_index": {
+      "inputs": [
+        "graph_node_embeddings"
+      ],
+      "readiness": "Delta Sync completed with no failed batches; index reports ONLINE status; embedding dimension matches query-time model",
+      "staged": true,
+      "comment": "Managed Vector Index (Delta Sync) over node embeddings, enabling approximate nearest-neighbour retrieval for graph-based semantic queries",
+      "example_note": ""
+    },
+    "graph_nodes": {
+      "inputs": [
+        "customers",
+        "accounts",
+        "transactions",
+        "graph construction notebook (notebook 03)"
+      ],
+      "readiness": "node type and display label populated; no duplicate node IDs",
+      "staged": true,
+      "comment": "Canonical registry of all entities (customers, accounts, transactions, etc.) represented as nodes in the financial-crime knowledge graph",
+      "example_note": ""
+    },
+    "sar_filings": {
+      "inputs": [
+        "cases",
+        "alerts",
+        "customers",
+        "accounts",
+        "transactions"
+      ],
+      "readiness": "SAR narrative non-empty; linked case ID resolves; filing status and submission timestamp present",
+      "staged": true,
+      "comment": "Records Suspicious Activity Report filings generated from closed cases, including agent-drafted narratives and regulatory submission metadata",
+      "example_note": ""
+    },
+    "transactions": {
+      "inputs": [
+        "synthetic data generator (notebook 01)"
+      ],
+      "readiness": "non-null transaction ID, amount, timestamp, and account references; currency code valid",
+      "staged": true,
+      "comment": "Core financial transaction ledger used as the primary signal source for alert generation, graph construction, and investigative enrichment",
+      "example_note": ""
+    },
+    "v_alert_backlog_by_scenario": {
+      "inputs": [
+        "alerts",
+        "cases"
+      ],
+      "readiness": "underlying alerts table is current; view definition references no dropped columns; scenario codes map to a known typology list",
+      "staged": false,
+      "comment": "Aggregated view of open alert volume segmented by detection scenario, supporting backlog management and program-effectiveness reporting for compliance leadership",
+      "example_note": ""
+    },
+    "v_analyst_performance": {
+      "inputs": [
+        "cases",
+        "alerts",
+        "sar_filings",
+        "investigations"
+      ],
+      "readiness": "sufficient closed-case history; SAR quality scores populated; processing-time timestamps complete",
+      "staged": true,
+      "comment": "Aggregates per-analyst throughput, false-positive rate, SAR quality, and case-processing time for performance review",
+      "example_note": "Populated with synthetic investigator activity; Sarah Chen persona KPIs (false positive rate, case processing time, SAR quality score) are demo targets"
+    },
+    "v_analyst_queue": {
+      "inputs": [
+        "alerts",
+        "cases",
+        "investigations"
+      ],
+      "readiness": "alert triage scores present; case assignments current; no stale open-alert records",
+      "staged": true,
+      "comment": "Real-time view of open alerts and cases assigned to each analyst, ordered by priority or age, to support workload management",
+      "example_note": "Seeded with synthetic alert backlog to illustrate queue depth and triage prioritisation in the demo"
+    },
+    "v_customer_360": {
+      "inputs": [
+        "customers",
+        "transactions",
+        "alerts",
+        "cases",
+        "watchlist_screening",
+        "sar_filings"
+      ],
+      "readiness": "KYC fields populated; transaction history joined without gaps; watchlist screening results current",
+      "staged": true,
+      "comment": "Unified single-entity view combining identity, transaction behaviour, risk scores, screening status, and case history for investigation context",
+      "example_note": "Synthetic customer profiles generated fresh on each deploy; used as the primary data surface for the Alert Investigation UI"
+    },
+    "v_customer_network": {
+      "inputs": [
+        "customers",
+        "transactions",
+        "cases"
+      ],
+      "readiness": "entity-resolution keys consistent; transaction graph edges complete; no orphaned nodes",
+      "staged": true,
+      "comment": "Graph-ready projection of entity relationships (shared accounts, counterparties, beneficial owners) to support link-analysis and typology matching",
+      "example_note": "Edges engineered to demonstrate network traversal in the Graph Explorer surface; optionally served from Lakebase for sub-10ms reads"
+    },
+    "v_executive_kpis": {
+      "inputs": [
+        "alerts",
+        "cases",
+        "sar_filings",
+        "v_analyst_performance",
+        "v_team_performance"
+      ],
+      "readiness": "all upstream aggregates refreshed; reporting period closed; no NULL values in headline metrics",
+      "staged": true,
+      "comment": "Programme-level summary metrics (alert backlog, detection rate, regulatory exam readiness, SAR filing counts) for leadership and compliance reporting",
+      "example_note": "Drives the Executive Overview surface; sized to illustrate Marcus Johnson persona KPIs and the $5\u201310M efficiency-gain narrative"
+    },
+    "v_team_performance": {
+      "inputs": [
+        "cases",
+        "alerts",
+        "sar_filings",
+        "v_analyst_performance"
+      ],
+      "readiness": "analyst-level rollups complete; team assignments stable; period boundaries defined",
+      "staged": true,
+      "comment": "Aggregates analyst-level metrics to team or unit level, enabling managers to compare throughput, quality, and backlog across groups",
+      "example_note": "Synthetic team structure mirrors the two-persona demo (investigator + unit lead); no real organisational data"
+    },
+    "watchlist_screening": {
+      "inputs": [
+        "customers",
+        "watchlists"
+      ],
+      "readiness": "watchlist version current; all active customers screened against latest list; match scores and disposition fields populated",
+      "staged": true,
+      "comment": "Records the outcome of screening each monitored entity against sanctions, PEP, and adverse-media watchlists, including match score and analyst disposition",
+      "example_note": "Screening results generated synthetically in notebook 02 of the data bundle; used to populate the watchlist-hit dimension of v_customer_360"
+    },
+    "watchlists": {
+      "inputs": [
+        "external sanctions feeds",
+        "PEP lists",
+        "adverse-media sources"
+      ],
+      "readiness": "list version and effective date populated; no expired-only entries active; source provenance recorded",
+      "staged": true,
+      "comment": "Reference table of sanctioned entities, politically exposed persons, and adverse-media subjects used as the matching target for customer screening",
+      "example_note": "Populated with synthetic watchlist entries for demo purposes; in production would be replaced by live OFAC/UN/EU feed ingestion"
+    }
+  },
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind @ HIGH"
+  }
+}

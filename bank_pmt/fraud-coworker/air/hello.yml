@@ -1,0 +1,20 @@
+experiment_name: fraud-demo-airuntime-spike
+
+compute:
+  num_accelerators: 1
+  accelerator_type: GPU_1xA10
+
+environment:
+  version: "5"
+  dependencies:
+    - ray[default]==2.56.1
+
+code_source:
+  root_path: ..
+  include_paths:
+    - preflight/air_ray_hello.py
+
+command: python "$CODE_SOURCE_PATH/preflight/air_ray_hello.py"
+
+max_retries: 0
+timeout_minutes: 15

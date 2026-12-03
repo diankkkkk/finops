@@ -1,0 +1,129 @@
+{
+  "solution_name": "fi-research",
+  "title": "Fixed Income Research Intelligence Platform",
+  "description": "A full-stack Databricks App for fixed income quant research teams that unifies credit spread analysis, SEC filing ingestion, NLP-augmented factor model experimentation, portfolio construction, and continuous strategy surveillance into a single governed, AI-augmented platform. The demo follows a Boeing fallen-angel credit arc, showing how the NLP-enhanced factor model flags an IG-to-HY downgrade roughly two quarters early\u2014compressing per-issuer research cycles from weeks to minutes.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Credit research acceleration",
+    "Alternative signal factor modeling",
+    "Agentic portfolio construction",
+    "Credit risk and rating-migration monitoring",
+    "Strategy surveillance and breach detection"
+  ],
+  "arch_slug": "arch_ml_risk_scoring",
+  "arch_confidence": "LOW",
+  "arch_decision": "scaffold_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold \u2014 features | Engineered, point-in-time-correct features | customer_features |\n| Gold \u2014 predictions | Model outputs written back, versioned by model | risk_scores, fraud_flags |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Data + model registry, lineage source\u2192feature\u2192model\u2192prediction, audit |\n| Store | Delta Lake / UC gold + feature tables | Training features + prediction outputs |\n| Features | Feature Engineering (UC) | Consistent train/serve features |\n| Train | MLflow \u00b7 AutoML | Tracked experiments, evaluation, champion selection |\n| Serve | Model Serving \u00b7 batch jobs | Real-time endpoint or scheduled batch scoring |\n| Orchestrate | Workflows | Feature build \u2192 train \u2192 evaluate \u2192 register \u2192 score |",
+  "waf_alignment_md": "- **Operational Excellence** \u2014 MLflow tracking + UC registry make training reproducible and certifiable.\n- **Reliability** \u2014 champion/challenger + governed serving; consistent train/serve features.\n- **Performance Efficiency / Cost** \u2014 serverless training + serving instead of a standing grid.\n- **Production gap-fill (for IGs):** monitoring/drift, retraining cadence, feature-store adoption,\n  A/B or shadow serving, model-risk documentation.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "fi_research",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "AI/BI Dashboards",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Machine Learning (MLflow)",
+    "Unity Catalog (Governance)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# fi-research \u2014 Fixed Income Research Intelligence\n\nA full-stack **Databricks App** (`fi-research-intel`) for fixed income quant research teams at large asset managers. It shows how Databricks unifies siloed research workflows \u2014 credit spread analysis, SEC filing ingestion, factor model experimentation, portfolio construction, and continuous strategy surveillance \u2014 into a single governed, AI-augmented platform.\n\n**Value proposition:** compress the per-issuer research cycle from ~2 weeks of manual filing review and spreadsheet assembly to minutes \u2014 and surface alpha the old workflow misses. In the demo, the NLP-augmented factor model (champion Sharpe **0.978** vs. the signal-free baseline) flags Boeing's credit deterioration **~2 quarters before** the IG\u2192HY downgrade, eliminating the manual handoffs, re-work, and institutional knowledge loss that plague quant teams across disconnected tools.\n\n- **Sub-industry:** Wealth & Asset Management / Alternative Investments (`wam_altinv`)\n- **Use case:** Fixed Income Research\n- **Live app:** [fi-research-intel-7474659550336318.aws.databricksapps.com](https://fi-research-intel-7474659550336318.aws.databricksapps.com)\n- **Workspace:** `fevm-state-street-demo`\n\n## Demo narrative\n\nOne coherent credit story runs across all four screens \u2014 **Boeing (BA)** as the deteriorating credit, **Microsoft (MSFT)** as the stable control:\n\n| Phase | Date | Event |\n|---|---|---|\n| Door-plug incident | 2024-Q1 | First negative sentiment signal in 8-K filings |\n| CreditWatch negative | 2025-Q3 | Spread widening accelerates |\n| IG \u2192 HY downgrade | 2026-06-03 (`DEMO_AS_OF`) | Boeing crosses the IG boundary; active strategy breaches its IG-only constraint |\n\n## The four screens\n\n| Screen | Route | What it shows |\n|---|---|---|\n| **Research Accelerator** | `/research` | Agent-driven experiments with persistent, queryable research memory (72-run MLflow sweep, certified champion model) |\n| **Strategy Sentinel** | `/sentinel` | Continuous surveillance across strategy types; MAS supervisor diagnoses the Boeing breach and routes a maker-checker escalation |\n| **Alternative Signal Engine** | `/altsig` | NLP signal extraction from real SEC EDGAR filings + FOMC minutes; quantified factor-model lift from NLP |\n| **Portfolio Construction Agent** | `/construction` | PM defines a construction problem in natural language; agent runs Define \u2192 Constrain \u2192 Solve \u2192 Validate \u2192 Explain |\n\n## Architecture\n\n```\nExternal data (FRED \u00b7 SEC EDGAR \u00b7 FOMC \u00b7 synthetic BA docs)\n        \u2502  Python fetchers \u2192 UC Volumes\n        \u25bc\nUnity Catalog (48 Delta tables, fi_demo schema) \u2500\u2500 SQL Warehouse \u2500\u2500 MLflow \u2500\u2500 Model Serving\n        \u2502\n        \u25bc\nDatabricks App (Node/Express + React/TypeScript, AppKit)\n   Research \u00b7 Sentinel \u00b7 AltSignal \u00b7 Construction\n        \u2502\n   Genie Space \u00b7 Knowledge Assistant \u00b7 MAS Supervisor \u00b7 Lakebase (OLTP state)\n```\n\n## Repository layout\n\n```\napp/          # Databricks App \u2014 React/TypeScript frontend + Express backend (AppKit)\ndata/         # Data pipeline \u2014 Python fetchers + ordered SQL generators (D1\u2013D10)\nnotebooks/    # MLflow AltSig factor sweep (72 runs; registers UC @Champion model)\nplans/        # Architecture and build plans (reference)\nproject/      # Detailed docs (architecture, business value, installation, contacts)\nASSETS.md     # Single source of truth for live asset IDs and links\nNEXT_STEPS.md # Handoff / status notes\n```\n\n## Quick start\n\n**Prerequisites:** Python 3.9+, Node.js v22+, Databricks CLI (DABs-capable), and a Unity Catalog workspace with a SQL Warehouse, Apps, Genie, Model Serving, and Lakebase access.\n\n```bash\ngit clone https://github.com/MikeHarrington15/dais-pm-workflow.git\ncd dais-pm-workflow\npip install databricks-sdk requests\n```\n\n**1. Build the data foundation.** Configure `data/config.py` (or `FI_*` env vars), then fetch external data and run the SQL generators in strict phase order (D1 \u2192 D10), verifying each `dN_story_checks.sql` gate:\n\n```bash\npython3 data/fetch_fred.py        # credit spreads, Treasury yields\npython3 data/fetch_fomc.py        # FOMC minutes\npython3 data/fetch_edgar.py       # SEC filings (~30 min)\npython3 data/gen_synthetic_ba_docs.py\n# ... run data/sql/dN_*.sql in order, then:\nbash data/run_all_checks.sh       # must be 105/105 green\n```\n\n**2. Deploy the app.**\n\n```bash\ncd app && databricks bundle deploy --profile state-street-demo\n```\n\nSee [`project/INSTALLATION.md`](project/INSTALLATION.md) for the full step-by-step pipeline and [`project/TECHNICAL_OVERVIEW.md`](project/TECHNICAL_OVERVIEW.md) for component detail. Asset IDs live in [`ASSETS.md`](ASSETS.md).\n\n## Status\n\nData foundation (48 tables, 105/105 checks), agent layer (Genie, Knowledge Assistant, MAS, dashboard), MLflow artifacts, and all four app screens are **complete and deployed live**. DABs packaging of the data pipeline as a Lakeflow job is deferred \u2014 see [`project/CONTACT.md`](project/CONTACT.md) \u00a74 for known limitations and migration notes.\n\n## Contact\n\nMichael Harrington \u00b7 michael.harrington@databricks.com \u00b7 [@MikeHarrington15](https://github.com/MikeHarrington15)\n",
+  "ui": {},
+  "assets": {
+    "genie_spaces": [
+      {
+        "name": "FI Credit Signal Explorer (fi_demo)",
+        "id": "01f15fb7655a1699b6e2350fdb5f4f07",
+        "kind": "Genie Space",
+        "note": "Natural-language SQL over fi_demo schema; 14 tables (signals + strategy cascade); smoke-tested"
+      },
+      {
+        "name": "FI Alt-Signal Explorer (Boeing)",
+        "id": "01f16688c707157889f7fbb8bbfc83d0",
+        "kind": "Genie Space",
+        "note": "MP4.0 F2 \u2014 embedded in AltSig 'Create Genie Room' flow (alias altsig); 4 tables (travel-card-spend, social-safety, issuer-spread, dim_issuer); smoke-tested (lead/lag + sentiment-by-topic)"
+      }
+    ],
+    "knowledge_assistants": [
+      {
+        "name": "fi-demo-credit-filings",
+        "id": "ka-7b4bb194-endpoint",
+        "kind": "Knowledge Assistant endpoint",
+        "note": "AgentBricks KA over EDGAR/FOMC filings in the filings volume; acceptance PASSED (cites BA 8-K p2: 6.1x vs 6.0x)"
+      }
+    ],
+    "mas_supervisors": [
+      {
+        "name": "supervisor-agent-2026-06-03-22-02-19",
+        "id": "mas-188bcafe-endpoint",
+        "kind": "MAS supervisor endpoint",
+        "note": "Multi-Agent Supervisor; breach cascade PASSED (detect\u2192constraint\u2192root-cause\u2192evidence\u2192recommend); consumed by app server/routes/mas-chat.ts SSE proxy"
+      }
+    ],
+    "dashboards": [
+      {
+        "name": "FI \u00b7 Credit Intelligence Platform",
+        "id": "01f15fbda78819d9a3b72b809bd1803f",
+        "kind": "Lakeview dashboard",
+        "note": "Consolidated 4-screen dashboard; built in Genie Code; supersedes 4 earlier per-screen dashboards"
+      }
+    ],
+    "apps": [
+      {
+        "name": "fi-research-intel",
+        "id": "fi-research-intel",
+        "kind": "Databricks App",
+        "note": "Framework: AppKit; deployed at https://fi-research-intel-7474659550336318.aws.databricksapps.com; source: app/; DAB app/databricks.yml; deploy via 'databricks apps deploy -p state-street-demo'; status RUNNING (scaffold)"
+      }
+    ],
+    "mlflow_experiments": [
+      {
+        "name": "AltSig factor sweep",
+        "id": "4330284198004323",
+        "kind": "MLflow experiment",
+        "note": "Path: /Shared/fi_demo/altsig_factor_sweep; 72 runs logged (Sharpe/drawdown/turnover/IR); exp_001 certified"
+      }
+    ],
+    "uc_models": [
+      {
+        "name": "state_street_demo_catalog.fi_demo.fi_altsig_factor_model",
+        "id": "state_street_demo_catalog.fi_demo.fi_altsig_factor_model",
+        "kind": "UC registered model",
+        "note": "v1, alias @Champion; registered from certified run exp_001 (IG_plus_HY\u00b790d\u00b7blended\u00b7NLP-on, Sharpe 0.978) + certification tags"
+      }
+    ],
+    "volumes": [
+      {
+        "name": "fi_demo.filings",
+        "id": "state_street_demo_catalog/fi_demo/filings",
+        "kind": "UC volume",
+        "note": "EDGAR/FOMC/synthetic docs"
+      },
+      {
+        "name": "fi_demo.staging",
+        "id": "state_street_demo_catalog/fi_demo/staging",
+        "kind": "UC volume",
+        "note": "CSV/parquet handoff"
+      }
+    ],
+    "vector_search": [],
+    "jobs": [],
+    "_provenance": "extracted from ['ASSETS.md', 'MANUAL_DEPLOY.md']"
+  },
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "scaffold_review @ LOW"
+  }
+}

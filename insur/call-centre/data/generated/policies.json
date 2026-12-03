@@ -1,0 +1,341 @@
+[
+  {
+    "policy_number": "NBH-2291045",
+    "policy_type": "combined",
+    "cover_level": "Premier",
+    "buildings_excess": 250,
+    "contents_excess": 250,
+    "start_date": "2019-06-01",
+    "renewal_date": "2026-06-01",
+    "annual_premium": 412.0,
+    "no_claims_years": 6,
+    "addons_held": [
+      "contents_accidental_damage"
+    ],
+    "customer_id": "CUST-100241"
+  },
+  {
+    "policy_number": "NBH-1804772",
+    "policy_type": "combined",
+    "cover_level": "Standard",
+    "buildings_excess": 300,
+    "contents_excess": 200,
+    "start_date": "2011-04-15",
+    "renewal_date": "2026-04-15",
+    "annual_premium": 338.0,
+    "no_claims_years": 12,
+    "addons_held": [
+      "contents_accidental_damage"
+    ],
+    "customer_id": "CUST-100118"
+  },
+  {
+    "policy_number": "NBH-2043918",
+    "policy_type": "landlord",
+    "cover_level": "Standard",
+    "buildings_excess": 350,
+    "start_date": "2016-09-01",
+    "renewal_date": "2026-09-01",
+    "annual_premium": 289.0,
+    "property": "Flat 4, 18 Clarendon Street, Leamington Spa",
+    "addons_held": [],
+    "customer_id": "CUST-100118"
+  },
+  {
+    "policy_number": "NBH-2610338",
+    "policy_type": "contents",
+    "cover_level": "Standard",
+    "contents_excess": 150,
+    "contents_sum_insured": 35000,
+    "single_article_limit": 2000,
+    "start_date": "2021-05-12",
+    "renewal_date": "2026-05-12",
+    "annual_premium": 196.0,
+    "payment_method": "monthly_direct_debit",
+    "no_claims_years": 4,
+    "addons_held": [],
+    "customer_id": "CUST-100377"
+  },
+  {
+    "policy_number": "NBH-2455190",
+    "policy_type": "contents",
+    "cover_level": "Standard",
+    "contents_excess": 250,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2023-08-01",
+    "renewal_date": "2026-08-01",
+    "annual_premium": 241.0,
+    "no_claims_years": 2,
+    "addons_held": [],
+    "specified_items": [],
+    "customer_id": "CUST-100492"
+  },
+  {
+    "policy_number": "NBH-2699873",
+    "policy_type": "combined",
+    "cover_level": "Standard",
+    "buildings_excess": 250,
+    "contents_excess": 250,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2015-08-18",
+    "renewal_date": "2026-08-18",
+    "annual_premium": 267.49,
+    "no_claims_years": 0,
+    "addons_held": [],
+    "customer_id": "CUST-100500"
+  },
+  {
+    "policy_number": "NBH-2329160",
+    "policy_type": "contents",
+    "cover_level": "Standard",
+    "buildings_excess": 350,
+    "contents_excess": 200,
+    "contents_sum_insured": 35000,
+    "single_article_limit": 2000,
+    "start_date": "2019-10-11",
+    "renewal_date": "2026-10-11",
+    "annual_premium": 367.51,
+    "no_claims_years": 14,
+    "addons_held": [
+      "excess_protection"
+    ],
+    "customer_id": "CUST-100501"
+  },
+  {
+    "policy_number": "NBH-2348868",
+    "policy_type": "combined",
+    "cover_level": "Premier",
+    "buildings_excess": 350,
+    "contents_excess": 150,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 3000,
+    "start_date": "2024-11-29",
+    "renewal_date": "2026-11-29",
+    "annual_premium": 247.85,
+    "no_claims_years": 12,
+    "addons_held": [
+      "garden_cover",
+      "contents_accidental_damage"
+    ],
+    "customer_id": "CUST-100502"
+  },
+  {
+    "policy_number": "NBH-1737738",
+    "policy_type": "combined",
+    "cover_level": "Standard",
+    "buildings_excess": 250,
+    "contents_excess": 150,
+    "contents_sum_insured": 35000,
+    "single_article_limit": 2000,
+    "start_date": "2024-05-05",
+    "renewal_date": "2026-05-05",
+    "annual_premium": 443.86,
+    "no_claims_years": 2,
+    "addons_held": [],
+    "customer_id": "CUST-100503"
+  },
+  {
+    "policy_number": "NBH-1905137",
+    "policy_type": "buildings",
+    "cover_level": "Standard",
+    "buildings_excess": 350,
+    "contents_excess": 200,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2015-07-25",
+    "renewal_date": "2026-07-25",
+    "annual_premium": 483.26,
+    "no_claims_years": 1,
+    "addons_held": [],
+    "customer_id": "CUST-100504"
+  },
+  {
+    "policy_number": "NBH-2403765",
+    "policy_type": "buildings",
+    "cover_level": "Premier",
+    "buildings_excess": 300,
+    "contents_excess": 200,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 3000,
+    "start_date": "2015-06-03",
+    "renewal_date": "2026-06-03",
+    "annual_premium": 258.48,
+    "no_claims_years": 4,
+    "addons_held": [
+      "home_emergency",
+      "contents_accidental_damage"
+    ],
+    "customer_id": "CUST-100505"
+  },
+  {
+    "policy_number": "NBH-1664005",
+    "policy_type": "combined",
+    "cover_level": "Standard",
+    "buildings_excess": 200,
+    "contents_excess": 200,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2022-05-28",
+    "renewal_date": "2026-05-28",
+    "annual_premium": 216.7,
+    "no_claims_years": 4,
+    "addons_held": [
+      "excess_protection"
+    ],
+    "customer_id": "CUST-100506"
+  },
+  {
+    "policy_number": "NBH-2611849",
+    "policy_type": "contents",
+    "cover_level": "Standard",
+    "buildings_excess": 350,
+    "contents_excess": 250,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 2000,
+    "start_date": "2022-07-25",
+    "renewal_date": "2026-07-25",
+    "annual_premium": 489.23,
+    "no_claims_years": 1,
+    "addons_held": [
+      "excess_protection"
+    ],
+    "customer_id": "CUST-100507"
+  },
+  {
+    "policy_number": "NBH-2347942",
+    "policy_type": "buildings",
+    "cover_level": "Standard",
+    "buildings_excess": 300,
+    "contents_excess": 250,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2024-04-09",
+    "renewal_date": "2026-04-09",
+    "annual_premium": 401.67,
+    "no_claims_years": 15,
+    "addons_held": [
+      "garden_cover",
+      "contents_accidental_damage"
+    ],
+    "customer_id": "CUST-100508"
+  },
+  {
+    "policy_number": "NBH-1664669",
+    "policy_type": "combined",
+    "cover_level": "Standard",
+    "buildings_excess": 250,
+    "contents_excess": 150,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 2000,
+    "start_date": "2020-06-12",
+    "renewal_date": "2026-06-12",
+    "annual_premium": 290.79,
+    "no_claims_years": 9,
+    "addons_held": [],
+    "customer_id": "CUST-100509"
+  },
+  {
+    "policy_number": "NBH-2169034",
+    "policy_type": "buildings",
+    "cover_level": "Standard",
+    "buildings_excess": 200,
+    "contents_excess": 150,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2015-01-16",
+    "renewal_date": "2027-01-16",
+    "annual_premium": 340.3,
+    "no_claims_years": 14,
+    "addons_held": [
+      "legal_expenses"
+    ],
+    "customer_id": "CUST-100510"
+  },
+  {
+    "policy_number": "NBH-2154169",
+    "policy_type": "contents",
+    "cover_level": "Premier",
+    "buildings_excess": 250,
+    "contents_excess": 250,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 3000,
+    "start_date": "2016-11-15",
+    "renewal_date": "2026-11-15",
+    "annual_premium": 496.09,
+    "no_claims_years": 13,
+    "addons_held": [
+      "home_emergency"
+    ],
+    "customer_id": "CUST-100511"
+  },
+  {
+    "policy_number": "NBH-2551186",
+    "policy_type": "contents",
+    "cover_level": "Premier",
+    "buildings_excess": 250,
+    "contents_excess": 200,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 3000,
+    "start_date": "2016-08-25",
+    "renewal_date": "2026-08-25",
+    "annual_premium": 390.78,
+    "no_claims_years": 8,
+    "addons_held": [
+      "home_emergency",
+      "legal_expenses"
+    ],
+    "customer_id": "CUST-100512"
+  },
+  {
+    "policy_number": "NBH-2283666",
+    "policy_type": "combined",
+    "cover_level": "Premier",
+    "buildings_excess": 250,
+    "contents_excess": 150,
+    "contents_sum_insured": 75000,
+    "single_article_limit": 3000,
+    "start_date": "2024-09-25",
+    "renewal_date": "2026-09-25",
+    "annual_premium": 512.54,
+    "no_claims_years": 3,
+    "addons_held": [
+      "home_emergency",
+      "excess_protection"
+    ],
+    "customer_id": "CUST-100513"
+  },
+  {
+    "policy_number": "NBH-1862696",
+    "policy_type": "combined",
+    "cover_level": "Premier",
+    "buildings_excess": 200,
+    "contents_excess": 200,
+    "contents_sum_insured": 35000,
+    "single_article_limit": 3000,
+    "start_date": "2015-01-31",
+    "renewal_date": "2027-01-31",
+    "annual_premium": 329.53,
+    "no_claims_years": 0,
+    "addons_held": [
+      "home_emergency"
+    ],
+    "customer_id": "CUST-100514"
+  },
+  {
+    "policy_number": "NBH-1927875",
+    "policy_type": "buildings",
+    "cover_level": "Standard",
+    "buildings_excess": 350,
+    "contents_excess": 250,
+    "contents_sum_insured": 50000,
+    "single_article_limit": 2000,
+    "start_date": "2024-07-14",
+    "renewal_date": "2026-07-14",
+    "annual_premium": 406.93,
+    "no_claims_years": 13,
+    "addons_held": [],
+    "customer_id": "CUST-100515"
+  }
+]

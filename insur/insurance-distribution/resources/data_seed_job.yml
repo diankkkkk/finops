@@ -1,0 +1,19 @@
+resources:
+  jobs:
+    seed_data:
+      name: "[${bundle.target}] fins-ins seed data"
+      tasks:
+        - task_key: load_seed
+          notebook_task:
+            notebook_path: ../setup/notebooks/load_seed.py
+            base_parameters:
+              catalog: ${var.catalog_name}
+              schema: ${var.schema_name}
+              suffix: ${var.table_suffix}
+              seed_dir: ${workspace.file_path}/data
+              app_principal: ${resources.apps.ins_distribution.service_principal_client_id}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "3"

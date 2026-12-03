@@ -1,0 +1,1418 @@
+{
+"columns": [
+"asset_id",
+"entry_date",
+"entry_type",
+"amount_gbp",
+"narrative"
+],
+"types": [
+"STRING",
+"STRING",
+"STRING",
+"DOUBLE",
+"STRING"
+],
+"rows": [
+[
+"LC-0001",
+"2024-10-07",
+"ORIGINATION",
+"1.90265457E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CB-0002",
+"2025-05-15",
+"ORIGINATION",
+"2.17288498E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0003",
+"2023-09-24",
+"ORIGINATION",
+"1.54237096E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CL-0004",
+"2022-06-13",
+"ORIGINATION",
+"5.2395414E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RC-0005",
+"2025-03-09",
+"ORIGINATION",
+"1.01929816E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0006",
+"2023-03-17",
+"ORIGINATION",
+"8.8175983E7",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0007",
+"2025-10-03",
+"ORIGINATION",
+"1.99059444E8",
+"Facility booked; exposure class Bank"
+],
+[
+"CL-0008",
+"2022-11-18",
+"ORIGINATION",
+"1.71669436E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0009",
+"2024-11-17",
+"ORIGINATION",
+"2.1827705E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CL-0010",
+"2022-02-24",
+"ORIGINATION",
+"6.401354E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TL-0011",
+"2025-04-18",
+"ORIGINATION",
+"1.87531027E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TF-0012",
+"2025-02-08",
+"ORIGINATION",
+"1.77889982E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0013",
+"2022-09-08",
+"ORIGINATION",
+"1.8484303E8",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0014",
+"2023-02-04",
+"ORIGINATION",
+"2.02836764E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CL-0015",
+"2022-01-13",
+"ORIGINATION",
+"1.69974314E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0016",
+"2025-04-28",
+"ORIGINATION",
+"4.9954569E7",
+"Facility booked; exposure class Bank"
+],
+[
+"CB-0017",
+"2025-08-07",
+"ORIGINATION",
+"4.5746222E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0018",
+"2025-05-14",
+"ORIGINATION",
+"6.9974749E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0019",
+"2022-12-11",
+"ORIGINATION",
+"2.07752762E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TL-0020",
+"2023-02-20",
+"ORIGINATION",
+"2.4627309E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0021",
+"2022-10-03",
+"ORIGINATION",
+"6.532276E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0022",
+"2023-11-21",
+"ORIGINATION",
+"366775.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0023",
+"2022-02-18",
+"ORIGINATION",
+"2.49621338E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0024",
+"2024-05-06",
+"ORIGINATION",
+"1.88967102E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TL-0025",
+"2024-10-07",
+"ORIGINATION",
+"4.3084738E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0026",
+"2025-05-02",
+"ORIGINATION",
+"2.3672732E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RC-0027",
+"2025-09-01",
+"ORIGINATION",
+"1.40161703E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0028",
+"2023-07-05",
+"ORIGINATION",
+"1.26635936E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CB-0029",
+"2024-09-28",
+"ORIGINATION",
+"1.68398686E8",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0030",
+"2023-07-01",
+"ORIGINATION",
+"1277988.0",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0031",
+"2022-07-28",
+"ORIGINATION",
+"1.69665461E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0032",
+"2023-07-11",
+"ORIGINATION",
+"5.9616269E7",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0033",
+"2024-01-04",
+"ORIGINATION",
+"2.40820907E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TL-0034",
+"2023-05-02",
+"ORIGINATION",
+"3.3333217E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0035",
+"2024-11-28",
+"ORIGINATION",
+"1.9768383E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"IL-0036",
+"2023-07-22",
+"ORIGINATION",
+"1.40831057E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TL-0037",
+"2023-07-26",
+"ORIGINATION",
+"7.9449363E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0038",
+"2025-12-06",
+"ORIGINATION",
+"1.70528672E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0039",
+"2023-04-05",
+"ORIGINATION",
+"1.45599493E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"PF-0040",
+"2023-12-23",
+"ORIGINATION",
+"2.22103543E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0041",
+"2022-08-05",
+"ORIGINATION",
+"1.4156442E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0042",
+"2023-11-09",
+"ORIGINATION",
+"603308.0",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0043",
+"2023-05-11",
+"ORIGINATION",
+"1.79818491E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"SB-0044",
+"2022-07-14",
+"ORIGINATION",
+"1.7807269E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0045",
+"2022-10-13",
+"ORIGINATION",
+"1.00421819E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TL-0046",
+"2023-08-08",
+"ORIGINATION",
+"2.00967702E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0047",
+"2025-03-20",
+"ORIGINATION",
+"954810.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0048",
+"2024-07-11",
+"ORIGINATION",
+"4.9523611E7",
+"Facility booked; exposure class Bank"
+],
+[
+"PF-0049",
+"2022-08-01",
+"ORIGINATION",
+"5.7273234E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CL-0050",
+"2023-01-20",
+"ORIGINATION",
+"2.37654875E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0051",
+"2023-10-20",
+"ORIGINATION",
+"1.92890034E8",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0052",
+"2024-10-22",
+"ORIGINATION",
+"1.1291214E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0053",
+"2024-11-20",
+"ORIGINATION",
+"2.996582E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0054",
+"2022-09-21",
+"ORIGINATION",
+"1.67072728E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0055",
+"2025-03-24",
+"ORIGINATION",
+"1.78290618E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0056",
+"2023-02-09",
+"ORIGINATION",
+"6.626488E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0057",
+"2024-09-01",
+"ORIGINATION",
+"7.577076E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CL-0058",
+"2023-07-23",
+"ORIGINATION",
+"2.3831286E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0059",
+"2023-06-04",
+"ORIGINATION",
+"5.2708364E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RC-0060",
+"2024-02-27",
+"ORIGINATION",
+"7.2742409E7",
+"Facility booked; exposure class Bank"
+],
+[
+"CL-0061",
+"2023-05-02",
+"ORIGINATION",
+"1.52997641E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CL-0062",
+"2025-08-15",
+"ORIGINATION",
+"762310.0",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0063",
+"2022-10-21",
+"ORIGINATION",
+"8.845049E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RM-0064",
+"2025-10-20",
+"ORIGINATION",
+"1.41727893E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"LC-0065",
+"2024-10-20",
+"ORIGINATION",
+"1295717.0",
+"Facility booked; exposure class Bank"
+],
+[
+"CB-0066",
+"2022-03-08",
+"ORIGINATION",
+"6.9838301E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0067",
+"2024-01-08",
+"ORIGINATION",
+"1.29009713E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0068",
+"2023-07-04",
+"ORIGINATION",
+"2.31358206E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0069",
+"2023-05-20",
+"ORIGINATION",
+"1.9285315E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0070",
+"2024-09-18",
+"ORIGINATION",
+"1.76434753E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TF-0071",
+"2022-02-08",
+"ORIGINATION",
+"1.52909842E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0072",
+"2023-08-17",
+"ORIGINATION",
+"1.91961706E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0073",
+"2024-07-23",
+"ORIGINATION",
+"1126067.0",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"TF-0074",
+"2022-07-28",
+"ORIGINATION",
+"6.6837718E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0075",
+"2025-11-15",
+"ORIGINATION",
+"1.32017651E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0076",
+"2025-02-01",
+"ORIGINATION",
+"9.6307747E7",
+"Facility booked; exposure class Bank"
+],
+[
+"PF-0077",
+"2022-08-04",
+"ORIGINATION",
+"2.7836254E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0078",
+"2023-08-18",
+"ORIGINATION",
+"2.10175612E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"PF-0079",
+"2024-01-10",
+"ORIGINATION",
+"7.5673387E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TL-0080",
+"2024-09-25",
+"ORIGINATION",
+"1.23663639E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0081",
+"2023-07-02",
+"ORIGINATION",
+"1.45090422E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0082",
+"2022-03-17",
+"ORIGINATION",
+"1.26355519E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0083",
+"2022-12-05",
+"ORIGINATION",
+"2.28058211E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0084",
+"2025-11-03",
+"ORIGINATION",
+"7.5397393E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RC-0085",
+"2022-10-03",
+"ORIGINATION",
+"2.18733839E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0086",
+"2022-11-23",
+"ORIGINATION",
+"1.11323011E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"TF-0087",
+"2024-06-12",
+"ORIGINATION",
+"2.00055149E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0088",
+"2025-10-22",
+"ORIGINATION",
+"2.4347246E7",
+"Facility booked; exposure class Bank"
+],
+[
+"CL-0089",
+"2025-05-22",
+"ORIGINATION",
+"2.2523259E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0090",
+"2024-12-10",
+"ORIGINATION",
+"1.4512106E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0091",
+"2023-10-26",
+"ORIGINATION",
+"1.67221972E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"SB-0092",
+"2022-05-26",
+"ORIGINATION",
+"1.58920785E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0093",
+"2025-03-07",
+"ORIGINATION",
+"8.5046186E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0094",
+"2024-12-28",
+"ORIGINATION",
+"2.07474401E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CB-0095",
+"2025-09-12",
+"ORIGINATION",
+"2.15734446E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0096",
+"2024-10-13",
+"ORIGINATION",
+"1.69842954E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0097",
+"2024-10-08",
+"ORIGINATION",
+"1.56788982E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0098",
+"2022-02-08",
+"ORIGINATION",
+"2.49002207E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TL-0099",
+"2023-07-21",
+"ORIGINATION",
+"1.07686055E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0100",
+"2025-04-28",
+"ORIGINATION",
+"5.8231073E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0101",
+"2022-08-03",
+"ORIGINATION",
+"7.2590953E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0102",
+"2023-02-27",
+"ORIGINATION",
+"1.97809634E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"SB-0103",
+"2022-05-28",
+"ORIGINATION",
+"1037472.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0104",
+"2024-04-19",
+"ORIGINATION",
+"3.7291791E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0105",
+"2025-08-25",
+"ORIGINATION",
+"1.87687992E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"TL-0106",
+"2022-01-16",
+"ORIGINATION",
+"7.8899431E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0107",
+"2022-06-20",
+"ORIGINATION",
+"2.3005225E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0108",
+"2025-02-26",
+"ORIGINATION",
+"6.622638E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0109",
+"2024-06-05",
+"ORIGINATION",
+"8.6462528E7",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"RM-0110",
+"2023-09-02",
+"ORIGINATION",
+"1.59462104E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CL-0111",
+"2024-06-04",
+"ORIGINATION",
+"1267977.0",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0112",
+"2024-02-25",
+"ORIGINATION",
+"475132.0",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0113",
+"2024-06-12",
+"ORIGINATION",
+"7.1951245E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0114",
+"2022-02-24",
+"ORIGINATION",
+"1.86537419E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0115",
+"2024-10-20",
+"ORIGINATION",
+"500700.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0116",
+"2022-06-14",
+"ORIGINATION",
+"1.62853625E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CB-0117",
+"2022-01-07",
+"ORIGINATION",
+"1.01839532E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0118",
+"2025-12-14",
+"ORIGINATION",
+"2.9487831E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RM-0119",
+"2025-10-13",
+"ORIGINATION",
+"1.85362794E8",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0120",
+"2025-12-12",
+"ORIGINATION",
+"1053729.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0121",
+"2025-05-24",
+"ORIGINATION",
+"1.05256254E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0122",
+"2023-06-12",
+"ORIGINATION",
+"1.34998181E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CB-0123",
+"2023-11-03",
+"ORIGINATION",
+"4.0727974E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"LC-0124",
+"2024-11-11",
+"ORIGINATION",
+"1.62532999E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0125",
+"2022-06-17",
+"ORIGINATION",
+"2.00100771E8",
+"Facility booked; exposure class Bank"
+],
+[
+"TF-0126",
+"2022-11-28",
+"ORIGINATION",
+"2.08765675E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0127",
+"2022-08-26",
+"ORIGINATION",
+"2.38786712E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0128",
+"2025-02-26",
+"ORIGINATION",
+"2.39641978E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0129",
+"2025-09-17",
+"ORIGINATION",
+"1.78367318E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0130",
+"2022-11-21",
+"ORIGINATION",
+"1.3521359E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0131",
+"2022-05-18",
+"ORIGINATION",
+"3.1371313E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TF-0132",
+"2024-03-07",
+"ORIGINATION",
+"9466482.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"RM-0133",
+"2022-09-25",
+"ORIGINATION",
+"7.7469065E7",
+"Facility booked; exposure class Bank"
+],
+[
+"PF-0134",
+"2023-12-25",
+"ORIGINATION",
+"4.2791927E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0135",
+"2025-04-18",
+"ORIGINATION",
+"1.89335835E8",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0136",
+"2024-07-17",
+"ORIGINATION",
+"9.3213671E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0137",
+"2025-06-18",
+"ORIGINATION",
+"93082.0",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0138",
+"2023-07-03",
+"ORIGINATION",
+"7.1833868E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CL-0139",
+"2022-12-21",
+"ORIGINATION",
+"8.3077794E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RC-0140",
+"2022-02-01",
+"ORIGINATION",
+"1.14907361E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0141",
+"2022-01-08",
+"ORIGINATION",
+"6.3221856E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0142",
+"2022-11-17",
+"ORIGINATION",
+"1.51201065E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0143",
+"2022-09-12",
+"ORIGINATION",
+"9.1781733E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0144",
+"2025-06-09",
+"ORIGINATION",
+"81995.0",
+"Facility booked; exposure class Bank"
+],
+[
+"TF-0145",
+"2023-11-15",
+"ORIGINATION",
+"1.38773368E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0146",
+"2023-01-26",
+"ORIGINATION",
+"1.4061029E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0147",
+"2022-11-07",
+"ORIGINATION",
+"1.03718677E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RM-0148",
+"2025-07-24",
+"ORIGINATION",
+"1.72179181E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"TL-0149",
+"2022-12-14",
+"ORIGINATION",
+"6.0308114E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0150",
+"2024-05-15",
+"ORIGINATION",
+"128845.0",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CL-0151",
+"2024-10-14",
+"ORIGINATION",
+"1.83069527E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0152",
+"2022-04-25",
+"ORIGINATION",
+"1.1595623E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"SB-0153",
+"2024-06-15",
+"ORIGINATION",
+"1.71370204E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0154",
+"2022-01-24",
+"ORIGINATION",
+"6.2822081E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"IL-0155",
+"2023-10-10",
+"ORIGINATION",
+"1.52161546E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"RM-0156",
+"2024-03-23",
+"ORIGINATION",
+"1.1816336E8",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"CB-0157",
+"2023-08-01",
+"ORIGINATION",
+"1.9905609E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0158",
+"2022-02-10",
+"ORIGINATION",
+"3.1543454E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"PF-0159",
+"2022-03-11",
+"ORIGINATION",
+"2.06718153E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0160",
+"2022-02-17",
+"ORIGINATION",
+"1.1099148E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0161",
+"2024-02-09",
+"ORIGINATION",
+"7.6964669E7",
+"Facility booked; exposure class Bank"
+],
+[
+"IL-0162",
+"2022-09-21",
+"ORIGINATION",
+"1.55534928E8",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0163",
+"2024-10-02",
+"ORIGINATION",
+"1.81555028E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0164",
+"2025-10-21",
+"ORIGINATION",
+"1.92904955E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0165",
+"2025-05-15",
+"ORIGINATION",
+"2.02148598E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0166",
+"2023-06-28",
+"ORIGINATION",
+"4.3394666E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0167",
+"2022-06-08",
+"ORIGINATION",
+"1.31170133E8",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0168",
+"2025-10-14",
+"ORIGINATION",
+"1.7398296E7",
+"Facility booked; exposure class Bank"
+],
+[
+"SB-0169",
+"2025-08-10",
+"ORIGINATION",
+"1.27075058E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0170",
+"2022-01-10",
+"ORIGINATION",
+"1.47919307E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CL-0171",
+"2025-03-09",
+"ORIGINATION",
+"2.1255723E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0172",
+"2025-09-09",
+"ORIGINATION",
+"1.8163658E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0173",
+"2024-09-12",
+"ORIGINATION",
+"9.6433592E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"SB-0174",
+"2025-09-15",
+"ORIGINATION",
+"1.79830002E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0175",
+"2025-10-24",
+"ORIGINATION",
+"7.119007E7",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0176",
+"2022-06-11",
+"ORIGINATION",
+"7.8448688E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0177",
+"2023-12-02",
+"ORIGINATION",
+"7.0054957E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0178",
+"2022-04-01",
+"ORIGINATION",
+"1.0917523E7",
+"Facility booked; exposure class Sovereign"
+],
+[
+"CB-0179",
+"2025-12-24",
+"ORIGINATION",
+"1.05542465E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"TL-0180",
+"2024-11-25",
+"ORIGINATION",
+"8.8870119E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"CB-0181",
+"2024-04-10",
+"ORIGINATION",
+"7.3356567E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0182",
+"2024-05-04",
+"ORIGINATION",
+"473451.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"TF-0183",
+"2023-05-02",
+"ORIGINATION",
+"2.04791114E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0184",
+"2023-04-27",
+"ORIGINATION",
+"1.88097932E8",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0185",
+"2023-04-02",
+"ORIGINATION",
+"1.86518289E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"PF-0186",
+"2025-02-22",
+"ORIGINATION",
+"8.5921938E7",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0187",
+"2023-05-11",
+"ORIGINATION",
+"1.21974888E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0188",
+"2024-01-01",
+"ORIGINATION",
+"2.34469142E8",
+"Facility booked; exposure class Corporate"
+],
+[
+"RC-0189",
+"2025-03-28",
+"ORIGINATION",
+"2.12035469E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"SB-0190",
+"2024-12-06",
+"ORIGINATION",
+"963706.0",
+"Facility booked; exposure class Corporate"
+],
+[
+"LC-0191",
+"2025-07-17",
+"ORIGINATION",
+"2.14755894E8",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0192",
+"2023-01-09",
+"ORIGINATION",
+"8.4282409E7",
+"Facility booked; exposure class Bank"
+],
+[
+"LC-0193",
+"2022-05-21",
+"ORIGINATION",
+"1.56119662E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0194",
+"2024-12-04",
+"ORIGINATION",
+"4.4130622E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RC-0195",
+"2024-07-23",
+"ORIGINATION",
+"4.2530463E7",
+"Facility booked; exposure class Bank"
+],
+[
+"RM-0196",
+"2023-10-18",
+"ORIGINATION",
+"2.7854666E7",
+"Facility booked; exposure class Secured Mortgage"
+],
+[
+"TL-0197",
+"2022-09-15",
+"ORIGINATION",
+"1.06779021E8",
+"Facility booked; exposure class Bank"
+],
+[
+"CL-0198",
+"2022-01-14",
+"ORIGINATION",
+"1.60934155E8",
+"Facility booked; exposure class Sovereign"
+],
+[
+"IL-0199",
+"2023-11-24",
+"ORIGINATION",
+"1.05172399E8",
+"Facility booked; exposure class Bank"
+],
+[
+"PF-0200",
+"2023-11-28",
+"ORIGINATION",
+"507872.0",
+"Facility booked; exposure class Bank"
+]
+]
+}

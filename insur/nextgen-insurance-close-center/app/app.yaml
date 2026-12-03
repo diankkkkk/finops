@@ -1,0 +1,37 @@
+command:
+  - streamlit
+  - run
+  - app.py
+
+env:
+  # Core connection (override per target)
+  - name: DATABRICKS_HOST
+    value: ""  # set at deploy time or via app config
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: ""  # SQL warehouse ID
+  - name: DATABRICKS_CATALOG
+    value: ""  # Unity Catalog catalog
+  - name: DATABRICKS_SCHEMA
+    value: ""  # Target schema
+
+  # Resource IDs (override per target)
+  - name: DATABRICKS_DASHBOARD_ID
+    value: ""
+  - name: DATABRICKS_GENIE_SPACE_ID
+    value: ""
+  - name: DATABRICKS_PIPELINE_ID
+    value: ""
+  - name: DATABRICKS_JOB_EXCEPTION
+    value: ""
+  - name: DATABRICKS_JOB_LDTI
+    value: ""
+  - name: DATABRICKS_JOB_ORCHESTRATOR
+    value: ""
+  - name: DATABRICKS_JOB_SYNTH_DATA
+    value: ""
+
+  # App settings
+  - name: DATABRICKS_MODEL
+    value: "databricks-claude-sonnet-4-6"
+  - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+    value: "false"

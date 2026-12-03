@@ -1,0 +1,196 @@
+# Demo operations (DEMO-OPS, 2026-10-22). demo_reset puts the live demo back where beat 1 starts; src/demo/reset.py
+# has the order and the guards. It runs as the deployer: the rewind is a person in the approvers group writing
+# through the setup seed path, and the agent and injector steps run their own jobs under their own run_as.
+# Run it with scripts/demo_reset.sh, then scripts/preflight.sh. Tasks never retry: a failed guard must stay failed.
+resources:
+  jobs:
+    demo_reset:
+      name: fraud-demo demo_reset
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      # Started by an approver's Reset the demo, never by the app SP (10/24). The approver's press inserts one row in
+      # fraud_ops.demo_reset_request on the approver's own session (app: POST /api/demo/reset). This trigger starts the run.
+      # Field names: the Jobs API job settings `trigger` / `table_update` (https://docs.databricks.com/api/jobs/v2/job).
+      # The run identity (the deployer, the table's owner) needs SELECT on the table plus use of its catalog and schema
+      # (https://docs.databricks.com/aws/en/jobs/trigger-table-update). min_time_between_triggers_seconds has a
+      # minimum of 60; wait_after_last_change_seconds is left unset so a request starts the run as soon as it is seen.
+      trigger:
+        pause_status: UNPAUSED
+        table_update:
+          table_names: ["${var.catalog}.fraud_ops.demo_reset_request"]
+          condition: ANY_UPDATED
+          min_time_between_triggers_seconds: 60
+      # Empty when the trigger starts it: src/demo/reset.py begin_run takes the starter from the latest unserved request.
+      # A run by hand (scripts/demo_reset.sh) passes a value here, or none.
+      parameters:
+        - {name: started_by, default: ""}
+      # The app SP reads this job's runs (the status, and whether one is active: 409 reset_running). CAN_VIEW cannot start one.
+      permissions:
+        - service_principal_name: ${var.app_sp_application_id}
+          level: CAN_VIEW
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "psycopg==3.3.6", "databricks-sdk==0.154.0"]
+      tasks:
+        # The demo run row is the first step (fraud_ops.demo_run, src/demo/reset.py begin_run): the fresh proposal is drafted
+        # after it, so it is in the new run.
+        - task_key: begin_run
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/demo/reset.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --feed-job-id, "${resources.jobs.feed_simulator.id}",
+                         --step, begin_run, --started-by, "{{job.parameters.started_by}}", --reset-job-run-id, "{{job.run_id}}"]
+        - task_key: rewind
+          depends_on: [{task_key: begin_run}]
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/demo/reset.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --feed-job-id, "${resources.jobs.feed_simulator.id}",
+                         --step, rewind]
+        - task_key: segment_metrics
+          # The agent reads fraud.segment_metrics; refresh it on the current champion scores and T4 first (10/23:
+          # a reset after a promotion otherwise drafts from metrics computed on the previous model).
+          depends_on: [{task_key: rewind}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.segment_metrics_eval.id}
+        - task_key: create_functions
+          depends_on: [{task_key: segment_metrics}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.create_functions.id}
+        - task_key: apply_grants
+          depends_on: [{task_key: create_functions}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.apply_grants_gate2.id}
+        - task_key: portfolio_agent
+          depends_on: [{task_key: apply_grants}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.portfolio_agent.id}
+            job_parameters: {mode: run_now, proposal_id: ""}
+        - task_key: injector_pick
+          depends_on: [{task_key: portfolio_agent}]
+          max_retries: 0
+          run_job_task:
+            job_id: ${resources.jobs.injector_pick.id}
+            job_parameters: {mode: pick}
+        - task_key: restart_feed
+          depends_on: [{task_key: injector_pick}]
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/demo/reset.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --feed-job-id, "${resources.jobs.feed_simulator.id}",
+                         --step, restart_feed]
+        - task_key: verify
+          depends_on: [{task_key: restart_feed}]
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/demo/reset.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --feed-job-id, "${resources.jobs.feed_simulator.id}",
+                         --step, verify]
+      tags:
+        project: fraud-false-decline-demo
+
+    verify_grants_gate2:
+      # Read only: apply_grants.py --verify-only compares the workspace to the gate 2 grant files and changes nothing.
+      # scripts/preflight.sh runs it for the "grants equal IaC" check.
+      name: fraud-demo verify_grants_gate2
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["pyyaml==6.0.3", "databricks-sdk==0.154.0", "psycopg==3.3.6"]
+      tasks:
+        - task_key: verify_grants
+          environment_key: deployer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../src/schema/grants/apply_grants.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --approvers-group, "${var.approvers_group}", --readers-group, "${var.readers_group}",
+                         --agent-sp, "${var.agent_sp_application_id}", --app-sp, "${var.app_sp_application_id}",
+                         --scoring-sp, "${var.scoring_sp_application_id}", --lakebase-project, "${var.lakebase_project_id}",
+                         --auditors-group, "${var.auditors_group}", --warehouse-id, "${var.sql_warehouse_id}", --verify-only]
+      tags:
+        project: fraud-false-decline-demo
+
+    # Per-presenter runs (docs/PER-PRESENTER-RUNS-PLAN.md slice 1). A presenter's "Start my run" inserts one row in
+    # fraud_ops.run_request on their own session; this trigger starts the run. As the deployer: it forks the run's
+    # Lakebase branch (ttl 2h) and changes grants on that branch only. A run by hand passes started_by.
+    start_run:
+      name: fraud-demo start_run
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      trigger:
+        pause_status: UNPAUSED
+        table_update:
+          table_names: ["${var.catalog}.fraud_ops.run_request"]
+          condition: ANY_UPDATED
+          min_time_between_triggers_seconds: 60
+      parameters:
+        - {name: started_by, default: ""}
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["psycopg==3.3.6", "databricks-sdk==0.154.0", "${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl"]
+      tasks:
+        - task_key: start_run
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/demo/start_run.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --lakebase-project, "${var.lakebase_project_id}", --approvers-group, "${var.approvers_group}",
+                         --app-sp, "${var.app_sp_application_id}",
+                         --presenter, "{{job.parameters.started_by}}", --job-run-id, "{{job.run_id}}",
+                         --copy-job-id, "${resources.jobs.copy_proposal.id}"]
+
+    # ADR 0023 item 5: a person's Join a run inserts one fraud_ops.run_join_request row on their own session; this trigger serves it. As the deployer: it grants the hat on that run's branch only.
+    join_run:
+      name: fraud-demo join_run
+      max_concurrent_runs: 1
+      timeout_seconds: 600
+      trigger:
+        pause_status: UNPAUSED
+        table_update:
+          table_names: ["${var.catalog}.fraud_ops.run_join_request"]
+          condition: ANY_UPDATED
+          min_time_between_triggers_seconds: 60
+      environments:
+        - environment_key: deployer
+          spec:
+            environment_version: "4"
+            dependencies: ["psycopg==3.3.6", "databricks-sdk==0.154.0",
+                           "${workspace.file_path}/app/vendor/fins_coworker_kit-1.3.0-py3-none-any.whl"]
+      tasks:
+        - task_key: join_run
+          environment_key: deployer
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/demo/join_run.py
+            parameters: [--root, "${workspace.file_path}", --catalog, "${var.catalog}", --catalog-guard, "${var.catalog_guard}",
+                         --eligibility-group, "${var.coworker_eligibility_group}",
+                         --approvers-group, "${var.approvers_group}", --app-sp, "${var.app_sp_application_id}",
+                         --agent-sp, "${var.agent_sp_application_id}"]
+      tags:
+        project: fraud-false-decline-demo

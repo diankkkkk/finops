@@ -1,0 +1,50 @@
+{
+  "solution_name": "buy-side-cfo-hub",
+  "title": "Buy-Side Office of the CFO \u2014 Demo Hub",
+  "description": "A Databricks App that serves as a unified front door to three connected buy-side CFO demos: Fund Operations (NAV & reconciliation), LP/Investor Reporting (governed investor letters), and FP&A & Forecasting. The hub renders clickable module cards driven by a governed Unity Catalog registry table, so adding or retiring a demo is a row change rather than a code change. It frames the 'one platform, one governance layer' story before routing prospects to the relevant deep-dive demo.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Demo launcher / portal",
+    "Buy-side fund operations",
+    "LP investor reporting",
+    "FP&A and forecasting",
+    "Office of the CFO"
+  ],
+  "arch_slug": "arch_lakebase_app",
+  "arch_confidence": "LOW",
+  "arch_decision": "scaffold_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Operational | App reads/writes to Lakebase (OLTP) | app_sessions, transactions |\n| Silver/Gold | Synced into the governed lakehouse; conformed + aggregated | orders, daily_activity |\n| Serving | Governed endpoints the app calls back into | scoring_endpoint, genie_room |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog \u00b7 Lakebase roles | Analytical governance + operational access; unified identity |\n| Store \u2014 OLTP | Lakebase (Postgres) | Low-latency app state, transactional reads/writes |\n| Store \u2014 analytical | Delta Lake / UC tables | Governed system of record + analytics/ML |\n| Sync | Lakebase \u2194 lakehouse | Keep operational + analytical copies coherent |\n| Intelligence | Model Serving \u00b7 Genie \u00b7 SQL | Endpoints the app calls |\n| Experience | Databricks Apps | Interactive UI / API |",
+  "waf_alignment_md": "- **Performance Efficiency** \u2014 Postgres-native OLTP for the app; lakehouse for analytics/ML.\n- **Governance** \u2014 one governed analytical system of record behind the operational tier.\n- **Reliability** \u2014 managed Postgres + coherent sync instead of a bolted-on external DB.\n- **Production gap-fill (for IGs):** real auth/SSO, connection pooling + scaling, sync SLAs and\n  conflict handling, backup/DR for the operational tier.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "buy_side_cfo_hub",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Databricks Apps",
+    "Unity Catalog (Governance)",
+    "Data Warehousing (Databricks SQL)",
+    "Delta Lake"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "# Buy-Side Office of the CFO \u2014 Demo Hub\n\nA **Databricks App** that connects the three buy-side Office-of-the-CFO demos into one launcher:\na customer opens the hub, sees the three use cases, and clicks through to whichever demo they\nwant. Sub-industry `wam_altinv`.\n\nThe three modules:\n\n1. **Fund Operations** \u2014 NAV calculation, reconciliation & performance attribution\n2. **LP / Investor Reporting** \u2014 governed, multi-agent LP investor letters\n3. **FP&A** \u2014 expense management, unit economics & forecasting\n\n> One platform, one governance layer, no manual assembly. The CFO's job shifts from managing data\n> pipelines to making decisions.\n\n## How it connects the demos\n\nThe hub is a thin **launcher** \u2014 each module card **hyperlinks** to that demo's live Databricks\nApp (opens in a new tab). It does **not** embed the demos (Databricks Apps block cross-origin\nframing) or merge their repos (each demo keeps its own lifecycle). The three apps stay\nindependent; the hub just points to them.\n\nThe cards are driven by a governed **`demo_registry`** Unity Catalog table (title, tagline, live\napp URL, status, and the Databricks products each demo showcases) \u2014 so adding or retiring a demo\nis a row change, not a code change.\n\n## Architecture\n\n- **Frontend:** React 18 + Vite + Tailwind (shared design tokens with the CFO demo suite).\n- **Backend:** FastAPI serving the SPA + `/api/demos` (reads the registry) + `/api/workspace-links`.\n- **Data:** one governed `demo_registry` table in Unity Catalog.\n- **Infra:** Databricks Asset Bundle (`databricks.yml`).\n\n## Build & deploy (one command, idempotent)\n\n```bash\npython3 setup/setup.py --profile <profile> --warehouse-id <warehouse_id> \\\n  --workspace-id <apps-workspace-id> \\\n  --catalog wam_altinv --schema buy_side_cfo_hub --app-name buy-side-cfo-hub\n```\n\nTeardown (no orphans): `python3 setup/teardown.py --profile <profile> --warehouse-id <id> --yes`.\nSee [`setup/README.md`](setup/README.md).\n\n## Enablement\n\n- **Pitch deck:** [`enablement/PITCH_DECK.md`](enablement/PITCH_DECK.md)\n- **Demo script:** [`enablement/DEMO_SCRIPT.md`](enablement/DEMO_SCRIPT.md)\n- **Demo video:** see [`enablement/README.md`](enablement/README.md)\n\n## Local dev\n\n```bash\n# backend (terminal 1)\n.venv/bin/uvicorn app.backend.app:app --reload --port 8000\n# frontend (terminal 2)\ncd app/frontend && npm install && npm run dev   # proxies /api to :8000\n```\n",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "scaffold_review @ LOW"
+  }
+}

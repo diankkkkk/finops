@@ -1,0 +1,60 @@
+name: call-centre
+title: Real-Time Agentic Claims Call Centre Console
+tagline: Claims call-centre console on Databricks.
+description: A live insurance claims call-centre operator console built entirely on
+  Databricks. As a scripted call replays utterance by utterance, five specialist AI
+  agents enrich each turn with intent, sentiment, fraud/vulnerability signals, and
+  RAG-grounded coverage answers; a rules-based NBA orchestrator with six compliance
+  guardrails surfaces cited next-best-action cards to the handler in real time. The
+  same enriched stream lands in Delta for supervisor dashboards and Genie analytics,
+  demonstrating one governed platform at two latencies.
+sub_industry: insurance
+use_cases:
+- Real-time agent assist
+- Fraud and vulnerability detection
+- Consumer Duty compliance
+- Next-best-action recommendations
+- Call centre analytics
+databricks_features:
+- Mosaic AI / GenAI
+- Vector Search
+- Model Serving
+- Data Warehousing (Databricks SQL)
+- AI/BI Genie
+- AI/BI Dashboards
+- Lakebase
+- Databricks Apps
+personas:
+- Call Handler
+- Call Centre Manager
+- Chief Compliance Officer
+- Chief Data Officer
+- Data / ML Engineer
+business_value: Contact centres lose time and trust when handlers lack live context,
+  hunt for policy answers mid-call, and miss fraud or vulnerability signals. This
+  demo shows how a single Databricks platform delivers real-time cited guidance to
+  the handler, Consumer Duty-compliant vulnerability guardrails with full audit trails,
+  and supervisor analytics seconds after each call—replacing multiple point tools
+  with one governed foundation.
+data: 'Fully synthetic UK home-insurance data: four scripted call transcripts (243
+  utterances across escape-of-water, storm damage, financial hardship, and suspected
+  fraud scenarios), Customer 360 profiles, policies, claims, interaction histories,
+  a product catalog, and clause-level policy wordings and compliance playbooks used
+  as the RAG corpus. All generated deterministically from authored scenario definitions.'
+architecture: Scripted utterances are loaded into Delta Bronze; five specialist agents
+  (intent/question, sentiment/CSAT, fraud/vulnerability risk, coverage RAG via Vector
+  Search, propensity rules) run per utterance using Claude Haiku and Sonnet via Model
+  Serving; a rules-based NBA engine with six guardrails writes cards to Delta Gold
+  and optionally to Lakebase for OLTP serving; a FastAPI Databricks App reads from
+  the SQL warehouse to render the live operator console; Gold analytics views feed
+  AI/BI Genie and Lakeview dashboards; the full pipeline is also implemented as a
+  Structured Streaming job and deployed via a Databricks Asset Bundle.
+builders:
+- name: Anton Dusak
+  handle: anton.dusak@databricks.com
+- name: Samantha Wise
+  handle: samantha.wise@databricks.com
+owner: anton.dusak@databricks.com
+repo_url: https://github.com/databricks-field-eng/call-centre
+app_url: ''
+dbdemos_tracker_id: fins-call-centre

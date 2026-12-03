@@ -1,0 +1,15 @@
+# Exclude from databricks sync so the app build uses Databricks runtime Python, not local venv.
+# Use: databricks sync . /Workspace/Users/.../your-app --exclude-from .syncignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.DS_Store
+.env
+.env.*
+*.log
+node_modules/
+.codex-tmp/
+.mcp.json
+.databricks/

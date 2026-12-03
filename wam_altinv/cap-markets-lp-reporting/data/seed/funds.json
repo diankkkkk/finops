@@ -1,0 +1,224 @@
+{
+ "source": "wam_altinv.cap_markets_buy_side_fund_ops.funds",
+ "extracted_at": "2026-08-11T18:29:37.871418Z",
+ "columns": [
+  {
+   "name": "fund_id",
+   "type": "STRING"
+  },
+  {
+   "name": "fund_name",
+   "type": "STRING"
+  },
+  {
+   "name": "strategy",
+   "type": "STRING"
+  },
+  {
+   "name": "fund_type",
+   "type": "STRING"
+  },
+  {
+   "name": "custodian_id",
+   "type": "STRING"
+  },
+  {
+   "name": "system_id",
+   "type": "STRING"
+  },
+  {
+   "name": "benchmark_id",
+   "type": "STRING"
+  },
+  {
+   "name": "base_currency",
+   "type": "STRING"
+  },
+  {
+   "name": "aum_millions",
+   "type": "DOUBLE"
+  },
+  {
+   "name": "inception_date",
+   "type": "DATE"
+  },
+  {
+   "name": "status",
+   "type": "STRING"
+  },
+  {
+   "name": "portfolio_manager",
+   "type": "STRING"
+  }
+ ],
+ "rows": [
+  [
+   "F01",
+   "Harbor Global Equity Fund",
+   "Global Equity",
+   "Long-Only",
+   "CUST01",
+   "ACS02",
+   "BM01",
+   "USD",
+   "12400.0",
+   "2014-01-01",
+   "Active",
+   "Priya Nair"
+  ],
+  [
+   "F02",
+   "Summit Long/Short Equity Fund",
+   "Long/Short Equity",
+   "Hedge Fund",
+   "CUST02",
+   "ACS03",
+   "BM03",
+   "USD",
+   "8600.0",
+   "2015-02-01",
+   "Active",
+   "Daniel Rossi"
+  ],
+  [
+   "F03",
+   "Meridian Private Credit Fund",
+   "Private Credit",
+   "Private Credit",
+   "CUST01",
+   "ACS01",
+   "BM06",
+   "USD",
+   "9800.0",
+   "2016-03-01",
+   "Active",
+   "Amara Okonkwo"
+  ],
+  [
+   "F04",
+   "Harbor Distressed Debt Fund",
+   "Distressed Debt",
+   "Private Credit",
+   "CUST03",
+   "ACS01",
+   "BM06",
+   "USD",
+   "5200.0",
+   "2017-04-01",
+   "Active",
+   "Thomas Lindqvist"
+  ],
+  [
+   "F05",
+   "Summit Real Estate Fund III",
+   "Real Estate",
+   "Closed-End",
+   "CUST02",
+   "ACS02",
+   "BM07",
+   "USD",
+   "7300.0",
+   "2018-05-01",
+   "Active",
+   "Sofia Reyes"
+  ],
+  [
+   "F06",
+   "Harbor Infrastructure Fund",
+   "Infrastructure",
+   "Closed-End",
+   "CUST03",
+   "ACS02",
+   "BM07",
+   "USD",
+   "6100.0",
+   "2019-06-01",
+   "Active",
+   "Priya Nair"
+  ],
+  [
+   "F07",
+   "Summit Multi-Strategy Fund",
+   "Multi-Strategy",
+   "Hedge Fund",
+   "CUST02",
+   "ACS03",
+   "BM05",
+   "USD",
+   "10200.0",
+   "2020-07-01",
+   "Active",
+   "Daniel Rossi"
+  ],
+  [
+   "F08",
+   "Meridian Buyout Partners V",
+   "Buyout",
+   "Private Equity",
+   "CUST04",
+   "ACS01",
+   "BM03",
+   "USD",
+   "8900.0",
+   "2021-08-01",
+   "Active",
+   "Amara Okonkwo"
+  ],
+  [
+   "F09",
+   "Harbor Growth Equity Fund",
+   "Growth Equity",
+   "Private Equity",
+   "CUST04",
+   "ACS01",
+   "BM01",
+   "USD",
+   "4700.0",
+   "2014-09-01",
+   "Active",
+   "Thomas Lindqvist"
+  ],
+  [
+   "F10",
+   "Summit EM Debt Fund",
+   "Emerging Market Debt",
+   "Long-Only",
+   "CUST01",
+   "ACS02",
+   "BM02",
+   "USD",
+   "3800.0",
+   "2015-10-01",
+   "Active",
+   "Sofia Reyes"
+  ],
+  [
+   "F11",
+   "Harbor Investment Grade Fund",
+   "Investment Grade",
+   "Long-Only",
+   "CUST03",
+   "ACS02",
+   "BM04",
+   "USD",
+   "5400.0",
+   "2016-11-01",
+   "Active",
+   "Priya Nair"
+  ],
+  [
+   "F12",
+   "Summit Event-Driven Fund",
+   "Event-Driven",
+   "Hedge Fund",
+   "CUST02",
+   "ACS03",
+   "BM05",
+   "USD",
+   "3200.0",
+   "2017-12-01",
+   "Active",
+   "Daniel Rossi"
+  ]
+ ]
+}

@@ -1,0 +1,54 @@
+{
+  "solution_name": "cro-risk-cockpit",
+  "title": "Global Risk Cockpit \u2014 Cross-Risk Executive Dashboard",
+  "description": "A BarraOne-style institutional portfolio risk management platform built on Databricks that unifies market risk, liquidity, IRRBB, capital adequacy, operational risk, and regulatory compliance into a single executive cockpit. It features real-time risk analytics, Monte Carlo stress testing, AI-generated remediation recommendations, and a natural-language Risk Genie chat backed by Databricks Genie AI/BI. The demo spans 11 funds including equity ETFs, fixed income, and synthetic banking-book positions, with a closed-loop workflow from signal detection to What-If trade simulation.",
+  "sub_industry": "wam_altinv",
+  "use_cases": [
+    "Enterprise risk management and CRO reporting",
+    "Portfolio stress testing and Monte Carlo simulation",
+    "Regulatory capital and liquidity monitoring (Basel III, CCAR, FR 2052a)",
+    "AI-powered operational risk triage and classification",
+    "Natural language risk analytics and chat"
+  ],
+  "arch_slug": "arch_bi_genie_analytics",
+  "arch_confidence": "MED",
+  "arch_decision": "bind_with_review",
+  "medallion_md": "| Stage | Processing | Example |\n|---|---|---|\n| Bronze/Silver | (upstream) raw \u2192 conformed | (from bound ingestion pattern) |\n| Gold | Well-modeled marts with certified metrics + descriptions | sales_mart, kpi_metrics |\n| Semantic | Genie grounding + dashboard datasets | genie_room, dashboard_ds |",
+  "platform_layers_md": "| Layer | Databricks Product | Role |\n|---|---|---|\n| Govern | Unity Catalog | Grants, RLS/CLS, lineage to tile/answer, certified metrics |\n| Store | Delta Lake / UC gold tables | Well-modeled marts / dims+facts |\n| Semantics | Genie instructions \u00b7 metric views \u00b7 comments | Grounding for trustworthy NL answers |\n| Serve | Databricks SQL | Query execution for BI + Genie |\n| Experience | AI/BI Dashboards \u00b7 Genie | Canonical visuals + NL querying |",
+  "waf_alignment_md": "- **Governance** \u2014 NL answers and BI share one governed semantic layer and access model.\n- **Operational Excellence** \u2014 certified metrics prevent metric drift across teams.\n- **Cost** \u2014 serverless SQL scales to concurrency without a fixed BI cluster.\n- **Production gap-fill (for IGs):** curate + certify the full metric set, tune Genie instructions,\n  add RLS/masking, and establish a semantic-layer review process.",
+  "arch_deviations": [],
+  "catalog": "wam_altinv",
+  "schema": "cro_risk_cockpit",
+  "target_schema": [],
+  "sources": [],
+  "databricks_features": [
+    "Data Engineering (Lakeflow)",
+    "Lakeflow Connect",
+    "Data Warehousing (Databricks SQL)",
+    "AI/BI Genie",
+    "Mosaic AI / GenAI",
+    "Model Serving",
+    "Vector Search",
+    "Machine Learning (MLflow)"
+  ],
+  "deployment": {},
+  "app": {},
+  "pain_point": "",
+  "outcome": "",
+  "readme": "",
+  "ui": {
+    "_data_crosscheck": {
+      "ui_reads_missing_from_data": [],
+      "data_unused_by_ui": []
+    }
+  },
+  "assets": {},
+  "data_contract": {},
+  "provenance": {
+    "target_schema": "demo-actual (Unity Catalog introspection)",
+    "production_medallion": "reference-architecture metadata (production intent, not in the demo)",
+    "waf_alignment": "Well-Architected Framework (production guidance)",
+    "sources / deployment / features": "demo .demo-meta.yaml",
+    "architecture_binding": "bind_with_review @ MED"
+  }
+}

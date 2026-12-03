@@ -1,0 +1,25 @@
+{
+  "package": "fins-coworker-kit",
+  "distribution": "fins-coworker-kit",
+  "version": "1.3.0",
+  "schema_version": "1",
+  "sha256": "2b137ef2c625fde9555e6cbc04e2e2df585816e8264bd7ced25645790ca7a84d",
+  "wheel_sha256": "2b137ef2c625fde9555e6cbc04e2e2df585816e8264bd7ced25645790ca7a84d",
+  "source_revision": "2d39dcefece3fb6c64c1226755938cd4eb99cedc",
+  "source_git_sha": "2d39dcefece3fb6c64c1226755938cd4eb99cedc",
+  "source_repository": "https://github.com/databricks-field-eng/fins-coworker-kit.git",
+  "wheel_filename": "fins_coworker_kit-1.3.0-py3-none-any.whl",
+  "wheel": "fins_coworker_kit-1.3.0-py3-none-any.whl",
+  "compatibility_namespace": "coworker_kit",
+  "wheel_reference": "./vendor/fins_coworker_kit-1.3.0-py3-none-any.whl",
+  "ui_candidate": {
+    "package": "@databricks/fins-coworker-ui",
+    "version": "1.3.0",
+    "file": "fins-coworker-ui-1.3.0.tgz",
+    "sha256": "64c27e8853ce26a3587134ce0abd5de0d92e84f2d2cff0103880d21f0f6b2a4b",
+    "source_revision": "2d39dcefece3fb6c64c1226755938cd4eb99cedc",
+    "source_git_sha": "2d39dcefece3fb6c64c1226755938cd4eb99cedc",
+    "source_repository": "https://github.com/databricks-field-eng/fins-coworker-kit.git",
+    "release": "https://github.com/databricks-field-eng/fins-coworker-kit/releases/tag/1.3.0"
+  }
+}

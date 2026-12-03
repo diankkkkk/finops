@@ -1,0 +1,52 @@
+# Databricks Asset Bundle — one-command deploy of the Meridian FP&A Command Center app.
+#
+# The target workspace comes from your CLI profile (`-p <profile>`), so no workspace URL is
+# baked into source. All environment-specific values are bundle variables — override them per
+# workspace on the command line or via a target's `variables:` block.
+#
+#   databricks bundle deploy -t dev -p <profile> \
+#     --var="catalog=<catalog>" --var="schema=<schema>" --var="warehouse_id=<warehouse_id>"
+#   databricks bundle run meridian_fpa_app -t dev -p <profile>
+bundle:
+  name: meridian-fpa-buy-side
+
+variables:
+  catalog:
+    description: Unity Catalog catalog holding the demo schema
+    default: wam_altinv
+  schema:
+    description: Schema for the demo's tables
+    default: meridian_fpa_buy_side
+  warehouse_id:
+    description: Serverless SQL warehouse id backing the app (required — no default)
+    default: ""
+  app_name:
+    description: Databricks App name
+    default: meridian-fpa-buy-side
+  genie_space_id:
+    description: Ask Meridian Genie space id
+    default: ""
+  agent_endpoint:
+    description: Mosaic AI serving endpoint for the FP&A agent
+    default: ""
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # No `host:` — the workspace is taken from the CLI profile (`-p <profile>`), so the bundle
+    # is portable across workspaces (personal FEVM, the fins-demo workspace, etc.).
+
+resources:
+  apps:
+    meridian_fpa_app:
+      name: ${var.app_name}
+      description: "Meridian Capital — buy-side CFO FP&A Command Center (synthetic demo)"
+      source_code_path: ./app
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+      # Genie space + agent endpoint are added as resources once created, which inject
+      # MERIDIAN_GENIE_SPACE_ID / MERIDIAN_AGENT_ENDPOINT into the app env.

@@ -1,0 +1,33 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: LAKEBASE_INSTANCE
+    value: "cfo-treasury-tokens-db"
+  - name: PGHOST
+    value: "ep-blue-firefly-d2xtagpj.database.us-east-1.cloud.databricks.com"
+  - name: PGDATABASE
+    value: "atlas_control_tower"
+  - name: PGPORT
+    value: "5432"
+  - name: PGSSLMODE
+    value: "require"
+  - name: TD_CATALOG
+    value: "tokenized_deposits_demo"
+  - name: TD_SCHEMA
+    value: "gold"
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "19878da49c41243d"
+  - name: SERVING_ENDPOINT
+    value: "databricks-claude-sonnet-5"
+  - name: TD_DEMO_DATE
+    value: "2026-09-15"
+  - name: GENIE_SPACE_ID
+    value: "01f1b19085e51864b402442d498f2d36"

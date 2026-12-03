@@ -1,0 +1,63 @@
+# Demo metadata — FINS Demo Gateway.
+name: fi-research
+title: FI Research Intelligence Platform
+description: >-
+  Fixed Income Research demo for Wealth & Asset Management / Alternative
+  Investments. Unifies siloed quant-research workflows — credit spread
+  analysis, SEC filing ingestion, factor-model experimentation, portfolio
+  construction, and continuous strategy surveillance — into one governed,
+  AI-augmented Databricks platform, told through a single Boeing fallen-angel
+  credit arc (MSFT as the stable control).
+
+owner:
+  name: Michael Harrington
+  email: michael.harrington@databricks.com
+  github: MikeHarrington15
+
+repository: https://github.com/MikeHarrington15/dais-pm-workflow
+
+sub_industry: wam_altinv
+use_cases:
+  - Fixed Income credit research acceleration (structured + unstructured fusion)
+  - Credit risk and rating-migration monitoring
+  - Alternative-signal factor-model experimentation
+  - Agentic portfolio construction (IPS-constrained optimization)
+pain_point: Siloed workflows on quant research teams
+outcome: >-
+  Per-issuer research cycle cut from ~2 weeks to minutes; the NLP-augmented
+  factor model (champion Sharpe 0.978 vs. the signal-free baseline) flags the
+  IG->HY downgrade ~2 quarters early.
+
+data_sources:
+  - FRED — credit spreads (IG/HY OAS), Treasury yields
+  - SEC EDGAR — 8-K / 10-K filings (28 issuers)
+  - Federal Reserve — FOMC minutes
+  - Synthetic Boeing forward-looking documents
+
+databricks_features:
+  - Unity Catalog
+  - Delta Lake
+  - Databricks SQL
+  - AI/BI Dashboards (Lakeview)
+  - AI/BI Genie
+  - MLflow
+  - Model Serving
+  - Mosaic AI Agent Bricks (Knowledge Assistant, Multi-Agent Supervisor)
+  - Lakebase
+  - Databricks Apps
+  - Databricks Asset Bundles (DABs)
+
+app:
+  name: fi-research-intel
+  framework: AppKit (React/TypeScript + Express)
+
+deployment:
+  bundles:
+    - databricks.yml        # data + ML layer (schema, volumes, jobs, model serving)
+    - app/databricks.yml    # fi-research-intel app
+  manual_components: MANUAL_DEPLOY.md
+  setup: setup.sh
+  teardown: teardown.sh
+
+target_workspace: fevm-fins-demo
+status: active

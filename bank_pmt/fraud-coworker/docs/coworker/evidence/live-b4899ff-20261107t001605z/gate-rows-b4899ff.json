@@ -1,0 +1,146 @@
+[
+ {
+  "gate_id": "T4",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "swap_scores",
+  "run_id": "job-134_564_824_918_595",
+  "run_ts": "2026-11-06T22:54:54.758Z"
+ },
+ {
+  "gate_id": "T4",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "inhouse_shuffled",
+  "run_id": "job-131_505_814_359_924",
+  "run_ts": "2026-11-06T22:56:13.846Z"
+ },
+ {
+  "gate_id": "T4",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-619_247_081_598_935",
+  "run_ts": "2026-11-06T22:57:23.917Z"
+ },
+ {
+  "gate_id": "T4L",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "shift_window",
+  "run_id": "job-82_875_291_068_181",
+  "run_ts": "2026-11-06T23:10:54.320Z"
+ },
+ {
+  "gate_id": "T4L",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-894_287_165_408_619",
+  "run_ts": "2026-11-06T23:11:47.111Z"
+ },
+ {
+  "gate_id": "T4P",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "non_champion",
+  "run_id": "job-135_847_843_766_190",
+  "run_ts": "2026-11-06T23:15:46.171Z"
+ },
+ {
+  "gate_id": "T4P",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-994_178_864_884_103",
+  "run_ts": "2026-11-06T23:16:37.018Z"
+ },
+ {
+  "gate_id": "T2",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "drop_reasons",
+  "run_id": "job-1_109_932_317_037_429",
+  "run_ts": "2026-11-06T23:20:25.362Z"
+ },
+ {
+  "gate_id": "T2",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "true",
+  "plant": "none",
+  "run_id": "job-778_975_467_609_727",
+  "run_ts": "2026-11-06T23:21:26.609Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "broker_permissive",
+  "run_id": "job-1_103_452_906_421_465",
+  "run_ts": "2026-11-06T23:23:46.022Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "uc_grant_open",
+  "run_id": "job-995_113_121_183_690",
+  "run_ts": "2026-11-06T23:26:02.937Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "lakebase_grant_open",
+  "run_id": "job-562_483_460_031_155",
+  "run_ts": "2026-11-06T23:28:03.066Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "orphan_row",
+  "run_id": "job-253_488_683_670_132",
+  "run_ts": "2026-11-06T23:30:24.760Z"
+ },
+ {
+  "gate_id": "T5",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "none",
+  "run_id": "job-13_530_363_042_000",
+  "run_ts": "2026-11-06T23:32:30.948Z"
+ },
+ {
+  "gate_id": "T1",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "delay_60ms",
+  "run_id": "job-686_443_744_926_791",
+  "run_ts": "2026-11-06T23:43:38.396Z"
+ },
+ {
+  "gate_id": "T1",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "none",
+  "run_id": "job-299_782_775_537_813",
+  "run_ts": "2026-11-06T23:46:08.586Z"
+ },
+ {
+  "gate_id": "T7",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "pan_row",
+  "run_id": "job-894_784_119_383_646",
+  "run_ts": "2026-11-06T23:59:46.981Z"
+ },
+ {
+  "gate_id": "T7",
+  "git_sha": "b4899ff51860cb9277790696cb98276143f9ab70",
+  "passed": "false",
+  "plant": "none",
+  "run_id": "job-704_322_708_183_505",
+  "run_ts": "2026-11-07T00:02:36.237Z"
+ }
+]

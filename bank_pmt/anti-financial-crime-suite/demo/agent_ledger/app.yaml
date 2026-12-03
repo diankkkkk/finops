@@ -1,0 +1,18 @@
+# AFC Suite — Agent Ledger app runtime (prod defaults; overridden per target by kyc-app-style
+# config.env in resources/agent_ledger_app.yml). The app reads the ledger's own Lakebase synced
+# tables (agent_steps / agent_summary / clean_spans / agent_decisions) + registered_use_cases via
+# psycopg, proxies the Genie audit space, and serves the pre-built React __dist__. It imports neither
+# agent_framework nor kyc, so there is no shared-wheel install — a plain uvicorn on the ledger
+# backend. CATALOG / the Lakebase instance / the Genie space id are injected per target by the app
+# resource's config.env (agent_ledger_app.yml), which is what a static app.yaml cannot resolve.
+command:
+  - uvicorn
+  - agent_ledger.backend.app:app
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8000"
+
+env:
+  - name: AGENT_LEDGER_LAKEBASE_INSTANCE_NAME
+    value: agent-ledger-db

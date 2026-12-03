@@ -1,0 +1,197 @@
+# Databricks Asset Bundle — Global Risk Cockpit
+# This folder IS the bundle: `source_code_path: .` syncs the whole demo
+# (app.py, server/, frontend/, and the numbered asset folders) to the workspace.
+#
+# Usage:
+#   databricks bundle validate --profile fevm-serverless
+#   databricks bundle deploy --target dev --profile fevm-serverless
+
+bundle:
+  name: global-risk-cockpit
+
+variables:
+  catalog:
+    description: "Unity Catalog catalog for pipeline output"
+    default: "serverless_stable_suresh_catalog"
+  schema:
+    description: "Schema for pipeline output"
+    default: "global_risk_cockpit"
+  notification_email:
+    description: "Email for job failure notifications"
+    default: "amee.vora@databricks.com"
+
+# frontend/dist is git-ignored but required at runtime (app.py serves the built
+# UI from it). Re-include so the bundle syncs it.
+sync:
+  include:
+    - frontend/dist/**
+
+resources:
+  # ===========================
+  # DATABRICKS APP
+  # ===========================
+  apps:
+    risk_cockpit:
+      name: "global-risk-cockpit-${bundle.target}"
+      description: "Global Risk Cockpit — unified cross-risk demo (market, credit, liquidity, capital, op-risk)"
+      source_code_path: .
+      resources:
+        - name: risk-cockpit-lakebase
+          database:
+            instance_name: risk-cockpit-db
+            database_name: risk_ops_store
+            permission: CAN_CONNECT_AND_CREATE
+      permissions:
+        - user_name: ${workspace.current_user.userName}
+          level: CAN_MANAGE
+
+  # ===========================
+  # ETF INGESTION PIPELINE
+  # ===========================
+  pipelines:
+    etf_ingestion_pipeline:
+      name: "global-risk-cockpit-etf-daily-ingestion"
+      catalog: ${var.catalog}
+      target: ${var.schema}
+      serverless: true
+      channel: CURRENT
+      continuous: false
+      libraries:
+        - notebook:
+            path: ./04_pipelines/notebooks/bronze_etf_fetch.py
+        - notebook:
+            path: ./04_pipelines/notebooks/silver_etf_positions.py
+        - notebook:
+            path: ./04_pipelines/notebooks/gold_fund_metrics.py
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+
+  # ===========================
+  # ETF DAILY INGESTION JOB
+  # ===========================
+  jobs:
+    etf_daily_ingestion_job:
+      name: "global-risk-cockpit-etf-daily"
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # 6 AM UTC daily
+        timezone_id: UTC
+      tasks:
+        - task_key: run_etf_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.etf_ingestion_pipeline.id}
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+      tags:
+        project: "global-risk-cockpit"
+        team: "field-engineering"
+
+    # ===========================
+    # DATA GENERATION JOB (part 2)
+    # ===========================
+    # One-time synthetic-data population. Each task runs a seed script as a
+    # serverless spark_python_task. No schedule — run on demand:
+    #   databricks bundle run data_generation_job --target dev --profile fevm-serverless
+    data_generation_job:
+      name: "global-risk-cockpit-data-generation"
+      description: "One-time synthetic data generation for all risk tables in ${var.catalog}.${var.schema}."
+      tags:
+        project: "global-risk-cockpit"
+        team: "field-engineering"
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+      environments:
+        - environment_key: seed_env
+          spec:
+            client: "3"
+      tasks:
+        # Foundation: creates catalog/schema + base tables (positions, fund_metrics, ...)
+        - task_key: seed_delta
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_delta.py
+
+        # Independent table sets (fan out after seed_delta)
+        - task_key: seed_capital_ccar
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_capital_ccar.py
+
+        - task_key: seed_banking_book
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_banking_book.py
+
+        - task_key: seed_regulatory_op_risk
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_regulatory_op_risk.py
+
+        - task_key: seed_yield_curves
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_yield_curves.py
+
+        # risk_signals chain
+        - task_key: seed_risk_signals
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_risk_signals.py
+
+        - task_key: seed_cross_risk_signals
+          depends_on: [{ task_key: seed_risk_signals }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_cross_risk_signals.py
+
+        # positions chain — fi then scotia (serialized to avoid concurrent writes to `positions`)
+        - task_key: seed_fi_funds
+          depends_on: [{ task_key: seed_delta }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_fi_funds.py
+
+        - task_key: seed_scotia_funds
+          depends_on: [{ task_key: seed_fi_funds }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_scotia_funds.py
+
+        # readers of `positions` — after both fund inserts complete
+        - task_key: seed_position_var_history
+          depends_on: [{ task_key: seed_scotia_funds }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_position_var_history.py
+
+        - task_key: seed_trades
+          depends_on: [{ task_key: seed_scotia_funds }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/seed_trades.py
+
+        # backfill DV01/CS01 — after position_var_history is populated
+        - task_key: backfill_dv01_cs01
+          depends_on: [{ task_key: seed_position_var_history }]
+          environment_key: seed_env
+          spark_python_task:
+            python_file: ./02_data_seeding/backfill_dv01_cs01.py
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: fevm-serverless
+
+  prod:
+    mode: production
+    workspace:
+      profile: fevm-serverless

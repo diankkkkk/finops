@@ -1,0 +1,56 @@
+name: knowledge-intelligence-hub
+title: Knowledge Intelligence Hub for Professional Services Firms
+tagline: Firm's Knowledge on Databricks
+description: A full-lifecycle Databricks App that turns a consulting firm's scattered,
+  sensitive engagement work into governed, reusable knowledge. It covers intake, AI-assisted
+  sanitization and triage, taxonomy management, knowledge health measurement, and
+  entitlement-aware semantic discovery—all backed by a conversational AI assistant.
+  The demo uses a fictional firm ('Meridian Advisory') with fully synthetic data.
+sub_industry: proserv
+use_cases:
+- Knowledge management lifecycle governance
+- AI-assisted document sanitization and triage
+- Semantic and keyword search over firm IP
+- Knowledge health measurement and taxonomy management
+- Conversational AI assistant over structured and unstructured firm data
+databricks_features:
+- Databricks Apps
+- Lakebase
+- Vector Search
+- Model Serving
+- Machine Learning (MLflow)
+- AI/BI Genie
+- Data Engineering (Lakeflow)
+- Data Warehousing (Databricks SQL)
+personas:
+- Knowledge Admin
+- Knowledge Hub Owner
+- Consultant
+- Auditor
+- SA / Demo Presenter
+business_value: Consulting firms lose billable hours re-creating work that already
+  exists but is buried, sensitive, or ungoverned. This demo shows how Databricks can
+  automate the full knowledge lifecycle—ingesting from DMS connectors, AI-classifying
+  and sanitizing sensitive content, measuring knowledge health, and surfacing the
+  right reusable assets to the right people—turning scattered IP into a governed,
+  searchable, continuously improving knowledge base.
+data: Fully synthetic engagement documents, asset metadata, taxonomy definitions,
+  triage labels, and user profiles for a fictional consulting firm. Generated locally
+  via Python scripts and loaded into Unity Catalog volumes and Delta tables through
+  a bronze-silver-gold pipeline.
+architecture: Source documents flow from connected DMS systems (SharePoint, Box, iManage)
+  through a Lakeflow DLT pipeline (bronze → silver → gold Delta tables) with AI Functions
+  for classification and entity extraction. A Model Serving endpoint runs a real-time
+  XGBoost triage classifier trained and tracked in MLflow. A Vector Search index enables
+  semantic document retrieval. An AI/BI Genie space answers natural-language analytics
+  questions over a metric view. A Lakebase (PostgreSQL) database stores app state,
+  taxonomy, and feedback. A Databricks App (React + Express) ties all layers together,
+  with an OpenAI Agents SDK-based assistant that routes queries to Genie or Vector
+  Search and traces every turn in MLflow.
+builders:
+- name: Olga Deriy
+  handle: olga.deriy@databricks.com
+owner: olga.deriy@databricks.com
+repo_url: https://github.com/databricks-field-eng/proserv-knowledge-mgmt
+app_url: https://knowledge-intelligence-hub-7474649573853836.aws.databricksapps.com
+dbdemos_tracker_id: fins-knowledge-intelligence-hub

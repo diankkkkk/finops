@@ -1,0 +1,28 @@
+command:
+  - uvicorn
+  - server.app:app
+  - --workers
+  - "1"
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8000"
+
+# Resource-backed values (valueFrom) are injected from the app resources
+# declared in databricks.yml — no hardcoded workspace-specific IDs.
+# DATABRICKS_HOST is injected automatically by the Apps runtime.
+env:
+  - name: DATABRICKS_APP_NAME
+    value: ironshore-portfolio-monitor
+  - name: SQL_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: DATABRICKS_CATALOG
+    value: ironshore_capital_catalog
+  - name: CREDIT_RISK_SERVING_ENDPOINT
+    valueFrom: credit-risk-endpoint
+  - name: SUPERVISOR_SERVING_ENDPOINT
+    valueFrom: supervisor-endpoint
+  - name: BATCH_SCORING_JOB_ID
+    valueFrom: batch-scoring-job
+  - name: QUANT_ANALYTICS_JOB_ID
+    valueFrom: quant-analytics-job

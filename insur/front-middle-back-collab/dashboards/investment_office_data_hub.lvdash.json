@@ -1,0 +1,602 @@
+{
+  "datasets": [
+    {
+      "name": "inv_kpis",
+      "displayName": "Investment KPIs",
+      "queryLines": [
+        "WITH latest AS (\n",
+        "  SELECT pos.PortfolioID, pos.MarketValUSD, a.Duration, p.ClientType\n",
+        "  FROM positions pos\n",
+        "  JOIN asset_holdings a ON pos.AssetID = a.AssetID\n",
+        "  JOIN portfolios p ON pos.PortfolioID = p.PortfolioID\n",
+        "  WHERE pos.PositionType = 'EOD' AND pos.PositionDate = (SELECT MAX(PositionDate) FROM positions WHERE PositionType = 'EOD')\n",
+        "), cf AS (\n",
+        "  SELECT months_between(ProjectionDate, ValuationDate) / 12 AS t, LiabilityCashFlow AS cf\n",
+        "  FROM liability_cashflow\n",
+        "  WHERE ValuationDate = (SELECT MAX(ValuationDate) FROM liability_cashflow)\n",
+        ")\n",
+        "SELECT\n",
+        "  ROUND(SUM(MarketValUSD) / 1e6, 1) AS aum_musd,\n",
+        "  COUNT(DISTINCT PortfolioID) AS portfolios,\n",
+        "  ROUND(SUM(CASE WHEN ClientType = 'Insurance' THEN MarketValUSD * Duration END) / SUM(CASE WHEN ClientType = 'Insurance' THEN MarketValUSD END), 2) AS insurance_asset_duration,\n",
+        "  (SELECT ROUND(SUM(t * cf / POWER(1.04, t)) / SUM(cf / POWER(1.04, t)), 2) FROM cf) AS liability_duration\n",
+        "FROM latest"
+      ]
+    },
+    {
+      "name": "inv_holdings",
+      "displayName": "Latest holdings",
+      "queryLines": [
+        "SELECT p.PortfolioID, p.ClientName, p.ClientType, a.Asset_Class, a.IndustrySector, a.Sector AS PublicPrivate,\n",
+        "  pos.MarketValUSD / 1e6 AS market_value_musd, pos.MarketValUSD * a.Duration / 1e6 AS duration_weighted_musd\n",
+        "FROM positions pos\n",
+        "JOIN asset_holdings a ON pos.AssetID = a.AssetID\n",
+        "JOIN portfolios p ON pos.PortfolioID = p.PortfolioID\n",
+        "WHERE pos.PositionType = 'EOD' AND pos.PositionDate = (SELECT MAX(PositionDate) FROM positions WHERE PositionType = 'EOD')"
+      ]
+    },
+    {
+      "name": "inv_mv_trend",
+      "displayName": "Market value trend",
+      "queryLines": [
+        "SELECT pos.PositionDate, p.ClientType, SUM(pos.MarketValUSD) / 1e6 AS market_value_musd\n",
+        "FROM positions pos JOIN portfolios p ON pos.PortfolioID = p.PortfolioID\n",
+        "WHERE pos.PositionType = 'EOD'\n",
+        "GROUP BY pos.PositionDate, p.ClientType"
+      ]
+    },
+    {
+      "name": "inv_duration_gap",
+      "displayName": "Asset vs liability duration",
+      "queryLines": [
+        "WITH cf AS (\n",
+        "  SELECT months_between(ProjectionDate, ValuationDate) / 12 AS t, LiabilityCashFlow AS cf\n",
+        "  FROM liability_cashflow\n",
+        "  WHERE ValuationDate = (SELECT MAX(ValuationDate) FROM liability_cashflow)\n",
+        "), liab AS (SELECT SUM(t * cf / POWER(1.04, t)) / SUM(cf / POWER(1.04, t)) AS liability_duration FROM cf)\n",
+        "SELECT p.PortfolioID || ' ' || p.ClientName AS portfolio,\n",
+        "  ROUND(SUM(pos.MarketValUSD * a.Duration) / SUM(pos.MarketValUSD), 2) AS asset_duration,\n",
+        "  ROUND(MAX(liab.liability_duration), 2) AS liability_duration\n",
+        "FROM positions pos\n",
+        "JOIN asset_holdings a ON pos.AssetID = a.AssetID\n",
+        "JOIN portfolios p ON pos.PortfolioID = p.PortfolioID\n",
+        "CROSS JOIN liab\n",
+        "WHERE pos.PositionType = 'EOD' AND pos.PositionDate = (SELECT MAX(PositionDate) FROM positions WHERE PositionType = 'EOD')\n",
+        "  AND p.ClientType = 'Insurance'\n",
+        "GROUP BY p.PortfolioID, p.ClientName"
+      ]
+    },
+    {
+      "name": "inv_trades",
+      "displayName": "Monthly trades",
+      "queryLines": [
+        "SELECT DATE_TRUNC('MONTH', t.TradeDate) AS trade_month, t.TradeType, p.ClientType,\n",
+        "  SUM(t.TradeValueUSD) / 1e6 AS trade_value_musd, COUNT(*) AS trades\n",
+        "FROM transcations t JOIN portfolios p ON t.PortfolioID = p.PortfolioID\n",
+        "GROUP BY DATE_TRUNC('MONTH', t.TradeDate), t.TradeType, p.ClientType"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "investment_office",
+      "displayName": "Investment Office",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Investment Office Data Hub"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitle",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Holdings, allocation and trading across client and general-account portfolios, with the insurance portfolios' asset duration against liability duration."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_aum",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_kpis",
+                  "fields": [
+                    {
+                      "name": "aum_musd",
+                      "expression": "`aum_musd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "aum_musd",
+                  "displayName": "AUM ($M, latest EOD)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "AUM ($M, latest EOD)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_asset_duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_kpis",
+                  "fields": [
+                    {
+                      "name": "insurance_asset_duration",
+                      "expression": "`insurance_asset_duration`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "insurance_asset_duration",
+                  "displayName": "Insurance asset duration (yrs)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Insurance asset duration (yrs)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_liability_duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_kpis",
+                  "fields": [
+                    {
+                      "name": "liability_duration",
+                      "expression": "`liability_duration`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "liability_duration",
+                  "displayName": "Liability duration (yrs)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Liability duration (yrs)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "alm_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Asset/liability duration"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "duration_gap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_duration_gap",
+                  "fields": [
+                    {
+                      "name": "portfolio",
+                      "expression": "`portfolio`"
+                    },
+                    {
+                      "name": "sum(asset_duration)",
+                      "expression": "SUM(`asset_duration`)"
+                    },
+                    {
+                      "name": "sum(liability_duration)",
+                      "expression": "SUM(`liability_duration`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "portfolio",
+                  "displayName": "Insurance portfolio",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(asset_duration)",
+                      "displayName": "Asset duration"
+                    },
+                    {
+                      "fieldName": "sum(liability_duration)",
+                      "displayName": "Liability duration"
+                    }
+                  ]
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Asset vs liability duration by insurance portfolio"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "allocation_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Allocation"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "by_sector",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_holdings",
+                  "fields": [
+                    {
+                      "name": "IndustrySector",
+                      "expression": "`IndustrySector`"
+                    },
+                    {
+                      "name": "sum(market_value_musd)",
+                      "expression": "SUM(`market_value_musd`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "IndustrySector",
+                  "displayName": "Industry sector",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(market_value_musd)",
+                  "displayName": "Market value ($M)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Largest sector exposures"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "by_asset_class",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_holdings",
+                  "fields": [
+                    {
+                      "name": "Asset_Class",
+                      "expression": "`Asset_Class`"
+                    },
+                    {
+                      "name": "sum(market_value_musd)",
+                      "expression": "SUM(`market_value_musd`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(market_value_musd)",
+                  "displayName": "Market value ($M)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Asset_Class",
+                  "displayName": "Asset class",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Asset class mix"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 13,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "activity_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Activity"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "mv_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_mv_trend",
+                  "fields": [
+                    {
+                      "name": "PositionDate",
+                      "expression": "`PositionDate`"
+                    },
+                    {
+                      "name": "ClientType",
+                      "expression": "`ClientType`"
+                    },
+                    {
+                      "name": "sum(market_value_musd)",
+                      "expression": "SUM(`market_value_musd`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "PositionDate",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(market_value_musd)",
+                  "displayName": "Market value ($M)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "ClientType",
+                  "displayName": "Client type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Market value over time"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "trades",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "inv_trades",
+                  "fields": [
+                    {
+                      "name": "trade_month",
+                      "expression": "`trade_month`"
+                    },
+                    {
+                      "name": "TradeType",
+                      "expression": "`TradeType`"
+                    },
+                    {
+                      "name": "sum(trade_value_musd)",
+                      "expression": "SUM(`trade_value_musd`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "trade_month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(trade_value_musd)",
+                  "displayName": "Trade value ($M)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "TradeType",
+                  "displayName": "Trade type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly trade value"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 20,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}

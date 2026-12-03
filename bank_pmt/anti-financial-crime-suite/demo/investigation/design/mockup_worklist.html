@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFC Investigations Worklist</title>
+<style>
+:root{
+  --navy:#1B3139; --navy-2:#0E2229; --navy-3:#25454F;
+  --lava:#FF3621; --lava-soft:#FFEAE6; --lava-dim:#C4290F;
+  --oat:#F9F7F4; --sand:#EEEDE9; --line:#DEDCD6; --line-dk:#2E4A54;
+  --ink:#1B3139; --muted:#6B7B80; --green:#00A972; --green-soft:#E2F5EE;
+  --amber:#E8A33D; --amber-soft:#FBEFD9; --maroon:#8A1538; --maroon-soft:#F7E3E9;
+  --blue:#2272B4; --blue-soft:#E4EEF7;
+  --f-d:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --f-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:var(--f-d);font-size:13px;-webkit-font-smoothing:antialiased}
+
+/* top bar */
+.app-top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:11px 20px}
+.bm{width:18px;height:18px;position:relative;flex:0 0 auto}
+.bm span{position:absolute;left:0;width:18px;height:3px;background:var(--lava);border-radius:1px;transform:skewX(-24deg)}
+.bm span:nth-child(1){top:1px;opacity:.55}.bm span:nth-child(2){top:7px;opacity:.78}.bm span:nth-child(3){top:13px}
+.bank{font-size:13.5px;font-weight:500}.bank i{font-style:normal;color:#8AA3AB;font-weight:400}
+.env{font-family:var(--f-m);font-size:9.5px;letter-spacing:.1em;padding:3px 6px;border:1px solid var(--line-dk);border-radius:4px;color:#8AA3AB}
+.counters{margin-left:auto;display:flex;gap:22px}
+.counters div{text-align:right}
+.counters b{display:block;font-family:var(--f-m);font-size:13px;font-weight:500;color:#fff}
+.counters span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7E979F}
+
+/* summary ribbon */
+.ribbon-summary{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:20px}
+.ribbon-summary > div{display:flex;align-items:center;gap:20px}
+.ribbon-summary .stat{flex:0 0 auto;padding-right:18px;border-right:1px solid var(--line)}
+.ribbon-summary .stat:last-child{border-right:0}
+.ribbon-summary .stat b{display:block;font-family:var(--f-m);font-size:15px;font-weight:500;line-height:1}
+.ribbon-summary .stat span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+/* filter bar */
+.filter-bar{background:#fff;padding:12px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.filter-bar .lbl{font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:6px;flex:0 0 auto}
+.filter-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font-size:11.5px;color:var(--ink);cursor:pointer;font-family:var(--f-d);white-space:nowrap}
+.filter-btn:hover{border-color:var(--lava);color:var(--lava)}
+.filter-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.spacer{flex:1}
+
+/* content area */
+.content{padding:0 22px 40px;max-width:1400px}
+
+/* worklist table */
+.worklist{display:flex;flex-direction:column;gap:0;margin-top:14px}
+.wl-row{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;display:grid;grid-template-columns:120px 1fr 100px 90px 110px 100px 80px 100px;gap:14px;align-items:center;margin-bottom:8px;transition:background .2s,box-shadow .2s}
+.wl-row:hover{background:var(--oat);box-shadow:0 2px 8px rgba(27,49,57,.08)}
+.wl-row.active{background:var(--lava-soft);border-color:var(--lava);box-shadow:inset 3px 0 0 var(--lava)}
+
+/* columns */
+.wl-case{font-family:var(--f-m);font-size:12px;font-weight:500;color:var(--navy)}
+.wl-type{font-size:11.5px;color:var(--ink)}
+.wl-type .lbl{font-family:var(--f-m);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.wl-priority{font-family:var(--f-m);font-size:11px;font-weight:500;text-align:center}
+.wl-priority.high{color:var(--lava)}
+.wl-priority.medium{color:var(--amber)}
+.wl-priority.low{color:var(--green)}
+.wl-risk{text-align:center}
+.wl-status{text-align:center}
+.wl-age{font-family:var(--f-m);font-size:11px;text-align:center}
+.wl-analyst{font-family:var(--f-m);font-size:11px;text-align:center;color:var(--muted)}
+.wl-typology{font-family:var(--f-m);font-size:10px;text-align:center;color:var(--muted)}
+
+.pill{font-family:var(--f-m);font-size:10px;padding:4px 9px;border-radius:20px;background:var(--sand);color:var(--ink);display:inline-block;white-space:nowrap}
+.pill.g{background:var(--green-soft);color:#00694A}
+.pill.a{background:var(--amber-soft);color:#8A5B00}
+.pill.r{background:var(--lava-soft);color:var(--lava-dim)}
+.pill.m{background:var(--maroon-soft);color:var(--maroon)}
+.pill.u{background:var(--blue-soft);color:var(--blue)}
+
+/* list header */
+.wl-header{display:grid;grid-template-columns:120px 1fr 100px 90px 110px 100px 80px 100px;gap:14px;padding:14px 16px;background:var(--sand);border-radius:9px;margin-bottom:8px;margin-top:20px}
+.wl-header > div{font-family:var(--f-m);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+/* status badge */
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:0}
+.status-badge .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.dot.open{background:#C4D3D8}
+.dot.investigating{background:var(--lava);animation:pulse 2s ease-in-out infinite}
+.dot.paused{background:var(--amber)}
+.dot.review{background:var(--blue)}
+.dot.filed{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* sla warning */
+.sla-warn{font-family:var(--f-m);font-size:10px;color:var(--lava);font-weight:700;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="app-top">
+  <div class="bm"><span></span><span></span><span></span></div>
+  <div class="bank">Meridian National Bank, N.A. <i>· Investigations</i></div>
+  <div class="env">PROD · US-EAST</div>
+  <div class="counters">
+    <div><b>847</b><span>Open cases</span></div>
+    <div><b>43</b><span>My queue</span></div>
+    <div><b>7</b><span>Breaching SLA</span></div>
+    <div><b>312</b><span>Filed MTD</span></div>
+  </div>
+</div>
+
+<div class="ribbon-summary">
+  <div>
+    <div class="stat">
+      <b>43</b>
+      <span>Cases assigned</span>
+    </div>
+    <div class="stat">
+      <b>9</b>
+      <span>In investigation</span>
+    </div>
+    <div class="stat">
+      <b>18</b>
+      <span>Awaiting review</span>
+    </div>
+    <div class="stat">
+      <b>14</b>
+      <span>Paused at gate</span>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <span class="lbl">Filter by</span>
+  <button class="filter-btn on">All statuses</button>
+  <button class="filter-btn">In investigation</button>
+  <button class="filter-btn">Open</button>
+  <button class="filter-btn">Breaching SLA</button>
+  <div class="spacer"></div>
+  <span class="lbl">Sort by</span>
+  <button class="filter-btn on">Age (oldest)</button>
+  <button class="filter-btn">Priority</button>
+  <button class="filter-btn">SLA clock</button>
+</div>
+
+<div class="content">
+  <div class="wl-header">
+    <div>Case</div>
+    <div>Type</div>
+    <div>Priority</div>
+    <div>Risk band</div>
+    <div>Status</div>
+    <div>Age</div>
+    <div>Analyst</div>
+    <div>Typology</div>
+  </div>
+
+  <div class="worklist">
+    <!-- Row 1 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-02814</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>Unusual activity</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill a">MODERATE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot paused"></span>Paused</span></div>
+      <div class="wl-age">28 days</div>
+      <div class="wl-analyst">EK</div>
+      <div class="wl-typology">TYP-008</div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-03051</div>
+      <div class="wl-type"><span class="lbl">Full EDD</span>KYC review gate</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill r">HIGH</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot review"></span>Awaiting review</span></div>
+      <div class="wl-age">19 days</div>
+      <div class="wl-analyst">MC</div>
+      <div class="wl-typology">TYP-042</div>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-03204</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>Structuring pattern</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill r">HIGH</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot investigating"></span>In investigation</span></div>
+      <div class="wl-age">14 days</div>
+      <div class="wl-analyst">AJ</div>
+      <div class="wl-typology">TYP-015</div>
+    </div>
+
+    <!-- Row 4: ACTIVE CASE -->
+    <div class="wl-row active">
+      <div class="wl-case">CASE-2026-04417</div>
+      <div class="wl-type"><span class="lbl">Full EDD</span>Comprehensive review</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill r">HIGH</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot investigating"></span>In investigation</span></div>
+      <div class="wl-age">8 days</div>
+      <div class="wl-analyst">BA</div>
+      <div class="wl-typology">TYP-042</div>
+    </div>
+
+    <!-- Row 5 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-04521</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>Velocity spike</div>
+      <div class="wl-priority medium">MEDIUM</div>
+      <div class="wl-risk"><span class="pill a">MODERATE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot open"></span>Open</span></div>
+      <div class="wl-age"><span class="sla-warn">6 days</span></div>
+      <div class="wl-analyst">RN</div>
+      <div class="wl-typology">TYP-031</div>
+    </div>
+
+    <!-- Row 6 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-04603</div>
+      <div class="wl-type"><span class="lbl">Transaction review</span>Network analysis</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill m">SEVERE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot paused"></span>Paused</span></div>
+      <div class="wl-age">5 days</div>
+      <div class="wl-analyst">LZ</div>
+      <div class="wl-typology">TYP-022</div>
+    </div>
+
+    <!-- Row 7 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-04718</div>
+      <div class="wl-type"><span class="lbl">CDD update</span>Adverse media found</div>
+      <div class="wl-priority medium">MEDIUM</div>
+      <div class="wl-risk"><span class="pill a">MODERATE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot open"></span>Open</span></div>
+      <div class="wl-age">4 days</div>
+      <div class="wl-analyst">SH</div>
+      <div class="wl-typology">TYP-009</div>
+    </div>
+
+    <!-- Row 8 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-04829</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>Sanctions match</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill r">HIGH</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot investigating"></span>In investigation</span></div>
+      <div class="wl-age">3 days</div>
+      <div class="wl-analyst">PN</div>
+      <div class="wl-typology">TYP-028</div>
+    </div>
+
+    <!-- Row 9 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-04916</div>
+      <div class="wl-type"><span class="lbl">Transaction review</span>Mule network</div>
+      <div class="wl-priority high">HIGH</div>
+      <div class="wl-risk"><span class="pill a">MODERATE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot review"></span>Awaiting review</span></div>
+      <div class="wl-age">3 days</div>
+      <div class="wl-analyst">MD</div>
+      <div class="wl-typology">TYP-016</div>
+    </div>
+
+    <!-- Row 10 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-05024</div>
+      <div class="wl-type"><span class="lbl">Full EDD</span>Risk escalation</div>
+      <div class="wl-priority medium">MEDIUM</div>
+      <div class="wl-risk"><span class="pill r">HIGH</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot open"></span>Open</span></div>
+      <div class="wl-age">2 days</div>
+      <div class="wl-analyst muted">unassigned</div>
+      <div class="wl-typology">TYP-042</div>
+    </div>
+
+    <!-- Row 11 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-05117</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>Cross-border flow</div>
+      <div class="wl-priority low">LOW</div>
+      <div class="wl-risk"><span class="pill g">LOW</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot open"></span>Open</span></div>
+      <div class="wl-age">1 day</div>
+      <div class="wl-analyst muted">unassigned</div>
+      <div class="wl-typology">TYP-007</div>
+    </div>
+
+    <!-- Row 12 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-05203</div>
+      <div class="wl-type"><span class="lbl">Alert triage</span>PEP update</div>
+      <div class="wl-priority medium">MEDIUM</div>
+      <div class="wl-risk"><span class="pill a">MODERATE</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot review"></span>Awaiting review</span></div>
+      <div class="wl-age">1 day</div>
+      <div class="wl-analyst">TS</div>
+      <div class="wl-typology">TYP-035</div>
+    </div>
+
+    <!-- Row 13 -->
+    <div class="wl-row">
+      <div class="wl-case">CASE-2026-05298</div>
+      <div class="wl-type"><span class="lbl">Transaction review</span>Account behavior</div>
+      <div class="wl-priority low">LOW</div>
+      <div class="wl-risk"><span class="pill g">LOW</span></div>
+      <div class="wl-status"><span class="status-badge"><span class="dot investigating"></span>In investigation</span></div>
+      <div class="wl-age">Today</div>
+      <div class="wl-analyst">KG</div>
+      <div class="wl-typology">TYP-019</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

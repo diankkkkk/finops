@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northbrook Claims — Operator Console</title>
+<link rel="stylesheet" href="/static/style.css?v=1790783272">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">NB</span>
+    <div>
+      <div class="brand-name">Northbrook Insurance</div>
+      <div class="brand-sub">Claims Operator Console</div>
+    </div>
+  </div>
+
+  <div class="call-picker">
+    <label for="callSelect">Call</label>
+    <select id="callSelect"></select>
+    <button id="playBtn" class="btn btn-primary">▶ Start call</button>
+    <span class="transport">
+      <button id="pauseBtn" class="btn btn-icon" disabled title="Pause">⏸</button>
+      <button id="resetBtn" class="btn btn-icon" title="Reset">↺</button>
+      <span id="clock" class="clock">00:00</span>
+    </span>
+  </div>
+
+  <div class="topbar-right">
+    <label class="guided-toggle" title="Highlight how the solution serves a given stakeholder">
+      View as
+      <select id="personaSelect">
+        <option value="">Live console</option>
+      </select>
+    </label>
+    <button id="tourBtn" class="btn btn-ghost" title="Walk through the cockpit — a guided tour of every panel">▸ Guided tour</button>
+    <button id="archBtn" class="btn btn-ghost" title="Full solution architecture — click any component to open it in the workspace">Architecture</button>
+    <button id="analyticsBtn" class="btn btn-ghost">Management view</button>
+    <span class="badge badge-live" id="liveBadge">idle</span>
+  </div>
+</header>
+
+<div id="personaBanner" class="persona-banner hidden"></div>
+
+<div id="coach" class="coach hidden">
+  <div class="coach-body">
+    <div class="coach-text" id="coachText"></div>
+    <button id="coachResume" class="btn btn-primary">Resume ▸</button>
+  </div>
+</div>
+
+<main class="layout">
+
+  <!-- ============ LEFT: C360 ============ -->
+  <aside class="col col-c360">
+    <div class="panel" id="panel-c360">
+      <div class="panel-head">
+        <h2>Customer 360</h2>
+        <span class="panel-note" id="c360Source">—</span>
+      </div>
+      <div id="c360" class="c360-body">
+        <div class="empty">Select a call. The caller is unknown until verified.</div>
+      </div>
+    </div>
+
+    <div class="panel panel-grow" id="panel-history">
+      <div class="panel-head">
+        <h2>Interaction history</h2>
+        <span class="panel-note" id="timelineCount"></span>
+      </div>
+      <div class="timeline-controls">
+        <input id="timelineSearch" type="search" placeholder="Search history…">
+        <select id="timelineChannel">
+          <option value="">All channels</option>
+          <option value="call">Call</option>
+          <option value="chat">Chat</option>
+          <option value="email">Email</option>
+          <option value="portal">Portal</option>
+          <option value="claim_event">Claim event</option>
+        </select>
+      </div>
+      <div id="timeline" class="timeline"></div>
+    </div>
+  </aside>
+
+  <!-- ============ CENTRE: transcript ============ -->
+  <section class="col col-transcript">
+    <div class="panel panel-full" id="panel-transcript">
+      <div class="panel-head">
+        <h2>Live transcript</h2>
+        <div class="sentiment-wrap">
+          <span class="sentiment-label">Sentiment</span>
+          <svg id="sentimentSpark" class="sentiment-spark" viewBox="0 0 120 24" preserveAspectRatio="none">
+            <line x1="0" y1="12" x2="120" y2="12" class="spark-mid"></line>
+            <polyline id="sparkLine" class="spark-line" points=""></polyline>
+            <circle id="sparkDot" class="spark-dot" r="2.2" cx="0" cy="12"></circle>
+          </svg>
+          <span id="sentimentVal" class="sentiment-val">—</span>
+        </div>
+      </div>
+      <div class="signal-strip">
+        <div id="reasonBanner" class="reason-banner hidden"></div>
+        <div id="flags" class="flag-row"></div>
+      </div>
+      <div id="transcript" class="transcript">
+        <div class="empty">Press <strong>Start call</strong> to begin the replay.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: NBA cards + ask ============ -->
+  <aside class="col col-nba">
+    <div class="panel panel-grow" id="panel-nba">
+      <div class="panel-head">
+        <h2>Next best action</h2>
+        <span class="panel-note" id="cardCount"></span>
+      </div>
+      <div id="agentStrip" class="agent-strip"></div>
+      <div id="cards" class="cards">
+        <div class="empty">Suggestions appear here as the customer speaks.</div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-ask">
+      <div class="panel-head"><h2>Ask the assistant</h2></div>
+      <div class="ask-box">
+        <textarea id="askInput" rows="2"
+          placeholder="e.g. does his policy cover a courtesy car?"></textarea>
+        <button id="askBtn" class="btn btn-primary">Ask</button>
+      </div>
+      <div id="askResults" class="ask-results"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ modals ============ -->
+<div id="traceModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>NBA reasoning trace</h3>
+      <button class="modal-close" data-close="traceModal">✕</button>
+    </div>
+    <div id="traceBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="analyticsModal" class="modal hidden">
+  <div class="modal-box modal-wide">
+    <div class="modal-head">
+      <h3>Management view</h3>
+      <button class="modal-close" data-close="analyticsModal">✕</button>
+    </div>
+    <div id="analyticsBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="aiModal" class="modal hidden">
+  <div class="modal-box modal-wide">
+    <div class="modal-head">
+      <h3>AI functions in action — triage, sentiment, extraction, redaction, summary</h3>
+      <button class="modal-close" data-close="aiModal">✕</button>
+    </div>
+    <div id="aiBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- ============ full-screen architecture view ============ -->
+<div id="archModal" class="modal hidden">
+  <div class="modal-box modal-full">
+    <div class="modal-head">
+      <h3>Solution architecture <span class="arch-hint">— click any component to open it in the workspace ↗</span></h3>
+      <button class="modal-close" data-close="archModal">✕</button>
+    </div>
+    <div id="archBody" class="modal-body arch-body"></div>
+  </div>
+</div>
+
+<!-- ============ guided cockpit tour (Reprise-style) ============ -->
+<div id="tour" class="tour hidden">
+  <div id="tourSpot" class="tour-spot"></div>
+  <div id="tourPop" class="tour-pop">
+    <div class="tour-step" id="tourStep"></div>
+    <div class="tour-title" id="tourTitle"></div>
+    <div class="tour-text" id="tourText"></div>
+    <div class="tour-actions">
+      <button id="tourSkip" class="tour-skip">Skip tour</button>
+      <span class="tour-nav">
+        <button id="tourBack" class="btn">Back</button>
+        <button id="tourNext" class="btn btn-primary">Next ▸</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script src="/static/app.js?v=1790783272"></script>
+</body>
+</html>

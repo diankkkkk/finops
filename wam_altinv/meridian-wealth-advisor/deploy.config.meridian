@@ -1,0 +1,36 @@
+# deploy.config.meridian — anonymized isolated instance in workspace 7405607000539014.
+# NO SECRETS — IDs/names only.
+
+CLOUD=azure
+DATABRICKS_PROFILE=russh-new-builder
+DATABRICKS_HOST=https://adb-7405607000539014.14.azuredatabricks.net
+WORKSPACE_ORG_ID=7405607000539014
+SQL_WAREHOUSE_ID=a51cce403d44980c
+CATALOG=demo
+SCHEMA=meridian_wealth_demo
+VOLUME=files
+VOLUME_PATH=/Volumes/demo/meridian_wealth_demo/files
+APP_NAME=meridian-wealth-demo-dev
+BUNDLE_TARGET=dev
+VS_ENDPOINT=meridian-wealth-demo-vs-endpoint
+KA_NAME="Meridian Wealth Demo KA"
+GENIE_SPACE_NAME="Meridian Wealth Demo Genie"
+GENIE_TEMPLATE_SPACE_ID=01f181362c9210648da66c9cdbe98df2
+GENIE_SPACE_ID=
+MAS_NAME="Meridian Wealth Demo MAS"
+MAS_ENDPOINT_NAME=
+OUTREACH_MODEL_ENDPOINT=databricks-claude-sonnet-4-5
+# Tech Stack deep-link IDs (ephemeral — recreated each setup cycle, like
+# GENIE_SPACE_ID/MAS_ENDPOINT_NAME). Injected into app.yaml VITE_* at deploy time;
+# blank leaves that tile inert. Filled in the local working copy after setup;
+# kept blank in committed source. Workspace URL/org + Genie + catalog/schema are
+# derived by deploy.sh from the config above, so they need no keys here.
+TECHSTACK_JOB_ID=
+TECHSTACK_MAS_AGENT_ID=
+TECHSTACK_KA_AGENT_ID=
+TECHSTACK_EXPERIMENT_ID=
+TECHSTACK_LINEAGE_TABLE=gold_app_households
+LAKEBASE_BRANCH=projects/lakebase-demo/branches/production
+LAKEBASE_DATABASE=projects/lakebase-demo/branches/production/databases/meridian-wealth-demo
+LAKEBASE_PG_DATABASE=meridian_wealth_demo
+LAKEBASE_OWNER_ROLE=projects/lakebase-demo/branches/production/roles/rol-hwy2-9rc4o8p6na

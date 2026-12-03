@@ -1,0 +1,57 @@
+# --- Local auth config (never commit) ---
+.databrickscfg
+.anthropic_token
+get_anthropic_token.sh
+.env
+.env.*
+!.env.template
+**/.env
+**/.env.*
+!**/.env.template
+*.pem
+*.key
+
+# --- Agent/session state ---
+.claude/
+
+# --- Build & dependencies ---
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
+
+# --- Solution Builder only (not used by the DAB, setup/ or the app) ---
+# context/: original brief, uploads, generated deployed-links
+# resources.json: Solution Builder's record of the hand-deployed demo
+# architecture.md: Architecture-tab source; DECK_BUILD_BRIEF.md: POV deck brief
+# README_UPDATED.md: superseded draft; dashboard.json: AI/BI dashboard, not in the demo
+/context/
+/resources.json
+/architecture.md
+/DECK_BUILD_BRIEF.md
+/README_UPDATED.md
+/dashboard.json
+
+# --- Bundle local state ---
+.databricks/
+
+# --- Local artefacts ---
+architecture.png
+/tmp/
+*.log
+*.bundle
+*.zip

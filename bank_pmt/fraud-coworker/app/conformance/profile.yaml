@@ -1,0 +1,34 @@
+# fins-coworker-kit 1.3.0 local conformance profile (profile-v1 dialect, AC-24). The kit fixes every
+# value below; the loader refuses drift. Consumer evidence is assembled by scripts/conformance_report.py.
+api_version: 1
+contract_version: 1.3.0
+status: local-contract-runner
+claim: field-ready-reference
+note: Kit-local synthetic contract checks only; deployed smokes remain issue #8.
+required_surfaces:
+  - react_ui
+  - mcp_full_workflow
+required_planes:
+  reads: unity_catalog_obo
+  models: unity_ai_gateway
+  state: lakebase
+required_controls:
+  - one_enforced_isolation_axis
+  - declared_evidence
+  - all_model_calls_governed
+  - exact_proposal_approval
+  - four_eyes
+  - independent_reconstruction
+  - no_silent_downgrade
+  - durable_budgets
+  - wcag_2_2_aa
+required_data_experiences:
+  - genie
+  - ai_bi
+local_checks:
+  - identity
+  - state
+  - surface-parity
+  - approval
+  - reconstruction
+  - domain-evaluation

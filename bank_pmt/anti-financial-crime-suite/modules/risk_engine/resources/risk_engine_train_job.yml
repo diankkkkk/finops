@@ -1,0 +1,42 @@
+# AFC Suite — Risk Engine: train + evaluate the learned challenger.
+# The learning machine: builds a training frame from realized outcomes, fits a learned scorer,
+# evaluates it head-to-head against the champion on a temporal holdout, and (in production) registers
+# it as a challenger for sign-off — never auto-promoted.
+#
+# Default mode is 'rehearsal': on synthetic data there are no real outcomes to learn from, so this
+# runs the full pipeline on a throwaway synthetic frame to prove the plumbing, then discards the
+# model. Switch to mode=production once v_risk_training_labels has real closed cases/SARs.
+resources:
+  jobs:
+    afc_risk_engine_train:
+      name: "[${bundle.target}] AFC Suite — Risk Engine train challenger"
+      tags: {project: afc_suite, layer: risk_engine}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: mode
+          default: rehearsal
+
+      environments:
+        - environment_key: train_env
+          spec:
+            client: "5"
+            dependencies:
+              # afc-risk-engine + afc-agent-framework wheels (DABs artifacts:) provide the
+              # risk_engine + agent_framework packages the notebooks import — no sys.path shim.
+              # Paths are relative to this yaml's dir (modules/risk_engine/resources/).
+              - ../dist/*.whl
+              - ../../../libs/dist/*.whl
+              - mlflow
+              - scikit-learn
+
+      tasks:
+        - task_key: train_challenger
+          notebook_task:
+            notebook_path: ../notebooks/train_challenger.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              mode: "{{job.parameters.mode}}"
+          environment_key: train_env

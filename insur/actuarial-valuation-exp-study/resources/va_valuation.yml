@@ -1,0 +1,92 @@
+resources:
+  jobs:
+    VA_Valuation:
+      name: VA_Valuation_${bundle.target}
+      trigger:
+        pause_status: PAUSED
+        file_arrival:
+          url: ${var.source_data_path}/
+          wait_after_last_change_seconds: 3600
+      tasks:
+        - task_key: Load_claim_data
+          notebook_task:
+            notebook_path: ../src/Get_Claims_Data.ipynb
+            source: WORKSPACE
+          max_retries: 0
+          min_retry_interval_millis: 300000
+          retry_on_timeout: true
+          disable_auto_optimization: true
+        - task_key: Load_inforce_data
+          notebook_task:
+            notebook_path: ../src/Create_Tables_inforce.py
+            source: WORKSPACE
+          max_retries: 0
+          min_retry_interval_millis: 300000
+          retry_on_timeout: true
+          disable_auto_optimization: true
+        - task_key: Load_product_mapping
+          depends_on:
+            - task_key: Load_inforce_data
+          notebook_task:
+            notebook_path: ../src/Load_Product_Mapping.py
+            source: WORKSPACE
+          max_retries: 0
+          min_retry_interval_millis: 300000
+          retry_on_timeout: true
+          disable_auto_optimization: true
+        - task_key: Claim_report
+          depends_on:
+            - task_key: Load_product_mapping
+            - task_key: Load_claim_data
+          notebook_task:
+            notebook_path: ../src/Claim_report.py
+            source: WORKSPACE
+        - task_key: Load_scenarios_projections
+          notebook_task:
+            notebook_path: ../src/Create_table_scenarios.py
+            source: WORKSPACE
+        - task_key: Process_seriatim_projection
+          depends_on:
+            - task_key: Load_inforce_data
+            - task_key: Load_scenarios_projections
+          notebook_task:
+            notebook_path: ../src/Transform_Tables.py
+            source: WORKSPACE
+        - task_key: is_year_end
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.month}}"
+            right: "12"
+        - task_key: Annual_reserve_exhibits
+          depends_on:
+            - task_key: is_year_end
+              outcome: "true"
+            - task_key: Process_seriatim_projection
+          notebook_task:
+            notebook_path: ../src/Annual_reserve_exhibits.py
+            source: WORKSPACE
+        - task_key: Monthly_reserve_reports
+          depends_on:
+            - task_key: is_year_end
+              outcome: "false"
+            - task_key: Process_seriatim_projection
+          notebook_task:
+            notebook_path: ../src/Monthly_reserve_report.py
+            source: WORKSPACE
+      tags:
+        remove: "20260301"
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: source_data_path
+          default: ${var.source_data_path}
+        - name: year
+          default: "2022"
+        - name: month
+          default: "6"
+        - name: schema_name
+          default: va_valuation_${bundle.target}

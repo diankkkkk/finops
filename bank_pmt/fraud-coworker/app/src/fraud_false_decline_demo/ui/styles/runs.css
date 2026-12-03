@@ -1,0 +1,38 @@
+/* Per-presenter runs: the join dialog, the hat cards, and the owner's link row in the run banner. Tokens are the kit's. */
+.dc-dialog.ffd-join { display: grid; gap: 20px; width: min(440px, calc(100vw - 40px)); max-height: calc(100vh - 48px); overflow: auto; }
+.ffd-join-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ffd-join-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--dc-navy); }
+.ffd-join-close { all: unset; cursor: pointer; font-size: 13px; color: var(--dc-muted); }
+.ffd-join-close:focus-visible { outline: 2px solid var(--dc-navy); outline-offset: 2px; border-radius: 4px; }
+.ffd-join-field { display: grid; gap: 6px; }
+.ffd-join-field label, .ffd-join-label { font-size: 13px; font-weight: 500; color: var(--dc-navy); }
+.ffd-join-field input { width: 100%; box-sizing: border-box; padding: 9px 12px; font: inherit; font-size: 14px; color: var(--dc-navy);
+  background: var(--dc-surface); border: 1px solid var(--dc-hairline-2); border-radius: 6px; }
+.ffd-join-field input:focus-visible { outline: 2px solid var(--dc-navy); outline-offset: 1px; }
+.ffd-join-field .ffd-sub { margin: 0; }
+.ffd-join-warn { color: var(--dc-amber); }
+.ffd-hats { display: grid; gap: 8px; }
+.ffd-hats .ffd-join-label { margin-bottom: 2px; }
+.ffd-hat { display: grid; grid-template-columns: 16px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; padding: 10px 12px;
+  border: 1px solid var(--dc-hairline-2); border-radius: 8px; background: var(--dc-surface); cursor: pointer; }
+.ffd-hat:hover { background: var(--dc-bg); }
+.ffd-hat[data-checked] { border-color: var(--dc-navy); box-shadow: inset 0 0 0 1px var(--dc-navy); }
+.ffd-hat:focus-within { outline: 2px solid var(--dc-navy); outline-offset: 2px; }
+.ffd-hat input { margin: 3px 0 0; accent-color: var(--dc-navy); }
+.ffd-hat-name { font-size: 14px; font-weight: 500; color: var(--dc-navy); }
+.ffd-hat-line { grid-column: 2; font-size: 13px; color: var(--dc-muted); }
+.ffd-join-actions { display: grid; gap: 8px; justify-items: start; }
+.ffd-join-actions .ffd-sub { margin: 0; }
+/* The run chip in the top bar: the control height and type of the top bar's controls, muted text, a quiet fill (no border:
+ * it reads as a status, not an input), one accent (risk) at most. */
+.ffd-run-chip { display: inline-flex; align-items: center; gap: 4px; height: 29px; box-sizing: border-box; padding: 0 4px 0 10px;
+  border-radius: 6px; background: var(--dc-row-hover, rgba(31, 41, 55, 0.05)); font-size: 13px; color: var(--dc-text-2); white-space: nowrap; }
+.ffd-run-chip[data-tone="risk"] { color: var(--dc-amber); }
+.ffd-run-chip-text { min-width: 12ch; font-variant-numeric: tabular-nums; }
+@media (min-width: 1361px) { .ffd-run-chip-text { min-width: 27ch; } }
+.ffd-run-chip-id { font-size: 12px; color: var(--dc-text); }
+@media (max-width: 1360px) { .ffd-run-chip-ends { display: none; } }
+.ffd-run-chip-copy { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 4px;
+  cursor: pointer; color: var(--dc-text-3); }
+.ffd-run-chip-copy:hover { background: rgba(31, 41, 55, 0.08); color: var(--dc-text); }
+.ffd-run-chip-copy:focus-visible { outline: 2px solid var(--dc-navy); outline-offset: 1px; }

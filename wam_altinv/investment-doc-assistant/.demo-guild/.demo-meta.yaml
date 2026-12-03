@@ -1,0 +1,53 @@
+name: investment-doc-assistant
+title: Investment Document Knowledge Assistant
+tagline: Deal Doc Assistant for Private Investors
+description: A RAG application that lets investment analysts upload deal documents
+  (credit agreements, articles of incorporation, amendments, etc.) and query them
+  in natural language. The system chunks and indexes documents using Vector Search,
+  then uses Agent Bricks (Knowledge Assistant) to return answers with source citations
+  and cross-document temporal reasoning—identifying when amendments supersede original
+  terms.
+sub_industry: wam_altinv
+use_cases:
+- Private credit and distressed debt document analysis
+- Covenant compliance monitoring
+- Cross-document temporal reasoning for amendments
+- Natural language Q&A over legal and financial documents
+- Investment due diligence acceleration
+databricks_features:
+- Agent Bricks
+- Vector Search
+- Delta Lake
+- Unity Catalog (Governance)
+- Databricks Apps
+- Data Warehousing (Databricks SQL)
+- Machine Learning (MLflow)
+personas:
+- Distressed Credit Analyst
+- Portfolio Manager
+- Investment Banker
+- Loan Workout Specialist
+- Private Equity Investor
+business_value: Investment analysts spend 30–45 minutes manually searching multi-document
+  deal files to answer basic questions about current terms. This assistant reduces
+  that to seconds, ensures every query searches the full document set to reduce missed
+  information risk, and provides clickable citations so analysts can verify any answer—while
+  keeping all data within Databricks under Unity Catalog governance.
+data: Synthetic and real PDF deal documents (credit agreements, certificates of incorporation,
+  amendments, intercreditor agreements) uploaded by users at runtime; documents are
+  parsed, section-chunked, and stored as structured records in a Delta table with
+  metadata such as issuer, document type, and source file path.
+architecture: PDFs are uploaded via a Streamlit app (Databricks Apps) to a Unity Catalog
+  Volume, then a Databricks Workflow notebook parses and chunks the documents and
+  appends records to a Delta table with Change Data Feed enabled. Vector Search automatically
+  syncs embeddings from the Delta table into a Delta Sync index. A Databricks Agent
+  Bricks Knowledge Assistant queries the Vector Search index and returns answers with
+  citations. The Streamlit frontend calls the Knowledge Assistant via the OpenAI-compatible
+  Responses API and renders answers with source links.
+builders:
+- name: Patrick Chan
+  handle: patrick.chan@databricks.com
+owner: patrick.chan@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-investment-doc-assistant
+app_url: ''
+dbdemos_tracker_id: fins-investment-doc-assistant

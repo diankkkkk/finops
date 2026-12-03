@@ -1,0 +1,24 @@
+{
+  "application_id": "BUS-2207",
+  "customer_id": "ORG-US-2207",
+  "legal_name": "A1A Car Wash LLC",
+  "state_of_creation": "NM",
+  "ein": "85-4721902",
+  "address": "9516 Snow Heights Circle NE, Albuquerque, NM 87112",
+  "naics": "811192",
+  "business_activity": "Car wash and automotive detailing",
+  "expected_monthly_cash_deposits_usd": 42000,
+  "applicant": "Walter Hartwell White",
+  "authorized_manager": "Skyler White",
+  "beneficial_owner_declaration": [{"name": "Walter Hartwell White", "ownership_percentage": 100.0, "control_type": "direct"}],
+  "product": "Business checking",
+  "channel": "web_email",
+  "risk_inputs": {
+    "product_risk_input": 3.20,
+    "cash_intensity": 0.85,
+    "trade_finance": false,
+    "correspondent_banking": false,
+    "non_face_to_face": true,
+    "third_party_introduced": true
+  }
+}

@@ -1,0 +1,3 @@
+# FINS gold demos repo — ownership / merge gate.
+# SAs build freely on their own demo/* branches; every merge to main needs Demo Guild approval.
+* @databricks-field-eng/github-emu-team-field-eng-fins-demo-guild

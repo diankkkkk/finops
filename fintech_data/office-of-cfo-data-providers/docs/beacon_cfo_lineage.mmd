@@ -1,0 +1,339 @@
+---
+title: "Beacon CFO Pulse — Data Lineage: Ingest → Bronze → Silver → Gold → Dashboard"
+---
+%%{init: {
+  "theme": "dark",
+  "themeVariables": {
+    "primaryColor": "#1e1e2e",
+    "primaryTextColor": "#cdd6f4",
+    "primaryBorderColor": "#45475a",
+    "lineColor": "#a6adc8",
+    "secondaryColor": "#181825",
+    "tertiaryColor": "#11111b",
+    "edgeLabelBackground": "#1e1e2e",
+    "clusterBkg": "#1e1e2e",
+    "clusterBorder": "#45475a",
+    "fontFamily": "monospace",
+    "fontSize": "11px"
+  },
+  "flowchart": { "curve": "basis", "padding": 12 }
+}}%%
+flowchart LR
+
+    %% ── Node class definitions ──────────────────────────────────────────────
+    classDef src    fill:#0d2040,stroke:#3b82f6,color:#bfdbfe,font-size:10px
+    classDef vol    fill:#0c1a36,stroke:#60a5fa,color:#bfdbfe,font-size:10px
+    classDef brnz   fill:#1c0a00,stroke:#d97706,color:#fef3c7,font-size:10px
+    classDef brnzAL fill:#2d1700,stroke:#f59e0b,color:#fef3c7,stroke-dasharray:5 3,font-size:10px
+    classDef silv   fill:#1a1f2e,stroke:#9ca3af,color:#e5e7eb,font-size:10px
+    classDef gold   fill:#1c1100,stroke:#fbbf24,color:#fef9c3,font-size:10px
+    classDef goldsc fill:#251800,stroke:#f59e0b,color:#fef9c3,font-size:10px
+    classDef mlnd   fill:#150729,stroke:#a855f7,color:#ede9fe,font-size:10px
+    classDef srvng  fill:#011a12,stroke:#10b981,color:#d1fae5,font-size:10px
+    classDef cons   fill:#030d2e,stroke:#60a5fa,color:#dbeafe,font-weight:bold,font-size:11px
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% SOURCES
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph SOURCES["SOURCES — Source Systems"]
+        direction TB
+        src_sfdc["Salesforce\n(Lakeflow Connect)"]
+        src_netsuite["NetSuite\n(Lakeflow Connect)"]
+        src_servicenow["ServiceNow\n(Lakeflow Connect)"]
+        src_workday["Workday HCM\n(Lakeflow Connect)"]
+        src_api["API Gateway\n(file/stream telemetry)"]
+        src_fx["FX Rates +\nCost-Center Map (ref)"]
+        subgraph VOL["UC Volume — Raw Files"]
+            direction TB
+            vol_aws[("AWS CUR\nparquet")]
+            vol_azure[("Azure Cost\ncsv")]
+            vol_gcp[("GCP Billing\njson")]
+        end
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% BRONZE
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph BRONZE["BRONZE — beacon_bronze"]
+        direction TB
+        subgraph NATIVE["Native connector objects"]
+            direction TB
+            n_sfdc["bronze_sfdc_*\n(account, product2,\npricebookentry,\ncontract, entitlement)"]
+            n_ns["bronze_netsuite_*\n(gl, invoice,\ngl_opex, vendorbill)"]
+            n_snow["bronze_servicenow_incident"]
+            n_wd["bronze_workday_get_workers"]
+        end
+        subgraph CONF["Conform → canonical (01e/01f/01g/01h)"]
+            direction TB
+            b_clm[contracts_clm]
+            b_ent[entitlements]
+            b_gl[gl_revenue]
+            b_inv[invoices]
+            b_vendor[vendor_content_costs]
+            b_catalog[product_catalog]
+            b_client[client_master]
+            b_support[support_tickets]
+            b_opex[finance_opex_other]
+            b_workday[bronze_workday_workers]
+        end
+        b_api[api_gateway_logs]
+        b_ccmap[cost_center_map]
+        b_fx[fx_rates]
+        subgraph AL["Auto Loader — cloudFiles"]
+            direction TB
+            b_aws[bronze_aws_cur]
+            b_azure[bronze_azure_cost]
+            b_gcp[bronze_gcp_billing]
+        end
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% SILVER
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph SILVER["SILVER — DLT @dlt.view  (in-memory)"]
+        direction TB
+        s_api[silver_api_usage_monthly]
+        s_ent[silver_entitlement_monthly]
+        s_rev[silver_revenue_monthly]
+        s_content[silver_content_cost_family_monthly]
+        s_cloud[silver_cloud_cost_unified]
+        s_cloudpf[silver_cloud_cost_provider_family_monthly]
+        s_personnel[silver_personnel_cost_family_monthly]
+        s_prodrev[silver_product_revenue_share]
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% GOLD
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph GOLD["GOLD — beacon_gold  @dlt.table (persisted)"]
+        direction TB
+        g_ppl[product_pl_monthly]
+        g_tco[product_tco_monthly]
+        g_costdet[product_cost_detail_monthly]
+        g_uve[usage_vs_entitlement]
+        g_vma[vendor_margin_attribution]
+        g_support[support_cost_client_monthly]
+        g_client[client_profitability]
+        g_rev[revenue_assurance_monthly]
+        g_fpa[fpa_expense_monthly]
+        subgraph GOLD_SCORES["ML Score Tables"]
+            direction TB
+            g_anomaly[overage_anomaly_scores]
+            g_forecast[vendor_cost_forecast]
+            g_propensity[client_propensity_scores]
+        end
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% ML
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph ML["ML — MLflow + UC Model Registry"]
+        direction TB
+        ml_anomaly[overage_anomaly_detector]
+        ml_forecast[vendor_cost_forecaster]
+        ml_renewal[client_renewal_propensity]
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% SERVING
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph SERVING["SERVING — Semantic Layer"]
+        direction TB
+        subgraph LB["Lakebase Postgres"]
+            direction TB
+            srv_tco[serving_product_tco]
+            srv_cost[serving_product_cost_components]
+            srv_trend[serving_product_tco_trend]
+            srv_wf[pricing_approval_workflow]
+        end
+        subgraph MV["UC Metric Views"]
+            srv_mv[Metric Views\nfor Genie]
+        end
+        subgraph GS["Genie Spaces"]
+            direction TB
+            srv_g1["Genie: Product P&L"]
+            srv_g2["Genie: Usage &\nRevenue Leakage"]
+            srv_g3["Genie: Renewal\nStrategy"]
+        end
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% CONSUMERS
+    %% ═══════════════════════════════════════════════════════════════════════
+    subgraph CONSUMERS["CONSUMERS"]
+        direction TB
+        cons_dash["AI/BI Lakeview\nDashboard"]
+        cons_app["Beacon CFO Pulse\nApp (Flask)"]
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% EDGES — Sources → Bronze
+    %% ═══════════════════════════════════════════════════════════════════════
+    src_sfdc       --> n_sfdc
+    src_netsuite   --> n_ns
+    src_servicenow --> n_snow
+    n_sfdc  -->|conform 01e| b_client
+    n_sfdc  -->|conform 01e| b_catalog
+    n_sfdc  -->|conform 01e| b_clm
+    n_sfdc  -->|conform 01e| b_ent
+    n_ns    -->|conform 01f| b_gl
+    n_ns    -->|conform 01f| b_inv
+    n_ns    -->|conform 01f| b_opex
+    n_ns    -->|conform 01f| b_vendor
+    n_snow  -->|conform 01g| b_support
+    src_workday --> n_wd
+    n_wd    -->|conform 01h| b_workday
+    src_api     --> b_api
+    src_fx      --> b_fx
+    src_fx      --> b_ccmap
+    vol_aws     -->|"Auto Loader\ncloudFiles"| b_aws
+    vol_azure   -->|"Auto Loader\ncloudFiles"| b_azure
+    vol_gcp     -->|"Auto Loader\ncloudFiles"| b_gcp
+
+    %% ── Bronze → Silver ─────────────────────────────────────────────────
+    b_api    --> s_api
+    b_clm    --> s_ent
+    b_gl     --> s_ent
+    b_gl     --> s_rev
+    b_vendor --> s_content
+    b_aws    --> s_cloud
+    b_azure  --> s_cloud
+    b_gcp    --> s_cloud
+    b_fx     --> s_cloud
+    s_cloud  --> s_cloudpf
+    b_workday --> s_personnel
+    b_ccmap  --> s_personnel
+    b_fx     --> s_personnel
+    b_catalog --> s_personnel
+    s_rev    --> s_personnel
+    b_catalog --> s_prodrev
+    s_rev    --> s_prodrev
+
+    %% ── Silver → Gold ───────────────────────────────────────────────────
+    s_rev      --> g_ppl
+    s_content  --> g_ppl
+    s_personnel --> g_ppl
+    s_cloudpf  --> g_ppl
+    s_prodrev  --> g_ppl
+    b_catalog  --> g_ppl
+    b_client   --> g_ppl
+
+    g_ppl       --> g_tco
+    s_personnel --> g_tco
+    s_prodrev   --> g_tco
+
+    g_vma       --> g_costdet
+    s_cloud     --> g_costdet
+    s_personnel --> g_costdet
+    s_prodrev   --> g_costdet
+
+    s_ent --> g_uve
+    s_api --> g_uve
+
+    b_vendor --> g_vma
+    s_rev    --> g_vma
+
+    b_support --> g_support
+    b_client  --> g_support
+
+    s_rev     --> g_client
+    g_support --> g_client
+    b_catalog --> g_client
+    b_client  --> g_client
+
+    b_inv    --> g_rev
+    s_rev    --> g_rev
+    g_uve    --> g_rev
+    b_client --> g_rev
+
+    g_ppl   --> g_fpa
+    g_tco   --> g_fpa
+    b_opex  --> g_fpa
+
+    %% ── Gold → ML → Score Tables ────────────────────────────────────────
+    g_uve    --> ml_anomaly
+    ml_anomaly --> g_anomaly
+
+    g_vma      --> ml_forecast
+    ml_forecast --> g_forecast
+
+    g_client   --> ml_renewal
+    ml_renewal --> g_propensity
+
+    %% ── Gold → Serving ──────────────────────────────────────────────────
+    g_tco     --> srv_tco
+    g_costdet --> srv_tco
+    g_tco     --> srv_cost
+    g_costdet --> srv_cost
+    g_tco     --> srv_trend
+    g_costdet --> srv_trend
+
+    g_ppl    --> srv_mv
+    g_uve    --> srv_mv
+    g_vma    --> srv_mv
+    g_client --> srv_mv
+
+    srv_mv --> srv_g1
+    srv_mv --> srv_g2
+    srv_mv --> srv_g3
+
+    %% ── Gold → AI/BI Dashboard ──────────────────────────────────────────
+    g_ppl       --> cons_dash
+    g_uve       --> cons_dash
+    g_vma       --> cons_dash
+    g_client    --> cons_dash
+    g_rev       --> cons_dash
+    g_fpa       --> cons_dash
+    g_anomaly   --> cons_dash
+    g_propensity --> cons_dash
+    g_forecast  --> cons_dash
+
+    %% ── Gold + Serving → Flask App ──────────────────────────────────────
+    g_ppl        --> cons_app
+    g_uve        --> cons_app
+    g_client     --> cons_app
+    g_rev        --> cons_app
+    g_vma        --> cons_app
+    g_fpa        --> cons_app
+    g_anomaly    --> cons_app
+    g_propensity --> cons_app
+    g_forecast   --> cons_app
+    srv_tco      --> cons_app
+    srv_cost     --> cons_app
+    srv_trend    --> cons_app
+    srv_wf       --> cons_app
+    srv_g1       --> cons_app
+    srv_g2       --> cons_app
+    srv_g3       --> cons_app
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% Apply classes to nodes
+    %% ═══════════════════════════════════════════════════════════════════════
+    class src_sfdc,src_netsuite,src_servicenow,src_workday,src_api,src_fx src
+    class vol_aws,vol_azure,vol_gcp vol
+    class n_sfdc,n_ns,n_snow,n_wd brnzAL
+    class b_api,b_clm,b_ent,b_gl,b_inv,b_vendor,b_catalog,b_client,b_support,b_opex,b_ccmap,b_fx,b_workday brnz
+    class b_aws,b_azure,b_gcp brnzAL
+    class s_api,s_ent,s_rev,s_content,s_cloud,s_cloudpf,s_personnel,s_prodrev silv
+    class g_ppl,g_tco,g_costdet,g_uve,g_vma,g_support,g_client,g_rev,g_fpa gold
+    class g_anomaly,g_forecast,g_propensity goldsc
+    class ml_anomaly,ml_forecast,ml_renewal mlnd
+    class srv_tco,srv_cost,srv_trend,srv_wf,srv_mv,srv_g1,srv_g2,srv_g3 srvng
+    class cons_dash,cons_app cons
+
+    %% ── Subgraph background / border styles ─────────────────────────────
+    style SOURCES     fill:#0a1628,stroke:#3b82f6,color:#bfdbfe
+    style VOL         fill:#091330,stroke:#60a5fa,color:#bfdbfe
+    style BRONZE      fill:#140800,stroke:#d97706,color:#fef3c7
+    style NATIVE      fill:#241200,stroke:#f59e0b,color:#fef3c7
+    style CONF        fill:#1a0c00,stroke:#d97706,color:#fef3c7
+    style AL          fill:#1e0f00,stroke:#f59e0b,color:#fef3c7
+    style SILVER      fill:#0d1117,stroke:#9ca3af,color:#f3f4f6
+    style GOLD        fill:#100b00,stroke:#fbbf24,color:#fef9c3
+    style GOLD_SCORES fill:#1a1200,stroke:#f59e0b,color:#fef9c3
+    style ML          fill:#0d0420,stroke:#a855f7,color:#ede9fe
+    style SERVING     fill:#000f09,stroke:#10b981,color:#d1fae5
+    style LB          fill:#001209,stroke:#34d399,color:#d1fae5
+    style MV          fill:#001409,stroke:#6ee7b7,color:#d1fae5
+    style GS          fill:#000e07,stroke:#34d399,color:#d1fae5
+    style CONSUMERS   fill:#020818,stroke:#60a5fa,color:#dbeafe

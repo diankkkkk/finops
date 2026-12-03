@@ -1,0 +1,59 @@
+name: billable-brilliance
+title: 'Billable Brilliance: AI-Powered Professional Services Staffing Demo'
+tagline: Talent matching + margin management for ProServ
+description: A self-contained Databricks demo for professional services firms showing
+  how rising utilization, skill-gap contracting, and unstaffed pipeline silently erode
+  margin. The demo surfaces these leaks on an AI/BI dashboard and lets users act in
+  a Resource Command Center—swapping contractors for bench FTEs using Vector Search
+  recommendations and Claude-powered chat—turning 'we think we're leaking margin'
+  into named people to swap and margin points recovered.
+sub_industry: proserv
+use_cases:
+- Resource & Staffing Optimization
+- Margin Recovery
+- Talent Matching
+- Pipeline Management
+- Workforce Analytics
+databricks_features:
+- Databricks Apps
+- Vector Search
+- Mosaic AI / GenAI
+- AI/BI Dashboards
+- AI/BI Genie
+- Unity Catalog (Governance)
+- Data Warehousing (Databricks SQL)
+- Delta Lake
+personas:
+- CFO
+- COO
+- Head of Delivery
+- Solutions Architect
+business_value: 'Professional services firms lose margin through three silent leaks:
+  senior consultants sitting on the bench while demand rises, expensive contractors
+  backfilling skill gaps the firm lacks internally, and signed work sitting unstaffed.
+  This demo makes all three visible on a single dashboard and lets the user act—swapping
+  a contractor seat for a bench FTE recomputes projected margin on the spot, recovering
+  10–15 margin points per project.'
+data: 'Synthetic professional services firm data including ~930 rows across 10 tables:
+  employee roster with seniority, bill/cost rates, and skills embeddings; active projects
+  with financials and per-seat staffing margins; RFP pipeline with deal values and
+  required skills; 12 months of utilization and outsourcing cost trends; monthly skill
+  demand-vs-supply gaps; and LLM-generated RFP and SOW documents stored in a Unity
+  Catalog Volume. All data is shipped as a seed snapshot (DDL + NDJSON) requiring
+  no upstream dependencies.'
+architecture: Databricks Asset Bundle deploys a Flask Databricks App, Unity Catalog
+  schema/volume, AI/BI dashboard, setup job, and teardown job. The setup job loads
+  seed data via serverless notebooks, creates two Delta-sync Vector Search indexes
+  (employees and documents) using a Foundation Model embedding endpoint, and provisions
+  a Genie Space whose ID is self-discovered by the app at runtime from a config table.
+  The Flask app reads all data through a SQL Warehouse against Unity Catalog, calls
+  Foundation Model Claude endpoints for chat and swap explanations, and embeds the
+  AI/BI dashboard via iframe. All catalog, schema, warehouse, model, and Vector Search
+  endpoint names are bundle variables for full portability.
+builders:
+- name: Emerson Bayuk
+  handle: emerson.bayuk@databricks.com
+owner: emerson.bayuk@databricks.com
+repo_url: https://github.com/databricks-field-eng/fins-ps-industry-demo-billable-brilliance
+app_url: ''
+dbdemos_tracker_id: fins-billable-brilliance

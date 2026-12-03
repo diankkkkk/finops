@@ -1,0 +1,10 @@
+# Pinned Python dependencies for the fi-research demo.
+#
+# The data pipeline (data/fetch_*.py, run_sql.py, build_spark.py) uses only the
+# Python standard library plus two system tools — the Databricks CLI and `curl`
+# — so it has no third-party pip requirements. PySpark and pandas are provided
+# by the Databricks runtime on the build job / notebooks.
+#
+# The only pip-installed dependency is MLflow, used by the AltSig notebooks
+# (notebooks/s3_mlflow_altsig*.py), pinned here and at the %pip line.
+mlflow==2.19.0

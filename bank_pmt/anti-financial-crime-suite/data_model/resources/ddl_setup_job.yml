@@ -1,0 +1,86 @@
+# AFC Suite — Data Model setup job (SHIPPABLE). Creates the governed tables, FK constraints,
+# and current-state views from the contracts — the schema a deploying bank stands up before loading
+# its own data through the silver ingestion contract. Parallel task DAG so every domain is a visible
+# node with its own status/logs:
+#   setup_<domain> (x7, parallel)  ->  constraints  ->  views
+# All notebooks are generated from the contracts (single source of truth: data_model/contracts/).
+#
+# The schema setup. The synthetic-world FILL
+# (build_world + seed_<domain> + validate + teardown) is internal-testing only and lives in
+# not_shippable/data_model/resources/synthetic_seed_job.yml — run that AFTER this job
+# in dev/demo; a deploying bank runs only this job, then loads real data via its own ETL.
+resources:
+  jobs:
+    afc_data_model_setup:
+      name: "[${bundle.target}] AFC Suite — Data Model setup"
+      tags: {project: afc_suite, layer: ddl}
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+
+      environments:
+        - environment_key: ddl_env
+          spec:
+            client: "5"
+
+      tasks:
+        # ---- DDL: one parallel task per domain (independent — FKs are separate) ----
+        - task_key: setup_customers
+          notebook_task: {notebook_path: ../ddl/01_customers.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_screening
+          notebook_task: {notebook_path: ../ddl/02_screening.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_transactions
+          notebook_task: {notebook_path: ../ddl/03_transactions.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_cases
+          notebook_task: {notebook_path: ../ddl/04_cases.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_audit
+          notebook_task: {notebook_path: ../ddl/05_audit.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_reference
+          notebook_task: {notebook_path: ../ddl/06_reference.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: setup_reporting
+          notebook_task: {notebook_path: ../ddl/07_reporting.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        # The Agent Ledger's own output tables (agent_summary/agent_steps/agent_decisions), declared
+        # as EXTERNAL/adopted in contracts/08_agent_ledger.yaml. Created here (not by the ledger's
+        # setup notebook) so the ledger's setup can build the VS index / Lakebase sync / Genie space
+        # on top of an already-existing schema — run afc_data_model_setup before afc_agent_ledger_setup.
+        - task_key: setup_agent_ledger
+          notebook_task: {notebook_path: ../ddl/08_agent_ledger.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        # Firm-level governance artifacts (the BWRA table pair). Written by the risk_engine module's
+        # afc_risk_engine_bwra_* jobs; created here so the schema exists before those jobs run.
+        - task_key: setup_governance
+          notebook_task: {notebook_path: ../ddl/09_governance.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+
+        # ---- FKs after every table exists, then views ----
+        - task_key: constraints
+          depends_on:
+            - {task_key: setup_customers}
+            - {task_key: setup_screening}
+            - {task_key: setup_transactions}
+            - {task_key: setup_cases}
+            - {task_key: setup_audit}
+            - {task_key: setup_reference}
+            - {task_key: setup_reporting}
+            - {task_key: setup_agent_ledger}
+            - {task_key: setup_governance}
+          notebook_task: {notebook_path: ../ddl/98_constraints.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        - task_key: views
+          depends_on: [{task_key: constraints}]
+          notebook_task: {notebook_path: ../ddl/99_views.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env
+        # ---- native UC column masks on every pii:true column (rule 9), after tables exist ----
+        - task_key: pii_masks
+          depends_on: [{task_key: views}]
+          notebook_task: {notebook_path: ../ddl/97_pii_masks.py, base_parameters: {catalog: "{{job.parameters.catalog}}"}}
+          environment_key: ddl_env

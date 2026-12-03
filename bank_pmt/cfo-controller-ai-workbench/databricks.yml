@@ -1,0 +1,91 @@
+# Databricks Asset Bundle for the CFO Agentic Controller Workbench.
+#
+# The one deployable *application* component — the custom Databricks App — is
+# defined here as a bundle resource so it deploys reproducibly to any workspace
+# with `databricks bundle deploy -t dev`. Every value that differs per workspace
+# is a bundle variable (${var.*}); resource names carry ${bundle.target}.
+#
+# Data / infra that this CLI's bundle schema cannot express (the Lakebase
+# instance + its app `database` binding, the Vector Search endpoint/index, the
+# Unity Catalog tables + seed data, and the shared Foundation Model endpoints)
+# are provisioned + torn down by the scripts in setup/ (idempotent, safe to
+# re-run) and documented in MANUAL_DEPLOY.md:
+#   setup/deploy_all.py   one-command setup: data + infra + app deploy
+#   setup/setup.py        data-only setup (schema + tables + Vector Search)
+#   setup/teardown.py     idempotent teardown (removes everything setup created)
+bundle:
+  name: cfo-agent-controller
+
+# Reference the setup/teardown helpers from the bundle lifecycle. `postdeploy`
+# runs after `databricks bundle deploy`; it points the operator at the setup/
+# scripts (by path) that provision/tear down the non-bundle data + infra.
+experimental:
+  scripts:
+    postdeploy: |
+      echo "App deployed. Data/infra (UC tables, Lakebase, Vector Search) are not bundle resources —"
+      echo "  build/rebuild:  python setup/setup.py     --catalog <c> --schema <s> --warehouse <id>"
+      echo "  tear down:      python setup/teardown.py   --catalog <c> --schema <s> --warehouse <id> --app <app> --yes"
+      echo "See MANUAL_DEPLOY.md for the full list and the required Lakebase 'database' binding."
+
+variables:
+  warehouse_id:
+    description: SQL warehouse id the app uses for Unity Catalog reads/writes.
+    default: baaa70b3a1760612
+  catalog:
+    description: Unity Catalog catalog holding the reconciliation facts.
+    default: serverless_stable_7wiqr3_catalog
+  schema:
+    description: Unity Catalog schema holding the reconciliation facts.
+    default: rwa
+  lakebase_instance:
+    description: Lakebase (Postgres) instance name (PG_INSTANCE_NAME).
+    default: rwa-recon-lakebase
+  pg_schema:
+    description: Postgres schema for the app's workflow state.
+    default: rwa_recon_agentic
+  ai_model:
+    description: Foundation Model serving endpoint for agentic investigation.
+    default: databricks-claude-sonnet-4-5
+  embedding_model:
+    description: Embedding serving endpoint backing Vector Search.
+    default: databricks-gte-large-en
+
+resources:
+  apps:
+    controller_workbench:
+      name: cfo-agent-controller-${bundle.target}
+      description: GL-to-Risk reconciliation / RWA break-triage workbench (CFO office).
+      source_code_path: ./app
+      # Runtime env comes from app/app.yaml (the CLI requires app config to live
+      # in the app's own app.yaml, not inline here). setup/deploy_all.py writes
+      # the per-workspace values into app/app.yaml; the bundle variables below
+      # mirror those same values and drive the resource bindings + name/paths.
+      #
+      # Resource bindings the bundle CAN express. The Lakebase `database`
+      # binding (CAN_CONNECT_AND_CREATE) is NOT a bundle app-resource type in
+      # this CLI, so it is applied post-deploy — see MANUAL_DEPLOY.md.
+      resources:
+        - name: sql-warehouse
+          description: SQL warehouse for Unity Catalog reads/writes.
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: ai-model
+          description: Foundation Model endpoint for agentic investigation.
+          serving_endpoint:
+            name: ${var.ai_model}
+            permission: CAN_QUERY
+        - name: embedding-model
+          description: Embedding endpoint backing Vector Search.
+          serving_endpoint:
+            name: ${var.embedding_model}
+            permission: CAN_QUERY
+
+targets:
+  # `dev` is the only target for now; a `prod` target is added at promotion.
+  # The workspace host is NOT hardcoded here — it comes from the CLI auth used to
+  # deploy: pass `-p <profile>` (the profile carries its own host) or set the
+  # DATABRICKS_HOST env var. Override any variable per target under a `variables:`
+  # block here, or with `--var 'warehouse_id=…'` at deploy time.
+  dev:
+    default: true
